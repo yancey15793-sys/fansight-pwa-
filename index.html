@@ -634,6 +634,15 @@ nav.main button{position:relative}
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/* contenu tiers (flux, ESPN, proxies) : seule porte entre une donnée externe et le HTML, avec esc() pour le texte inséré.
+   text : texte d'un fragment HTML, lu dans un document inerte (DOMParser) : aucun script lancé, aucune image chargée.
+   url : https seulement (http est réécrit en https), sinon rien. color : #rrggbb ou rien. id : lettres, chiffres, « _ », « - » et « . » */
+const safe = {
+  text: h => { const s = String(h == null ? '' : h); if (!/[<&]/.test(s)) return s.replace(/\s+/g, ' ').trim(); const d = new DOMParser().parseFromString(s.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ''), 'text/html'); return ((d.body && d.body.textContent) || '').replace(/\s+/g, ' ').trim(); },
+  url: u => { const s = String(u == null ? '' : u).trim(); if (!s) return ''; const a = /^\/\//.test(s) ? 'https:' + s : s; try { const x = new URL(a); return x.protocol === 'https:' || x.protocol === 'http:' ? a.replace(/^http:\/\//i, 'https://') : ''; } catch (e) { return ''; } },
+  color: c => /^#?[0-9a-f]{6}$/i.test(String(c == null ? '' : c)) ? '#' + String(c).replace(/^#/, '') : '',
+  id: v => String(v == null ? '' : v).replace(/[^\w.-]/g, '').slice(0, 40)
+};
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 const now = () => Date.now();
 const MIN = 60000, HOUR = 3600000, DAY = 86400000;
@@ -749,7 +758,7 @@ const DEF = {
 };
 let S = (() => { try { const v = JSON.parse(localStorage.getItem(KEY)); return Object.assign({}, DEF, v || {}); } catch (e) { return Object.assign({}, DEF); } })();
 if (!S.xteams || typeof S.xteams !== 'object') S.xteams = {};
-Object.keys(S.xteams).forEach(k => { const e = S.xteams[k]; if (!TEAMS[k] && e && LEAGUES[e.l]) TEAMS[k] = e; });
+Object.keys(S.xteams).forEach(k => { const e = S.xteams[k]; if (e && typeof e === 'object') { e.col = safe.color(e.col) || '#2a2b2e'; if ('pc' in e && !safe.color(e.pc)) delete e.pc; } if (!TEAMS[k] && e && LEAGUES[e.l]) TEAMS[k] = e; });
 if (!Array.isArray(S.fav)) S.fav = S.clubs.map(k => 'C:' + k).concat(S.leagues.map(k => 'L:' + k));
 S.fav = S.fav.filter((id, i, a) => a.indexOf(id) === i && (id[0] === 'C' ? TEAMS[id.slice(2)] : LEAGUES[id.slice(2)]));
 S.clubs = S.fav.filter(x => x[0] === 'C').map(x => x.slice(2)); S.leagues = S.fav.filter(x => x[0] === 'L').map(x => x.slice(2));
@@ -872,7 +881,7 @@ function normGame(ev, lk) {
     pen: !!d.penaltyKick, og: !!d.ownGoal
   })).filter(d => d.kind !== 'other');
   return {
-    id: String(ev.id), lk, sport: L.sport, date: Date.parse(ev.date || comp.date) || now(),
+    id: safe.id(ev.id), lk, sport: L.sport, date: Date.parse(ev.date || comp.date) || now(),
     state: ty.state || 'pre', stName: ty.name || '', short: ty.shortDetail || ty.detail || '',
     clock: st.displayClock || '', period: st.period || 0,
     home, away, venue: (comp.venue && comp.venue.fullName) || '', details,
@@ -969,8 +978,8 @@ function masked(g) {
 
 /* ---------- flux RSS ---------- */
 const hash = s => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return 'n' + (h >>> 0).toString(36); };
-const strip = h => { const d = document.createElement('div'); d.innerHTML = String(h || '').replace(/<(script|style)[\s\S]*?<\/\1>/gi, ''); return (d.textContent || '').replace(/\s+/g, ' ').trim(); };
-const https = u => u ? String(u).replace(/^http:\/\//, 'https://') : '';
+const strip = h => safe.text(h);
+const https = u => safe.url(u);
 function firstImg(html) { const m = /<img[^>]+src=["']([^"']+)["']/i.exec(html || ''); return m ? m[1] : ''; }
 function parseFeed(xml, src) {
   const doc = new DOMParser().parseFromString(xml, 'text/xml');
@@ -1001,7 +1010,7 @@ function parseEspnNews(j, src) {
   }).filter(i => i.title && i.link);
 }
 const NEWS_KEY = 'sifflet.news';
-try { const c = JSON.parse(localStorage.getItem(NEWS_KEY) || 'null'); if (c && c.items) { D.news = c.items; D.newsAt = c.at || 0; D.src = c.src || {}; } } catch (e) { }
+try { const c = JSON.parse(localStorage.getItem(NEWS_KEY) || 'null'); if (c && Array.isArray(c.items)) { D.news = c.items.filter(n => n && n.title && (n.link = safe.url(n.link))).map(n => Object.assign(n, { img: safe.url(n.img) })); D.newsAt = c.at || 0; D.src = c.src || {}; } } catch (e) { }
 async function syncNews(manual) {
   if (D.syncing) return;
   D.syncing = true; renderSyncLines();
@@ -1313,7 +1322,7 @@ function teamEntry(lk, t, thin) {
   const dl = t.defaultLeague && lkOfSlug(t.defaultLeague.slug || t.defaultLeague.abbreviation);
   const name = t.displayName || t.name || ''; const short = t.shortDisplayName && t.shortDisplayName !== name ? t.shortDisplayName : '';
   const lgo = (t.logos && t.logos[0] && t.logos[0].href) || t.logo || '';
-  const e = { name, abbr: t.abbreviation || name.slice(0, 3).toUpperCase(), l: dl && LEAGUES[dl].sport === L.sport ? dl : lk, espn: String(t.id), m: [name.toLowerCase()], kw: [name, t.name && t.name.length > 4 && t.name !== name ? t.name : null].filter(Boolean), logo: lgo, col: t.color ? '#' + t.color : '#2a2b2e', x: true };
+  const e = { name, abbr: t.abbreviation || name.slice(0, 3).toUpperCase(), l: dl && LEAGUES[dl].sport === L.sport ? dl : lk, espn: String(t.id), m: [name.toLowerCase()], kw: [name, t.name && t.name.length > 4 && t.name !== name ? t.name : null].filter(Boolean), logo: lgo, col: safe.color(t.color) || '#2a2b2e', x: true };
   if (short) e.short = short;
   if (thin) e.thin = true;
   if (old) { delete old.thin; delete old.short; Object.assign(old, e); XT[key] = old; if (S.xteams[key]) { S.xteams[key] = old; save(); } return { key, e: old }; }
@@ -1913,7 +1922,7 @@ function teamPage(p) {
   const name = (T && T.name) || (info && info.displayName) || sd.name || '';
   const abbr = (info && info.abbreviation) || (T && T.abbr) || sd.abbr || '';
   const lgo = (T && T.logo) || (info && info.logos && info.logos[0] && info.logos[0].href) || sd.logo || '';
-  const hc = T && !T.thin ? (T.pc || T.col) : info && info.color ? '#' + info.color : T ? T.col : '#1b1c1e';
+  const ic = info && safe.color(info.color); const hc = T && !T.thin ? (T.pc || T.col) : ic ? ic : T ? T.col : '#1b1c1e';
   const rec = info && info.record && info.record.items && info.record.items[0] && info.record.items[0].summary;
   const pos = info && /(\d+)/.exec(info.standingSummary || ''); const se = standEntry(p.lk, p.id); const pts = se && stv(se, ['points']);
   const parts = rec ? rec.split('-').length : 0;
