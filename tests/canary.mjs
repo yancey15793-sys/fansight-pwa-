@@ -6,6 +6,7 @@
 import { readFileSync, writeFileSync, appendFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
@@ -20,7 +21,10 @@ const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/6
 const LEAGUES = [...html.matchAll(/^\s+(\w+):\s+\{ name: [^\n]*?sport: '(\w+)', lg: '([\w.]+)'/gm)].map(m => ({ k: m[1], sport: m[2], lg: m[3] }));
 const SOURCES = [...html.slice(html.indexOf('const BASE_SOURCES'), html.indexOf('];', html.indexOf('const BASE_SOURCES'))).matchAll(/\{ id: '([\w-]+)', name: (?:"([^"]+)"|'([^']+)'), label: '([^']+)'[^}]*url: '([^']+)' \}/g)].map(m => ({ id: m[1], name: (m[2] || m[3]) + ' ' + m[4], url: m[5] }));
 
-if (LEAGUES.length < 10 || SOURCES.length < 8) { console.error(`Lecture d'index.html ratée (${LEAGUES.length} ligues, ${SOURCES.length} sources) : adapter canary.mjs au nouveau format.`); process.exit(1); }
+// scripts du lecteur et leur empreinte (READER_LIBS d'index.html)
+const LIBS = [...html.matchAll(/\['(https:\/\/cdn\.jsdelivr\.net\/[^']+)', '(sha384-[^']+)'\]/g)].map(m => ({ url: m[1], sri: m[2] }));
+
+if (LEAGUES.length < 10 || SOURCES.length < 8 || LIBS.length < 2) { console.error(`Lecture d'index.html ratée (${LEAGUES.length} ligues, ${SOURCES.length} sources, ${LIBS.length} scripts du lecteur) : adapter canary.mjs au nouveau format.`); process.exit(1); }
 
 const pad = n => String(n).padStart(2, '0');
 const today = (() => { const d = new Date(Date.now() - 4 * 3600e3); return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()); })(); // jour en Guadeloupe
@@ -125,8 +129,20 @@ await check('App', 'Page en ligne et Worker branché', async () => { const r = a
 await Promise.all(['sw.js', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-192.png', 'icon-maskable-512.png'].map(f =>
   check('App', f, async () => { const r = await get(APP + f, { origin: '' }); need(r.status === 200, 'statut ' + r.status); })));
 
+// 7. Scripts du lecteur : jsdelivr sert toujours les fichiers dont l'app connaît l'empreinte (sinon le lecteur n'affiche que le résumé)
+await Promise.all(LIBS.map(l => check('Lecteur', l.url.split('/npm/')[1], async () => {
+  const c = new AbortController(); const t = setTimeout(() => c.abort(), 20000);
+  try {
+    const r = await fetch(l.url, { headers: { 'User-Agent': UA, Origin: ORIGIN }, signal: c.signal });
+    need(r.status === 200, 'statut ' + r.status);
+    need(r.headers.get('access-control-allow-origin'), 'plus d\'autorisation CORS : le contrôle d\'intégrité refuserait le script');
+    const sri = 'sha384-' + createHash('sha384').update(Buffer.from(await r.arrayBuffer())).digest('base64');
+    need(sri === l.sri, 'fichier différent de celui qui a été vérifié (empreinte ' + sri + ')');
+  } finally { clearTimeout(t); }
+})));
+
 /* ---- rapport ---- */
-const order = ['ESPN', 'Worker', 'Actus', 'App'];
+const order = ['ESPN', 'Worker', 'Actus', 'Lecteur', 'App'];
 results.sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group) || a.name.localeCompare(b.name, 'fr'));
 const bad = results.filter(r => !r.ok);
 for (const r of results) console.log(`${r.ok ? 'OK    ' : 'ÉCHEC '}${r.group} · ${r.name}${r.note ? ' : ' + r.note : ''}`);

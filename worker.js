@@ -2,15 +2,22 @@
    Va chercher pour l'app les flux RSS des médias, la liste des clubs d'ESPN et le texte des articles,
    puis les renvoie avec l'autorisation CORS. Usage : GET /?url=<adresse encodée>
    - Liste fermée de sites (SITES) : tout le reste est refusé (403).
-   - Réservé aux pages de l'app (ORIGINS) et, pour les tests, à localhost.
+   - Réservé aux pages de l'app (ORIGINS). localhost (pages de test) n'est accepté que sur les aperçus
+     de branche et en local, jamais sur le Worker de production.
+   - Toujours en https : une adresse ou une redirection en http est lue en https.
+   - Réponse de 3 Mo au plus (MAX_BODY).
    - Cache Cloudflare : flux 5 min, clubs ESPN 24 h, articles 1 h. Rien n'est enregistré. */
 
 const ORIGINS = ['https://yancey15793-sys.github.io'];
 const SITES = ['lequipe.fr', 'bfmtv.com', 'bbci.co.uk', 'bbc.co.uk', 'bbc.com', 'theguardian.com', 'basketusa.com', 'basketsession.com', 'footmercato.net', 'nytimes.com', 'espn.com'];
 const UA = 'Mozilla/5.0 (compatible; FanSight/0.3; lecteur RSS)';
 const MAX_URL = 2048;
+const MAX_BODY = 3 * 1024 * 1024;
+// adresse du Worker de production ; les aperçus de branche ont un préfixe (<id>-fansight-pwa.…)
+const PROD = /^fansight-pwa\.[a-z0-9-]+\.workers\.dev$/;
 
-const allowedOrigin = o => ORIGINS.includes(o) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o);
+const allowedOrigin = (o, host) => ORIGINS.includes(o) || (!PROD.test(host) && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o));
+const toHttps = u => { if (u.protocol === 'http:') u.protocol = 'https:'; return u; };
 const allowedHost = h => SITES.some(s => h === s || h.endsWith('.' + s));
 
 function ttlFor(u) {
@@ -32,7 +39,7 @@ const fail = (status, msg, origin) => new Response(msg, { status, headers: cors(
 export default {
   async fetch(request) {
     const origin = request.headers.get('Origin') || '';
-    if (!allowedOrigin(origin)) return fail(403, 'Origine non autorisée');
+    if (!allowedOrigin(origin, new URL(request.url).hostname)) return fail(403, 'Origine non autorisée');
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(origin) });
     if (request.method !== 'GET') return fail(405, 'Méthode non autorisée', origin);
 
@@ -41,6 +48,7 @@ export default {
     let target;
     try { target = new URL(raw); } catch (e) { return fail(400, 'Adresse invalide', origin); }
     if (target.protocol !== 'https:' && target.protocol !== 'http:') return fail(400, 'Adresse invalide', origin);
+    toHttps(target);
     if (!allowedHost(target.hostname)) return fail(403, 'Site non autorisé', origin);
 
     const ttl = ttlFor(target);
@@ -59,11 +67,18 @@ export default {
       if (hop >= 3) return fail(502, 'Trop de redirections', origin);
       try { target = new URL(loc, target); } catch (e) { return fail(502, 'Redirection invalide', origin); }
       if (target.protocol !== 'https:' && target.protocol !== 'http:') return fail(403, 'Redirection non autorisée', origin);
+      toHttps(target);
       if (!allowedHost(target.hostname)) return fail(403, 'Redirection vers un site non autorisé', origin);
     }
 
     const h = cors(origin, { 'Cache-Control': 'public, max-age=' + Math.min(ttl, 300), 'X-Content-Type-Options': 'nosniff' });
     const ct = res.headers.get('Content-Type'); if (ct) h['Content-Type'] = ct;
-    return new Response(res.body, { status: res.status, headers: h });
+    // plafond de taille : refus si la taille annoncée le dépasse, sinon coupure au-delà en cours de lecture
+    if (+res.headers.get('Content-Length') > MAX_BODY) return fail(502, 'Réponse trop lourde', origin);
+    let n = 0;
+    const body = res.body && res.body.pipeThrough(new TransformStream({
+      transform(chunk, ctl) { n += chunk.byteLength; if (n > MAX_BODY) ctl.error(new Error('Réponse trop lourde')); else ctl.enqueue(chunk); }
+    }));
+    return new Response(body, { status: res.status, headers: h });
   }
 };
