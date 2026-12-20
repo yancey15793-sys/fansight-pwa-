@@ -836,14 +836,17 @@ async function fetchT(url, ms) {
   }
   finally { clearTimeout(t); }
 }
-async function getText(url, { direct = true, timeout = 8000 } = {}) {
-  if (direct) { try { return await fetchT(url, timeout); } catch (e) { } }
-  if (OWN_PROXY) { try { const txt = await fetchT(OWN_PROXY + '/?url=' + encodeURIComponent(url), timeout); if (txt && txt.length >= 40) return txt; } catch (e) { } }
+/* until : fin du budget (horloge performance.now()) ; chaque tentative s'arrête au plus tard à ce moment, et aucune ne commence après */
+async function getText(url, { direct = true, timeout = 8000, until = 0 } = {}) {
+  const ms = () => { const l = until ? Math.min(timeout, until - performance.now()) : timeout; if (l < 300) throw new Error('délai dépassé'); return l; };
+  if (direct) { try { return await fetchT(url, ms()); } catch (e) { } }
+  if (OWN_PROXY) { try { const txt = await fetchT(OWN_PROXY + '/?url=' + encodeURIComponent(url), ms()); if (txt && txt.length >= 40) return txt; } catch (e) { } }
   const order = PROXIES.map((p, i) => i).sort((a, b) => (a === bestProxy ? -1 : b === bestProxy ? 1 : a - b));
   let last;
   for (const i of order) {
+    if (until && until - performance.now() < 300) { last = new Error('délai dépassé'); break; }
     try {
-      const txt = await fetchT(PROXIES[i](url), timeout);
+      const txt = await fetchT(PROXIES[i](url), ms());
       if (!txt || txt.length < 40) throw new Error('vide');
       if (i !== bestProxy) { bestProxy = i; try { localStorage.setItem('sifflet.proxy', String(i)); } catch (e) { } }
       return txt;
@@ -1032,41 +1035,48 @@ function parseEspnNews(j, src) {
   }).filter(i => i.title && i.link);
 }
 const NEWS_KEY = 'sifflet.news';
-try { const c = JSON.parse(localStorage.getItem(NEWS_KEY) || 'null'); if (c && Array.isArray(c.items)) { D.news = c.items.filter(n => n && n.title && (n.link = safe.url(n.link))).map(n => Object.assign(n, { img: safe.url(n.img) }, !n.date && !n.seen ? { seen: now() } : {})); D.newsAt = c.at || 0; D.src = c.src || {}; } } catch (e) { }
+try { const c = JSON.parse(localStorage.getItem(NEWS_KEY) || 'null'); if (c && Array.isArray(c.items)) { D.news = c.items.filter(n => n && typeof n.title === 'string' && n.title && (n.link = safe.url(n.link))).map(n => Object.assign(n, { img: safe.url(n.img) }, !n.date && !n.seen ? { seen: now() } : {})); D.newsAt = c.at || 0; D.src = c.src || {}; } } catch (e) { }
+/* budget d'une synchronisation : au-delà, plus aucune requête ne part, et celles en cours s'arrêtent */
+const SYNC_BUDGET = 25 * 1000;
 async function syncNews(manual) {
   if (D.syncing) return;
   D.syncing = true; renderSyncLines();
-  const srcs = allSources().filter(s => !S.off[s.id]);
-  const got = [];
-  let i = 0;
-  const worker = async () => {
-    while (i < srcs.length) {
-      const s = srcs[i++];
-      D.src[s.id] = Object.assign({}, D.src[s.id], { state: 'wait' });
-      try {
-        let items;
-        if (s.kind === 'espn') items = parseEspnNews(await getJSON(s.url, { timeout: 8000 }), s);
-        else items = parseFeed(await getText(s.url, { direct: true, timeout: 9000 }), s);
-        got.push(...items);
-        D.src[s.id] = { state: 'ok', n: items.length, at: now() };
-      } catch (e) { D.src[s.id] = Object.assign({}, D.src[s.id], { state: 'ko', err: String(e && e.message || e).slice(0, 60) }); }
-    }
-  };
-  await Promise.all([worker(), worker(), worker(), worker()]);
-  if (got.length) {
-    const map = new Map();
-    const tkey = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-    const seenT = new Set();
-    // une actu sans date est datée à sa première réception (seen), et expire comme les autres
-    const seen = {}; D.news.forEach(n => { if (n.seen) seen[n.id] = n.seen; }); got.forEach(n => { if (!n.date) n.seen = seen[n.id] || now(); });
-    got.concat(D.news.filter(n => !n.demo)).forEach(n => { if (map.has(n.id)) return; const k = tkey(n.title); if (seenT.has(k)) return; seenT.add(k); map.set(n.id, n); });
-    D.news = Array.from(map.values()).filter(n => now() - (n.date || n.seen || now()) < 4 * DAY).sort((a, b) => (b.date || 0) - (a.date || 0)).slice(0, 400);
-    D.newsAt = now(); D.newsDemo = false; D.newsOff = false;
-    try { localStorage.setItem(NEWS_KEY, JSON.stringify({ items: D.news.slice(0, 300), at: D.newsAt, src: D.src })); } catch (e) { }
-  } else if (!D.news.length) { if (navigator.onLine === false) D.newsOff = true; else { D.news = demoNews(); D.newsDemo = true; } }
-  D.syncing = false;
-  if (manual) toast(got.length ? `${got.length} actus synchronisées` : 'Aucune source n’a répondu');
-  renderAll();
+  try {
+    const srcs = allSources().filter(s => !S.off[s.id]);
+    const until = performance.now() + SYNC_BUDGET;
+    const got = [];
+    let i = 0;
+    const worker = async () => {
+      while (i < srcs.length && until - performance.now() >= 300) {
+        const s = srcs[i++];
+        D.src[s.id] = Object.assign({}, D.src[s.id], { state: 'wait' });
+        try {
+          let items;
+          if (s.kind === 'espn') items = parseEspnNews(await getJSON(s.url, { timeout: 8000, until }), s);
+          else items = parseFeed(await getText(s.url, { direct: true, timeout: 9000, until }), s);
+          got.push(...items);
+          D.src[s.id] = { state: 'ok', n: items.length, at: now() };
+        } catch (e) { D.src[s.id] = Object.assign({}, D.src[s.id], { state: 'ko', err: String(e && e.message || e).slice(0, 60) }); }
+      }
+    };
+    await Promise.all([worker(), worker(), worker(), worker()]);
+    if (got.length) {
+      const map = new Map();
+      const tkey = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+      const seenT = new Set();
+      // une actu sans date est datée à sa première réception (seen), et expire comme les autres
+      const seen = {}; D.news.forEach(n => { if (n.seen) seen[n.id] = n.seen; }); got.forEach(n => { if (!n.date) n.seen = seen[n.id] || now(); });
+      got.concat(D.news.filter(n => !n.demo)).forEach(n => { if (map.has(n.id)) return; const k = tkey(n.title); if (seenT.has(k)) return; seenT.add(k); map.set(n.id, n); });
+      D.news = Array.from(map.values()).filter(n => now() - (n.date || n.seen || now()) < 4 * DAY).sort((a, b) => (b.date || 0) - (a.date || 0)).slice(0, 400);
+      D.newsAt = now(); D.newsDemo = false; D.newsOff = false;
+      try { localStorage.setItem(NEWS_KEY, JSON.stringify({ items: D.news.slice(0, 300), at: D.newsAt, src: D.src })); } catch (e) { }
+    } else if (!D.news.length) { if (navigator.onLine === false) D.newsOff = true; else { D.news = demoNews(); D.newsDemo = true; } }
+    if (manual) toast(got.length ? `${got.length} actus synchronisées` : 'Aucune source n’a répondu');
+  } finally {
+    // toujours libérée, même après une erreur imprévue : sinon plus aucune actu n'arriverait
+    D.syncing = false;
+    renderAll();
+  }
 }
 function demoNews() {
   const t = m => now() - m * MIN;
@@ -1696,12 +1706,18 @@ function renderMatch() {
 /* =========================================================
    LECTEUR (Readability + DOMPurify)
    ========================================================= */
+/* scripts du lecteur et leur empreinte (sha384 des fichiers des paquets npm, identiques à ceux de jsdelivr) */
+const READER_LIBS = [
+  ['https://cdn.jsdelivr.net/npm/@mozilla/readability@0.5.0/Readability.js', 'sha384-9PxKsCWFyeD5MBU9O+HvCer7oEKjk70414DZpYxnuOP7mVMJfd1TXIuHGaKiyRTG'],
+  ['https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js', 'sha384-+VfUPEb0PdtChMwmBcBmykRMDd+v6D/oFmB3rZM/puCMDYcIvF968OimRh4KQY9a']
+];
 let libsP = null;
 function loadLibs() {
   if (window.Readability && window.DOMPurify) return Promise.resolve();
   if (libsP) return libsP;
-  const add = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
-  libsP = Promise.all([add('https://cdn.jsdelivr.net/npm/@mozilla/readability@0.5.0/Readability.js'), add('https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js')]).catch(e => { libsP = null; throw e; });
+  // integrity : un fichier différent de celui qui a été vérifié n'est pas exécuté (le lecteur affiche alors le résumé)
+  const add = ([src, sri]) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.integrity = sri; s.crossOrigin = 'anonymous'; s.onload = res; s.onerror = () => { s.remove(); rej(new Error('script refusé')); }; document.head.appendChild(s); });
+  libsP = Promise.all(READER_LIBS.map(add)).catch(e => { libsP = null; throw e; });
   return libsP;
 }
 function openReader(id) {

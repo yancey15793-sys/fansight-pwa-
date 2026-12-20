@@ -22,12 +22,18 @@ globalThis.fetch = async (url, init = {}) => {
   if (u.pathname === '/redir-bad') return new Response('', { status: 302, headers: { Location: 'https://evil.example.com/x' } });
   if (u.pathname === '/loop') return new Response('', { status: 302, headers: { Location: '/loop' } });
   if (u.pathname === '/absent') return new Response('introuvable', { status: 404 });
+  if (u.pathname === '/redir-http') return new Response('', { status: 301, headers: { Location: 'http://www.theguardian.com/football/rss' } });
+  if (u.pathname === '/lourd-annonce') return new Response('x', { status: 200, headers: { 'Content-Type': 'text/html', 'Content-Length': String(4 * 1024 * 1024) } });
+  if (u.pathname === '/lourd' || u.pathname === '/moyen') {
+    const total = (u.pathname === '/lourd' ? 4 : 2.5) * 1024 * 1024; let sent = 0; const chunk = new Uint8Array(64 * 1024).fill(97);
+    return new Response(new ReadableStream({ pull(c) { if (sent >= total) return c.close(); sent += chunk.length; c.enqueue(chunk); } }), { status: 200, headers: { 'Content-Type': 'text/html' } });
+  }
   return new Response('<rss><channel><title>ok</title></channel></rss>', { status: 200, headers: { 'Content-Type': 'application/rss+xml' } });
 };
 
 const O = 'https://yancey15793-sys.github.io';
-const req = (target, { origin = O, method = 'GET' } = {}) =>
-  W.fetch(new Request('https://fansight-pwa.test/' + (target === null ? '' : '?url=' + encodeURIComponent(target)), { method, headers: origin ? { Origin: origin } : {} }));
+const req = (target, { origin = O, method = 'GET', host = 'fansight-pwa.test' } = {}) =>
+  W.fetch(new Request('https://' + host + '/' + (target === null ? '' : '?url=' + encodeURIComponent(target)), { method, headers: origin ? { Origin: origin } : {} }));
 const last = () => calls[calls.length - 1];
 const fails = [];
 async function t(name, p, want, check) {
@@ -61,7 +67,20 @@ await t('erreur du site transmise (404)', req('https://www.espn.com/absent'), 40
 await t('site hors liste refusé', req('https://example.com/'), 403);
 await t('faux domaine refusé (espn.com.evil.io)', req('https://espn.com.evil.io/x'), 403);
 await t('faux domaine refusé (notespn.com)', req('https://notespn.com/x'), 403);
-await t('lien en http accepté (anciens liens d\'articles)', req('http://www.espn.com/x'), 200);
+await t('lien en http lu en https (anciens liens d\'articles)', req('http://www.espn.com/x'), 200, () =>
+  last().url !== 'https://www.espn.com/x' ? 'demandé en ' + last().url : '');
+await t('redirection vers http lue en https', req('https://www.espn.com/redir-http'), 200, () =>
+  last().url !== 'https://www.theguardian.com/football/rss' ? 'demandé en ' + last().url : '');
+await t('localhost refusé sur le Worker de production', req('https://www.theguardian.com/football/rss', { origin: 'http://localhost:8767', host: 'fansight-pwa.yancey15793.workers.dev' }), 403);
+await t('localhost accepté sur un aperçu de branche', req('https://www.theguardian.com/football/rss', { origin: 'http://localhost:8767', host: '3b8312f7-fansight-pwa.yancey15793.workers.dev' }), 200);
+await t('l\'app acceptée sur le Worker de production', req('https://www.theguardian.com/football/rss', { host: 'fansight-pwa.yancey15793.workers.dev' }), 200);
+await t('réponse annoncée trop lourde refusée (plus de 3 Mo)', req('https://www.espn.com/lourd-annonce'), 502);
+await t('réponse trop lourde coupée en cours de lecture', req('https://www.espn.com/lourd'), 200, async r => {
+  try { const b = await r.arrayBuffer(); return b.byteLength > 3 * 1024 * 1024 ? 'transmise en entier (' + b.byteLength + ' octets)' : ''; } catch (e) { return ''; }
+});
+await t('réponse de 2,5 Mo transmise en entier', req('https://www.espn.com/moyen'), 200, async r => {
+  const b = await r.arrayBuffer(); return b.byteLength !== 2.5 * 1024 * 1024 ? b.byteLength + ' octets reçus' : '';
+});
 await t('protocole ftp: refusé', req('ftp://www.espn.com/x'), 400);
 await t('autre origine refusée', req('https://www.theguardian.com/football/rss', { origin: 'https://evil.example.com' }), 403);
 await t('requête sans origine refusée', req('https://www.theguardian.com/football/rss', { origin: '' }), 403);
