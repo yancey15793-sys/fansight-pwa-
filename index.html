@@ -756,13 +756,35 @@ const DEF = {
   alerts: { kick: true, goal: true, end: true, lineup: false, news: true, night: true },
   spoiler: {}, read: {}, off: {}, lastVisit: 0, briefRead: 0, name: '', onboarded: false, xteams: {}
 };
-let S = (() => { try { const v = JSON.parse(localStorage.getItem(KEY)); return Object.assign({}, DEF, v || {}); } catch (e) { return Object.assign({}, DEF); } })();
-if (!S.xteams || typeof S.xteams !== 'object') S.xteams = {};
+/* préférences relues sans confiance : un stockage illisible, d'un ancien format ou aux types faux ne fait jamais planter
+   le démarrage. Chaque champ reprend sa valeur par défaut s'il n'a pas le bon type ; les actus lues de plus de 7 jours sont oubliées. */
+const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+const strArr = v => Array.isArray(v) ? v.filter(x => typeof x === 'string') : null;
+function normPrefs(v) {
+  const o = Object.assign({}, DEF, isObj(v) ? v : {});
+  ['alerts', 'spoiler', 'read', 'off', 'xteams'].forEach(k => { if (!isObj(o[k])) o[k] = k === 'alerts' ? Object.assign({}, DEF.alerts) : {}; });
+  ['clubs', 'leagues'].forEach(k => { o[k] = strArr(o[k]) || DEF[k].slice(); });
+  if ('fav' in o) { const f = strArr(o.fav); if (f) o.fav = f; else delete o.fav; }
+  ['lastVisit', 'briefRead'].forEach(k => { if (!Number.isFinite(o[k])) o[k] = 0; });
+  const lim = now() - 7 * DAY; Object.keys(o.read).forEach(id => { if (!(o.read[id] > lim)) delete o.read[id]; });
+  o.v = 1;
+  return o;
+}
+let S = (() => { let v = null; try { v = JSON.parse(localStorage.getItem(KEY)); } catch (e) { } return normPrefs(v); })();
 Object.keys(S.xteams).forEach(k => { const e = S.xteams[k]; if (e && typeof e === 'object') { e.col = safe.color(e.col) || '#2a2b2e'; if ('pc' in e && !safe.color(e.pc)) delete e.pc; } if (!TEAMS[k] && e && LEAGUES[e.l]) TEAMS[k] = e; });
 if (!Array.isArray(S.fav)) S.fav = S.clubs.map(k => 'C:' + k).concat(S.leagues.map(k => 'L:' + k));
 S.fav = S.fav.filter((id, i, a) => a.indexOf(id) === i && (id[0] === 'C' ? TEAMS[id.slice(2)] : LEAGUES[id.slice(2)]));
 S.clubs = S.fav.filter(x => x[0] === 'C').map(x => x.slice(2)); S.leagues = S.fav.filter(x => x[0] === 'L').map(x => x.slice(2));
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
+let RESETTING = false; // remise à zéro en cours : plus rien n'est réécrit (sinon markVisit remet S en quittant la page)
+const save = () => { if (RESETTING) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
+/* remise à zéro : toutes les clés sifflet.* et les caches de données du service worker (fs-espn, fs-static), jamais les clés
+   des autres apps de l'origine (Carnet). La coque (fs-shell-*) reste, pour que l'app se rouvre même sans réseau. */
+async function resetAll() {
+  RESETTING = true;
+  try { if (window.caches) { const ks = await caches.keys(); await Promise.all(ks.filter(k => /^fs-/.test(k) && !/^fs-shell-/.test(k)).map(k => caches.delete(k))); } } catch (e) { }
+  try { Object.keys(localStorage).filter(k => /^sifflet\./.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { }
+  location.reload();
+}
 // aucun score masqué par défaut (avant le 18 décembre 2026, la NBA l'était) : remise à zéro unique du mode sans spoiler,
 // ensuite les choix faits avec l'œil sont respectés
 if (!S.spo0) { S.spoiler = {}; S.spo0 = 1; }
@@ -1010,7 +1032,7 @@ function parseEspnNews(j, src) {
   }).filter(i => i.title && i.link);
 }
 const NEWS_KEY = 'sifflet.news';
-try { const c = JSON.parse(localStorage.getItem(NEWS_KEY) || 'null'); if (c && Array.isArray(c.items)) { D.news = c.items.filter(n => n && n.title && (n.link = safe.url(n.link))).map(n => Object.assign(n, { img: safe.url(n.img) })); D.newsAt = c.at || 0; D.src = c.src || {}; } } catch (e) { }
+try { const c = JSON.parse(localStorage.getItem(NEWS_KEY) || 'null'); if (c && Array.isArray(c.items)) { D.news = c.items.filter(n => n && n.title && (n.link = safe.url(n.link))).map(n => Object.assign(n, { img: safe.url(n.img) }, !n.date && !n.seen ? { seen: now() } : {})); D.newsAt = c.at || 0; D.src = c.src || {}; } } catch (e) { }
 async function syncNews(manual) {
   if (D.syncing) return;
   D.syncing = true; renderSyncLines();
@@ -1035,8 +1057,10 @@ async function syncNews(manual) {
     const map = new Map();
     const tkey = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
     const seenT = new Set();
+    // une actu sans date est datée à sa première réception (seen), et expire comme les autres
+    const seen = {}; D.news.forEach(n => { if (n.seen) seen[n.id] = n.seen; }); got.forEach(n => { if (!n.date) n.seen = seen[n.id] || now(); });
     got.concat(D.news.filter(n => !n.demo)).forEach(n => { if (map.has(n.id)) return; const k = tkey(n.title); if (seenT.has(k)) return; seenT.add(k); map.set(n.id, n); });
-    D.news = Array.from(map.values()).filter(n => !n.date || now() - n.date < 4 * DAY).sort((a, b) => (b.date || 0) - (a.date || 0)).slice(0, 400);
+    D.news = Array.from(map.values()).filter(n => now() - (n.date || n.seen || now()) < 4 * DAY).sort((a, b) => (b.date || 0) - (a.date || 0)).slice(0, 400);
     D.newsAt = now(); D.newsDemo = false; D.newsOff = false;
     try { localStorage.setItem(NEWS_KEY, JSON.stringify({ items: D.news.slice(0, 300), at: D.newsAt, src: D.src })); } catch (e) { }
   } else if (!D.news.length) { if (navigator.onLine === false) D.newsOff = true; else { D.news = demoNews(); D.newsDemo = true; } }
@@ -2202,7 +2226,7 @@ document.addEventListener('click', e => {
     case 'ob-tog': { const id = t.dataset.id; OB.sel = OB.sel.includes(id) ? OB.sel.filter(x => x !== id) : OB.sel.concat(id); obUpdate(); break; }
     case 'ob-spo': OB.spo[k] = !OB.spo[k]; obRender(); break;
     case 'ob-mv': { const i = +t.dataset.i, j = i + (+t.dataset.d); if (j < 0 || j >= OB.sel.length) break; OB.sel = moveIn(OB.sel, i, j); obRender(); break; }
-    case 'reset': if (confirm('Réinitialiser tes suivis, réglages et le cache des actus ?')) { localStorage.removeItem(KEY); localStorage.removeItem(NEWS_KEY); location.reload(); } break;
+    case 'reset': if (confirm('Réinitialiser tes suivis, réglages et le cache des actus ?')) resetAll(); break;
   }
 });
 document.addEventListener('input', e => { if (e.target.id === 'obq') { OB.q = e.target.value; obUpdate(); return; } if (e.target.id === 'q') { UI.query = e.target.value; UI._focusQ = true; renderHome(); } });
