@@ -1,6 +1,6 @@
 # FANSIGHT — fichier de passation (CLAUDE.md)
 
-État au 19 décembre 2026. À lire en entier avant toute modification. Les règles de design sont dans `DESIGN.md`.
+État au 20 décembre 2026. À lire en entier avant toute modification. Les règles de design sont dans `DESIGN.md`.
 
 ## 1. Le projet
 
@@ -18,6 +18,7 @@ App mobile de scores en direct et d'actualités sportives, multisport, dans l'es
 
 - **Canevas Claude Design (maquettes validées) :** https://claude.ai/code/artifact/e8aa18c3-820c-406e-9bf4-507acfe88478
 - **Feuille de calcul de la partie 1 (audit, stratégie, architecture) :** artifact `b55065f8-a864-41a6-9371-41585554fc3c`. Elle porte encore le nom COURTSIDE.
+- **Audit technique de la phase 0 (20 décembre 2026) :** `FANSIGHT_AUDIT.md` (constats F-01 à F-28, avec fichier, gravité et correction) et `FANSIGHT_ARCHITECTURE_PROPOSAL.md` (architecture cible et plan en 7 phases), à la racine du dépôt.
 - **Canevas Claude Design des premiers pas (validé) :** https://claude.ai/code/artifact/7976374b-9ee7-4e3d-8136-7f8c11f25452
 - **Dépôt :** https://github.com/yancey15793-sys/fansight-pwa- (public, branche `main`, racine). Renommé le 17 décembre 2026 (anciennement `Sifflet-pwa`) ; le nom finit par un tiret. GitHub Pages ne redirige pas l'ancienne adresse, qui répond 404. Claude a l'accès en écriture depuis le 17 décembre 2026 : il envoie sur une branche, ouvre une demande de fusion et la fusionne quand Yancey le demande.
 - **App en ligne :** https://yancey15793-sys.github.io/fansight-pwa-/ (vérifiée le 17 décembre 2026 : fichiers identiques, service worker 0.3.2 actif, aucune erreur JS).
@@ -50,6 +51,9 @@ App mobile de scores en direct et d'actualités sportives, multisport, dans l'es
 | R3 | Refonte : rendu multisport (statuts, sens des équipes, filtres, centre de match) | Livrée |
 | R4 | Refonte : premiers pas intégrés dans l'app, version 0.2 | Livrée, testée en ligne |
 | 5 | QA et rapport final (section 7) | Faite |
+| P0 | Audit technique et architectural (`FANSIGHT_AUDIT.md`, `FANSIGHT_ARCHITECTURE_PROPOSAL.md`) | Fait le 20 décembre 2026 |
+| P1 | Porte `safe` pour le contenu tiers (constats F-01, F-02, F-03, F-15, F-26) | Livrée le 20 décembre 2026 (demande n° 14) |
+| P2 | Garde-fous du dépôt et documentation (F-24) | Documentation à jour ; règle du dépôt pas encore posée (section 8) |
 
 ## 4. Décisions et refus (ne pas revenir dessus sans qu'il le demande)
 
@@ -108,9 +112,9 @@ App mobile de scores en direct et d'actualités sportives, multisport, dans l'es
 
 Les maquettes sont générées par des scripts Python (`gen/*.py`, avec les utilitaires partagés dans `gen/common.py`).
 
-## 6. Architecture de `sifflet.html` (version 0.1)
+## 6. Architecture d'`index.html` (version 0.3)
 
-Le fichier unique est assemblé à partir de quatre blocs JS, dans cet ordre.
+Un seul fichier : un `<style>`, le HTML des conteneurs, puis un seul `<script>` classique (sans module, environ 1 640 lignes). Les quatre parties ci-dessous gardent les noms des anciens blocs d'assemblage (`a_core`, `b_data`, `c_ui`, `d_app`) et se suivent dans cet ordre dans le script.
 
 ### `a_core` : utilitaires, catalogue, stockage, réseau
 
@@ -147,7 +151,7 @@ Le fichier unique est assemblé à partir de quatre blocs JS, dans cet ordre.
 
 ### `b_data` : données (objet `D`)
 
-- **`loadDay(ymd)`** : appelle `https://site.api.espn.com/apis/site/v2/sports/{sport}/{lg}/scoreboard?dates=AAAAMMJJ` pour les 7 ligues et normalise chaque match avec `normGame()`.
+- **`loadDay(ymd)`** : appelle `https://site.api.espn.com/apis/site/v2/sports/{sport}/{lg}/scoreboard?dates=AAAAMMJJ` pour les 10 ligues et normalise chaque match avec `normGame()`.
   - Le cache dure 30 s pour le jour même et 10 min pour les autres jours.
   - Si toutes les requêtes du jour échouent, l'app passe sur `demoGames()` avec le drapeau `demo`.
   - Une ligue qui échoue garde ses derniers matchs connus (`ko[]` : ligues en échec, `lAt{}` : heure des dernières données par ligue). Le jour est alors gardé 30 s seulement, et `dayRetry()` refait jusqu'à 3 essais espacés de 20 s. `staleLine()` affiche sur l'accueil une ligne grise (« NBA : mis à jour il y a 4 min. ») pour les ligues en échec qui ont des matchs à montrer.
@@ -213,11 +217,9 @@ Le fichier unique est assemblé à partir de quatre blocs JS, dans cet ordre.
   - Actus synchronisées toutes les 10 min, scores en direct toutes les 30 s.
   - Resynchronisation quand l'app revient au premier plan.
 
-### Sources de l'assemblage
+### Ancien assemblage (version 0.1)
 
-Les fichiers sources sont `src/shell.html`, `src/style.css`, `src/a_core.js`, `src/b_data.js`, `src/c_ui.js` et `src/d_app.js`. `build.py` les concatène, lance `node --check` et vérifie les balises.
-
-**Attention :** depuis la version 0.2, les patchs sont faits directement dans `index.html`. Les fichiers `src/` et `build.py` ne sont pas dans le dépôt et ne sont plus à jour. La référence est `index.html`.
+Jusqu'à la version 0.1, le fichier (`sifflet.html`) était assemblé par `build.py` à partir de `src/shell.html`, `src/style.css`, `src/a_core.js`, `src/b_data.js`, `src/c_ui.js` et `src/d_app.js`. Depuis la version 0.2, les patchs sont faits directement dans `index.html` : `src/` et `build.py` ne sont pas dans le dépôt et ne sont plus à jour. La référence est `index.html`.
 
 ## 7. Rapport final (partie 5, 17 décembre 2026)
 
@@ -272,6 +274,6 @@ Tout est dans `tests/` (hors de la racine, pour que Cloudflare n'y installe rien
   - **Données figées :** chaque réponse réseau (ESPN, Worker, polices) vient de `tests/fixtures/net`, et l'horloge est arrêtée à l'heure de l'enregistrement (`fixtures/meta.json`). Les tests ne dépendent donc ni du réseau ni du jour. Une adresse absente des données figées est coupée et signalée dans le rapport.
   - **Réenregistrer** (après un changement qui appelle de nouvelles adresses) : `npm run fixtures`, puis relire et envoyer `tests/fixtures`. Pour compléter sans tout effacer : `FS_RECORD=1 npx playwright test e2e/pages.spec.js`.
   - **En-tête du centre de match :** vérifié à 320 et 390 px sur deux vrais matchs (NBA et NFL), puis sur le pire cas (« Diamondbacks » contre « Timberwolves », 208-209). Le défaut trouvé par ces tests le 17 décembre 2026 (scores sur les logos à 320 px) est corrigé depuis le 18 décembre 2026.
-- **Blocage des fusions :** le travail `tests` (`.github/workflows/tests.yml`) tourne sur chaque envoi sur `main` et chaque demande de fusion ; une règle du dépôt l'exige avant toute fusion dans `main`.
+- **Blocage des fusions :** le travail `tests` (`.github/workflows/tests.yml`) tourne sur chaque envoi sur `main` et chaque demande de fusion. **Aucune règle du dépôt ne l'exige pour l'instant** (vérifié le 20 décembre 2026 : aucune protection active sur `main`). Les réglages des Rulesets n'enregistrent pas sur iPad, et la passerelle des sessions Claude refuse d'écrire ces réglages par l'API. En attendant, Claude vérifie que `tests` (et Workers Builds) est au vert sur le dernier commit avant chaque fusion. À faire depuis un ordinateur : Settings › Branches › « Add classic branch protection rule », motif `main`, cocher « Require status checks to pass before merging » et choisir `tests`. Ne pas cocher « Require a pull request before merging », pour garder les envois directs depuis l'iPad.
 - **Veille quotidienne (`canary.mjs`, `.github/workflows/canary.yml`, 6 h 17 en Guadeloupe) :** vrais services, tels que l'app les utilise. Tableau des scores des 10 ligues (format et autorisation CORS), un classement et un centre de match par sport, ESPN News, liste des clubs par le Worker, refus du Worker, chaque flux de `BASE_SOURCES` par le Worker, et l'app en ligne (page, manifeste, icônes, `sw.js`). Ligues et sources sont lues dans `index.html`. Chaque échec est refait une fois 20 s plus tard. En cas d'échec, un ticket « veille » s'ouvre (courriel de GitHub) ; il se ferme tout seul quand tout répond. En local : `NODE_USE_ENV_PROXY=1 npm run canary` derrière un proxy ; `FS_WORKER=<adresse>` teste un aperçu du Worker.
 
