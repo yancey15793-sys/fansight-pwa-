@@ -22,6 +22,15 @@ globalThis.fetch = async (url, init = {}) => {
   if (u.pathname === '/redir-bad') return new Response('', { status: 302, headers: { Location: 'https://evil.example.com/x' } });
   if (u.pathname === '/loop') return new Response('', { status: 302, headers: { Location: '/loop' } });
   if (u.pathname === '/absent') return new Response('introuvable', { status: 404 });
+  if (u.pathname === '/og-abs') return new Response('<html><head><meta content="https://cdn.foot01.com/img/a.jpg?w=1200&amp;h=630" property="og:image"></head><body>x</body></html>', { status: 200, headers: { 'Content-Type': 'text/html' } });
+  if (u.pathname === '/og-rel') return new Response('<html><head><meta property="og:image" content="/img/b.jpg"></head></html>', { status: 200, headers: { 'Content-Type': 'text/html' } });
+  if (u.pathname === '/og-http') return new Response('<html><head><meta name="twitter:image" content="http://cdn.sofoot.com/c.jpg"></head></html>', { status: 200, headers: { 'Content-Type': 'text/html' } });
+  if (u.pathname === '/og-ld') return new Response('<html><head><script type="application/ld+json">{"image":{"@type":"ImageObject","url":"https:\\/\\/cdn.topmercato.com\\/d.jpg"}}</script></head></html>', { status: 200, headers: { 'Content-Type': 'text/html' } });
+  if (u.pathname === '/og-none') return new Response('<html><head><title>x</title></head><body><img src="logo.svg"></body></html>', { status: 200, headers: { 'Content-Type': 'text/html' } });
+  if (u.pathname === '/og-tard') { // l'en-tête n'arrive qu'après 2 Mo : rien n'est lu au-delà de 512 Ko
+    let sent = 0; const chunk = new TextEncoder().encode('<!-- ' + 'x'.repeat(64 * 1024) + ' -->');
+    return new Response(new ReadableStream({ pull(c) { if (sent > 2 * 1024 * 1024) { c.enqueue(new TextEncoder().encode('<meta property="og:image" content="https://cdn.foot01.com/tard.jpg"></head>')); return c.close(); } sent += chunk.length; c.enqueue(chunk); } }), { status: 200, headers: { 'Content-Type': 'text/html' } });
+  }
   if (u.pathname === '/redir-http') return new Response('', { status: 301, headers: { Location: 'http://www.theguardian.com/football/rss' } });
   if (u.pathname === '/lourd-annonce') return new Response('x', { status: 200, headers: { 'Content-Type': 'text/html', 'Content-Length': String(4 * 1024 * 1024) } });
   if (u.pathname === '/lourd' || u.pathname === '/moyen') {
@@ -32,8 +41,9 @@ globalThis.fetch = async (url, init = {}) => {
 };
 
 const O = 'https://yancey15793-sys.github.io';
-const req = (target, { origin = O, method = 'GET', host = 'fansight-pwa.test' } = {}) =>
-  W.fetch(new Request('https://' + host + '/' + (target === null ? '' : '?url=' + encodeURIComponent(target)), { method, headers: origin ? { Origin: origin } : {} }));
+const req = (target, { origin = O, method = 'GET', host = 'fansight-pwa.test', og = false } = {}) =>
+  W.fetch(new Request('https://' + host + '/' + (target === null ? '' : '?' + (og ? 'og=1&' : '') + 'url=' + encodeURIComponent(target)), { method, headers: origin ? { Origin: origin } : {} }));
+const ogIs = want => async r => { const j = await r.json(); return j.img !== want ? 'image ' + JSON.stringify(j.img) + ' au lieu de ' + JSON.stringify(want) : r.headers.get('access-control-allow-origin') !== O ? 'autorisation CORS absente' : ''; };
 const last = () => calls[calls.length - 1];
 const fails = [];
 async function t(name, p, want, check) {
@@ -92,6 +102,20 @@ await t('boucle de redirections arrêtée', req('https://www.espn.com/loop'), 50
 await t('POST refusé', req('https://www.espn.com/', { method: 'POST' }), 405);
 await t('pré-vol OPTIONS accepté', req('https://www.espn.com/', { method: 'OPTIONS' }), 204);
 await t('adresse manquante', req(null), 400);
+await t('flux Onze Mondial accepté', req('https://www.onzemondial.com/rss/index.html'), 200);
+await t('flux Foot01 accepté', req('https://www.foot01.com/news.rss'), 200);
+await t('flux So Foot (Feedburner) accepté', req('https://feeds.feedburner.com/SoFoot'), 200);
+await t('flux So Foot (site) accepté', req('https://www.sofoot.com/rss'), 200);
+await t('flux Top Mercato accepté', req('https://www.topmercato.com/feed/'), 200);
+await t('autre flux Google refusé (feeds.google.com)', req('https://news.google.com/rss'), 403);
+await t('image de partage : og:image après content, &amp; décodé', req('https://www.foot01.com/og-abs', { og: true }), 200, ogIs('https://cdn.foot01.com/img/a.jpg?w=1200&h=630'));
+await t('image de partage : adresse relative résolue', req('https://www.sofoot.com/og-rel', { og: true }), 200, ogIs('https://www.sofoot.com/img/b.jpg'));
+await t('image de partage : twitter:image en http lue en https', req('https://www.sofoot.com/og-http', { og: true }), 200, ogIs('https://cdn.sofoot.com/c.jpg'));
+await t('image de partage : données structurées', req('https://www.topmercato.com/og-ld', { og: true }), 200, ogIs('https://cdn.topmercato.com/d.jpg'));
+await t('image de partage absente : null, gardé 10 min', req('https://www.onzemondial.com/og-none', { og: true }), 200, async r => (await ogIs(null)(r)) || (r.headers.get('cache-control') !== 'public, max-age=600' ? 'cache ' + r.headers.get('cache-control') : ''));
+await t('image de partage : rien lu au-delà de 512 Ko', req('https://www.foot01.com/og-tard', { og: true }), 200, ogIs(null));
+await t('image de partage : page en erreur, null', req('https://www.espn.com/absent', { og: true }), 200, ogIs(null));
+await t('image de partage : site hors liste refusé', req('https://example.com/a', { og: true }), 403);
 
 console.log(fails.length ? `\n${fails.length} test(s) du Worker en échec.` : '\nTous les tests du Worker passent.');
 process.exit(fails.length ? 1 : 0);

@@ -9,7 +9,7 @@ test('une tuile du rail ouvre l\'histoire du club, puis « Page du club » sa pa
   await expect(page.locator('#page')).toHaveClass(/\bon\b/);
   await expect(page.locator('#page .pgbar')).toBeVisible();
   const tabs = await page.locator('#page .tabs [data-act="pg-tab"]').allTextContents();
-  expect(tabs).toEqual(['Aperçu', 'Matchs', 'Classement', 'Effectif', 'Actus']);
+  expect(tabs).toEqual(['Aperçu', 'Actus', 'Matchs', 'Classement', 'Effectif']); // Actus en deuxième depuis la demande n° 28
   await expect(page.locator('#page')).toContainText('Liverpool');
   await page.locator('#page .tabs [data-act="pg-tab"][data-k="table"]').click();
   await expect(page.locator('#page')).toContainText('Arsenal'); // le classement de Premier League est chargé

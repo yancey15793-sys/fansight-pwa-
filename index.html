@@ -1225,11 +1225,11 @@ const LEAGUES = {
   nhl: { name: 'NHL', col: '#ffffff', abbr: 'NHL', sport: 'hockey', lg: 'nhl', sub: 'Hockey · Amérique du Nord', kw: ['nhl', 'stanley cup', 'coupe stanley'], logo: CDN + 'leagues/500/nhl.png' }
 };
 const TEAMS = {
-  liv: { name: 'Liverpool', fd: 1892, col: '#ffffff', pc: '#d11317', abbr: 'LIV', l: 'pl', espn: '364', m: ['liverpool'], kw: ['liverpool', 'anfield'], logo: CDN + 'soccer/500/364.png', bbc: 'liverpool' },
-  ars: { name: 'Arsenal', fd: 1886, col: '#e20520', abbr: 'ARS', l: 'pl', espn: '359', m: ['arsenal'], kw: ['arsenal', 'gunners'], logo: CDN + 'soccer/500/359.png', bbc: 'arsenal' },
-  mci: { name: 'Manchester City', fd: 1880, col: '#99c5ea', short: 'Man City', abbr: 'MCI', l: 'pl', espn: '382', m: ['manchester city', 'man city'], kw: ['manchester city', 'man city'], logo: CDN + 'soccer/500/382.png', bbc: 'manchester-city' },
-  che: { name: 'Chelsea', fd: 1905, col: '#ffffff', pc: '#144992', abbr: 'CHE', l: 'pl', espn: '363', m: ['chelsea'], kw: ['chelsea'], logo: CDN + 'soccer/500/363.png', bbc: 'chelsea' },
-  mun: { name: 'Manchester United', fd: 1878, col: '#da020e', short: 'Man United', abbr: 'MUN', l: 'pl', espn: '360', m: ['manchester united', 'man united', 'man utd'], kw: ['manchester united', 'man utd', 'man united'], logo: CDN + 'soccer/500/360.png', bbc: 'manchester-united' },
+  liv: { name: 'Liverpool', fd: 1892, col: '#ffffff', pc: '#d11317', abbr: 'LIV', l: 'pl', espn: '364', m: ['liverpool'], kw: ['liverpool', 'anfield'], logo: CDN + 'soccer/500/364.png' },
+  ars: { name: 'Arsenal', fd: 1886, col: '#e20520', abbr: 'ARS', l: 'pl', espn: '359', m: ['arsenal'], kw: ['arsenal', 'gunners'], logo: CDN + 'soccer/500/359.png' },
+  mci: { name: 'Manchester City', fd: 1880, col: '#99c5ea', short: 'Man City', abbr: 'MCI', l: 'pl', espn: '382', m: ['manchester city', 'man city'], kw: ['manchester city', 'man city'], logo: CDN + 'soccer/500/382.png' },
+  che: { name: 'Chelsea', fd: 1905, col: '#ffffff', pc: '#144992', abbr: 'CHE', l: 'pl', espn: '363', m: ['chelsea'], kw: ['chelsea'], logo: CDN + 'soccer/500/363.png' },
+  mun: { name: 'Manchester United', fd: 1878, col: '#da020e', short: 'Man United', abbr: 'MUN', l: 'pl', espn: '360', m: ['manchester united', 'man united', 'man utd'], kw: ['manchester united', 'man utd', 'man united'], logo: CDN + 'soccer/500/360.png' },
   rma: { name: 'Real Madrid', fd: 1902, col: '#ffffff', abbr: 'RMA', l: 'll', espn: '86', m: ['real madrid'], kw: ['real madrid', 'bernabéu', 'bernabeu'], logo: CDN + 'soccer/500/86.png' },
   bar: { name: 'FC Barcelone', fd: 1899, col: '#990000', short: 'Barça', abbr: 'BAR', l: 'll', espn: '83', m: ['barcelona', 'barcelone'], kw: ['barcelona', 'barcelone', 'barça', 'barca'], logo: CDN + 'soccer/500/83.png' },
   psg: { name: 'Paris Saint-Germain', fd: 1970, col: '#011f68', short: 'Paris SG', abbr: 'PSG', l: 'l1', espn: '160', m: ['paris saint-germain', 'paris sg', 'psg'], kw: ['psg', 'paris saint-germain', 'paris sg'], logo: CDN + 'soccer/500/160.png' },
@@ -1270,9 +1270,12 @@ const BASE_SOURCES = [
   { id: 'lequipe-basket', name: "L'Équipe", label: 'Basket', lang: 'FR', sport: 'basketball', url: 'https://dwh.lequipe.fr/api/edito/rss?path=/Basket/' },
   { id: 'rmc-foot', name: 'RMC Sport', label: 'Football', lang: 'FR', sport: 'soccer', url: 'https://rmcsport.bfmtv.com/rss/football/' },
   { id: 'footmercato', name: 'Foot Mercato', label: 'Football', lang: 'FR', sport: 'soccer', url: 'https://www.footmercato.net/flux-rss' },
+  { id: 'onzemondial', name: 'Onze Mondial', label: 'Football', lang: 'FR', sport: 'soccer', url: 'https://www.onzemondial.com/rss/index.html' },
+  { id: 'foot01', name: 'Foot01', label: 'Football', lang: 'FR', sport: 'soccer', url: 'https://www.foot01.com/news.rss' },
+  { id: 'sofoot', name: 'So Foot', label: 'Football', lang: 'FR', sport: 'soccer', alt: 'https://www.sofoot.com/rss', url: 'https://feeds.feedburner.com/SoFoot' },
+  { id: 'topmercato', name: 'Top Mercato', label: 'Football', lang: 'FR', sport: 'soccer', url: 'https://www.topmercato.com/feed/' },
   { id: 'basketusa', name: 'Basket USA', label: 'NBA', lang: 'FR', sport: 'basketball', url: 'https://www.basketusa.com/feed/' },
   { id: 'basketsession', name: 'Basket Session', label: 'NBA', lang: 'FR', sport: 'basketball', url: 'https://www.basketsession.com/feed/' },
-  { id: 'bbc-foot', name: 'BBC Sport', label: 'Football', lang: 'EN', sport: 'soccer', url: 'https://feeds.bbci.co.uk/sport/football/rss.xml' },
   { id: 'guardian-foot', name: 'The Guardian', label: 'Football', lang: 'EN', sport: 'soccer', url: 'https://www.theguardian.com/football/rss' },
   { id: 'athletic-foot', name: 'The Athletic', label: 'Football', lang: 'EN', sport: 'soccer', url: 'https://www.nytimes.com/athletic/rss/football/' },
   { id: 'athletic-nba', name: 'The Athletic', label: 'NBA', lang: 'EN', sport: 'basketball', url: 'https://www.nytimes.com/athletic/rss/nba/' },
@@ -1282,7 +1285,6 @@ const BASE_SOURCES = [
 function allSources() {
   const out = BASE_SOURCES.slice();
   S.leagues.forEach(k => { const L = LEAGUES[k]; if (L) out.push({ id: 'espn-' + k, name: 'ESPN News', label: L.name, lang: 'EN', sport: L.sport, kind: 'espn', lgKey: k, url: `https://site.api.espn.com/apis/site/v2/sports/${L.sport}/${L.lg}/news?limit=25` }); });
-  S.clubs.forEach(k => { const T = TEAMS[k]; if (T && T.bbc) out.push({ id: 'bbc-' + k, name: 'BBC Sport', label: T.name, lang: 'EN', sport: 'soccer', teamKey: k, url: `https://feeds.bbci.co.uk/sport/football/teams/${T.bbc}/rss.xml` }); });
   return out;
 }
 
@@ -1562,27 +1564,69 @@ function masked(g) {
 const hash = s => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return 'n' + (h >>> 0).toString(36); };
 const strip = h => safe.text(h);
 const https = u => safe.url(u);
-function firstImg(html) { const m = /<img[^>]+src=["']([^"']+)["']/i.exec(html || ''); return m ? m[1] : ''; }
+/* Images des actus : la cascade de Carnet (et de Briefeed). Dans le flux : media:content (la plus large),
+   media:thumbnail, pièce jointe image, itunes:image, puis la première vraie image du contenu ou du résumé
+   (data-src, data-lazy-src, data-original, srcset, src ; jamais un pixel espion). Sans image, l'og:image de la
+   page de l'article est cherchée ensuite (ogQueue). Un flux mal formé (« & » nus, préfixe non déclaré) est
+   réparé puis relu, et ce qui a pu être lu avant l'erreur est gardé (3 actus au moins). */
+function looksImg(u, type, medium, strict) {
+  if (!u || !/^(https?:)?\/\//i.test(u)) return false;
+  type = (type || '').toLowerCase(); medium = (medium || '').toLowerCase();
+  if (/^(video|audio)\//.test(type) || medium === 'video' || medium === 'audio') return false;
+  if (type.indexOf('image/') === 0 || medium === 'image') return true;
+  if (/\.(mp4|webm|mov|m4v|mp3|m4a|aac|ogg|wav|opus|pdf)(\?|#|$)/i.test(u)) return false;
+  if (/\.(jpe?g|png|webp|gif|avif)/i.test(u)) return true;
+  return !strict;
+}
+const pickSrcset = ss => { const c = String(ss || '').split(',').map(x => x.trim().split(/\s+/)[0]).filter(u => /^(https?:)?\/\//.test(u)); return c[c.length - 1] || ''; };
+function scanImgs(raw) {
+  const re = /<img\b[^>]*>/gi; let m;
+  while ((m = re.exec(raw || ''))) {
+    const tag = m[0], at = n => (tag.match(new RegExp('\\b' + n + '=["\']([^"\']+)["\']', 'i')) || [])[1] || '';
+    const c = at('data-src') || at('data-lazy-src') || at('data-original') || pickSrcset(at('srcset')) || at('src');
+    if (c && /^(https?:)?\/\//.test(c) && !/\b(1x1|spacer|blank|pixel|placeholder)\b/i.test(c) && !/\.svg(\?|#|$)/i.test(c)) return c.replace(/&amp;/g, '&');
+  }
+  return '';
+}
+const XNS = { media: 'http://search.yahoo.com/mrss/', content: 'http://purl.org/rss/1.0/modules/content/', dc: 'http://purl.org/dc/elements/1.1/', atom: 'http://www.w3.org/2005/Atom', itunes: 'http://www.itunes.com/dtds/podcast-1.0.dtd', slash: 'http://purl.org/rss/1.0/modules/slash/', sy: 'http://purl.org/rss/1.0/modules/syndication/', wfw: 'http://wellformedweb.org/CommentAPI/', georss: 'http://www.georss.org/georss' };
+let ENTX = null;
+const xEnt = n => { try { ENTX = ENTX || document.createElement('textarea'); ENTX.innerHTML = '&' + n + ';'; const v = ENTX.value; return v !== '&' + n + ';' ? '&#' + v.codePointAt(0) + ';' : null; } catch (e) { return null; } };
+function repairXml(t) {
+  t = String(t).replace(/^\uFEFF/, '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+  const parts = t.split(/(<!\[CDATA\[[\s\S]*?\]\]>)/);
+  for (let i = 0; i < parts.length; i += 2) parts[i] = parts[i]
+    .replace(/&(?!(?:#\d+|#x[0-9a-f]+|[a-z][a-z0-9]*);)/gi, '&amp;')
+    .replace(/&([a-z][a-z0-9]*);/gi, (m, n) => /^(amp|lt|gt|quot|apos)$/i.test(n) ? m : (xEnt(n) || '&amp;' + n + ';'));
+  t = parts.join('');
+  const out = parts.filter((x, i) => i % 2 === 0).join(' '), used = new Set();
+  (out.match(/<\/?[A-Za-z_][\w.-]*:/g) || []).forEach(m => used.add(m.replace(/[<\/:]/g, '')));
+  const miss = [...used].filter(x => x !== 'xml' && x !== 'xmlns' && !new RegExp('xmlns:' + x + '\\s*=').test(t));
+  if (miss.length) t = t.replace(/<(rss|feed|rdf:RDF)\b/i, m => m + miss.map(x => ' xmlns:' + x + '="' + (XNS[x] || 'urn:x-' + x) + '"').join(''));
+  return t;
+}
 function parseFeed(xml, src) {
-  const doc = new DOMParser().parseFromString(xml, 'text/xml');
-  if (doc.querySelector('parsererror')) throw new Error('flux illisible');
+  let doc = new DOMParser().parseFromString(xml, 'text/xml');
+  if (doc.querySelector('parsererror')) { doc = new DOMParser().parseFromString(repairXml(xml), 'text/xml'); if (doc.querySelector('parsererror') && $$('item, entry', doc).length < 3) throw new Error('flux illisible'); }
   const nodes = $$('item', doc).length ? $$('item', doc) : $$('entry', doc);
   const get = (n, tag) => { const e = n.getElementsByTagName(tag)[0]; return e ? (e.textContent || '').trim() : ''; };
   return nodes.slice(0, 40).map(n => {
-    const linkEl = n.getElementsByTagName('link')[0];
+    const links = Array.from(n.getElementsByTagName('link')), linkEl = links.find(l => (l.getAttribute('rel') || 'alternate') === 'alternate') || links[0];
     const link = (linkEl && (linkEl.getAttribute('href') || linkEl.textContent || '').trim()) || get(n, 'guid');
     const content = get(n, 'content:encoded') || get(n, 'content');
     const descH = get(n, 'description') || get(n, 'summary') || content;
-    let img = '';
-    for (const tag of ['media:content', 'media:thumbnail', 'enclosure']) {
-      const els = n.getElementsByTagName(tag);
-      for (const e of els) { const u = e.getAttribute('url'); const ty = e.getAttribute('type') || ''; if (u && (tag !== 'enclosure' || /image/.test(ty) || /\.(jpe?g|png|webp)/i.test(u))) { img = u; break; } }
-      if (img) break;
-    }
-    if (!img) img = firstImg(content) || firstImg(descH);
+    const mc = [];
+    for (const e of n.getElementsByTagName('*')) { const nn = e.nodeName.toLowerCase(); if ((nn === 'media:content' || nn === 'media:thumbnail') && e.getAttribute('url')) mc.push({ url: e.getAttribute('url'), type: e.getAttribute('type') || '', medium: e.getAttribute('medium') || '', w: +e.getAttribute('width') || 0, thumb: nn === 'media:thumbnail' }); }
+    const widest = l => l.sort((a, b) => b.w - a.w)[0];
+    const enc = n.getElementsByTagName('enclosure')[0], encU = enc ? enc.getAttribute('url') || '' : '', encT = enc ? enc.getAttribute('type') || '' : '';
+    const ii = n.getElementsByTagName('itunes:image')[0];
+    let img = (widest(mc.filter(m => !m.thumb && looksImg(m.url, m.type, m.medium, false))) || {}).url || (widest(mc.filter(m => m.thumb)) || {}).url || '';
+    if (!img && looksImg(encU, encT, '', true)) img = encU;
+    if (!img && ii) img = ii.getAttribute('href') || '';
+    if (!img) img = scanImgs(content) || scanImgs(descH);
+    if (/^\/\//.test(img)) img = 'https:' + img;
     const date = Date.parse(get(n, 'pubDate') || get(n, 'published') || get(n, 'updated') || get(n, 'dc:date')) || 0;
-    const title = strip(get(n, 'title'));
-    return { id: hash(link || title), title, link: https(link), date, desc: strip(descH).slice(0, 280), img: https(img), src: src.name, sid: src.id, sport: src.sport, lgKey: src.lgKey || null, teamKey: src.teamKey || null };
+    const title = strip(get(n, 'title')), url = https(link);
+    return { id: hash(link || title), title, link: url, date, desc: strip(descH).replace(/\s*(Cet article|L['’]article|The post)\b[\s\S]{0,400}?(est apparu en premier sur|appeared first on)[^.]{0,80}\.?\s*$/i, '').slice(0, 280), img: https(img) || ogHit(url), src: src.name, sid: src.id, sport: src.sport, lgKey: src.lgKey || null, teamKey: src.teamKey || null };
   }).filter(i => i.title && i.link);
 }
 function parseEspnNews(j, src) {
@@ -1610,7 +1654,11 @@ async function syncNews(manual) {
         try {
           let items;
           if (s.kind === 'espn') items = parseEspnNews(await getJSON(s.url, { timeout: 8000, until }), s);
-          else items = parseFeed(await getText(s.url, { direct: true, timeout: 9000, until }), s);
+          else {
+            // une source avec une adresse de secours (So Foot) : essayée si la première ne répond pas, est vide ou n'a rien publié depuis 3 semaines
+            try { items = parseFeed(await getText(s.url, { direct: true, timeout: 9000, until }), s); if (s.alt && (!items.length || now() - Math.max(...items.map(x => x.date || 0)) > 21 * DAY)) throw new Error('vide'); }
+            catch (e) { if (!s.alt) throw e; items = parseFeed(await getText(s.alt, { direct: true, timeout: 9000, until }), s); }
+          }
           got.push(...items);
           D.src[s.id] = { state: 'ok', n: items.length, at: now() };
         } catch (e) { D.src[s.id] = Object.assign({}, D.src[s.id], { state: 'ko', err: String(e && e.message || e).slice(0, 60) }); }
@@ -1625,7 +1673,7 @@ async function syncNews(manual) {
       const seen = {}; D.news.forEach(n => { if (n.seen) seen[n.id] = n.seen; }); got.forEach(n => { if (!n.date) n.seen = seen[n.id] || now(); });
       got.concat(D.news.filter(n => !n.demo)).forEach(n => { if (map.has(n.id)) return; const k = tkey(n.title); if (seenT.has(k)) return; seenT.add(k); map.set(n.id, n); });
       D.news = Array.from(map.values()).filter(n => now() - (n.date || n.seen || now()) < 4 * DAY).sort((a, b) => (b.date || 0) - (a.date || 0)).slice(0, 400);
-      D.newsAt = now(); D.newsDemo = false; D.newsOff = false; arcPut(D.news);
+      D.newsAt = now(); D.newsDemo = false; D.newsOff = false; arcPut(D.news); ogQueue(D.news);
       try { localStorage.setItem(NEWS_KEY, JSON.stringify({ items: D.news.slice(0, 300), at: D.newsAt, src: D.src })); } catch (e) { }
     } else if (!D.news.length) { if (navigator.onLine === false) D.newsOff = true; else { D.news = demoNews(); D.newsDemo = true; } }
     if (manual) toast(got.length ? `${got.length} actus synchronisées` : 'Aucune source n’a répondu');
@@ -1715,13 +1763,92 @@ function arcDay(ms) {
 }
 function cardN(n) {
   const ty = typeOf(n), rd = !!S.read[n.id], t = n.date || n.seen;
-  return `<button class="ncard ${rd ? 'read' : ''}" data-act="read" data-id="${esc(n.id)}">${n.img ? `<img class="im" src="${esc(n.img)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}<span class="tt">${esc(n.title)}</span><span class="mt">${rd ? '' : '<span class="dot" aria-label="Non lu"></span>'}${ty ? `<span class="ty">${svg(ty)}${ty}</span><span>·</span>` : ''}<span>${esc(n.src)}</span>${t ? `<span>·</span><span>${fmtT(t)}</span>` : ''}</span></button>`;
+  return `<button class="ncard ${rd ? 'read' : ''}" data-act="read" data-id="${esc(n.id)}">${n.img ? `<img class="im" src="${esc(n.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-nid="${esc(n.id)}" onload="nImgChk(this)" onerror="nImgErr(this);this.remove()">` : ''}<span class="tt">${esc(n.title)}</span><span class="mt">${rd ? '' : '<span class="dot" aria-label="Non lu"></span>'}${ty ? `<span class="ty">${svg(ty)}${ty}</span><span>·</span>` : ''}<span>${esc(n.src)}</span>${t ? `<span>·</span><span>${fmtT(t)}</span>` : ''}</span></button>`;
 }
+/* Image d'une actu sans visuel : l'og:image de la page de l'article, comme dans Carnet. D'abord notre Worker
+   (?og=1 : il ne lit que l'en-tête de la page et ne renvoie que l'adresse de l'image), puis deux services publics
+   de métadonnées (Microlink, Dub) qui lisent la page depuis leurs serveurs quand un site refuse le Worker.
+   3 recherches à la fois, 24 au plus par appel. Les trouvailles sont gardées (sifflet.og, 4 000 au plus),
+   les échecs réessayés après 6 h (sifflet.ogmiss). Une image qui ne se charge pas, ou trop petite pour une
+   carte (moins de 400 px de large), relance la recherche pour son actu. */
+const OGK = 'sifflet.og', OGMK = 'sifflet.ogmiss', OG_MISS = 6 * HOUR;
+const OG = { hit: null, miss: null, q: [], run: 0, busy: new Set(), tried: new Set(), sick: {}, saveT: 0, paintT: 0, paintAt: 0 };
+function ogMaps() {
+  if (OG.hit) return;
+  const rd = k => { try { const o = JSON.parse(localStorage.getItem(k) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } };
+  OG.hit = rd(OGK); OG.miss = rd(OGMK); const t = now();
+  for (const k in OG.hit) if (typeof OG.hit[k] !== 'string' || !safe.url(OG.hit[k])) delete OG.hit[k];
+  for (const k in OG.miss) if (!(typeof OG.miss[k] === 'number' && t - OG.miss[k] < OG_MISS)) delete OG.miss[k];
+}
+const ogHit = link => { if (!link) return ''; ogMaps(); return OG.hit[link] || ''; };
+function ogSave() {
+  clearTimeout(OG.saveT); OG.saveT = setTimeout(() => {
+    const ks = Object.keys(OG.hit); if (ks.length > 4000) ks.slice(0, 1200).forEach(k => delete OG.hit[k]);
+    try { localStorage.setItem(OGK, JSON.stringify(OG.hit)); localStorage.setItem(OGMK, JSON.stringify(OG.miss)); } catch (e) { }
+  }, 800);
+}
+const OG_WAYS = [
+  async u => { if (!OWN_PROXY) return null; const j = JSON.parse(await fetchT(OWN_PROXY + '/?og=1&url=' + encodeURIComponent(u), 9000)); return j && j.img; },
+  async u => { const j = JSON.parse(await fetchT('https://api.microlink.io/?url=' + encodeURIComponent(u) + '&palette=false&audio=false&video=false', 9000)); return j && j.data && j.data.image && j.data.image.url; },
+  async u => { const j = JSON.parse(await fetchT('https://api.dub.co/metatags?url=' + encodeURIComponent(u), 8000)); return j && j.image; }
+];
+async function ogFind(link, not) {
+  for (let i = 0; i < OG_WAYS.length; i++) {
+    if (OG.sick[i] > now()) continue;
+    try {
+      let u = await OG_WAYS[i](link); if (typeof u !== 'string') continue;
+      if (/^\/\//.test(u)) u = 'https:' + u; u = safe.url(u.replace(/&amp;/g, '&'));
+      if (u && u !== not && !/\.svg(\?|#|$)/i.test(u)) return u;
+    } catch (e) { if (!/^HTTP /.test(e && e.message || '')) OG.sick[i] = now() + 90 * 1000; } // réseau ou délai : ce moyen est laissé de côté 90 s
+  }
+  return '';
+}
+function ogApply(link, u) {
+  const touched = [];
+  const fix = l => (l || []).forEach(n => { if (n && n.link === link && n.img !== u) { n.img = u; touched.push(n); } });
+  fix(D.news); fix(ARC.items); Object.values(typeof LHD === 'object' ? LHD : {}).forEach(x => fix(x && x.news));
+  if (touched.length) { arcPut(touched); ogPaint(); }
+}
+/* redessine au plus toutes les 2,5 s, sans toucher au défilement ; le cache des actus garde les nouvelles images */
+function ogPaint() {
+  if (OG.paintT) return;
+  OG.paintT = setTimeout(() => {
+    OG.paintT = 0; OG.paintAt = now();
+    try { localStorage.setItem(NEWS_KEY, JSON.stringify({ items: D.news.slice(0, 300), at: D.newsAt, src: D.src })); } catch (e) { }
+    if (D.syncing || UI.railEdit || (typeof DRAG === 'object' && DRAG && DRAG.on)) return;
+    if ($('#page.on') && pgTop()) renderPage(); else renderAll();
+  }, Math.max(400, 2500 - (now() - OG.paintAt)));
+}
+function ogQueue(list, force) {
+  ogMaps(); let n = 0;
+  for (const it of list || []) {
+    if (n >= 24) break;
+    const l = it && it.link; if (!l || !/^https:/.test(l) || OG.busy.has(l)) continue;
+    if (!force && (it.img || OG.miss[l])) continue;
+    if (OG.hit[l] && OG.hit[l] !== it.img) { ogApply(l, OG.hit[l]); continue; }
+    // image cassée ou trop petite : une seule recherche par actu et par séance ; si c'est déjà l'og:image, rien de mieux à chercher
+    if (force) { if (OG.hit[l] || OG.tried.has(l)) continue; OG.tried.add(l); }
+    OG.busy.add(l); OG.q.push({ l, not: it.img || '' }); n++;
+  }
+  const pump = () => {
+    while (OG.run < 3 && OG.q.length) {
+      const { l, not } = OG.q.shift(); OG.run++;
+      ogFind(l, not).then(u => { if (u) { OG.hit[l] = u; delete OG.miss[l]; ogApply(l, u); } else OG.miss[l] = now(); ogSave(); })
+        .catch(() => { OG.miss[l] = now(); }).finally(() => { OG.run--; OG.busy.delete(l); pump(); });
+    }
+  };
+  pump();
+}
+/* sur la balise <img> d'une actu (onerror / onload). L'adresse en échec n'est pas effacée : l'échec peut venir
+   du réseau (hors ligne). Si la page de l'article donne une autre image, elle la remplace. */
+function nImgErr(el) { const n = findNews(el.dataset.nid); if (n && n.img === el.getAttribute('src')) ogQueue([n], true); }
+function nImgChk(el) { if (el.naturalWidth && el.naturalWidth < 400) { const n = findNews(el.dataset.nid); if (n && !(OG.hit && OG.hit[n.link])) ogQueue([n], true); } }
 const NPAGE = 20;
 function newsFeed(p, d) {
   if (!ARC.items) { arcLoad().then(() => { if (pgTop() === p && p.tab === 'news') renderPage(); }); }
   const all = pageNews(p, d); if (!all.length) return ARC.items ? '' : pgSkel();
   const N = p.nn || NPAGE, list = all.slice(0, N), tOf = n => n.date || n.seen || 0;
+  setTimeout(() => ogQueue(list), 0); // l'archive : actus encore sans photo
   const fresh = all.filter(n => tOf(n) > PREV_VISIT).length;
   const cnt = {}; all.forEach(n => { const k = ymd(new Date(tOf(n))); cnt[k] = (cnt[k] || 0) + 1; });
   let h = fresh ? `<p class="ncnew"><span class="dot"></span>${fresh} nouvelle${fresh > 1 ? 's' : ''} depuis ta visite</p>` : '', cur = '', sep = !fresh;
@@ -2066,7 +2193,7 @@ function stWhen(s) { if (s.t === 'live') return 'En direct'; if (s.t === 'next')
 const stTeam = t => `<span class="stt">${logo(t.logo, t.abbr, '')}<b>${esc(t.short || t.name)}</b></span>`;
 function stSlide(s) {
   if (s.t === 'news') { const n = s.n, ty = typeOf(n);
-    return `<img class="stim" src="${esc(n.img)}" alt="" onerror="this.remove()"><div class="stnw">${ty ? `<span class="sttag">${esc(ty)}</span>` : ''}<b class="sttt">${esc(n.title)}</b><small>${esc(n.src)} · ${esc(newsTime(n.date))}</small></div>`; }
+    return `<img class="stim" src="${esc(n.img)}" alt="" referrerpolicy="no-referrer" data-nid="${esc(n.id)}" onerror="nImgErr(this);this.remove()"><div class="stnw">${ty ? `<span class="sttag">${esc(ty)}</span>` : ''}<b class="sttt">${esc(n.title)}</b><small>${esc(n.src)} · ${esc(newsTime(n.date))}</small></div>`; }
   if (s.t === 'vid') { const v = s.v;
     return `<video class="stvid" src="${esc(v.src)}" poster="${esc(v.th)}" playsinline muted autoplay preload="auto"></video><div class="stnw"><span class="sttag">Temps forts</span><b class="sttt">${esc(v.h)}</b><small>ESPN</small></div><button class="stsnd" data-act="st-sound" aria-label="Activer le son">${svg('vol')}</button>`; }
   const g = s.g, L = LEAGUES[g.lk], [a, b] = awayFirst(g) ? [g.away, g.home] : [g.home, g.away], me = clubSide(g, ST.k) || g.home, op = me === g.home ? g.away : g.home;
@@ -2390,12 +2517,12 @@ function newsMeta(n, opts = {}) {
   const ty = typeOf(n); const unread = !S.read[n.id];
   return `<div class="nmeta">${unread ? '<span class="dot" style="color:var(--tx)" aria-label="Non lu"></span>' : ''}${opts.label ? `<span class="src">${esc(opts.label)}</span><span>·</span>` : ''}${ty ? `<span class="ty">${svg(ty)}${ty}</span>` : `<span class="src">${esc(n.src)}</span>`}${opts.suivi ? '<span class="suivi">Suivi</span>' : ''}<span class="tm">${newsTime(n.date)}</span></div>`;
 }
-function heroN(n, label) { return `<button class="hero ${S.read[n.id] ? 'read' : 'unread'}" data-act="read" data-id="${n.id}"><img class="im" src="${esc(n.img)}" alt="" loading="lazy" onerror="this.style.display='none'"><div style="margin-top:14px">${newsMeta(n, { label })}</div><span class="tt">${esc(n.title)}</span><span style="display:block;margin-top:8px;font-size:11px;color:var(--mu)">${esc(n.src)}</span></button>`; }
+function heroN(n, label) { return `<button class="hero ${S.read[n.id] ? 'read' : 'unread'}" data-act="read" data-id="${n.id}"><img class="im" src="${esc(n.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-nid="${esc(n.id)}" onload="nImgChk(this)" onerror="nImgErr(this);this.style.display='none'"><div style="margin-top:14px">${newsMeta(n, { label })}</div><span class="tt">${esc(n.title)}</span><span style="display:block;margin-top:8px;font-size:11px;color:var(--mu)">${esc(n.src)}</span></button>`; }
 function rowN(n, { label, withLogo, suivi, th } = {}) {
   const k = withLogo ? clubOfNews(n) : null; const T = k && TEAMS[k];
   const thumb = n.img && (withLogo === 'thumb' || th);
   const lg = withLogo ? (T ? logo(T.logo, T.abbr) : logo('', n.src.replace(/^the /i, '').replace(/[^A-Za-zÀ-ÿ ]/g, '').split(' ').map(w => w[0]).join('').slice(0, 3))) : '';
-  return `<button class="nrow ${withLogo ? 'wl' : ''} ${thumb ? 'th' : ''} ${S.read[n.id] ? 'read' : 'unread'}" data-act="read" data-id="${n.id}">${lg}<div style="min-width:0;display:flex;flex-direction:column">${newsMeta(n, { label, suivi: suivi && !!k })}<span class="tt">${esc(n.title)}</span><span style="margin-top:4px;font-size:11px;color:var(--mu)">${esc(n.src)}</span></div>${thumb ? `<img class="thumb" src="${esc(n.img)}" alt="" loading="lazy" onerror="this.parentNode.classList.remove('th');this.remove()">` : ''}</button>`;
+  return `<button class="nrow ${withLogo ? 'wl' : ''} ${thumb ? 'th' : ''} ${S.read[n.id] ? 'read' : 'unread'}" data-act="read" data-id="${n.id}">${lg}<div style="min-width:0;display:flex;flex-direction:column">${newsMeta(n, { label, suivi: suivi && !!k })}<span class="tt">${esc(n.title)}</span><span style="margin-top:4px;font-size:11px;color:var(--mu)">${esc(n.src)}</span></div>${thumb ? `<img class="thumb" src="${esc(n.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-nid="${esc(n.id)}" onerror="nImgErr(this);this.parentNode.classList.remove('th');this.remove()">` : ''}</button>`;
 }
 function newsBlock(kind, k) {
   const X = kind === 'club' ? TEAMS[k] : LEAGUES[k]; const all = newsFor(kind, k);
@@ -2628,7 +2755,7 @@ function openReader(id) {
   $('#reader-in').innerHTML = `<div class="bar"><button class="ib" data-act="r-close" aria-label="Fermer">${svg('x')}</button><span style="font-size:12px;font-weight:600;color:var(--tx2)">${esc(n.src)}</span>${n.link ? `<a class="ib" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir l’article d’origine">${svg('ext')}</a>` : '<span style="width:44px"></span>'}</div>
   <div class="nmeta" style="margin-top:8px">${typeOf(n) ? `<span class="ty">${svg(typeOf(n))}${typeOf(n)}</span>` : ''}<span class="tm" style="margin-left:0">${newsTime(n.date)}</span></div>
   <h1>${esc(n.title)}</h1><div class="by">${esc(n.src)}${n.date ? ' · ' + new Date(n.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + ' à ' + fmtT(n.date) : ''}</div>
-  ${n.img ? `<img class="lead" src="${esc(n.img)}" alt="" onerror="this.remove()">` : ''}
+  ${n.img ? `<img class="lead" src="${esc(n.img)}" alt="" referrerpolicy="no-referrer" data-nid="${esc(n.id)}" onerror="nImgErr(this);this.remove()">` : ''}
   <div class="body" id="r-body"><div class="skel"></div><div class="skel"></div><div class="skel" style="width:70%"></div><div class="skel"></div></div>`;
   if (UI.view !== 'home') renderView(UI.view);
   const fail = () => { if (UI.item !== id) return; $('#r-body').innerHTML = `${n.desc ? `<p>${esc(n.desc)}</p>` : ''}<p style="font-family:var(--sans);font-size:12px;color:var(--mu)">Le texte complet n’a pas pu être chargé ici.</p>${n.link ? `<p><a class="btn" style="text-decoration:none" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer">Lire sur ${esc(n.src)} ${svg('ext')}</a></p>` : ''}`; };
@@ -3483,13 +3610,13 @@ function lhAff(lk) {
   return bx('lhm', esc(U ? U.title : 'Matchs'), right, sub + body, 'aff');
 }
 // B. À la une : une photo et son titre, puis trois lignes (titre à gauche, vignette à droite)
-const lhRow = n => `<button class="dzr ${S.read[n.id] ? 'read' : ''}" data-act="read" data-id="${n.id}"><span class="tx"><span class="tt">${esc(n.title)}</span>${lhMeta(n)}</span>${lhImg(n) ? `<img class="th" src="${esc(n.img)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</button>`;
+const lhRow = n => `<button class="dzr ${S.read[n.id] ? 'read' : ''}" data-act="read" data-id="${n.id}"><span class="tx"><span class="tt">${esc(n.title)}</span>${lhMeta(n)}</span>${lhImg(n) ? `<img class="th" src="${esc(n.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-nid="${esc(n.id)}" onerror="nImgErr(this);this.remove()">` : ''}</button>`;
 function lhNews(lk) {
   const d = LHD[lk] || {}; const P = lhNewsPlan(lk); const L = LEAGUES[lk];
   if (!P.pool.length) return d.p || !d.at ? bx('lhn', 'À la une', '', '<div class="lhhero skel"></div>') : '';
   let h = '';
   if (P.hero) { const n = P.hero;
-    h += `<button class="lhhero ${S.read[n.id] ? 'read' : ''}" data-act="read" data-id="${n.id}"><img class="im" src="${esc(n.img)}" alt="" loading="lazy" onerror="this.remove()"><span class="in"><span class="tt">${esc(n.title)}</span>${lhMeta(n)}</span></button>`; }
+    h += `<button class="lhhero ${S.read[n.id] ? 'read' : ''}" data-act="read" data-id="${n.id}"><img class="im" src="${esc(n.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-nid="${esc(n.id)}" onload="nImgChk(this)" onerror="nImgErr(this);this.remove()"><span class="in"><span class="tt">${esc(n.title)}</span>${lhMeta(n)}</span></button>`; }
   if (P.txt.length) h += `<div class="lht2">${P.txt.map(lhRow).join('')}</div>`;
   if (!h) return '';
   return bx('lhn', 'À la une', bxPill('lh-news', lk, 'Tout voir', `aria-label="Toutes les actus : ${esc(L.name)}"`), h, 'news');
@@ -3540,7 +3667,7 @@ function lhPlay(lk, i) {
 function lhDossier(lk) {
   const U = lhUnit(lk); if (!U || !U.games.length) return ''; const P = lhNewsPlan(lk); const z = P.dz; if (z.length < 2) return '';
   const [a, ...rest] = lhImg(z[0]) ? z : [z.find(lhImg) || z[0], ...z.filter(x => x !== (z.find(lhImg) || z[0]))];
-  let h = lhImg(a) ? `<button class="dzh ${S.read[a.id] ? 'read' : ''}" data-act="read" data-id="${a.id}"><img class="im" src="${esc(a.img)}" alt="" loading="lazy" onerror="this.remove()"><span class="tt">${esc(a.title)}</span>${lhMeta(a)}</button>` : '';
+  let h = lhImg(a) ? `<button class="dzh ${S.read[a.id] ? 'read' : ''}" data-act="read" data-id="${a.id}"><img class="im" src="${esc(a.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-nid="${esc(a.id)}" onload="nImgChk(this)" onerror="nImgErr(this);this.remove()"><span class="tt">${esc(a.title)}</span>${lhMeta(a)}</button>` : '';
   h += (lhImg(a) ? rest : z).slice(0, 3).map(lhRow).join('');
   return bx('lhd', 'Autour des matchs', '', h, 'dz');
 }
