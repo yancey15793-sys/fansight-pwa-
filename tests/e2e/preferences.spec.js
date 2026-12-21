@@ -3,7 +3,14 @@ import { test, expect, boot, homeReady } from '../support/fixtures.js';
 // Depuis le 18 décembre 2026 : les alertes sont annoncées « Bientôt » (interrupteurs inactifs, choix gardés),
 // et le format de l'heure est un vrai choix, 24 h par défaut ou 12 h, appliqué partout.
 const H24 = /^\d\d:\d\d$/, H12 = /^\d{1,2}:\d\d (AM|PM)$/;
-const homeTimes = page => page.evaluate(() => [...document.querySelectorAll('#v-home .mrow .st b')].map(b => b.textContent.trim()).filter(t => /\d:\d\d/.test(t)));
+// heures de l'onglet Matchs (lignes de match), puis celles des tickets et des affiches de l'accueil
+const homeTimes = async page => {
+  await page.click('#nav [data-act="go"][data-v="games"]'); await expect(page.locator('#v-games .mrow').first()).toBeVisible();
+  const rows = await page.evaluate(() => [...document.querySelectorAll('#v-games .mrow .st b')].map(b => b.textContent.trim()).filter(t => /\d:\d\d/.test(t)));
+  await page.click('#nav [data-act="go"][data-v="home"]');
+  const home = await page.evaluate(() => [...document.querySelectorAll('#v-home .tk .tb small, #v-home .acard .tt .dt')].map(e => (e.textContent.match(/\d{1,2}:\d\d( [AP]M)?/) || [''])[0]).filter(Boolean));
+  return rows.concat(home);
+};
 const meSection = (page, title) => page.locator('#v-me section.sec').filter({ has: page.locator('.h2', { hasText: title }) });
 
 test('alertes « Bientôt » : interrupteurs inactifs, choix gardés', async ({ page }) => {

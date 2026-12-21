@@ -48,7 +48,7 @@ img{display:block}
 /* mode clair : page gris très clair, boîtes blanches avec un filet noir à 6 %, texte presque noir. Le citron reste en aplat, les traits d'accent fins passent en noir. */
 :root[data-theme="light"]{--bg:#f4f4f5;--s1:#ebebed;--s2:#dedee1;--line:rgba(0,0,0,.12);--line2:rgba(0,0,0,.06);--tx:#0d0d0f;--tx2:#3d3d42;--mu:#6b6b70;--fg:#0d0d0f;--fgi:#fff;--fgr:0,0,0;--acx:#0d0d0f;--bar:rgba(244,244,245,.99);--box:#fff;--boxl:rgba(0,0,0,.06);--rd:#1d1d1f;--ok:#2e7d32;color-scheme:light}
 /* zones posées sur une photo ou un fond noir : elles gardent les couleurs du mode sombre */
-:root[data-theme="light"] :is(#splash,.affiche,#lhplay){--s1:#1b1c1e;--s2:#2a2b2e;--line:rgba(255,255,255,.14);--line2:rgba(255,255,255,.07);--tx:#fff;--tx2:#b8b9bc;--mu:#8e8e92;--fg:#fff;--fgi:#111;--fgr:255,255,255;--acx:var(--ac);color:var(--tx)}
+:root[data-theme="light"] :is(#splash,#lhplay){--s1:#1b1c1e;--s2:#2a2b2e;--line:rgba(255,255,255,.14);--line2:rgba(255,255,255,.07);--tx:#fff;--tx2:#b8b9bc;--mu:#8e8e92;--fg:#fff;--fgi:#111;--fgr:255,255,255;--acx:var(--ac);color:var(--tx)}
 :root[data-theme="light"] :is(.lht,.comps .lg.cpl){box-shadow:inset 0 0 0 1px var(--line2)}
 :root[data-theme="light"] .tg::after{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}
 
@@ -157,13 +157,6 @@ img{display:block}
 .quiet{margin-top:14px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px;color:var(--tx2)}
 
 /* affiche */
-.affiche{position:relative;height:440px;overflow:hidden;background:var(--s1);margin-top:28px}
-.affiche .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.affiche::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 25%,rgba(0,0,0,.9) 100%)}
-.affiche .in{position:absolute;z-index:1;left:20px;right:20px;bottom:24px;display:flex;flex-direction:column;align-items:flex-start;gap:14px}
-.affiche h2{margin:0;font-family:var(--an);font-weight:400;font-size:72px;line-height:.9;text-transform:uppercase}
-.affiche p{margin:0;font-size:15px;line-height:1.45;color:var(--tx2);max-width:320px}
-.affiche .vs{display:flex;align-items:center;gap:10px}
 
 /* match rows */
 .glabel{padding:20px 0 4px;border-bottom:1px solid var(--line)}
@@ -797,7 +790,9 @@ body.cmp .gmain>.days{top:var(--fixc,var(--fixh,0px))}
 .gbh small .dot{width:6px;height:6px;color:var(--red)}
 .gbh .chev{width:16px;height:16px;color:var(--mu)}
 .gbl .mrow:last-child{border-bottom:0}
-.gbl .mrow{grid-template-columns:minmax(0,1fr) 78px 12px;gap:10px}
+.gbl .mrow{grid-template-columns:minmax(0,1fr) 78px 16px;gap:8px}
+@media (max-width:359px){.gbl .mrow{grid-template-columns:minmax(0,1fr) 78px}}
+.gbl .mrow .st small{overflow-wrap:anywhere}
 .gbl .mrow .meta:not(:has(.lv)):not(:has(svg)){display:none}
 /* « Pour toi » : tes clubs, puis la barre des jours, collée sous l'en-tête */
 .hclubs{padding:20px 0 0}
@@ -3014,7 +3009,7 @@ function openCompMenu(f, btn) {
   const was = $('#cmenu'); closeCompMenu(); if (was && was.dataset.g === f) return;
   const g = compGroups().find(x => x.f === f); if (!g || !btn) return;
   const row = btn.closest('.spt') || btn;
-  const m = document.createElement('div'); m.id = 'cmenu'; m.className = 'cmenu'; m.dataset.g = f; m.setAttribute('role', 'menu'); m.setAttribute('aria-label', LEAGUES[g.f].name + ' et ses coupes');
+  const m = document.createElement('div'); m.id = 'cmenu'; m.className = 'cmenu'; m.dataset.g = f; m.dataset.at = String(performance.now()); m.setAttribute('role', 'menu'); m.setAttribute('aria-label', LEAGUES[g.f].name + ' et ses coupes');
   m.innerHTML = g.ks.map(k => { const L = LEAGUES[k];
     return `<button role="menuitemradio" aria-checked="${k === UI.comp}" data-act="comp-go" data-k="${k}" data-g="${f}">${logo(L.logo, L.abbr, 'cpl')}<span><b>${esc(L.name)}</b><small>${L.cup === 'nat' ? 'Coupe nationale' : 'Championnat'}</small></span>${k === UI.comp ? svg('Officiel') : '<span></span>'}</button>`; }).join('');
   document.body.appendChild(m); row.setAttribute('aria-expanded', 'true');
@@ -3022,7 +3017,8 @@ function openCompMenu(f, btn) {
   m.style.top = Math.round(r.bottom + 8) + 'px'; m.style.left = Math.round(Math.max(12, Math.min(r.left, innerWidth - w - 12))) + 'px';
   const fb = m.querySelector('[aria-checked="true"]') || m.querySelector('button'); if (fb) fb.focus({ preventScroll: true });
 }
-addEventListener('scroll', e => { if ($('#cmenu') && !(e.target && e.target.closest && e.target.closest('#cmenu'))) closeCompMenu(); }, true);
+// un défilement fini juste avant l'ouverture (la rangée amenée à l'écran) arrive après elle : ignoré pendant 150 ms
+addEventListener('scroll', e => { const m = $('#cmenu'); if (m && performance.now() - (+m.dataset.at || 0) > 150 && !(e.target && e.target.closest && e.target.closest('#cmenu'))) closeCompMenu(); }, true);
 addEventListener('resize', closeCompMenu);
 function pickComp(k) {
   if (k !== 'all' && !LEAGUES[k]) return;

@@ -79,3 +79,31 @@ for (const w of [320, 390]) {
     expect(over).toEqual([]);
   });
 }
+
+// Depuis le 21 décembre 2026 (demande n° 25) : une coupe nationale suivie rejoint la bulle de son championnat,
+// qui porte un chevron ; la boîte de choix ouvre la page de cette seule compétition.
+test('coupes nationales rattachées à leur ligue : une bulle à chevron, la boîte de choix ouvre la coupe', async ({ page }) => {
+  await boot(page, { store: { onboarded: true, spo0: 1, fav: ['C:liv', 'L:pl', 'L:fac', 'L:efl', 'L:l1', 'L:cdf'] } }); await homeReady(page);
+  const pills = page.locator('#v-home .comps .spt[data-k]:not([data-k="all"])');
+  await expect(page.locator('#v-home .comps .spt[data-k="fac"], #v-home .comps .spt[data-k="efl"], #v-home .comps .spt[data-k="cdf"]')).toHaveCount(0);
+  await expect(pills.locator('.chv')).toHaveCount(2);
+  const pl = page.locator('#v-home .comps .spt[data-g="pl"]');
+  await pl.locator('.chv').click();
+  const menu = page.locator('#cmenu');
+  await expect(menu).toBeVisible();
+  await expect(menu).toHaveAttribute('role', 'menu');
+  await expect(menu.locator('button b')).toHaveText(['Premier League', 'FA Cup', 'Coupe de la Ligue anglaise']);
+  await expect(menu.locator('button small')).toHaveText(['Championnat', 'Coupe nationale', 'Coupe nationale']);
+  await page.keyboard.press('Escape');
+  await expect(menu).toHaveCount(0);
+  // la Ligue 1 et la Coupe de France : choisir la coupe ouvre sa page, la bulle la garde
+  await page.locator('#v-home .comps .spt[data-g="l1"] .chv').click();
+  await menu.locator('[data-k="cdf"]').click();
+  await expect(menu).toHaveCount(0);
+  await expect(page.locator('#v-home .lhh h1')).toHaveText('Coupe de France');
+  await expect(page.locator('#v-home .comps .spt[data-g="l1"]')).toHaveAttribute('data-k', 'cdf');
+  await expect(page.locator('#v-home .comps .spt[data-g="l1"]')).toHaveClass(/\bon\b/);
+  // la boîte rouverte coche la compétition affichée
+  await page.locator('#v-home .comps .spt[data-g="l1"] .chv').click();
+  await expect(menu.locator('[aria-checked="true"]')).toHaveAttribute('data-k', 'cdf');
+});

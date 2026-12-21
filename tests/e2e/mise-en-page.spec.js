@@ -3,20 +3,6 @@ import { readFileSync } from 'node:fs';
 
 const NAMES = JSON.parse(readFileSync(new URL('../fixtures/noms-espn.json', import.meta.url), 'utf8')); // 228 noms courts ESPN
 
-// dans une ligne de match : aucun débordement, aucun nom coupé au milieu d'un mot
-const rowCheck = () => {
-  const out = { rows: 0, over: [], split: [] };
-  document.querySelectorAll('.crow').forEach(row => {
-    if (!row.offsetParent) return; out.rows++;
-    if (row.scrollWidth > row.clientWidth + 1) out.over.push(row.textContent.trim().slice(0, 60));
-    row.querySelectorAll('.h>span,.a>span').forEach(s => { if (!s.textContent.trim() || s.classList.contains('lg')) return;
-      const lh = parseFloat(getComputedStyle(s).lineHeight) || 19.5;
-      const words = s.textContent.trim().split(/\s+/).length, lines = Math.round(s.getBoundingClientRect().height / lh);
-      if (lines > words) out.split.push(s.textContent.trim());
-    });
-  });
-  return out;
-};
 // dans les lignes des meilleurs joueurs : aucun élément n'en recouvre un autre
 const ldCheck = () => [...document.querySelectorAll('#match .ev.ld')].flatMap(e => {
   const r = [...e.children].map(c => [c, c.getBoundingClientRect()]).filter(([, b]) => b.width && b.height); const bad = [];
@@ -31,40 +17,28 @@ for (const width of [320, 390]) {
   test.describe(`iPhone ${width} px`, () => {
     test.use({ viewport: { width, height: 844 } });
 
-    test('accueil : rien ne déborde, aucun nom coupé au milieu d\'un mot', async ({ page }) => {
-      // clubs suivis seulement : toutes les ligues sont dans « Tous les matchs » (les ligues suivies vont dans « Tes matchs »)
+    test('onglet Matchs : rien ne déborde, aucun nom coupé au milieu d\'un mot', async ({ page }) => {
+      // depuis le 21 décembre 2026, toutes les lignes de match du jour sont dans l'onglet Matchs (avant : « Tes matchs » et « Tous les matchs »)
       await boot(page, { store: { onboarded: true, fav: FAVS.filter(x => x[0] === 'C') } });
       await homeReady(page);
-      // chaque compétition de « Tous les matchs » est ouverte tour à tour, seule
-      const r = await page.evaluate(check => {
-        const f = new Function('return (' + check + ')')(); const all = { rows: 0, over: [], split: [], wide: 0 };
-        const keys = [...document.querySelectorAll('#v-home [data-act="acc"]')].map(b => b.dataset.k);
-        for (const k of keys) { UI.open = { [k]: true }; renderHome(); const x = f(); all.rows += x.rows; all.over.push(...x.over); all.split.push(...x.split); all.wide = Math.max(all.wide, document.scrollingElement.scrollWidth); }
-        return Object.assign(all, { leagues: keys.length });
-      }, rowCheck.toString());
-      expect(r.leagues).toBeGreaterThan(2);
-      expect(r.wide).toBeLessThanOrEqual(width);
-      expect(r.rows).toBeGreaterThan(10);
-      expect(r.over, 'lignes qui débordent').toEqual([]);
-      expect(r.split, 'noms coupés au milieu d\'un mot').toEqual([]);
-    });
-
-    test('« Tes matchs » : rien ne déborde, aucun nom coupé au milieu d\'un mot', async ({ page }) => {
-      await boot(page); // ligues suivies : leurs matchs sont dans « Tes matchs »
-      await homeReady(page);
+      await page.locator('#nav [data-v="games"]').click();
+      await expect(page.locator('#v-games .gbx').first()).toBeVisible();
       const r = await page.evaluate(async () => {
-        const out = { rows: 0, over: [], split: [], wide: 0 };
+        const out = { rows: 0, over: [], split: [], wide: 0, boxes: 0 };
         for (const off of [-1, 0, 1]) {
-          await loadDay(ymd(dayOf(off))); UI.day = off; renderHome();
-          document.querySelectorAll('#v-home section[aria-labelledby="tm"] .mrow').forEach(row => {
+          await loadDay(ymd(dayOf(off))); UI.day = off; renderGames();
+          out.boxes = Math.max(out.boxes, document.querySelectorAll('#v-games .gbx').length);
+          document.querySelectorAll('#v-games .mrow').forEach(row => {
             out.rows++; if (row.scrollWidth > row.clientWidth + 1) out.over.push(row.textContent.trim().slice(0, 60));
             row.querySelectorAll('.tline .nm').forEach(s => { const lh = parseFloat(getComputedStyle(s).lineHeight) || 20.8;
               if (Math.round(s.getBoundingClientRect().height / lh) > s.textContent.trim().split(/\s+/).length) out.split.push(s.textContent.trim()); });
           });
+          document.querySelectorAll('#v-games .gbh b').forEach(b => { if (b.scrollWidth > b.clientWidth + 1) out.over.push(b.textContent); });
           out.wide = Math.max(out.wide, document.scrollingElement.scrollWidth);
         }
         return out;
       });
+      expect(r.boxes).toBeGreaterThan(2);
       expect(r.rows).toBeGreaterThan(10);
       expect(r.wide).toBeLessThanOrEqual(width);
       expect(r.over, 'lignes qui débordent').toEqual([]);
