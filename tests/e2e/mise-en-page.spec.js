@@ -71,6 +71,34 @@ for (const width of [320, 390]) {
       expect(r.split, 'noms coupés au milieu d\'un mot').toEqual([]);
     });
 
+    // défaut relevé le 18 décembre 2026, corrigé le 21 : à 320 px, un nom long passait sur le bilan ou le score à sa droite
+    test('lignes de match : aucun nom ne recouvre le bilan ou le score, avec les 12 noms ESPN les plus larges', async ({ page }) => {
+      await boot(page);
+      await homeReady(page);
+      const r = await page.evaluate(names => {
+        const box = document.createElement('div'); document.querySelector('#v-home .hmain').appendChild(box);
+        const probe = document.createElement('span'); probe.style.cssText = 'font:600 16px Inter;white-space:nowrap;position:absolute'; document.body.appendChild(probe);
+        const wd = n => Math.max(...n.split(/\s+/).map(t => { probe.textContent = t; return probe.getBoundingClientRect().width; }));
+        const top = names.map(n => [n, wd(n)]).sort((a, b) => b[1] - a[1]).slice(0, 12).map(x => x[0]); probe.remove();
+        const t = (n, score, rec) => ({ id: '', name: n, short: n, abbr: 'AAA', logo: '', score, rec, winner: false, lines: [], lead: {} });
+        const bad = []; let lines = 0;
+        for (const n of top) for (const [state, score, rec] of [['pre', '', '100-62'], ['pre', '', '20-10-3'], ['post', '128', '22-10'], ['in', '108', '']]) {
+          const g = { id: 'z', lk: 'nba', sport: 'basketball', state, stName: state === 'post' ? 'STATUS_FINAL' : '', short: '', clock: '4:12', period: 3, date: now() + 3600e3, details: [], tv: '', venue: '',
+            away: t(n, score, rec), home: t(top[(top.indexOf(n) + 1) % top.length], score && '131', rec) };
+          box.innerHTML = mrow(g, { meta: '' });
+          box.querySelectorAll('.tline').forEach(tl => { lines++;
+            const nm = tl.querySelector('.nm'), x = tl.querySelector('.sc,.rc'); const a = nm.getBoundingClientRect(), b = x.getBoundingClientRect();
+            const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+            if (nm.scrollWidth > nm.clientWidth + 1 || (w > 0.5 && h > 0.5)) bad.push(`${nm.textContent} / ${x.textContent}`);
+            if (b.right > tl.getBoundingClientRect().right + 1) bad.push(`${x.textContent} hors de la ligne`);
+          });
+        }
+        box.remove(); return { lines, bad };
+      }, NAMES);
+      expect(r.lines).toBe(96);
+      expect(r.bad, 'noms qui recouvrent le bilan ou le score').toEqual([]);
+    });
+
     // un match terminé de chaque sport à scores longs : NBA (3 chiffres) et NFL (valeurs longues des meilleurs joueurs)
     for (const [lk, off] of [['nba', -1], ['nfl', -4]]) {
       test(`centre de match ${lk.toUpperCase()} : en-tête et meilleurs joueurs à leur place`, async ({ page }) => {

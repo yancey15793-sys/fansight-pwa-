@@ -163,6 +163,10 @@ img{display:block}
 .mrow .st b{font-size:15px;font-weight:600}.mrow .st b.lv{color:var(--red)}
 .mrow .st small{font-size:12px;color:var(--mu)}
 .mrow .enj{margin:12px 0 0;font-size:13px;line-height:1.4;color:var(--tx2)}
+/* moins de 360 px : la colonne des équipes ne faisait que 152 px et un nom long (« Timberwolves », « Hurricanes »)
+   passait sur le bilan ou le score. Le chevron (décoratif, toute la ligne se touche) laisse sa place, logo et écarts se resserrent,
+   et si le nom ne tient toujours pas, le bilan ou le score passe dessous, à droite. */
+@media (max-width:359px){.mrow{grid-template-columns:minmax(0,1fr) 88px}.mrow>.chev{display:none}.tline{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;font-size:15px}.tline .lg{width:24px;height:24px;font-size:9px}.tline .nm{flex:1 1 0;min-width:min-content}.tline .sc,.tline .rc{margin-left:auto}}
 .chev{width:16px;height:16px;fill:none;stroke:var(--mu);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
 /* accordion */
