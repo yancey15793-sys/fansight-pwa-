@@ -94,8 +94,10 @@ test('chaque compétition garde sa position de défilement ; toucher la compéti
   await boot(page, { store: store() }); await homeReady(page);
   await pick(page, 'pl');
   await expect(page.locator('#v-home .lhtab')).toBeVisible({ timeout: 15000 });
-  await page.evaluate(() => window.scrollTo(0, 700));
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(600);
+  // 400 px : une photo d'actu qui ne se charge pas (coupée dans les tests) est retirée et raccourcit la page de sa hauteur
+  // (environ 180 px) ; à 700 px, le retour pouvait buter sur le bas de la page selon le moment où l'erreur arrive
+  await page.evaluate(() => window.scrollTo(0, 400));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(350);
   const y = await page.evaluate(() => window.scrollY);
   await pick(page, 'nba');
   await page.locator('#v-home .comps .spt[data-k="pl"]').click();
