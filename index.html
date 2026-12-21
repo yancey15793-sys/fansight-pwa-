@@ -688,121 +688,148 @@ body.cmp .vfix .comps .slens{top:2px;bottom:10px}
 .hclubs .rail{padding-top:14px}
 .hmain>.days{top:var(--fixh,0px);transition:top .22s var(--ease)}
 body.cmp .hmain>.days{top:var(--fixc,var(--fixh,0px))}
-/* page d'une compétition : des boîtes en Surface sur le noir */
-.lh{padding:0 10px}
-.lhh{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;align-items:center;padding:24px 10px 18px}
-.lht{width:64px;height:64px;border-radius:18px;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.lht .lg.pt{width:48px;height:48px;border-radius:0;background:transparent;color:#111}
+/* page d'une compétition : des boîtes en Surface sur le noir, la photo porte l'écran */
+.lh{padding:0 12px}
+.lh.swap{animation:none}
+.lh.swap .lhmain>*,.lh.swap .lhside>*{animation:lhin .5s var(--ease) both}
+.lh.swap .lhmain>:nth-child(2){animation-delay:.05s}.lh.swap .lhmain>:nth-child(3){animation-delay:.1s}.lh.swap .lhmain>:nth-child(n+4){animation-delay:.15s}
+.lh.swap .lhside>:nth-child(2){animation-delay:.08s}.lh.swap .lhside>:nth-child(n+3){animation-delay:.14s}
+@keyframes lhin{from{opacity:0;transform:translateY(16px)}}
+.lbx button{transition:transform .18s var(--ease),opacity .18s}
+.lbx button:active:not(:disabled){transform:scale(.985);opacity:.86}
+/* en-tête : le nom en grand, puis trois repères tirés des données */
+.lhh{padding:26px 8px 8px}
+.lhh .id{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;align-items:center}
+.lht{width:56px;height:56px;border-radius:16px;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.lht .lg.pt{width:40px;height:40px;border-radius:0;background:transparent;color:#111}
 .lht .lg.pt img{width:100%;height:100%;object-fit:contain}
-.lhid h1{margin:3px 0 0;font-family:var(--an);font-weight:400;font-size:38px;line-height:1.02;letter-spacing:.01em;text-transform:uppercase;overflow-wrap:normal}
+.lhid .eyebrow{display:block}
+.lhid h1{margin:4px 0 0;font-family:var(--an);font-weight:400;font-size:46px;line-height:.95;letter-spacing:.005em;text-transform:uppercase;overflow-wrap:normal}
 .lhid p{margin:8px 0 0;font-size:14px;color:var(--tx2)}
-.lha{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin-top:16px}
-.lha .pgfollow{height:40px;padding:0 16px;font-size:14px}
+.lhk{display:flex;margin-top:22px;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2)}
+.lhk .k{flex:1 1 0;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;min-width:min-content;padding:14px 10px 14px 14px;border-left:1px solid var(--line2);text-align:left}
+.lhk .k:first-child{border-left:0;padding-left:2px}
+.lhk .v{font-family:var(--an);font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
+.lhk .lvt{font-weight:600;color:var(--red)}
+@media (max-width:359px){.lhk .k:nth-child(3){display:none}.lhk .tn{font-size:16px}}
+.lhk .tn{display:flex;align-items:center;gap:8px;min-height:30px;font-size:17px;font-weight:700;line-height:1.15}
+.lhk .tn .lg{flex:none;width:24px;height:24px;border-radius:0;background:transparent}.lhk .tn .lg img{width:100%;height:100%;object-fit:contain}
+.lhk .tn .lg:not(:has(img)){border-radius:50%;background:var(--s2);font-size:7px}
+.lhk .l{font-size:12px;font-weight:500;line-height:1.3;color:var(--mu)}
+.lha{display:flex;align-items:center;gap:10px;margin-top:18px}
+.lha .pgfollow{height:36px;padding:0 14px;font-size:14px}
 .lha .pgfollow.off{background:var(--s1);color:#fff}
-.lhpg{height:40px;padding:0 10px 0 14px;border-radius:30px;display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:600;color:var(--tx2);box-shadow:inset 0 0 0 1px var(--line)}
+.lhpg{height:36px;padding:0 8px 0 12px;border-radius:30px;display:inline-flex;align-items:center;gap:2px;font-size:14px;font-weight:600;color:var(--tx2)}
 .lhpg svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
-.bx{margin-top:14px;background:var(--s1);border-radius:28px;padding:24px 20px;overflow:hidden}
-.bxh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
-@media (max-width:359px){.bxh h2{font-size:24px}}
-.bxh h2{margin:0;min-width:0;font-size:28px;font-weight:700;line-height:1.15;letter-spacing:-.02em}
-.bxp{flex:none;height:40px;padding:0 12px 0 16px;border-radius:20px;background:var(--s2);display:inline-flex;align-items:center;gap:4px;font-size:15px;font-weight:600;color:#fff}
-.bxp .chev{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+/* boîte */
+.lbx{position:relative;margin-top:12px;background:var(--s1);border-radius:24px;padding:22px 20px 24px;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.045)}
+.bxh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;margin-bottom:18px;min-height:32px}
+.bxh h2{margin:0;min-width:0;font-size:24px;font-weight:600;line-height:1.2;letter-spacing:-.02em}
+.bxp{flex:none;height:32px;margin-right:-6px;padding:0 4px 0 8px;display:inline-flex;align-items:center;gap:2px;font-size:14px;font-weight:600;color:var(--tx2)}
+.bxp .chev{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
 .bxs{margin:16px 0 0;font-size:12px;color:var(--mu)}
-.bx .skel{background:var(--s2)}
-.bx .mt{display:block;font-size:12px;font-weight:500;color:var(--mu)}
-.lhseg{display:inline-flex;margin-bottom:14px;padding:3px;border-radius:20px;background:var(--s2);flex:none;max-width:100%;overflow-x:auto}
-.lhseg button{height:34px;padding:0 15px;border-radius:17px;font-size:14px;font-weight:600;color:var(--tx2);white-space:nowrap}
+.lbx .skel{background:var(--s2)}
+.lbx .mt{display:block;font-size:12px;font-weight:500;color:var(--mu)}
+.lhseg{display:inline-flex;margin-bottom:12px;padding:3px;border-radius:20px;background:var(--s2);flex:none;max-width:100%;overflow-x:auto}
+.lhseg button{height:32px;padding:0 14px;border-radius:16px;font-size:14px;font-weight:600;color:var(--tx2);white-space:nowrap}
 .lhseg button.on{background:#fff;color:#111}
 .lhempty{padding:18px 0 8px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 .lhempty b{font-size:17px}.lhempty span{font-size:14px;color:var(--mu)}.lhempty .btn{margin-top:8px}
-/* A. à l'affiche */
-.bx.aff{padding:20px 18px 8px}
+/* A. à l'affiche : le match sur une photo de l'un des deux clubs */
+.lbx.aff{padding:0}
+.afp{position:relative;isolation:isolate;padding:18px 20px 4px}
+.afp .bgp{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.afp.wp::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(27,28,30,.42) 0%,rgba(27,28,30,.62) 42%,rgba(27,28,30,.94) 78%,var(--s1) 100%)}
+.afp.wp .afm .tm .nm,.afp.wp .eyebrow{text-shadow:0 1px 12px rgba(0,0,0,.55)}
+.afp.wp .eyebrow{color:#fff}
 .afh{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:38px}
 .afh .eyebrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .afh .tag{display:inline-flex;align-items:center;gap:6px;height:20px;padding:0 8px;border-radius:10px;font-size:10px;letter-spacing:.05em;color:var(--tx2);box-shadow:inset 0 0 0 1px var(--line)}
-.afh .tag.lv{color:var(--red);box-shadow:inset 0 0 0 1px rgba(255,90,82,.45)}
+.afp.wp .afh .tag{color:#fff;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
+.afh .tag.lv,.afp.wp .afh .tag.lv{color:var(--red);box-shadow:inset 0 0 0 1px rgba(255,90,82,.5)}
 .afh .tag .dot{width:6px;height:6px;border-radius:50%;background:currentColor;animation:pulse 1.2s ease-in-out infinite}
 .lhar{display:flex;gap:8px;flex:none}
-.lhar .mdar{width:38px;height:38px;background:var(--s2)}
+.lhar .mdar{width:36px;height:36px;background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .lhar .mdar svg{width:18px;height:18px}
-.afsk{height:190px;margin:12px 0 14px;border-radius:20px}
-.afm{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);column-gap:10px;row-gap:14px;align-items:start;width:100%;padding:22px 0 20px;text-align:center}
+.afsk{height:240px;margin:0 20px 20px;border-radius:18px}
+.afm{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);column-gap:8px;row-gap:16px;align-items:start;width:100%;padding:34px 0 24px;text-align:center}
+.afp.wp .afm{padding-top:72px}
 .afm .tm{display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0}
-.afm .tm .lg{width:60px;height:60px;border-radius:0;background:transparent}
+.afm .tm .lg{width:64px;height:64px;border-radius:0;background:transparent;filter:drop-shadow(0 4px 14px rgba(0,0,0,.35))}
 .afm .tm .lg img{width:100%;height:100%;object-fit:contain}
-.afm .tm .lg:not(:has(img)){border-radius:50%;background:var(--s2);font-size:13px}
+.afm .tm .lg:not(:has(img)){border-radius:50%;background:var(--s2);font-size:13px;filter:none}
 .afm .tm .nm{font-size:18px;font-weight:700;line-height:1.22;text-wrap:balance}
-.afm .tm .rec{font-size:13px;color:var(--mu);margin-top:-6px}
+.afm .tm .rec{font-size:13px;color:var(--tx2);margin-top:-6px}
 .afm .tm.lose .nm{color:var(--mu)}
-.afm .sc{align-self:start;height:60px;display:flex;align-items:center;gap:8px;font-family:var(--an);font-size:48px;line-height:1;font-variant-numeric:tabular-nums}
-.afm .sc i{font-style:normal;font-size:.5em;color:var(--mu)}
-.afm .sc.t{font-size:40px}
-.afm .sc svg{width:26px;height:26px;fill:none;stroke:var(--mu);stroke-width:1.8}
+.afm .sc{align-self:start;height:64px;display:flex;align-items:center;gap:8px;font-family:var(--an);font-size:62px;line-height:1;font-variant-numeric:tabular-nums}
+.afm .sc i{font-style:normal;font-size:.42em;color:var(--tx2)}
+.afm .sc.t{font-size:52px}
+.afm .sc svg{width:28px;height:28px;fill:none;stroke:var(--mu);stroke-width:1.8}
 .afm .st{grid-column:1/-1;font-size:14px;font-weight:500;color:var(--tx2)}
 .afm .st.lv{color:var(--red);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:7px}
 .afm .st.lv .dot{width:7px;height:7px;border-radius:50%;background:currentColor;animation:pulse 1.2s ease-in-out infinite}
 .afm .st.hd{margin-top:-8px;color:var(--mu)}
-.afx{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:52px;border-top:1px solid var(--line2);font-size:15px;font-weight:600;color:#fff}
+.afb{padding:0 20px}
+.afx{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:54px;border-top:1px solid var(--line2);font-size:15px;font-weight:600;color:#fff}
 .afx .chev{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;transition:transform .22s var(--ease)}
 .afx .chev.dn{transform:rotate(90deg)}.afx .chev.up{transform:rotate(-90deg)}
 .afl{border-top:1px solid var(--line2);padding-bottom:6px}
 .afl .mdday{margin-top:6px;background:transparent;padding:0}
 .afl .mdday .mdh{padding:16px 0 4px}
 .afl .mdday .mdh b{font-size:17px}
-.bx.aff .lhmo{margin-top:0}
-/* B. et C. à la une : l'histoire du jour, puis quatre actus */
-.bx.news{padding:24px 12px 12px}
-.bx.news .bxh{padding:0 8px}
-.lhhero{display:block;width:100%;border-radius:22px;overflow:hidden;background:var(--s2);text-align:left}
-.lhhero.skel{aspect-ratio:4/4}
-.lhhero .im{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--s2)}
-.lhhero .in{display:flex;flex-direction:column;gap:12px;padding:20px 18px 22px}
-.lhhero .tt{font-family:Newsreader,Georgia,serif;font-size:30px;font-weight:600;line-height:1.12;letter-spacing:-.01em;text-wrap:pretty;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
-.lhhero .ds{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:16px;line-height:1.45;color:var(--tx2)}
+.lbx.aff .lhmo{margin-top:0}
+/* B. et C. à la une : l'histoire du jour, puis quatre actus, sans carte dans la boîte */
+.lhhero{display:block;width:100%;text-align:left}
+.lhhero.skel{aspect-ratio:4/3;border-radius:16px}
+.lhhero .im{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px;background:var(--s2)}
+.lhhero .in{display:flex;flex-direction:column;gap:10px;padding:18px 2px 2px}
+.lhhero .tt{font-family:Newsreader,Georgia,serif;font-size:29px;font-weight:600;line-height:1.1;letter-spacing:-.01em;text-wrap:pretty;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.lhhero .ds{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:15px;line-height:1.45;color:var(--tx2)}
 .lhhero.read .tt,.gc.read .tt,.dzh.read .tt,.dzr.read .tt{color:var(--tx2)}
-.lhg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-.gc{display:flex;flex-direction:column;min-width:0;border-radius:20px;overflow:hidden;background:var(--s2);text-align:left}
-.gc .im{display:block;width:100%;aspect-ratio:16/11;object-fit:cover}
-.gc .in{display:flex;flex-direction:column;gap:10px;padding:14px 14px 16px}
-.gc .tt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;font-family:Newsreader,Georgia,serif;font-size:18px;font-weight:600;line-height:1.2;text-wrap:pretty}
-@media (max-width:359px){.lhg{grid-template-columns:1fr}.gc .im{aspect-ratio:16/9}}
+.lhg{display:grid;grid-template-columns:1fr 1fr;gap:22px 14px;margin-top:22px;padding-top:22px;border-top:1px solid var(--line2)}
+.gc{display:flex;flex-direction:column;min-width:0;text-align:left}
+.gc .im{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--s2)}
+.gc .in{display:flex;flex-direction:column;gap:8px;padding-top:12px}
+.gc .tt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-family:Newsreader,Georgia,serif;font-size:17px;font-weight:600;line-height:1.22;text-wrap:pretty}
+@media (max-width:359px){.lhg{grid-template-columns:1fr}.gc .im{aspect-ratio:16/9}.lhid h1{font-size:38px}.lhhero .tt{font-size:25px}}
 /* D. classement */
 .lhtab{margin:0 -6px}
-.lhr{display:grid;gap:6px;align-items:center;width:100%;min-height:58px;padding:4px 6px;border-bottom:1px solid var(--line2);text-align:left;font-size:15px;font-variant-numeric:tabular-nums}
+.lhr{display:grid;gap:6px;align-items:center;width:100%;min-height:52px;padding:4px 6px;border-bottom:1px solid var(--line2);text-align:left;font-size:15px;font-variant-numeric:tabular-nums}
 .lhr:last-child{border-bottom:0}
 .lhtab.soccer .lhr{grid-template-columns:3px 20px 12px minmax(0,1fr) 24px 24px 34px 30px}
 .lhtab.conf .lhr{grid-template-columns:3px 20px minmax(0,1fr) 26px 26px 44px 40px}
 .lhtab.generic .lhr{grid-template-columns:3px 20px minmax(0,1fr) 28px 28px 44px}
-.lhr.hd{min-height:30px;font-size:12px;font-weight:600;color:var(--mu)}
-.lhr .p{text-align:center;font-weight:600}
+.lhr.hd{min-height:28px;font-size:12px;font-weight:600;color:var(--mu)}
+.lhr .p{text-align:center;font-weight:600;color:var(--tx2)}
 .lhr .c{text-align:center;color:var(--tx2)}
 .lhr .c.b{color:#fff;font-weight:700}
-.lhr.hd .c,.lhr.hd .c.b{color:var(--mu);font-weight:600}
+.lhr.hd .c,.lhr.hd .c.b,.lhr.hd .p{color:var(--mu);font-weight:600}
 .lhr .n{display:flex;align-items:center;gap:10px;min-width:0;font-weight:600}
 .lhr .n .lg{width:26px;height:26px;border-radius:0;background:transparent}.lhr .n .lg img{width:100%;height:100%;object-fit:contain}
 .lhr .n .lg:not(:has(img)){border-radius:50%;background:var(--s2);font-size:7px}
 .lhr .n span{line-height:1.25}
-.lhr .mv{display:flex;justify-content:center;font-size:12px;color:var(--mu)}
+.lhr .mv{display:flex;justify-content:center;color:var(--mu)}
 .lhr .mv svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.4}
 .lhr .mv.up{color:#fff}
 .lhr.me{background:rgba(255,255,255,.07);border-radius:12px;border-bottom-color:transparent}
-.z{display:block;width:3px;height:28px;border-radius:2px}
+.lhr.ld .p{color:#fff}
+.z{display:block;width:3px;height:24px;border-radius:2px}
 .z.q1{background:#fff}.z.q2{background:var(--tx2);opacity:.55}.z.rel{box-shadow:inset 0 0 0 1px var(--tx2)}
 .lhgap{text-align:center;color:var(--mu);font-size:12px;letter-spacing:.3em;padding:4px 0;border-bottom:1px solid var(--line2)}
-.lhleg{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font-size:12px;color:var(--mu)}
+.lhleg{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:12px;color:var(--mu)}
 .lhleg span{display:inline-flex;align-items:center;gap:7px}.lhleg .z{height:12px}
 .lhtab.nx .lhr .c.x{display:none}.lhtab.soccer.nx .lhr{grid-template-columns:3px 20px 12px minmax(0,1fr) 24px 34px 30px}.lhtab.conf.nx .lhr{grid-template-columns:3px 20px minmax(0,1fr) 26px 26px 44px}
 @media (max-width:359px){.lhr .c.x{display:none}.lhtab.soccer .lhr{grid-template-columns:3px 20px 12px minmax(0,1fr) 24px 34px 30px}.lhtab.conf .lhr{grid-template-columns:3px 20px minmax(0,1fr) 26px 26px 44px}.lhr{font-size:14px}.lhr .n{gap:8px}.lhr .n .lg{width:22px;height:22px}}
 /* E. temps forts */
 .lhvid{display:flex;gap:14px;margin:0 -20px;padding:0 20px 4px;scroll-snap-type:x mandatory;scroll-padding:0 20px}
 .lhvc{flex:none;width:min(300px,78vw);scroll-snap-align:start;text-align:left}
-.lhvc .th{position:relative;display:block;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:var(--s2)}
+.lhvc .th{position:relative;display:block;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--s2)}
 .lhvc .th img{position:relative;width:100%;height:100%;object-fit:cover;display:block}
 .lhvc .fb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:22px;background:var(--s2)}.lhvc .fb .lg{width:48px;height:48px;border-radius:0;background:transparent}.lhvc .fb .lg img{width:100%;height:100%;object-fit:contain}
-.lhvc .pl{position:absolute;left:12px;bottom:12px;width:44px;height:44px;border-radius:50%;background:rgba(20,21,23,.7);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
-.lhvc .pl svg{width:18px;height:18px;fill:#fff;stroke:none;margin-left:2px}
-.lhvc .du{position:absolute;right:10px;bottom:10px;height:22px;padding:0 8px;border-radius:11px;background:rgba(0,0,0,.7);font-size:12px;font-weight:600;display:flex;align-items:center}
-.lhvc .tt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:12px;font-size:16px;font-weight:600;line-height:1.35}
+.lhvc .pl{position:absolute;left:12px;bottom:12px;width:40px;height:40px;border-radius:50%;background:rgba(20,21,23,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+.lhvc .pl svg{width:16px;height:16px;fill:#fff;stroke:none;margin-left:2px}
+.lhvc .du{position:absolute;right:10px;bottom:10px;height:22px;padding:0 8px;border-radius:11px;background:rgba(0,0,0,.65);font-size:12px;font-weight:600;display:flex;align-items:center}
+.lhvc .tt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:12px;font-size:15px;font-weight:600;line-height:1.35}
 #lhplay{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.94);display:none;align-items:center;justify-content:center;padding:calc(64px + var(--safe-t)) 16px calc(24px + var(--safe-b))}
 #lhplay.on{display:flex}
 #lhplay .in{width:100%;max-width:760px;display:flex;flex-direction:column;gap:10px}
@@ -810,35 +837,55 @@ body.cmp .hmain>.days{top:var(--fixc,var(--fixh,0px))}
 #lhplay b{font-size:17px;line-height:1.35}#lhplay small{font-size:12px;color:var(--mu)}#lhplay p{margin:0;color:var(--tx2)}
 #lhplay .gb{position:absolute;top:calc(14px + var(--safe-t));right:16px;width:44px;height:44px;border-radius:50%;background:var(--s1);display:flex;align-items:center;justify-content:center}
 /* F. dossier de la journée */
-.dzh{display:block;width:100%;text-align:left;padding-bottom:6px}
-.dzh .im{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:20px;background:var(--s2)}
-.dzh .tt{display:block;margin:16px 0 10px;font-family:Newsreader,Georgia,serif;font-size:24px;font-weight:600;line-height:1.16;text-wrap:pretty}
-.dzr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;width:100%;padding:18px 0;border-top:1px solid var(--line2);text-align:left}
-.dzr:last-child{padding-bottom:4px}
+.dzh{display:block;width:100%;text-align:left;padding-bottom:4px}
+.dzh .im{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px;background:var(--s2)}
+.dzh .tt{display:block;margin:16px 0 10px;font-family:Newsreader,Georgia,serif;font-size:23px;font-weight:600;line-height:1.16;text-wrap:pretty}
+.dzr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;width:100%;padding:16px 0;border-top:1px solid var(--line2);text-align:left}
+.dzr:last-child{padding-bottom:2px}
 .dzr .tx{display:flex;flex-direction:column;gap:8px;min-width:0}
-.dzr .tt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-family:Newsreader,Georgia,serif;font-size:18px;font-weight:600;line-height:1.22;text-wrap:pretty}
-.dzr .th{width:108px;height:84px;border-radius:14px;object-fit:cover;background:var(--s2)}
-@media (max-width:359px){.dzr .th{width:84px;height:72px}}
-/* G. joueurs */
+.dzr .tt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-family:Newsreader,Georgia,serif;font-size:17px;font-weight:600;line-height:1.22;text-wrap:pretty}
+.dzr .th{width:96px;height:96px;border-radius:10px;object-fit:cover;background:var(--s2)}
+@media (max-width:359px){.dzr .th{width:80px;height:80px}}
+/* G. joueurs : le premier en grand, puis les quatre suivants */
+.plt{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:16px;align-items:center;width:100%;padding:6px 0 18px;border-bottom:1px solid var(--line2);text-align:left}
+.plt .ph.plf{width:76px;height:76px;font-size:22px}
+.plt .ph .lg.bd{width:26px;height:26px}
+.plt .nm{display:flex;flex-direction:column;gap:4px;min-width:0}
+.plt .nm .rk{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mu)}
+.plt .nm b{font-size:19px;font-weight:700;line-height:1.2}
+.plt .nm small{font-size:13px;color:var(--mu)}
+.plt .vv{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.plt .v{font-family:var(--an);font-size:58px;line-height:.9;font-variant-numeric:tabular-nums}
+.plt .u{font-size:12px;color:var(--mu);text-align:right}
 .pll{margin:0 -4px}
-.plr{display:grid;grid-template-columns:20px 44px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:64px;padding:6px 4px;border-bottom:1px solid var(--line2);text-align:left}
+.plr{display:grid;grid-template-columns:20px 40px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:60px;padding:6px 4px;border-bottom:1px solid var(--line2);text-align:left}
 .plr:last-child{border-bottom:0}
-.plr .p{text-align:center;font-weight:600;color:var(--tx2)}
-.plr .ph.plf{width:44px;height:44px;font-size:14px}
-.plr .ph .lg.bd{width:20px;height:20px;border-radius:50%;background:#fff;padding:2px}.plr .ph .lg.bd img{width:100%;height:100%;object-fit:contain;border-radius:0}
+.plr .p{text-align:center;font-weight:600;color:var(--mu)}
+.plr .ph.plf{width:40px;height:40px;font-size:13px}
+.plt .ph .lg.bd,.plr .ph .lg.bd{border-radius:50%;background:#fff;padding:2px}.plt .ph .lg.bd img,.plr .ph .lg.bd img{width:100%;height:100%;object-fit:contain;border-radius:0}
+.plr .ph .lg.bd{width:18px;height:18px}
 .plr .nm{display:flex;flex-direction:column;gap:3px;min-width:0}
-.plr .nm b{font-size:16px;font-weight:600;line-height:1.25}
+.plr .nm b{font-size:15px;font-weight:600;line-height:1.25}
 .plr .nm small{font-size:13px;color:var(--mu)}
-.plr .v{font-family:var(--an);font-size:28px;line-height:1;font-variant-numeric:tabular-nums}
-/* H. clubs */
-.lhcl{display:flex;gap:10px;margin:0 -20px;padding:0 20px 2px;scroll-padding:0 20px}
-.lhcl button{flex:none;width:min-content;min-width:76px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.plr .v{font-family:var(--an);font-size:26px;line-height:1;font-variant-numeric:tabular-nums;color:var(--tx2)}
+@media (max-width:359px){.plt{grid-template-columns:60px minmax(0,1fr) auto;gap:12px}.plt .ph.plf{width:60px;height:60px}.plt .v{font-size:46px}}
+/* H. clubs : les tuiles sur la couleur du club, comme le rail */
+.lhcl{display:flex;gap:12px;margin:0 -20px;padding:0 20px 2px;scroll-padding:0 20px}
+.lhcl button{flex:none;width:min-content;min-width:72px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
 .lhcl .tl{width:64px;height:64px;border-radius:18px;background:var(--s2);display:flex;align-items:center;justify-content:center}
-.lhcl .tl .lg{width:40px;height:40px;border-radius:0;background:transparent}.lhcl .tl .lg img{width:100%;height:100%;object-fit:contain}
+.lhcl .tl .lg{width:44px;height:44px;border-radius:0;background:transparent}.lhcl .tl .lg img{width:100%;height:100%;object-fit:contain}
 .lhcl .nm{font-size:12px;font-weight:500;line-height:1.25;color:var(--tx2);overflow-wrap:normal;hyphens:none}
 /* grand écran */
-@media (min-width:768px){.lh{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start;max-width:1200px;padding:0 20px}.lhside{position:sticky;top:calc(var(--fixh,120px) + 8px)}.lhhero .im{aspect-ratio:2/1}.lhhero .tt{font-size:34px}.lhh{grid-column:1/-1}}
-@media (prefers-reduced-motion:reduce){.lhvid{scroll-snap-type:none}.afx .chev,.hmain>.days{transition:none}}
+@media (min-width:768px){.lh{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start;max-width:1200px;padding:0 20px}.lhside{position:sticky;top:calc(var(--fixh,120px) + 8px)}.lhhero .im{aspect-ratio:2/1}.lhhero .tt{font-size:34px}.lhh{grid-column:1/-1}.lhid h1{font-size:56px}.lhk{max-width:640px}.afp.wp .afm{padding-top:110px}}
+@media (prefers-reduced-motion:reduce){.lhvid{scroll-snap-type:none}.afx .chev,.hmain>.days{transition:none}.lh.swap .lhmain>*,.lh.swap .lhside>*{animation:none}.lbx button{transition:none}}
+.lhg+.lht2{margin-top:6px}
+.lht2 .dzr:first-child{border-top:1px solid var(--line2)}
+.lhhero+.lht2{margin-top:18px}
+.afp .wm{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.afp .wm .lg{position:absolute;top:50%;width:220px;height:220px;border-radius:0;background:transparent;opacity:.08;filter:grayscale(1) brightness(1.8);transform:translateY(-50%)}
+.afp .wm .lg img{width:100%;height:100%;object-fit:contain}
+.afp .wm .lg:first-child{left:-84px}.afp .wm .lg:last-child{right:-84px}
+.afp .wm .lg:not(:has(img)){display:none}
 .lhmo{margin-top:6px}
 /* Liquid Glass (repris de Carnet) : voile sombre, flou, reflet sur le pourtour, ombres internes. Barre du bas en capsule flottante, en-têtes fixes, barre « Nouvelle version », feuilles, barre et boutons du lecteur, boutons ronds des pages club et ligue. Les cartes d'articles restent sans verre. */
 :root{--lg-fill:color-mix(in srgb,var(--bg) 60%,transparent);--lg-bar:color-mix(in srgb,var(--bg) 72%,transparent);--lg-pop:color-mix(in srgb,var(--s1) 78%,transparent);--lg-hi:rgba(255,255,255,.42);--lg-lo:rgba(255,255,255,.06);--lg-in:rgba(255,255,255,.16);--lg-lens:rgba(255,255,255,.12);--lg-sh:0 14px 36px -10px rgba(0,0,0,.7),0 0 0 .5px rgba(0,0,0,.5);--lg-blur:blur(14px) saturate(1.9);--lg-edge:inset 0 1px 1px var(--lg-in),inset 0 -1px 1px color-mix(in srgb,var(--lg-in) 40%,transparent)}
@@ -2670,8 +2717,9 @@ function lhNewsPlan(lk) {
   // le dossier d'abord : les actus des clubs de la journée (comptes rendus, avant-matchs, blessures)
   const dz = take(pool.filter(n => lhHits(n, names)).sort((a, b) => (lhVidLike(a) - lhVidLike(b)) || (lhImg(b) - lhImg(a)) || (b.date || 0) - (a.date || 0)), 5);
   // quatre cartes, avec image d'abord, complétées sans image ; jamais une carte seule sur sa rangée
-  const grid = take(pool.filter(lhImg), 4); if (grid.length < 4) grid.push(...take(pool, 4 - grid.length)); if (grid.length % 2) grid.pop();
-  return { pool, hero, grid, dz };
+  const grid = take(pool.filter(lhImg), 4); if (grid.length % 2) { const x = grid.pop(); used.delete(x); }
+  const txt = take(pool, 4 - grid.length);
+  return { pool, hero, grid, txt, dz };
 }
 
 /* ---------- unité de matchs affichée (journée, semaine ou jour) ---------- */
@@ -2687,15 +2735,33 @@ function lhUnit(lk) {
 /* ---------- boîtes ---------- */
 const chevSvg = (cls = 'chev') => `<svg class="${cls}" viewBox="0 0 24 24">${I.chev}</svg>`;
 const bxPill = (act, k, label, extra = '') => `<button class="bxp" data-act="${act}" data-k="${k}" ${extra}><span>${esc(label)}</span>${chevSvg()}</button>`;
-const bx = (id, title, right, body, cls = '') => `<section class="bx ${cls}" ${id ? `aria-labelledby="${id}"` : ''}>${title ? `<div class="bxh"><h2 id="${id}">${title}</h2>${right || ''}</div>` : ''}${body}</section>`;
+const bx = (id, title, right, body, cls = '') => `<section class="lbx ${cls}" ${id ? `aria-labelledby="${id}"` : ''}>${title ? `<div class="bxh"><h2 id="${id}">${title}</h2>${right || ''}</div>` : ''}${body}</section>`;
 const lhMeta = n => { const ty = typeOf(n) || n.cat; return `<span class="mt">${[ty, n.src, newsTime(n.date)].filter(Boolean).map(esc).join(' · ')}</span>`; };
 // carte d'identité de la ligue, sans couleur : logo sur tuile neutre, nom, saison et journée, suivre
+const lhSur = n => { const p = String(n || '').split(' '); return p.length > 1 ? p.slice(1).join(' ') : String(n || ''); };
+// trois repères tirés des données : la journée, le premier du classement, le meilleur buteur ; en NBA, les matchs du jour et le premier de chaque conférence
+function lhKeys(lk, U) {
+  const L = LEAGUES[lk]; const st = D.stand[lk]; const out = [];
+  const tc = (e, lab) => { const t = e.team || {}; const lgo = t.logos && t.logos[0] && t.logos[0].href;
+    return `<button class="k" data-act="page-team" data-lk="${lk}" data-id="${esc(String(t.id || ''))}" data-n="${esc(t.displayName || '')}" data-abbr="${esc(t.abbreviation || '')}" data-logo="${esc(lgo || '')}"><span class="tn">${logo(lgo, t.abbreviation)}<span>${esc(t.shortDisplayName || t.displayName || '')}</span></span><span class="l">${esc(lab)}</span></button>`; };
+  const G = U && U.games || []; const live = G.filter(g => g.state === 'in').length;
+  if (L.sport === 'soccer') {
+    const num = U && U.isCur && /^(\d+)/.exec(U.title || '');
+    if (num) out.push(`<div class="k"><span class="v">${num[1]}e</span><span class="l">journée${live ? ` · <b class="lvt">${live} en direct</b>` : ''}</span></div>`);
+    const e0 = st && st.groups[0] && sortEntries(st.groups[0].entries)[0]; if (e0 && e0.team) out.push(tc(e0, `en tête · ${stv(e0, ['points'])} pts`));
+    const sc = (LHD[lk] || {}).pl && LHD[lk].pl.goalsLeaders && LHD[lk].pl.goalsLeaders[0]; if (sc) out.push(`<div class="k"><span class="v">${esc(sc.v)}</span><span class="l">buts · ${esc(lhSur(sc.n))}</span></div>`);
+  } else {
+    if (G.length) out.push(`<div class="k"><span class="v">${G.length}</span><span class="l">${live ? `matchs · <b class="lvt">${live} en direct</b>` : 'matchs · ' + esc(String(U.title).toLowerCase())}</span></div>`);
+    (st && st.groups || []).slice(0, 2).forEach(g => { const e = sortEntries(g.entries)[0]; if (e && e.team) out.push(tc(e, `${(GROUP_FR[g.name] || g.name).replace(/^Conférence /, '')} · ${stv(e, ['wins'])}-${stv(e, ['losses'])}`)); });
+  }
+  return out.length ? `<div class="lhk" style="--n:${out.length}">${out.join('')}</div>` : '';
+}
 function lhHead(lk) {
   const L = LEAGUES[lk]; const st = D.stand[lk]; const fol = S.leagues.includes(lk);
   // la journée en cours, quelle que soit celle que la boîte À l'affiche montre
   const k0 = UI.lhK[lk]; UI.lhK[lk] = D.sea[lk] ? mdCurrent(lk) : k0; const U = lhUnit(lk); UI.lhK[lk] = k0;
-  const sea = st && st.season ? 'Saison ' + seasonLab(st.season) : ''; const now1 = U && U.isCur && LEAGUES[lk].sport === 'soccer' ? U.title : '';
-  return `<header class="lhh"><span class="lht">${logo(L.logo, L.abbr, 'pt')}</span><div class="lhid"><span class="eyebrow">${esc(L.sub)}</span><h1>${esc(L.name)}</h1>${sea || now1 ? `<p>${esc([sea, now1].filter(Boolean).join(' · '))}</p>` : ''}</div>
+  const sea = st && st.season ? 'Saison ' + seasonLab(st.season) : '';
+  return `<header class="lhh"><div class="id"><span class="lht">${logo(L.logo, L.abbr, 'pt')}</span><div class="lhid"><span class="eyebrow">${esc(L.sub)}</span><h1>${esc(L.name)}</h1>${sea ? `<p>${esc(sea)}</p>` : ''}</div></div>${lhKeys(lk, U)}
   <div class="lha"><button class="pgfollow ${fol ? '' : 'off'}" data-act="comp-fol" data-k="${lk}" aria-pressed="${fol}">${svg(fol ? 'Officiel' : 'plus')}${fol ? 'Suivie' : 'Suivre'}</button><button class="lhpg" data-act="page-league" data-k="${lk}">Page complète${svg('chev')}</button></div></header>`;
 }
 // A. À l'affiche : le match en direct d'un club suivi, sinon un match en direct, sinon le prochain d'un club suivi, sinon le prochain, sinon le dernier joué
@@ -2714,26 +2780,35 @@ function lhAffMatch(g) {
   const lab = (a.short || a.name) + (played && !hide ? ' ' + a.score + ' – ' + b.score + ' ' : ' contre ') + (b.short || b.name) + ', ' + s.top;
   return `<button class="afm ${g.state === 'in' ? 'lv' : ''}" data-act="match" data-id="${g.id}" aria-label="${esc(lab)}">${side(a, b)}${mid}${side(b, a)}${st}${hide && g.state !== 'pre' ? `<span class="st hd">Score masqué</span>` : ''}</button>`;
 }
+// la photo d'une actu récente de l'un des deux clubs (pas celle de la grande carte d'À la une, si possible)
+function lhAffPic(lk, g) {
+  const names = lhNames([g]); const hero = lhNewsPlan(lk).hero;
+  const c = lhPool(lk).filter(n => lhImg(n) && lhHits(n, names)).sort((a, b) => ((a === hero) - (b === hero)) || (b.date || 0) - (a.date || 0));
+  return c[0] || null;
+}
 function lhAff(lk) {
   const s = D.sea[lk]; const U = lhUnit(lk); const open = !!UI.lhOpen[lk]; const soc = LEAGUES[lk].sport === 'soccer';
   const top = U ? `<div class="afh"><span class="eyebrow">${esc(U.title)}${U.tag ? ' ' + U.tag : ''}</span>${open ? `<span class="lhar"><button class="mdar" data-act="lh-step" data-k="${lk}" data-dir="l" ${U.canPrev ? '' : 'disabled'} aria-label="Précédent"><svg viewBox="0 0 24 24">${I.back}</svg></button><button class="mdar" data-act="lh-step" data-k="${lk}" data-dir="r" ${U.canNext ? '' : 'disabled'} aria-label="Suivant"><svg viewBox="0 0 24 24">${I.chev}</svg></button></span>` : ''}</div>` : '';
-  let body = '';
+  let feat = '', body = '', pic = null;
   if (!s || !U) body = '<div class="afsk skel"></div>';
   else if (!U.ready) { const tries = (UI.lhTry = UI.lhTry || {})[lk + U.k] || 0;
-    if (tries >= 2) body = `<div class="lhempty"><b>Matchs indisponibles</b><span>ESPN n’a pas répondu à temps.</span><button class="btn s" data-act="lh-retry" data-k="${lk}">Réessayer</button></div>`;
+    if (tries >= 2) body = `<div class="afb"><div class="lhempty"><b>Matchs indisponibles</b><span>ESPN n’a pas répondu à temps.</span><button class="btn s" data-act="lh-retry" data-k="${lk}">Réessayer</button></div></div>`;
     else { body = '<div class="afsk skel"></div>'; if (!UI['lhP' + lk]) { UI['lhP' + lk] = mdEnsure(lk, U.k).then(() => { UI['lhP' + lk] = null; UI.lhTry[lk + U.k] = tries + 1; if (UI.view === 'home' && UI.comp === lk) renderHome(); }); } } }
-  else if (!U.games.length) body = `<div class="lhempty"><b>Pas de match</b><span>Rien n’est prévu ${soc ? 'pour cette journée' : 'ce jour-là'}.</span></div>`;
+  else if (!U.games.length) body = `<div class="afb"><div class="lhempty"><b>Pas de match</b><span>Rien n’est prévu ${soc ? 'pour cette journée' : 'ce jour-là'}.</span></div></div>`;
   else {
-    const f = lhFeat(U.games); body = lhAffMatch(f);
+    const f = lhFeat(U.games); feat = lhAffMatch(f); pic = lhAffPic(lk, f); let rest = '';
+    if (!pic) { const [a, b] = awayFirst(f) ? [f.away, f.home] : [f.home, f.away]; feat = `<span class="wm" aria-hidden="true">${logo(a.logo, a.abbr)}${logo(b.logo, b.abbr)}</span>` + feat; }
     if (open) { const days = new Map(); U.games.forEach(x => { const k = ymd(new Date(x.date)); if (!days.has(k)) days.set(k, []); days.get(k).push(x); });
-      body += `<div class="afl">${mdKind(lk) === 'day' ? mdDayCard('', '', U.games, 0) : [...days.values()].map(dg => { const t = dg[0].date; const r = relDay(t);
+      rest += `<div class="afl">${mdKind(lk) === 'day' ? mdDayCard('', '', U.games, 0) : [...days.values()].map(dg => { const t = dg[0].date; const r = relDay(t);
         return mdDayCard(r || cap1(frDay(t, { weekday: 'long', day: 'numeric', month: 'long' })), r ? frDay(t, { weekday: 'long', day: 'numeric', month: 'long' }) : `${dg.length} match${dg.length > 1 ? 's' : ''}`, dg, dg.filter(x => x.state === 'in').length); }).join('')}</div>`
         + `<button class="more lhmo" data-act="lh-cal" data-k="${lk}"><span>${soc ? 'Tout le calendrier' : 'Calendrier complet'}</span>${chevSvg()}</button>`; }
     const n = U.games.length; const unit = soc ? 'Toute la journée' : mdKind(lk) === 'week' ? 'Toute la semaine' : 'Tous les matchs du jour';
-    if (n > 1 || open) body += `<button class="afx" data-act="lh-open" data-k="${lk}" aria-expanded="${open}"><span>${open ? 'Masquer' : `${unit} · ${n} matchs`}</span>${chevSvg('chev ' + (open ? 'up' : 'dn'))}</button>`;
+    if (n > 1 || open) rest += `<button class="afx" data-act="lh-open" data-k="${lk}" aria-expanded="${open}"><span>${open ? 'Masquer' : `${unit} · ${n} matchs`}</span>${chevSvg('chev ' + (open ? 'up' : 'dn'))}</button>`;
+    body = rest ? `<div class="afb">${rest}</div>` : '<div style="height:10px"></div>';
   }
   if (U && U.ready && !UI['lhP' + lk]) UI['lhP' + lk] = mdEnsure(lk, U.k).then(() => { UI['lhP' + lk] = null; }); // l'unité d'avance, sans attendre
-  return `<section class="bx aff" aria-label="${esc(U ? 'À l’affiche, ' + U.title : 'À l’affiche')}">${top}${body}</section>`;
+  const bg = pic ? `<img class="bgp" src="${esc(pic.img)}" alt="" loading="lazy" onerror="this.parentNode.classList.remove('wp');this.remove()">` : '';
+  return `<section class="lbx aff" aria-label="${esc(U ? 'À l’affiche, ' + U.title : 'À l’affiche')}"><div class="afp${pic ? ' wp' : ''}">${bg}${top}${feat}</div>${body}</section>`;
 }
 // B et C. À la une : l'histoire du jour en très grand, puis quatre actus en grille
 function lhNews(lk) {
@@ -2743,6 +2818,7 @@ function lhNews(lk) {
   if (P.hero) { const n = P.hero;
     h += `<button class="lhhero ${S.read[n.id] ? 'read' : ''}" data-act="read" data-id="${n.id}"><img class="im" src="${esc(n.img)}" alt="" loading="lazy" onerror="this.remove()"><span class="in"><span class="tt">${esc(n.title)}</span>${n.desc ? `<span class="ds">${esc(n.desc)}</span>` : ''}${lhMeta(n)}</span></button>`; }
   if (P.grid.length) h += `<div class="lhg">${P.grid.map(n => `<button class="gc ${S.read[n.id] ? 'read' : ''}" data-act="read" data-id="${n.id}"><img class="im" src="${esc(n.img)}" alt="" loading="lazy" onerror="this.remove()"><span class="in"><span class="tt">${esc(n.title)}</span>${lhMeta(n)}</span></button>`).join('')}</div>`;
+  if (P.txt.length) h += `<div class="lht2">${P.txt.map(n => `<button class="dzr ${S.read[n.id] ? 'read' : ''}" data-act="read" data-id="${n.id}"><span class="tx"><span class="tt">${esc(n.title)}</span>${lhMeta(n)}</span></button>`).join('')}</div>`;
   if (!h) return '';
   return bx('lhn', 'À la une', bxPill('lh-news', lk, 'Tout voir', `aria-label="Toutes les actus : ${esc(L.name)}"`), h, 'news');
 }
@@ -2770,7 +2846,7 @@ function lhTable(lk) {
     const nd = e.note && e.note.description || ''; const z = noteZone(nd); if (z) zones.set(z, NOTE_FR[nd] || nd);
     const mv = +stv(e, ['rankChange']) || 0; const lgo = t.logos && t.logos[0] && t.logos[0].href;
     if (prev >= 0 && i > prev + 1) rows += `<div class="lhgap" aria-hidden="true">···</div>`; prev = i;
-    rows += `<button class="lhr ${mine.has(id) ? 'me' : ''}" data-act="page-team" data-lk="${lk}" data-id="${esc(id)}" data-n="${esc(t.displayName || '')}" data-abbr="${esc(t.abbreviation || '')}" data-logo="${esc(lgo || '')}"><span class="z ${z}"></span><span class="p">${rk}</span>${cfg.table === 'soccer' ? `<span class="mv ${mv > 0 ? 'up' : mv < 0 ? 'dn' : ''}" aria-label="${mv > 0 ? 'Gagne ' + mv + ' place' + (mv > 1 ? 's' : '') : mv < 0 ? 'Perd ' + -mv + ' place' + (mv < -1 ? 's' : '') : 'Même place'}">${mv > 0 ? svg('up', '') : mv < 0 ? svg('down', '') : '–'}</span>` : ''}<span class="n">${logo(lgo, t.abbreviation)}<span>${esc(t.shortDisplayName || t.displayName || '')}</span></span>${cols.map(c => `<span class="c ${c[2] || ''}">${esc(stv(e, c[1]))}</span>`).join('')}</button>`; });
+    rows += `<button class="lhr ${mine.has(id) ? 'me' : ''} ${rk === 1 ? 'ld' : ''}" data-act="page-team" data-lk="${lk}" data-id="${esc(id)}" data-n="${esc(t.displayName || '')}" data-abbr="${esc(t.abbreviation || '')}" data-logo="${esc(lgo || '')}"><span class="z ${z}"></span><span class="p">${rk}</span>${cfg.table === 'soccer' ? `<span class="mv ${mv > 0 ? 'up' : mv < 0 ? 'dn' : ''}" aria-label="${mv > 0 ? 'Gagne ' + mv + ' place' + (mv > 1 ? 's' : '') : mv < 0 ? 'Perd ' + -mv + ' place' + (mv < -1 ? 's' : '') : 'Même place'}">${mv > 0 ? svg('up', '') : mv < 0 ? svg('down', '') : ''}</span>` : ''}<span class="n">${logo(lgo, t.abbreviation)}<span>${esc(t.shortDisplayName || t.displayName || '')}</span></span>${cols.map(c => `<span class="c ${c[2] || ''}">${esc(stv(e, c[1]))}</span>`).join('')}</button>`; });
   const head = `<div class="lhr hd"><span class="z"></span><span class="p">#</span>${cfg.table === 'soccer' ? '<span class="mv"></span>' : ''}<span class="n">Équipe</span>${cols.map(c => `<span class="c ${c[2] || ''}">${c[0]}</span>`).join('')}</div>`;
   const leg = zones.size ? `<div class="lhleg">${[...zones].map(([z, l]) => `<span><i class="z ${z}"></i>${esc(l)}</span>`).join('')}</div>` : '';
   return bx('lht', 'Classement', bxPill('lh-table', lk, 'Tout voir', 'aria-label="Tout le classement"'), `${tabs}<div class="lhtab ${cfg.table}" data-k="${lk}">${head}${rows}</div>${leg}`, 'tab');
@@ -2801,8 +2877,14 @@ function lhPlayers(lk) {
   const cats = cfg.pl.filter(([k]) => pl[k] && pl[k].length); if (!cats.length) return '';
   const ci = Math.min(UI.lhPl[lk] || 0, cats.length - 1); const [ck] = cats[ci]; const L = LEAGUES[lk];
   const seg = cats.length > 1 ? `<div class="lhseg" role="group" aria-label="Statistique">${cats.map(([k, lab], i) => `<button data-act="lh-pl" data-k="${lk}" data-i="${i}" class="${i === ci ? 'on' : ''}" aria-pressed="${i === ci}">${esc(lab)}</button>`).join('')}</div>` : '';
-  const rows = pl[ck].map((p, i) => `<button class="plr" ${p.tid ? `data-act="page-team" data-lk="${lk}" data-id="${esc(p.tid)}" data-n="${esc(p.tn)}" data-abbr="${esc(p.tab)}" data-logo="${esc(p.tl)}"` : ''}><span class="p">${i + 1}</span>${face(p.h, p.n, 'plf', p.tl ? `<span class="lg bd"><img src="${esc(p.tl)}" alt="" loading="lazy" onerror="this.remove()"></span>` : '')}<span class="nm"><b>${esc(p.n)}</b><small>${esc(p.tn)}</small></span><span class="v">${esc(L.sport === 'soccer' ? p.v : String(p.v).replace('.', ','))}</span></button>`).join('');
-  return bx('lhj', 'Joueurs', '', seg + `<div class="pll">${rows}</div><p class="bxs">${L.sport === 'soccer' ? 'Toutes compétitions de la ligue, saison en cours' : 'Moyennes par match, saison en cours'} · ESPN</p>`, 'pls');
+  const UNIT = { goalsLeaders: 'buts', assistsLeaders: 'passes décisives', pointsPerGame: 'points par match', reboundsPerGame: 'rebonds par match', assistsPerGame: 'passes par match' };
+  const val = p => esc(L.sport === 'soccer' ? p.v : String(p.v).replace('.', ','));
+  const at = p => p.tid ? `data-act="page-team" data-lk="${lk}" data-id="${esc(p.tid)}" data-n="${esc(p.tn)}" data-abbr="${esc(p.tab)}" data-logo="${esc(p.tl)}"` : '';
+  const bd = p => p.tl ? `<span class="lg bd"><img src="${esc(p.tl)}" alt="" loading="lazy" onerror="this.remove()"></span>` : '';
+  const [p0, ...ps] = pl[ck];
+  const lead = `<button class="plt" ${at(p0)}>${face(p0.h, p0.n, 'plf', bd(p0))}<span class="nm"><span class="rk">En tête</span><b>${esc(p0.n)}</b><small>${esc(p0.tn)}</small></span><span class="vv"><span class="v">${val(p0)}</span><span class="u">${UNIT[ck] || ''}</span></span></button>`;
+  const rows = ps.map((p, i) => `<button class="plr" ${at(p)}><span class="p">${i + 2}</span>${face(p.h, p.n, 'plf', bd(p))}<span class="nm"><b>${esc(p.n)}</b><small>${esc(p.tn)}</small></span><span class="v">${val(p)}</span></button>`).join('');
+  return bx('lhj', 'Joueurs', '', seg + lead + `<div class="pll">${rows}</div><p class="bxs">${L.sport === 'soccer' ? 'Toutes compétitions de la ligue, saison en cours' : 'Moyennes par match, saison en cours'} · ESPN</p>`, 'pls');
 }
 // H. Clubs : tous les clubs de la ligue, tirés du classement
 function lhClubs(lk) {
@@ -2810,7 +2892,12 @@ function lhClubs(lk) {
   const all = [].concat(...st.groups.map(g => g.entries)).map(e => e.team).filter(t => t && t.id);
   const seen = new Set(); const ts = all.filter(t => !seen.has(String(t.id)) && seen.add(String(t.id))).sort((a, b) => String(a.shortDisplayName || a.displayName).localeCompare(String(b.shortDisplayName || b.displayName), 'fr'));
   if (!ts.length) return '';
-  return bx('lhc', 'Clubs', '', `<div class="lhcl hx">${ts.map(t => { const lgo = t.logos && t.logos[0] && t.logos[0].href; return `<button data-act="page-team" data-lk="${lk}" data-id="${esc(String(t.id))}" data-n="${esc(t.displayName || '')}" data-abbr="${esc(t.abbreviation || '')}" data-logo="${esc(lgo || '')}"><span class="tl">${logo(lgo, t.abbreviation)}</span><span class="nm">${esc(t.shortDisplayName || t.displayName || '')}</span></button>`; }).join('')}</div>`, 'clubs');
+  const sp = LEAGUES[lk].sport; const cm = {};
+  const add = g => { if (g && g.sport === sp) [g.home, g.away].forEach(t => { if (t && t.id && t.col && !cm[t.id]) cm[t.id] = safe.color('#' + t.col); }); };
+  Object.values(D.extra).forEach(add); Object.values(D.days).forEach(d => d.games.forEach(add));
+  (D.lteams[lk] || []).forEach(r0 => { const c = r0.e && !r0.e.thin && safe.color(r0.e.col); if (c) cm[r0.e.espn] = c; });
+  Object.values(TEAMS).forEach(T => { if (T.espn && LEAGUES[T.l] && LEAGUES[T.l].sport === sp && safe.color(T.col)) cm[T.espn] = safe.color(T.col); });
+  return bx('lhc', 'Clubs', '', `<div class="lhcl hx">${ts.map(t => { const lgo = t.logos && t.logos[0] && t.logos[0].href; return `<button data-act="page-team" data-lk="${lk}" data-id="${esc(String(t.id))}" data-n="${esc(t.displayName || '')}" data-abbr="${esc(t.abbreviation || '')}" data-logo="${esc(lgo || '')}"><span class="tl" ${cm[String(t.id)] ? `style="background:${cm[String(t.id)]}"` : ''}>${logo(lgo, t.abbreviation)}</span><span class="nm">${esc(t.shortDisplayName || t.displayName || '')}</span></button>`; }).join('')}</div>`, 'clubs');
 }
 
 /* ---------- la page d'une compétition dans l'accueil ---------- */
