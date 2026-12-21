@@ -572,6 +572,33 @@ body.nomo .vfix,body.nomo .vfix *{transition:none!important}
   .toast{bottom:calc(28px + var(--safe-b));left:calc(50% + 48px)}
   .upd{bottom:calc(28px + var(--safe-b));left:calc(50% + 48px);width:min(480px,calc(100% - 120px))}
 }
+/* Sports de l'accueil : une rangée dans l'en-tête fixe, qui filtre toute la page. La lentille glisse
+   d'une pilule à l'autre (comme sous l'onglet actif de la barre du bas). */
+.sports{position:relative;display:flex;gap:6px;padding:8px 20px 10px;scroll-padding:0 20px}
+.sports.fr{-webkit-mask:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
+.sports.fl{-webkit-mask:linear-gradient(90deg,transparent,#000 44px);mask:linear-gradient(90deg,transparent,#000 44px)}
+.sports.fl.fr{-webkit-mask:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent);mask:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent)}
+.sports .spt{position:relative;z-index:1;flex:none;height:36px;padding:0 12px 0 10px;display:flex;align-items:center;gap:6px;border-radius:18px;font-size:14px;font-weight:600;color:var(--tx2);white-space:nowrap;box-shadow:inset 0 0 0 1px var(--line2);transition:color .25s var(--ease),height .22s var(--ease),box-shadow .25s var(--ease)}
+.sports .spt.all{padding-left:13px}
+.sports .spt svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.75;transition:opacity .25s var(--ease)}
+.sports .spt .n{font-size:12px;font-weight:500;color:var(--mu);font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:5px}
+.sports .spt .n .dot{width:6px;height:6px;color:var(--red)}
+.sports .spt.on{color:#fff;box-shadow:inset 0 0 0 1px transparent}
+.sports .spt.on svg{opacity:1}
+.sports .spt.on .n{color:var(--tx2)}
+.sports .spt:active{transform:scale(.96)}
+.sports .slens{position:absolute;z-index:0;top:8px;bottom:10px;left:0;width:0;border-radius:18px;pointer-events:none;background:rgba(255,255,255,.13);box-shadow:inset 0 1px 0 var(--lg-in),inset 0 -1px 0 rgba(255,255,255,.05),0 4px 14px -6px rgba(0,0,0,.6)}
+.sports .slens.mv{transition:left .5s cubic-bezier(.34,1.32,.5,1),width .5s cubic-bezier(.34,1.32,.5,1)}
+body.cmp .vfix .sports{padding-top:4px;padding-bottom:8px}
+body.cmp .vfix .sports .spt{height:30px}
+body.cmp .vfix .sports .slens{top:4px;bottom:8px}
+.spsep{display:flex;align-items:center;gap:8px;padding:22px 0 10px;border-bottom:1px solid var(--line);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mu)}
+.spsep:first-child{padding-top:14px}
+.spsep svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.spsep .c{margin-left:auto;letter-spacing:0;text-transform:none;font-weight:500}
+.hmain.swap{animation:spswap .18s var(--ease)}
+@keyframes spswap{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){.sports .slens.mv{transition:none}.hmain.swap{animation:none}}
 /* Liquid Glass (repris de Carnet) : voile sombre, flou, reflet sur le pourtour, ombres internes. Barre du bas en capsule flottante, en-têtes fixes, barre « Nouvelle version », feuilles, barre et boutons du lecteur, boutons ronds des pages club et ligue. Les cartes d'articles restent sans verre. */
 :root{--lg-fill:color-mix(in srgb,var(--bg) 60%,transparent);--lg-bar:color-mix(in srgb,var(--bg) 72%,transparent);--lg-pop:color-mix(in srgb,var(--s1) 78%,transparent);--lg-hi:rgba(255,255,255,.42);--lg-lo:rgba(255,255,255,.06);--lg-in:rgba(255,255,255,.16);--lg-lens:rgba(255,255,255,.12);--lg-sh:0 14px 36px -10px rgba(0,0,0,.7),0 0 0 .5px rgba(0,0,0,.5);--lg-blur:blur(14px) saturate(1.9);--lg-edge:inset 0 1px 1px var(--lg-in),inset 0 -1px 1px color-mix(in srgb,var(--lg-in) 40%,transparent)}
 nav.main::after,.upd::after,.pgbar .gb::after,#reader .bar .ib::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(135deg,var(--lg-hi),var(--lg-lo) 28%,var(--lg-lo) 72%,var(--lg-hi));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
@@ -650,6 +677,11 @@ const MIN = 60000, HOUR = 3600000, DAY = 86400000;
 /* ---------- icônes (SVG uniquement) ---------- */
 const I = {
   search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>',
+  sp_soccer: '<circle cx="12" cy="12" r="8.5"/><path d="m12 8.6 3.2 2.3-1.2 3.8H10l-1.2-3.8zM12 3.5v5.1M15.2 10.9l4.6-1.5M14 14.7l2.8 3.9M10 14.7l-2.8 3.9M8.8 10.9 4.2 9.4"/>',
+  sp_basketball: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5v17M5.9 6.1a10.5 10.5 0 0 1 0 11.8M18.1 6.1a10.5 10.5 0 0 0 0 11.8"/>',
+  sp_football: '<path d="M5.4 18.6C3.3 16.5 3.9 11 7.4 7.4s9.1-4.1 11.2-2 1.5 7.6-2 11.2-9.1 4.1-11.2 2z"/><path d="m9 15 6-6M10.6 11.4l2 2M12.1 9.9l2 2M8 7.8l-1-1M17 16.8l-1-1"/>',
+  sp_baseball: '<circle cx="12" cy="12" r="8.5"/><path d="M7.2 5a10 10 0 0 1 0 14M16.8 5a10 10 0 0 0 0 14M6.2 8.5h1.9M6.2 15.5h1.9M15.9 8.5h1.9M15.9 15.5h1.9"/>',
+  sp_hockey: '<path d="M8.5 3.5l5.4 12.6c.3.7.9 1.1 1.6 1.1h4"/><rect x="3.5" y="16.6" width="6.2" height="3.2" rx="1.6"/>',
   cal: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
   home: '<path d="M4 10.5 12 4l8 6.5V20h-5v-6H9v6H4z"/>',
   news: '<path d="M5 4h11v16H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1Z"/><path d="M16 8h3a1 1 0 0 1 1 1v9a2 2 0 0 1-4 0M8 8h5M8 12h5M8 16h3"/>',
@@ -1246,10 +1278,38 @@ function followsRail(todayGames) {
     : `<button data-act="sheet" data-kind="club" aria-label="Suivre une équipe"><span class="ring" style="background:transparent"><span class="add">${svg('plus')}</span></span><span class="lb">Suivre</span><span class="u"></span></button>`;
   return `<nav class="rail hx ${UI.railEdit ? 'editing' : ''}" aria-label="Mes suivis">${S.fav.map(id => item(id.slice(2), id[0] === 'C' ? 'club' : 'league')).join('')}${end}</nav>${UI.railEdit ? '<p class="rail-hint">Glisse les tuiles pour les ranger, puis touche Terminé.</p>' : ''}`;
 }
+/* rangée des sports de l'accueil : « Tous », puis chaque sport qui joue ce jour-là (le sport choisi reste affiché,
+   même sans match). Le nombre de matchs du jour, et un point rouge s'il y en a un en direct. */
+function sportsRow(games, loading) {
+  const sp = UI.sport;
+  // pendant le chargement d'un jour, la rangée garde ses pilules : rien ne saute
+  const list = loading && UI._spList ? UI._spList : SPORT_ORDER.filter(x => games.some(g => g.sport === x) || x === sp);
+  UI._spList = list;
+  const pill = (k, label, gs, ic) => { const on = sp === k; const lv = gs.some(g => g.state === 'in');
+    return `<button class="spt ${k === 'all' ? 'all' : ''} ${on ? 'on' : ''}" data-act="sport" data-k="${k}" aria-pressed="${on}">${ic ? svg(ic) : ''}<span>${label}</span>${gs.length || on ? `<span class="n">${lv ? '<span class="dot"></span>' : ''}${gs.length}</span>` : ''}</button>`; };
+  return `<div class="sports hx" role="group" aria-label="Sports"><span class="slens" aria-hidden="true"></span>${pill('all', 'Tous', games, '')}${list.map(x => pill(x, SPORT_FR[x], games.filter(g => g.sport === x), 'sp_' + x)).join('')}</div>`;
+}
+/* la lentille glisse de l'ancienne pilule à la nouvelle ; la rangée garde sa position de défilement */
+function placeSportLens(prev) {
+  const row = $('#v-home .sports'); if (!row) return;
+  if (prev) row.scrollLeft = prev.sl;
+  const on = $('.spt.on', row), ln = $('.slens', row); if (!on || !ln) return;
+  const to = { l: on.offsetLeft, w: on.offsetWidth };
+  ln.classList.remove('mv');
+  if (prev && prev.w && (prev.l !== to.l || prev.w !== to.w)) {
+    ln.style.left = prev.l + 'px'; ln.style.width = prev.w + 'px'; void ln.offsetWidth; ln.classList.add('mv');
+  }
+  ln.style.left = to.l + 'px'; ln.style.width = to.w + 'px';
+  const edges = () => { row.classList.toggle('fl', row.scrollLeft > 4); row.classList.toggle('fr', row.scrollLeft + row.clientWidth < row.scrollWidth - 4); };
+  if (!row._e) { row._e = 1; row.addEventListener('scroll', edges, { passive: true }); }
+  edges();
+  const r0 = row.scrollLeft, vw = row.clientWidth;
+  if (to.l < r0 + 20 || to.l + to.w > r0 + vw - 20) row.scrollTo({ left: Math.max(0, to.l - (vw - to.w) / 2), behavior: prev ? 'smooth' : 'auto' });
+}
 function daysStrip() {
   const lab = ['DIM.', 'LUN.', 'MAR.', 'MER.', 'JEU.', 'VEN.', 'SAM.'];
   let h = '';
-  for (let o = -3; o <= 3; o++) { const d = dayOf(o); const on = UI.day === o; const dd = D.days[ymd(d)]; const has = dd && dd.games.some(isMine);
+  for (let o = -3; o <= 3; o++) { const d = dayOf(o); const on = UI.day === o; const dd = D.days[ymd(d)]; const has = dd && dd.games.some(UI.sport === 'all' ? isMine : g => g.sport === UI.sport);
     h += `<button data-act="day" data-o="${o}" class="${on ? 'on' : ''} ${has ? 'has' : ''}" aria-pressed="${on}"><span>${o === 0 ? 'AUJ.' : lab[d.getDay()]}</span><b>${d.getDate()}</b></button>`; }
   return `<nav class="days" aria-label="Choisir une journée">${h}</nav>`;
 }
@@ -1291,6 +1351,9 @@ function affiche(games) {
     <div class="in"><span class="eyebrow" style="color:#fff">À la une · ${esc(L.name)}${g.state === 'pre' ? ' · ' + fmtT(g.date) : ''}</span><h2>${title}</h2><p>${esc(line)}</p><button class="btn" data-act="match" data-id="${g.id}">Voir le match</button></div></section>`;
 }
 function renderHome() {
+  const row0 = $('#v-home .sports'), ln0 = row0 && $('.slens', row0);
+  const prevLens = row0 ? { sl: row0.scrollLeft, l: ln0 ? ln0.offsetLeft : 0, w: ln0 ? ln0.offsetWidth : 0 } : null;
+  const swap = UI._swap; UI._swap = false;
   const key = ymd(dayOf(UI.day)); const day = D.days[key]; const isToday = UI.day === 0;
   const today = D.days[TODAY()];
   const games = day ? day.games : [];
@@ -1299,22 +1362,23 @@ function renderHome() {
   const f = UI.filter;
   const passQ = g => !q || norm(g.home.name + ' ' + g.away.name + ' ' + LEAGUES[g.lk].name).includes(q);
   const passF = g => !f || (f.kind === 'club' ? gameClubs(g).includes(f.k) : g.lk === f.k);
+  const sp = UI.sport; const passS = g => sp === 'all' || g.sport === sp;
   // « Tes matchs » : les matchs des clubs suivis et ceux des ligues suivies (depuis le 18 décembre 2026),
   // dans l'ordre des favoris ; un match de club passe juste avant les matchs de sa ligue
   const followed = g => isMine(g) || S.leagues.includes(g.lk);
   const favAt = id => { const i = S.fav.indexOf(id); return i < 0 ? 1e3 : i; };
   const favRank = g => { const lr = S.leagues.includes(g.lk) ? favAt('L:' + g.lk) : 1e3; const cs = gameClubs(g); return cs.length ? Math.min(lr - .5, ...cs.map(k => favAt('C:' + k))) : lr; };
-  const mine = games.filter(g => followed(g) && passQ(g) && passF(g)).sort((a, b) => favRank(a) - favRank(b) || (a.date > b.date) - (a.date < b.date));
+  const mine = games.filter(g => followed(g) && passS(g) && passQ(g) && passF(g)).sort((a, b) => favRank(a) - favRank(b) || (a.date > b.date) - (a.date < b.date));
   const others = games.filter(g => !followed(g) && passQ(g) && passF(g) && !(f && f.kind === 'club'));
-  const sports = UI.sport === 'all' ? others : others.filter(g => g.sport === UI.sport);
+  const sports = others.filter(passS);
   let h = `<div class="vfix"><div class="vin"><header class="top"><div class="brand"><h1>FanSight</h1>${demo ? '<span class="pill">Démo</span>' : ''}</div><div class="row-actions"><button class="ib ${UI.searchOn ? 'on' : ''}" data-act="search" aria-label="Rechercher" aria-pressed="${UI.searchOn}">${svg('search')}</button><button class="ib" data-act="cal" aria-label="Choisir une date">${svg('cal')}</button></div></header>`;
   if (UI.searchOn) h += `<label class="search">${svg('search')}<span class="sr">Rechercher une équipe ou une compétition</span><input id="q" type="search" placeholder="Équipe ou compétition" value="${esc(UI.query)}" autocomplete="off"></label>`;
-  h += followsRail(today ? today.games : []) + daysStrip() + `</div></div><div class="vspace"></div><div class="hgrid"><div class="hmain">`;
+  h += followsRail(today ? today.games : []) + daysStrip() + sportsRow(games, !day) + `</div></div><div class="vspace"></div><div class="hgrid"><div class="hmain${swap ? ' swap' : ''}">`;
   if (f) { const X = f.kind === 'club' ? TEAMS[f.k] : LEAGUES[f.k]; h += `<div class="fbar"><span>Filtré sur ${esc(X.name)}</span><button class="btn s" data-act="filter-clear">Tout voir</button></div>`; }
   if (demo) h += `<div class="note">${svg('info')}<span>ESPN ne répond pas pour le moment : ces scores sont des données de démonstration.</span></div>`;
   if (day && !demo && !day.off && day.ko && day.ko.length) h += staleLine(day);
   if (!day) h += `<div class="sec">${'<div class="skel"></div>'.repeat(6)}</div>`;
-  if (day && !day.off && isToday && !f && !q) {
+  if (day && !day.off && isToday && !f && !q && sp === 'all') {
     const lines = briefLines(games);
     if (lines.length) {
       const read = S.briefRead > (PREV_VISIT || 0) && S.briefRead > now() - 6 * HOUR;
@@ -1329,18 +1393,26 @@ function renderHome() {
     const lab = isToday ? 'Aujourd’hui' : dayOf(UI.day).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
     h += `<section class="sec" aria-labelledby="tm"><div class="sechead"><div><span class="eyebrow">${esc(lab)}</span><h2 class="h2" id="tm">Tes matchs</h2></div><span class="count">${mine.length} match${mine.length > 1 ? 's' : ''}</span></div><div class="tmlist">${mine.map(mrow).join('')}</div></section>`;
   }
-  if (others.length) {
+  if (sports.length) {
     const byLg = {}; sports.forEach(g => { (byLg[g.lk] = byLg[g.lk] || []).push(g); });
-    const order = S.leagues.concat(LEAGUE_ORDER.filter(k => !S.leagues.includes(k))).filter(k => byLg[k]);
-    h += `<section class="sec" aria-labelledby="ta"><div class="sechead" style="padding-top:24px;border-top:2px solid #fff"><div><span class="eyebrow">Au-delà de tes suivis</span><h2 class="h2" id="ta">Tous les matchs</h2></div><span class="count">${sports.length} match${sports.length > 1 ? 's' : ''}</span></div></section>`;
-    if (!(f && f.kind === 'league')) h += `<div class="chips hx" style="margin-top:16px">${[['all', 'Tous']].concat(SPORT_ORDER.filter(sp => others.some(g => g.sport === sp)).map(sp => [sp, SPORT_FR[sp]])).map(([k, l]) => `<button class="chip ${UI.sport === k ? 'on' : ''}" data-act="sport" data-k="${k}" aria-pressed="${UI.sport === k}">${l}</button>`).join('')}</div>`;
-    h += `<div style="padding:0 20px"><div style="margin-top:16px;border-top:1px solid var(--line)">${order.map(k => { const gs = byLg[k]; const L = LEAGUES[k]; const lv = gs.filter(g => g.state === 'in').length; const up = gs.filter(g => g.state === 'pre').length; const isO = !!UI.open[k] || !!q;
-      return `<div class="acc ${isO ? 'open' : ''}"><button data-act="acc" data-k="${k}" aria-expanded="${isO}">${logo(L.logo, L.abbr)}<span><span class="t">${esc(L.name)}</span><span class="c">${lv ? '<span class="dot" style="color:var(--red)"></span>' : ''}${gs.length} match${gs.length > 1 ? 's' : ''} · ${lv ? lv + ' en direct' : up ? up + ' à venir' : 'terminés'}</span></span><svg class="chev ar" viewBox="0 0 24 24">${I.down}</svg></button><div class="body">${gs.map((g, i) => crow(g, false)).join('')}<button class="more" data-act="page-league" data-k="${k}"><span>Page ${esc(L.name)}</span><svg class="chev" viewBox="0 0 24 24">${I.chev}</svg></button></div></div>`; }).join('')}</div>${order.length > 1 && !q ? `<div class="accall"><button class="btn s line" data-act="acc-all" aria-expanded="${order.every(k => UI.open[k])}">${order.every(k => UI.open[k]) ? 'Tout masquer' : 'Tout afficher'}<svg class="chev ar" viewBox="0 0 24 24">${I.down}</svg></button></div>` : ''}</div>`;
+    const order = S.leagues.concat(LEAGUE_ORDER.filter(k => !S.leagues.includes(k))).filter(k => byLg[k])
+      .map((k, i) => [k, i]).sort((a, b) => SPORT_ORDER.indexOf(LEAGUES[a[0]].sport) - SPORT_ORDER.indexOf(LEAGUES[b[0]].sport) || a[1] - b[1]).map(x => x[0]);
+    // un sport choisi et trois compétitions au plus : ouvertes d'office (sauf celles que l'utilisateur a repliées)
+    const auto = sp !== 'all' && order.length <= 3; UI._accAuto = auto;
+    const isOpen = k => UI.open[k] === undefined ? auto : !!UI.open[k];
+    // « Tous » : un fin séparateur par sport, dès que deux sports se partagent la liste
+    const seps = sp === 'all' && new Set(order.map(k => LEAGUES[k].sport)).size > 1;
+    const spN = x => sports.filter(g => g.sport === x).length;
+    h += `<section class="sec" aria-labelledby="ta"><div class="sechead" style="${sp !== 'all' && !mine.length ? '' : 'padding-top:24px;border-top:2px solid #fff'}"><div><span class="eyebrow">${sp !== 'all' && !mine.length ? esc(isToday ? 'Aujourd’hui' : dayOf(UI.day).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })) : 'Au-delà de tes suivis'}</span><h2 class="h2" id="ta">Tous les matchs</h2></div><span class="count">${sports.length} match${sports.length > 1 ? 's' : ''}</span></div></section>`;
+    h += `<div style="padding:0 20px"><div style="margin-top:16px;${seps ? '' : 'border-top:1px solid var(--line)'}">${order.map((k, i) => { const gs = byLg[k]; const L = LEAGUES[k]; const lv = gs.filter(g => g.state === 'in').length; const up = gs.filter(g => g.state === 'pre').length; const isO = isOpen(k) || !!q;
+      const x = L.sport; const sep = seps && (i === 0 || LEAGUES[order[i - 1]].sport !== x) ? `<div class="spsep">${svg('sp_' + x)}<span>${esc(SPORT_FR[x])}</span><span class="c">${spN(x)} match${spN(x) > 1 ? 's' : ''}</span></div>` : '';
+      return sep + `<div class="acc ${isO ? 'open' : ''}"><button data-act="acc" data-k="${k}" aria-expanded="${isO}">${logo(L.logo, L.abbr)}<span><span class="t">${esc(L.name)}</span><span class="c">${lv ? '<span class="dot" style="color:var(--red)"></span>' : ''}${gs.length} match${gs.length > 1 ? 's' : ''} · ${lv ? lv + ' en direct' : up ? up + ' à venir' : 'terminés'}</span></span><svg class="chev ar" viewBox="0 0 24 24">${I.down}</svg></button><div class="body">${gs.map((g, i) => crow(g, false)).join('')}<button class="more" data-act="page-league" data-k="${k}"><span>Page ${esc(L.name)}</span><svg class="chev" viewBox="0 0 24 24">${I.chev}</svg></button></div></div>`; }).join('')}</div>${order.length > 1 && !q ? `<div class="accall"><button class="btn s line" data-act="acc-all" aria-expanded="${order.every(isOpen)}">${order.every(isOpen) ? 'Tout masquer' : 'Tout afficher'}<svg class="chev ar" viewBox="0 0 24 24">${I.down}</svg></button></div>` : ''}</div>`;
   }
   if (day && day.off) h += offEmpty(false);
-  else if (day && !mine.length && !others.length) h += `<div class="empty"><b>Aucun match ${f || q ? 'pour ce filtre' : 'ce jour-là'}</b><span>${f || q ? 'Élargis la recherche ou retire le filtre.' : 'Ni tes suivis ni les compétitions suivies ne jouent. Choisis un autre jour.'}</span><button class="btn" data-act="reset-home">Revenir à aujourd’hui</button></div>`;
+  else if (day && sp !== 'all' && !mine.length && !sports.length && !q && !f) h += `<div class="empty"><b>Pas de match de ${esc(SPORT_FR[sp].replace(/^./, c => c.toLowerCase()))} ${isToday ? 'aujourd’hui' : 'ce jour-là'}</b><span>Les autres sports jouent : ${games.length} match${games.length > 1 ? 's' : ''} au total.</span><button class="btn" data-act="sport" data-k="all">Voir tous les sports</button></div>`;
+  else if (day && !mine.length && !sports.length) h += `<div class="empty"><b>Aucun match ${f || q ? 'pour ce filtre' : 'ce jour-là'}</b><span>${f || q ? 'Élargis la recherche ou retire le filtre.' : 'Ni tes suivis ni les compétitions suivies ne jouent. Choisis un autre jour.'}</span><button class="btn" data-act="reset-home">Revenir à aujourd’hui</button></div>`;
   h += `<div style="height:28px"></div></div>${homeSide()}</div>`;
-  $('#v-home').innerHTML = h; fixLayout($('#v-home'));
+  $('#v-home').innerHTML = h; fixLayout($('#v-home')); placeSportLens(prevLens);
   const qi = $('#q'); if (qi && UI.searchOn && document.activeElement !== qi && UI._focusQ) { qi.focus(); UI._focusQ = false; qi.setSelectionRange(qi.value.length, qi.value.length); }
 }
 
@@ -2201,9 +2273,11 @@ document.addEventListener('click', e => {
     case 'day': changeDay(+t.dataset.o); break;
     case 'search': UI.searchOn = !UI.searchOn; if (!UI.searchOn) UI.query = ''; UI._focusQ = UI.searchOn; renderHome(); break;
     case 'cal': { const p = $('#datepick'); p.value = dayOf(UI.day).toISOString().slice(0, 10); if (p.showPicker) { try { p.showPicker(); } catch (er) { p.click(); } } else p.click(); break; }
-    case 'acc': UI.open[k] = !UI.open[k]; renderHome(); break;
-    case 'acc-all': { const ks = $$('#v-home .acc [data-act="acc"]').map(b => b.dataset.k); const all = ks.every(x => UI.open[x]); ks.forEach(x => { UI.open[x] = !all; }); renderHome(); break; }
-    case 'sport': UI.sport = k; renderHome(); break;
+    case 'acc': UI.open[k] = !(UI.open[k] === undefined ? !!UI._accAuto : UI.open[k]); renderHome(); break;
+    case 'acc-all': { const ks = $$('#v-home .acc [data-act="acc"]').map(b => b.dataset.k); const all = $$('#v-home .acc [data-act="acc"]').every(b => b.getAttribute('aria-expanded') === 'true'); ks.forEach(x => { UI.open[x] = !all; }); renderHome(); break; }
+    case 'sport':
+      if (UI.sport === k) { window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); break; }
+      UI.sport = k; UI._swap = true; if (window.scrollY > 0) window.scrollTo(0, 0); renderHome(); break;
     case 'reveal': e.stopPropagation(); UI.revealed[t.dataset.id] = true; renderAll(); break;
     case 'match': openMatch(t.dataset.id); break;
     case 'm-back': closeMatch(); break;
