@@ -72,7 +72,8 @@ await Promise.all(LEAGUES.map(L => check('ESPN', `Tableau des scores ${L.k.toUpp
 })));
 
 // 2. ESPN : classements (un par sport), lus par les pages club et ligue
-const bySport = Object.values(Object.fromEntries(LEAGUES.map(L => [L.sport, L])));
+// la première ligue de chaque sport (Premier League, NBA…) : une coupe n'a pas de classement
+const bySport = Object.values(Object.fromEntries(LEAGUES.slice().reverse().map(L => [L.sport, L])));
 await Promise.all(bySport.map(L => check('ESPN', `Classement ${L.k.toUpperCase()}`, async () => {
   const r = await get(`https://site.api.espn.com/apis/v2/sports/${L.sport}/${L.lg}/standings`);
   need(r.status === 200, 'statut ' + r.status); need(r.acao, 'plus d\'autorisation CORS');

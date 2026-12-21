@@ -51,3 +51,26 @@ test('format de l\'heure : 24 h par défaut, 12 h partout après un toucher, gar
   await page.click('#nav [data-act="go"][data-v="home"]');
   (await homeTimes(page)).forEach(t => expect(t).toMatch(H24));
 });
+
+// Depuis le 21 décembre 2026 : mode clair et mode sombre. Automatique (par défaut) suit le réglage de l'appareil ;
+// Sombre ou Clair, choisis dans Mon espace, le forcent et sont gardés à la relance.
+const theme = page => page.evaluate(() => ({ t: document.documentElement.getAttribute('data-theme'), m: document.querySelector('meta[name="theme-color"]').content, bg: getComputedStyle(document.body).backgroundColor }));
+test('apparence : Automatique suit l\'appareil, Clair et Sombre le forcent, gardés à la relance', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await boot(page);
+  expect(await theme(page)).toEqual({ t: 'light', m: '#f4f4f5', bg: 'rgb(244, 244, 245)' });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect.poll(() => theme(page)).toEqual({ t: null, m: '#090a0c', bg: 'rgb(9, 10, 12)' }); // le changement de l'appareil est suivi aussitôt
+  await page.click('#nav [data-act="go"][data-v="me"]');
+  const sel = meSection(page, 'Préférences').locator('#ctheme');
+  await expect(sel).toHaveValue('auto');
+  await sel.selectOption('light');
+  await expect.poll(() => theme(page)).toMatchObject({ t: 'light', m: '#f4f4f5' });
+  await page.reload(); await expect(page.locator('#splash')).toHaveCount(0, { timeout: 8000 });
+  expect(await page.evaluate(() => S.theme)).toBe('light');
+  expect((await theme(page)).t).toBe('light'); // posé avant le premier affichage, malgré l'appareil en sombre
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.click('#nav [data-act="go"][data-v="me"]');
+  await meSection(page, 'Préférences').locator('#ctheme').selectOption('dark');
+  await expect.poll(() => theme(page)).toMatchObject({ t: null, m: '#090a0c' });
+});

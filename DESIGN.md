@@ -22,6 +22,25 @@ Ce design system reprend les principes de Nike en version sombre : la photo port
 
 Le vert `#8fd694` sert uniquement au point « source à jour » dans Mon espace.
 
+**Boîte (depuis le 21 décembre 2026) :** `#121315` avec un filet intérieur de 1 px blanc à 6 %. Elle sert aux boîtes de l'accueil d'une compétition et de la page club, aux cartes des jours, au profil, aux notes et à la barre de filtre. Elle est plus discrète que Surface, qui reste pour les pilules, segments et champs posés dedans.
+
+**Mode clair (depuis le 21 décembre 2026) :** toute l'app, au choix dans Mon espace (Automatique, qui suit l'appareil, Sombre ou Clair).
+
+| Rôle | Sombre | Clair |
+|---|---|---|
+| Fond (et `theme-color`) | `#090a0c` | `#f4f4f5` |
+| Boîte | `#121315`, filet blanc à 6 % | `#ffffff`, filet noir à 6 % |
+| Surface | `#1b1c1e` | `#ebebed` |
+| Surface haute | `#2a2b2e` | `#dedee1` |
+| Filet / filet doux | blanc à 14 % / 7 % | noir à 12 % / 6 % |
+| Texte | `#ffffff` | `#0d0d0f` |
+| Pierre | `#b8b9bc` | `#3d3d42` |
+| Gris | `#8e8e92` | `#6b6b70` |
+| Élément inversé (pastille active, bouton principal, victoire dans la forme) | blanc, texte `#111` | `#0d0d0f`, texte blanc |
+| Trait d'accent fin (jour, onglet, icône active) | Citron | `#0d0d0f` |
+
+Inchangés en clair : le rouge du direct, le citron en aplat, les couleurs des clubs (tuiles, en-têtes) et tout ce qui est posé sur une photo ou un fond noir (affiche, grande carte de Découvrir, lecteur vidéo, splash), qui garde les couleurs du mode sombre. Le Liquid Glass devient un voile clair (reflet blanc, ombre légère). Interrupteur éteint en clair : bouton blanc avec une ombre.
+
 ## Typographie
 
 - **Anton** : affiches et scores uniquement. Titre d'affiche 72 px (interligne 0,9, en capitales), score du centre de match 84 à 88 px, titres de vue 30 à 34 px en capitales, numéros de liste 18 à 24 px.
@@ -116,12 +135,14 @@ Un nom de club ou de ligue n'est jamais coupé par « … », ni au milieu d'un 
 - **Barre de page (club, ligue) :** 56 px plus la zone de la barre d'état, sur la couleur de l'en-tête. Le nom en Anton 20 px apparaît en fondu au défilement.
 - **Journées d'une ligue :** chaque journée est un bloc Surface (rayon 24, marges internes de 16 px, 14 px entre deux blocs). L'en-tête du bloc reste collé sous les onglets. La prochaine journée a un contour blanc de 1 px à 45 % et le badge citron « PROCHAINE ».
 - **Accueil d'une compétition (version 3, validée le 21 décembre 2026, d'après l'app de la Premier League) :** fond noir, des boîtes toutes faites sur le même modèle, chacune ne fait qu'une chose.
-  - Boîte : Surface, rayon 24, 24 px de marge interne (20 px sous 360 px), 16 px entre deux boîtes, aucun reflet ni ombre. Titre en 24 px 700 à gauche ; à droite, une pilule Surface haute de 32 px (rayon 16, 14 px 600 blanc, chevron) : « Tout voir », « Calendrier », ou un segment. Un sous-titre éventuel en 14 px gris sous le titre.
+  - Boîte : couleur Boîte (`#121315` et son filet, depuis la version 4), rayon 24, 24 px de marge interne (20 px sous 360 px), 16 px entre deux boîtes, aucun reflet ni ombre. Titre en 22 px 600 à gauche (24 px 700 jusqu'à la version 3) ; à droite, une pilule Surface de 32 px (Surface haute jusqu'à la version 3) (rayon 16, 14 px 600 blanc, chevron) : « Tout voir », « Calendrier », ou un segment. Un sous-titre éventuel en 14 px gris sous le titre.
   - En-tête : tuile blanche de 56 px (rayon 16), pays en surtitre, nom en Anton 40 px (34 px sous 360 px, 52 px sur grand écran), saison en gris, pilule Suivie et lien « Page complète ». Plus de chiffres clés.
   - Match sur une ligne : nom, logo de 32 px, heure ou score en Inter 24 px 700 (chiffres tabulaires), logo, nom ; la date ou l'état dessous en 13 px gris (direct en rouge, avec le point). Si un nom ne tient pas, la ligne passe au format empilé (logo de 44 px au-dessus du nom, score en 28 px) ; s'il ne tient toujours pas, le score prend sa propre ligne. Le perdant est en gris. Sous le match, un filet puis « Toute la journée · 10 matchs » ouvre la liste de la journée ; les flèches rondes de 32 px (Surface haute) remplacent alors la pilule.
   - À la une : photo en 16:9 (rayon 16), titre, type, source et heure en 13 px gris ; puis trois lignes au plus, séparées par des filets, titre à gauche et vignette carrée de 88 px (rayon 12) à droite. Aucune grille.
   - Classement : lignes de 56 px, six clubs et les clubs suivis.
   - Joueurs : cinq lignes de 76 px : rang, tuile carrée de 52 px (rayon 12) sur la couleur du club avec la photo ESPN (le logo du club quand il n'y a pas de photo), nom en 16 px 700 et club en gris, valeur en Inter 22 px 700 avec l'unité en 11 px dessous. Segment Buts / Passes déc. (Points, Rebonds, Passes en NBA).
+  - Coupes (version 4) : le titre de la boîte des matchs est le tour (« 32es de finale ») ou, en phase de ligue, la journée avec « Phase de ligue » dans le sous-titre. Sous un match, une ligne en 13 px Pierre (12 px gris dans la liste dépliée) : « Match aller », « Match retour · cumul 3-2 », « Lyon qualifié aux tirs au but (4-1) ». « Encore en course » remplace le classement des coupes nationales : sous-titre « Après les 32es de finale · 32 clubs », puis les clubs en tuiles de 64 px (rayon 18) sur leur couleur, sans lien ; un club sans logo montre ses initiales dans un rond gris de 40 px. Le dernier qualifié devient « Vainqueur ».
+  - Intersaison (WNBA) : la boîte des matchs montre le premier jour de la saison avec « Reprise de la saison » ; le classement a le sous-titre « Saison 2026, classement final ».
   - Retirés en version 3 : la photo et les logos en filigrane derrière le match, les trois chiffres de l'en-tête, la grille d'actus en deux colonnes, le score en Anton de 62 px et les entrées en cascade.
 - **Grand écran (768 px et plus) :** navigation verticale de 96 px à gauche, avec un filet à droite, et des entrées de 76 px de haut. L'Accueil est sur deux colonnes (`1fr | 340px`), la colonne d'actus étant séparée par un filet doux et collée sous l'en-tête. Les autres vues font 760 px de large.
 - **Onglet Équipes d'une ligue :** une ligne par club (logo carré de 48 px sur la couleur du club, nom en 16 px 600, « Dans tes favoris » en légende), puis un bouton rond de 44 px : + sur Surface, ou coche sur fond blanc pour un club suivi. Toucher le logo ou le nom ouvre la page du club.

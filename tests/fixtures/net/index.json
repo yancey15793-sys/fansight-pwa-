@@ -275,6 +275,84 @@
   "type": "application/json",
   "cors": false
  },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/news?limit=25": {
+  "f": "665cce5b50350ed0.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/news?limit=40": {
+  "f": "4d8198c43a8f594e.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/scoreboard": {
+  "f": "c46b8f6eaf748149.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/scoreboard?dates=20261216&limit=100": {
+  "f": "1bf74d4d40c96e09.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/scoreboard?dates=20261217&limit=100": {
+  "f": "b839277900dfd21e.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/scoreboard?dates=20261218&limit=100": {
+  "f": "fc1967b0bb2486a6.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/scoreboard?dates=20270507&limit=100": {
+  "f": "e3be70c204f86969.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/scoreboard?dates=20270508&limit=100": {
+  "f": "04bda96d1c03be64.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/scoreboard?dates=20270509&limit=100": {
+  "f": "85dd4ffce8df3e1d.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/scoreboard?dates=20270510&limit=100": {
+  "f": "87fb4c665dab7db8.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/scoreboard?dates=20270511&limit=100": {
+  "f": "bef3fee3a4850e46.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/scoreboard?dates=20270512&limit=100": {
+  "f": "d0038d1037ab7c56.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/scoreboard?dates=20270513&limit=100": {
+  "f": "63458c4a8820fdcd.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/site/v2/sports/football/nfl/news?limit=25": {
   "f": "6da00b8435907764.json",
   "status": 200,
@@ -593,6 +671,12 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/statistics": {
+  "f": "49c41b8fa14f37a2.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401878738": {
   "f": "8a3e0864948f8398.json",
   "status": 200,
@@ -779,6 +863,12 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/statistics": {
+  "f": "72f695a2fd523020.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876368": {
   "f": "a76249ceb3865354.json",
   "status": 200,
@@ -802,6 +892,102 @@
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.coupe_de_france/news?limit=25": {
+  "f": "65d1f883c55c3b3b.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.coupe_de_france/news?limit=40": {
+  "f": "76fec66238fbd5eb.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.coupe_de_france/scoreboard": {
+  "f": "538db87f074f91ce.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.coupe_de_france/scoreboard?dates=202610&limit=300": {
+  "f": "5d855b33a4546aa6.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.coupe_de_france/scoreboard?dates=202611&limit=300": {
+  "f": "f35d1aec30e73345.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.coupe_de_france/scoreboard?dates=202612&limit=300": {
+  "f": "6f205f510f724e25.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.coupe_de_france/scoreboard?dates=20261216&limit=100": {
+  "f": "697e33135d00ac2c.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.coupe_de_france/scoreboard?dates=20261217&limit=100": {
+  "f": "627866710f587fda.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.coupe_de_france/scoreboard?dates=20261218&limit=100": {
+  "f": "51cfcecd416e2f48.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.coupe_de_france/scoreboard?dates=202701&limit=300": {
+  "f": "b17ae55595e5ee9c.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.coupe_de_france/scoreboard?dates=202702&limit=300": {
+  "f": "7847f06699289984.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.coupe_de_france/summary?event=401937570": {
+  "f": "7318197695c5c43e.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.coupe_de_france/summary?event=401937578": {
+  "f": "a5784fa93b51da44.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.coupe_de_france/summary?event=401937580": {
+  "f": "bb86a7070f9818fc.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.coupe_de_france/summary?event=401937583": {
+  "f": "ef8f26859655fc9d.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.coupe_de_france/teams?limit=200": {
+  "f": "eb6cae89f0600dd4.json",
+  "status": 200,
+  "type": "application/json",
+  "cors": false
  },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261213&limit=100": {
   "f": "e41028b25f29c147.json",
@@ -875,6 +1061,108 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/news?limit=25": {
+  "f": "7cf1e1bbd2339b3f.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/news?limit=40": {
+  "f": "0cfe0a43805bc8d3.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/scoreboard": {
+  "f": "4d2f47386c30c19f.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/scoreboard?dates=202608&limit=300": {
+  "f": "6f4cb1a5443a761e.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/scoreboard?dates=202609&limit=300": {
+  "f": "e433ea0c5e4e42c7.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/scoreboard?dates=202610&limit=300": {
+  "f": "088329565329c79b.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/scoreboard?dates=202611&limit=300": {
+  "f": "811602f41fd3b2eb.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/scoreboard?dates=202612&limit=300": {
+  "f": "7e60deb1d79aa739.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/scoreboard?dates=20261216&limit=100": {
+  "f": "503a0a9bf31e3f17.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/scoreboard?dates=20261217&limit=100": {
+  "f": "fec9d97d9e146f6e.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/scoreboard?dates=20261218&limit=100": {
+  "f": "39623a3d04912a62.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/scoreboard?dates=202701&limit=300": {
+  "f": "efc02fa8436effd2.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/scoreboard?dates=202702&limit=300": {
+  "f": "bfde79b0ccd67bc7.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/scoreboard?dates=202703&limit=300": {
+  "f": "782b571b985e0693.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/statistics": {
+  "f": "7e8584c9c3ad5835.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v3/sports/basketball/nba/leaders?limit=5": {
+  "f": "37dbc3f06a694d1e.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v3/sports/basketball/wnba/leaders?limit=5": {
+  "f": "13f712e97f226b56.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings": {
   "f": "b5f08e6e8778d28c.json",
   "status": 200,
@@ -895,6 +1183,12 @@
  },
  "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?season=2026": {
   "f": "302b2632d0fe2b6f.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/basketball/wnba/standings": {
+  "f": "c2a787521583c996.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
@@ -935,20 +1229,14 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
- "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/statistics": {
-  "f": "49c41b8fa14f37a2.json",
+ "https://site.api.espn.com/apis/v2/sports/soccer/fra.coupe_de_france/standings": {
+  "f": "1d937224b8fe44cc.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
- "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/statistics": {
-  "f": "72f695a2fd523020.json",
-  "status": 200,
-  "type": "application/json;charset=UTF-8",
-  "cors": true
- },
- "https://site.api.espn.com/apis/site/v3/sports/basketball/nba/leaders?limit=5": {
-  "f": "37dbc3f06a694d1e.json",
+ "https://site.api.espn.com/apis/v2/sports/soccer/uefa.europa/standings": {
+  "f": "50699255e1ec71ea.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
