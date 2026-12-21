@@ -1279,12 +1279,15 @@ const BASE_SOURCES = [
   { id: 'guardian-foot', name: 'The Guardian', label: 'Football', lang: 'EN', sport: 'soccer', url: 'https://www.theguardian.com/football/rss' },
   { id: 'athletic-foot', name: 'The Athletic', label: 'Football', lang: 'EN', sport: 'soccer', url: 'https://www.nytimes.com/athletic/rss/football/' },
   { id: 'athletic-nba', name: 'The Athletic', label: 'NBA', lang: 'EN', sport: 'basketball', url: 'https://www.nytimes.com/athletic/rss/nba/' },
-  { id: 'espn-nba-rss', name: 'ESPN', label: 'NBA', lang: 'EN', sport: 'basketball', url: 'https://www.espn.com/espn/rss/nba/news' },
-  { id: 'espn-soccer-rss', name: 'ESPN', label: 'Football', lang: 'EN', sport: 'soccer', url: 'https://www.espn.com/espn/rss/soccer/news' }
+  { id: 'espn-nba-rss', name: 'ESPN', label: 'NBA', lang: 'EN', sport: 'basketball', url: 'https://www.espn.com/espn/rss/nba/news' }
 ];
+/* Plus aucune actu d'ESPN en football depuis le 21 décembre 2026 (choix de Yancey) : ni le flux ESPN Football,
+   ni ESPN News des ligues de football (Mon espace, pages des compétitions). Celles déjà reçues sont retirées du cache
+   et de l'archive. ESPN reste la source des scores, des calendriers, des classements et des effectifs. */
+const espnFoot = n => !!n && n.sport === 'soccer' && (n.src === 'ESPN' || /^espn-/.test(n.sid || ''));
 function allSources() {
   const out = BASE_SOURCES.slice();
-  S.leagues.forEach(k => { const L = LEAGUES[k]; if (L) out.push({ id: 'espn-' + k, name: 'ESPN News', label: L.name, lang: 'EN', sport: L.sport, kind: 'espn', lgKey: k, url: `https://site.api.espn.com/apis/site/v2/sports/${L.sport}/${L.lg}/news?limit=25` }); });
+  S.leagues.forEach(k => { const L = LEAGUES[k]; if (L && L.sport !== 'soccer') out.push({ id: 'espn-' + k, name: 'ESPN News', label: L.name, lang: 'EN', sport: L.sport, kind: 'espn', lgKey: k, url: `https://site.api.espn.com/apis/site/v2/sports/${L.sport}/${L.lg}/news?limit=25` }); });
   return out;
 }
 
@@ -1636,7 +1639,7 @@ function parseEspnNews(j, src) {
   }).filter(i => i.title && i.link);
 }
 const NEWS_KEY = 'sifflet.news';
-try { const c = JSON.parse(localStorage.getItem(NEWS_KEY) || 'null'); if (c && Array.isArray(c.items)) { D.news = c.items.filter(n => n && typeof n.title === 'string' && n.title && (n.link = safe.url(n.link))).map(n => Object.assign(n, { img: safe.url(n.img) }, !n.date && !n.seen ? { seen: now() } : {})); D.newsAt = c.at || 0; D.src = c.src || {}; } } catch (e) { }
+try { const c = JSON.parse(localStorage.getItem(NEWS_KEY) || 'null'); if (c && Array.isArray(c.items)) { D.news = c.items.filter(n => n && typeof n.title === 'string' && n.title && !espnFoot(n) && (n.link = safe.url(n.link))).map(n => Object.assign(n, { img: safe.url(n.img) }, !n.date && !n.seen ? { seen: now() } : {})); D.newsAt = c.at || 0; D.src = c.src || {}; } } catch (e) { }
 /* budget d'une synchronisation : au-delà, plus aucune requête ne part, et celles en cours s'arrêtent */
 const SYNC_BUDGET = 25 * 1000;
 async function syncNews(manual) {
@@ -1671,7 +1674,7 @@ async function syncNews(manual) {
       const seenT = new Set();
       // une actu sans date est datée à sa première réception (seen), et expire comme les autres
       const seen = {}; D.news.forEach(n => { if (n.seen) seen[n.id] = n.seen; }); got.forEach(n => { if (!n.date) n.seen = seen[n.id] || now(); });
-      got.concat(D.news.filter(n => !n.demo)).forEach(n => { if (map.has(n.id)) return; const k = tkey(n.title); if (seenT.has(k)) return; seenT.add(k); map.set(n.id, n); });
+      got.concat(D.news.filter(n => !n.demo && !espnFoot(n))).forEach(n => { if (map.has(n.id)) return; const k = tkey(n.title); if (seenT.has(k)) return; seenT.add(k); map.set(n.id, n); });
       D.news = Array.from(map.values()).filter(n => now() - (n.date || n.seen || now()) < 4 * DAY).sort((a, b) => (b.date || 0) - (a.date || 0)).slice(0, 400);
       D.newsAt = now(); D.newsDemo = false; D.newsOff = false; arcPut(D.news); ogQueue(D.news);
       try { localStorage.setItem(NEWS_KEY, JSON.stringify({ items: D.news.slice(0, 300), at: D.newsAt, src: D.src })); } catch (e) { }
@@ -1740,7 +1743,11 @@ function arcLoad() {
   if (ARC.items) return Promise.resolve(ARC.items);
   return ARC.lp || (ARC.lp = arcOpen().then(db => db ? new Promise(res => {
     const r = db.transaction('news').objectStore('news').getAll();
-    r.onsuccess = () => res((r.result || []).filter(o => o && o.id && typeof o.title === 'string').sort((a, b) => b.date - a.date));
+    r.onsuccess = () => {
+      const all = r.result || [], gone = all.filter(espnFoot);
+      if (gone.length) { try { const tx = db.transaction('news', 'readwrite'); gone.forEach(o => tx.objectStore('news').delete(o.id)); } catch (e) { } } // ESPN en football : retiré une fois pour toutes
+      res(all.filter(o => o && o.id && typeof o.title === 'string' && !espnFoot(o)).sort((a, b) => b.date - a.date));
+    };
     r.onerror = () => res([]);
   }) : []).then(a => { ARC.items = a; ARC.lp = null; return a; }));
 }
@@ -3474,7 +3481,7 @@ async function lhLoad(lk, force) {
     await Promise.all([
       seaInit(lk).then(rr).then(() => mdEnsure(lk, UI.lhK[lk] || mdCurrent(lk))).then(rr),
       L.cup === 'nat' ? null : pgStand(lk).then(rr),
-      getJSON(`${espnBase(L)}/news?limit=40`, { timeout: 8000 }).then(j => { d.news = (j.articles || []).map(a => { const link = (a.links && a.links.web && a.links.web.href) || '';
+      L.sport === 'soccer' ? null : getJSON(`${espnBase(L)}/news?limit=40`, { timeout: 8000 }).then(j => { d.news = (j.articles || []).map(a => { const link = (a.links && a.links.web && a.links.web.href) || '';
         return { id: hash(link || a.headline), title: a.headline || '', link: https(link), date: Date.parse(a.published) || 0, desc: (a.description || '').slice(0, 280), img: https((a.images && a.images[0] && a.images[0].url) || ''), src: 'ESPN', sport: L.sport, lgKey: lk, teamKey: null, cat: ESPN_TY[a.type] || '', ety: a.type || '' }; }).filter(n => n.title && n.link); arcPut(d.news); })
         .catch(() => { }).then(rr),
       plUrl(L) && lhCfg(lk).mods.includes('players') ? getJSON(plUrl(L), { timeout: 8000 }).then(j => { d.pl = plParse(L, j); }).catch(() => { }).then(rr) : null
