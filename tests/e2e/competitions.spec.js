@@ -111,8 +111,7 @@ test('feuille des compétitions : recherche, ouvrir une compétition non suivie,
   await page.locator('#v-home .comps .spt.add').click();
   await expect(page.locator('#sheet')).toBeVisible();
   await page.locator('#cpq').fill('italie');
-  await expect(page.locator('#sheet .cprow:visible')).toHaveCount(1);
-  await expect(page.locator('#sheet .cprow:visible b')).toHaveText('Serie A');
+  await expect(page.locator('#sheet .cprow:visible b')).toHaveText(['Serie A', 'Coupe d’Italie']); // le championnat, puis la coupe (section Coupes)
   await page.locator('#cpq').fill('zzzz');
   await expect(page.locator('#sheet .cpnone')).toBeVisible();
   await page.locator('#cpq').fill('nhl');
