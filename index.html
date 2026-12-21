@@ -377,12 +377,6 @@ img{display:block}
 .hrow b,.frow2 b{font-weight:600;line-height:1.3}
 .hrow small{font-size:13px;color:var(--tx2);font-variant-numeric:tabular-nums}
 .frow2{grid-template-columns:84px minmax(0,1fr)}
-.jhead{position:sticky;top:calc(48px + var(--safe-t));z-index:4;background:var(--bg);padding:22px 0 8px;border-bottom:1px solid var(--line);display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.jhead b{font-size:17px;font-weight:600}
-.jhead small{font-size:12px;color:var(--mu)}
-.jhead .nx{height:22px;padding:0 9px;border-radius:30px;background:var(--ac);color:#111;font-size:11px;font-weight:700;letter-spacing:.04em;line-height:22px}
-.dsub{padding:14px 0 0;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mu)}
-.sload{padding:18px 0;display:flex;justify-content:center}
 
 /* reader */
 #reader{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;transform:translateY(100%);transition:transform .34s var(--ease)}
@@ -546,13 +540,6 @@ body.nomo .vfix,body.nomo .vfix *{transition:none!important}
 /* centre de match : en-tête et onglets collants */
 #match .mhead{position:sticky;top:0;z-index:6;background:var(--bg)}
 #match .mtabs{position:sticky;top:calc(64px + var(--safe-t));z-index:5;background:var(--bg);padding-top:10px;padding-bottom:10px;margin-top:12px}
-/* journées en blocs */
-.jblk{margin-top:14px;background:var(--s1);border-radius:24px;padding:0 16px 2px}
-.jblk.nx{box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
-.jblk .jhead{background:var(--s1);border-radius:24px 24px 0 0;padding:18px 0 10px}
-#page .jblk .jhead{top:calc(104px + var(--safe-t))}
-.jblk .mrow:last-child{border-bottom:0}
-.jblk .dsub:first-of-type{padding-top:12px}
 /* iPad et grand écran : navigation à gauche, deux colonnes sur l'accueil */
 @media (min-width:768px){
   #app{max-width:none;padding:0 0 0 96px}
@@ -2367,7 +2354,6 @@ function mdPaint(p) {
   // la navigation reste à sa place : on remonte au début de la journée seulement si on l'avait dépassé
   const n2 = $('#page .mdnav'); if (stuck && n2) pg.scrollTop = n2.offsetTop - 104;
 }
-let seaIO = null;
 function seaAfterRender(p) {
   if (!p || p.kind !== 'league' || p.tab !== 'matchs') return; mdFit();
 }
