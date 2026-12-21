@@ -29,7 +29,7 @@
   --bg:#090a0c;--s1:#1b1c1e;--s2:#2a2b2e;--line:rgba(255,255,255,.14);--line2:rgba(255,255,255,.07);
   --tx:#fff;--tx2:#b8b9bc;--mu:#8e8e92;--ac:#d9ff63;--red:#ff5a52;--card:#f2c94c;
   /* thème : --fg/--fgi pour les éléments inversés (pastille blanche, texte noir), --fgr pour les voiles, --acx pour les traits d'accent fins */
-  --fg:#fff;--fgi:#111;--fgr:255,255,255;--acx:var(--ac);--bar:rgba(9,10,12,.96);--box:#121315;--boxl:rgba(255,255,255,.06);--rd:#e9e9ea;--ok:#8fd694;
+  --fg:#fff;--fgi:#111;--fgr:255,255,255;--acx:var(--ac);--bar:rgba(9,10,12,.99);--box:#121315;--boxl:rgba(255,255,255,.06);--rd:#e9e9ea;--ok:#8fd694;
   color-scheme:dark;
   --an:Anton,'Bebas Neue',Impact,sans-serif;--sans:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
   --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
@@ -46,9 +46,9 @@ img{display:block}
 .hx::-webkit-scrollbar{display:none}.hx{scrollbar-width:none;overflow-x:auto}
 :focus-visible{outline:2px solid var(--acx);outline-offset:2px}
 /* mode clair : page gris très clair, boîtes blanches avec un filet noir à 6 %, texte presque noir. Le citron reste en aplat, les traits d'accent fins passent en noir. */
-:root[data-theme="light"]{--bg:#f4f4f5;--s1:#ebebed;--s2:#dedee1;--line:rgba(0,0,0,.12);--line2:rgba(0,0,0,.06);--tx:#0d0d0f;--tx2:#3d3d42;--mu:#6b6b70;--fg:#0d0d0f;--fgi:#fff;--fgr:0,0,0;--acx:#0d0d0f;--bar:rgba(244,244,245,.96);--box:#fff;--boxl:rgba(0,0,0,.06);--rd:#1d1d1f;--ok:#2e7d32;color-scheme:light}
+:root[data-theme="light"]{--bg:#f4f4f5;--s1:#ebebed;--s2:#dedee1;--line:rgba(0,0,0,.12);--line2:rgba(0,0,0,.06);--tx:#0d0d0f;--tx2:#3d3d42;--mu:#6b6b70;--fg:#0d0d0f;--fgi:#fff;--fgr:0,0,0;--acx:#0d0d0f;--bar:rgba(244,244,245,.99);--box:#fff;--boxl:rgba(0,0,0,.06);--rd:#1d1d1f;--ok:#2e7d32;color-scheme:light}
 /* zones posées sur une photo ou un fond noir : elles gardent les couleurs du mode sombre */
-:root[data-theme="light"] :is(#splash,.affiche,.dhero,#lhplay){--s1:#1b1c1e;--s2:#2a2b2e;--line:rgba(255,255,255,.14);--line2:rgba(255,255,255,.07);--tx:#fff;--tx2:#b8b9bc;--mu:#8e8e92;--fg:#fff;--fgi:#111;--fgr:255,255,255;--acx:var(--ac);color:var(--tx)}
+:root[data-theme="light"] :is(#splash,.affiche,.acard,.dhero,#lhplay){--s1:#1b1c1e;--s2:#2a2b2e;--line:rgba(255,255,255,.14);--line2:rgba(255,255,255,.07);--tx:#fff;--tx2:#b8b9bc;--mu:#8e8e92;--fg:#fff;--fgi:#111;--fgr:255,255,255;--acx:var(--ac);color:var(--tx)}
 :root[data-theme="light"] :is(.lht,.comps .lg.cpl){box-shadow:inset 0 0 0 1px var(--line2)}
 :root[data-theme="light"] .tg::after{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}
 
@@ -699,6 +699,52 @@ body.cmp .vfix .comps .lg.cpl{width:20px;height:20px;border-radius:6px}
 body.cmp .vfix .comps{padding-top:2px;padding-bottom:10px}
 body.cmp .vfix .comps .spt{height:34px;font-size:14px}
 body.cmp .vfix .comps .slens{top:2px;bottom:10px}
+/* coupes nationales rattachées à leur ligue : une bulle, un chevron, une boîte de choix */
+.comps .spt .chv{display:flex;align-items:center;margin:0 -5px 0 -1px;padding:0 3px;height:100%}
+.comps .spt .chv svg{width:14px;height:14px;stroke-width:2;opacity:.6}
+.comps .spt.on .chv svg{opacity:.9}
+.cmenu{position:fixed;z-index:60;min-width:236px;max-width:calc(100vw - 24px);padding:6px;border-radius:20px;background:var(--lg-pop);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);box-shadow:var(--lg-sh),var(--lg-edge);transform-origin:top left;animation:cmIn .18s var(--ease)}
+@keyframes cmIn{from{opacity:0;transform:scale(.94) translateY(-4px)}}
+.cmenu button{display:grid;grid-template-columns:30px minmax(0,1fr) 18px;gap:12px;align-items:center;width:100%;min-height:52px;padding:6px 10px;border-radius:14px;text-align:left}
+.cmenu button:active{background:rgba(var(--fgr),.08)}
+.cmenu button[aria-checked="true"]{background:rgba(var(--fgr),.075)}
+.cmenu .lg.cpl{width:30px;height:30px;border-radius:8px;background:#fff;color:#111;font-size:9px}
+.cmenu .lg.cpl img{width:80%;height:80%}
+.cmenu b{display:block;font-size:15px;font-weight:600;line-height:1.25}
+.cmenu small{display:block;margin-top:1px;font-size:12px;color:var(--mu)}
+.cmenu svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){.cmenu{animation:none}}
+/* affiches : le prochain match de chaque club suivi, en carrousel (comme l'app de la Premier League) */
+.acar{margin-top:28px}
+.acr{display:flex;gap:12px;padding:0 20px;scroll-padding:0 20px;scroll-snap-type:x mandatory;overscroll-behavior-x:contain}
+.acard{position:relative;flex:none;width:calc(100% - 52px);scroll-snap-align:start;border-radius:24px;overflow:hidden;background:#0b0b0d;color:var(--tx);display:flex;flex-direction:column}
+.acr>.acard:only-child{width:100%}
+.acard .md{position:relative;height:214px;display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
+.acard .md.one{grid-template-columns:1fr}
+.acard .hf{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.acard .hf img.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.acard .hf .lg.wm{width:124px;height:124px;background:transparent;margin-top:-34px;filter:drop-shadow(0 0 1.5px rgba(255,255,255,.85)) drop-shadow(0 8px 18px rgba(0,0,0,.35))}
+.acard .hf .lg.wm img{width:100%;height:100%}
+.acard .hf.a .lg.wm{margin-right:-18px}.acard .hf.b .lg.wm{margin-left:-18px}
+.acard .md::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.35) 100%);pointer-events:none}
+.acard .pq{position:relative;z-index:2;align-self:center;margin:-74px 0 0;width:min(78%,300px);padding:0 14px 14px;border-radius:18px;background:rgba(18,18,20,.82);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);text-align:center}
+.acard .pq .cr{display:flex;justify-content:center;gap:10px;margin-top:-22px}
+.acard .pq .cr .lg{width:48px;height:48px;border-radius:50%;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.acard .pq .cr .lg img{width:72%;height:72%}
+.acard .pq h3{margin:10px 0 0;font-family:var(--an);font-weight:400;font-size:26px;line-height:1;text-transform:uppercase;overflow-wrap:break-word}
+.acard .pq h3 span{display:block}
+.acard .pq .dt{margin-top:8px;font-size:12px;color:var(--tx2)}
+.acard .pq .tm{margin-top:2px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.acard .pq .tm.lv{color:var(--red)}
+.acard .bd{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:18px 20px 20px}
+.acard .bd h2{margin:0;font-family:var(--an);font-weight:400;font-size:44px;line-height:.92;text-transform:uppercase}
+.acard .bd p{margin:0;font-size:15px;line-height:1.45;color:var(--tx2)}
+.acard .bd .btn{margin-top:4px}
+.adots{display:flex;justify-content:center;gap:6px;padding-top:14px}
+.adots button{width:22px;height:22px;display:grid;place-items:center}
+.adots button::before{content:"";width:6px;height:6px;border-radius:3px;background:var(--mu);opacity:.5;transition:width .25s var(--ease),opacity .25s var(--ease),background .25s var(--ease)}
+.adots button[aria-current="true"]::before{width:18px;background:var(--tx);opacity:1}
+@media (min-width:900px){.acard{width:calc(50% - 6px)}.acr>.acard:only-child{width:calc(50% - 6px)}}
 /* « Pour toi » : tes clubs, puis la barre des jours, collée sous l'en-tête */
 .hclubs{padding:20px 0 0}
 .hclubs .sechead{padding:0 20px}
@@ -1013,12 +1059,12 @@ const LEAGUES = {
   // od : chargées dans les journées de l'accueil seulement si elles sont suivies (pas de requête de plus pour les autres)
   uel: { name: 'Ligue Europa', col: '#ffffff', abbr: 'LE', sport: 'soccer', lg: 'uefa.europa', cup: 'eu', od: 1, sub: 'Football · Europe', kw: ['ligue europa', 'europa league'], logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/2310.png' },
   uecl: { name: 'Ligue Conférence', col: '#ffffff', abbr: 'LC', sport: 'soccer', lg: 'uefa.europa.conf', cup: 'eu', od: 1, sub: 'Football · Europe', kw: ['ligue conférence', 'conference league'], logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/20296.png' },
-  cdf: { name: 'Coupe de France', col: '#ffffff', abbr: 'CDF', sport: 'soccer', lg: 'fra.coupe_de_france', cup: 'nat', od: 1, sub: 'Football · France', kw: ['coupe de france'], logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/182.png' },
-  fac: { name: 'FA Cup', col: '#ffffff', abbr: 'FAC', sport: 'soccer', lg: 'eng.fa', cup: 'nat', od: 1, sub: 'Football · Angleterre', kw: ['fa cup'], logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/40.png' },
-  efl: { name: 'Coupe de la Ligue anglaise', col: '#ffffff', abbr: 'EFL', sport: 'soccer', lg: 'eng.league_cup', cup: 'nat', od: 1, sub: 'Football · Angleterre · Carabao Cup', kw: ['carabao', 'league cup', 'efl cup', 'coupe de la ligue anglaise'], logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/41.png' },
-  cdr: { name: 'Copa del Rey', col: '#ffffff', abbr: 'CDR', sport: 'soccer', lg: 'esp.copa_del_rey', cup: 'nat', od: 1, sub: 'Football · Espagne', kw: ['copa del rey', 'coupe du roi'], logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/80.png' },
-  dfb: { name: 'Coupe d’Allemagne', col: '#ffffff', abbr: 'DFB', sport: 'soccer', lg: 'ger.dfb_pokal', cup: 'nat', od: 1, sub: 'Football · Allemagne', kw: ['dfb-pokal', 'dfb pokal', 'coupe d’allemagne', "coupe d'allemagne"], logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/2061.png' },
-  cit: { name: 'Coupe d’Italie', col: '#ffffff', abbr: 'CIT', sport: 'soccer', lg: 'ita.coppa_italia', cup: 'nat', od: 1, sub: 'Football · Italie', kw: ['coppa italia', 'coupe d’italie', "coupe d'italie"], logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/2192.png' },
+  cdf: { par: 'l1', name: 'Coupe de France', col: '#ffffff', abbr: 'CDF', sport: 'soccer', lg: 'fra.coupe_de_france', cup: 'nat', od: 1, sub: 'Football · France', kw: ['coupe de france'], logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/182.png' },
+  fac: { par: 'pl', name: 'FA Cup', col: '#ffffff', abbr: 'FAC', sport: 'soccer', lg: 'eng.fa', cup: 'nat', od: 1, sub: 'Football · Angleterre', kw: ['fa cup'], logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/40.png' },
+  efl: { par: 'pl', name: 'Coupe de la Ligue anglaise', col: '#ffffff', abbr: 'EFL', sport: 'soccer', lg: 'eng.league_cup', cup: 'nat', od: 1, sub: 'Football · Angleterre · Carabao Cup', kw: ['carabao', 'league cup', 'efl cup', 'coupe de la ligue anglaise'], logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/41.png' },
+  cdr: { par: 'll', name: 'Copa del Rey', col: '#ffffff', abbr: 'CDR', sport: 'soccer', lg: 'esp.copa_del_rey', cup: 'nat', od: 1, sub: 'Football · Espagne', kw: ['copa del rey', 'coupe du roi'], logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/80.png' },
+  dfb: { par: 'bl', name: 'Coupe d’Allemagne', col: '#ffffff', abbr: 'DFB', sport: 'soccer', lg: 'ger.dfb_pokal', cup: 'nat', od: 1, sub: 'Football · Allemagne', kw: ['dfb-pokal', 'dfb pokal', 'coupe d’allemagne', "coupe d'allemagne"], logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/2061.png' },
+  cit: { par: 'sa', name: 'Coupe d’Italie', col: '#ffffff', abbr: 'CIT', sport: 'soccer', lg: 'ita.coppa_italia', cup: 'nat', od: 1, sub: 'Football · Italie', kw: ['coppa italia', 'coupe d’italie', "coupe d'italie"], logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/2192.png' },
   nfl: { name: 'NFL', col: '#ffffff', abbr: 'NFL', sport: 'football', lg: 'nfl', sub: 'Foot US · États-Unis', kw: ['nfl', 'super bowl'], logo: CDN + 'leagues/500/nfl.png' },
   mlb: { name: 'MLB', col: '#ffffff', abbr: 'MLB', sport: 'baseball', lg: 'mlb', sub: 'Baseball · États-Unis', kw: ['mlb', 'world series'], logo: CDN + 'leagues/500/mlb.png' },
   nhl: { name: 'NHL', col: '#ffffff', abbr: 'NHL', sport: 'hockey', lg: 'nhl', sub: 'Hockey · Amérique du Nord', kw: ['nhl', 'stanley cup', 'coupe stanley'], logo: CDN + 'leagues/500/nhl.png' }
@@ -1215,7 +1261,7 @@ function logo(src, abbr, cls = '') {
 /* =========================================================
    DONNÉES
    ========================================================= */
-const D = { days: {}, loading: {}, news: [], src: {}, newsAt: 0, syncing: false, newsDemo: false, summary: {}, extra: {}, team: {}, stand: {}, standY: {}, cal: {}, sea: {}, lteams: {}, lteamsP: {}, lteamsR: {}, ltRichAt: {}, dayTry: {}, dayT: {}, lteamsErr: {} };
+const D = { nx: {}, days: {}, loading: {}, news: [], src: {}, newsAt: 0, syncing: false, newsDemo: false, summary: {}, extra: {}, team: {}, stand: {}, standY: {}, cal: {}, sea: {}, lteams: {}, lteamsP: {}, lteamsR: {}, ltRichAt: {}, dayTry: {}, dayT: {}, lteamsErr: {} };
 
 /* ---------- ESPN : tableau des matchs ---------- */
 const espnBase = L => `https://site.api.espn.com/apis/site/v2/sports/${L.sport}/${L.lg}`;
@@ -1648,18 +1694,65 @@ function briefTitle(games) {
   if (h >= 21) return 'Bilan du soir';
   return 'Aujourd’hui';
 }
-function affiche(games) {
-  const mine = games.filter(isMine);
-  const g = mine.find(x => x.state === 'in') || mine.find(x => x.state === 'pre') || mine.filter(x => x.state === 'post').pop();
-  if (!g) return '';
-  const k = gameClubs(g)[0]; const L = LEAGUES[g.lk];
-  const pic = D.news.find(n => n.img && !n.demo && sameSport(n, TEAMS[k]) && kwHit(norm(n.title + ' ' + n.desc), TEAMS[k].kw));
-  const title = g.state === 'in' ? 'En<br>direct.' : g.state === 'pre' ? (awayFirst(g) && new Date(g.date).getHours() >= 17 ? 'Game<br>night.' : 'Jour de<br>match.') : 'C’est<br>fini.';
-  const [a, b] = awayFirst(g) ? [g.away, g.home] : [g.home, g.away];
-  const line = g.state === 'pre' ? `${a.short} ${awayFirst(g) ? 'chez' : 'contre'} ${b.short} · ${fmtT(g.date)}${g.venue ? ' · ' + g.venue : ''}` : masked(g) ? `${a.short} – ${b.short} · score masqué` : `${a.short} ${a.score} – ${b.score} ${b.short}`;
-  return `<section class="affiche" aria-label="À la une">${pic ? `<img class="ph" src="${esc(pic.img)}" alt="" loading="lazy" onerror="this.remove()">` : `<div class="ph" style="display:flex;align-items:flex-start;justify-content:center;gap:28px;padding-top:64px">${logo(a.logo, a.abbr, 'xl')}${logo(b.logo, b.abbr, 'xl')}</div>`}
-    <div class="in"><span class="eyebrow" style="color:#fff">À la une · ${esc(L.name)}${g.state === 'pre' ? ' · ' + fmtT(g.date) : ''}</span><h2>${title}</h2><p>${esc(line)}</p><button class="btn" data-act="match" data-id="${g.id}">Voir le match</button></div></section>`;
+/* affiches : le prochain match de chaque club suivi dans les 7 jours, en carrousel (comme l'app de la Premier League) ;
+   le calendrier du club (ESPN, toutes compétitions) complète les matchs du jour, plus frais pour le direct */
+async function loadNext() {
+  await Promise.all(S.clubs.filter(k => TEAMS[k] && TEAMS[k].espn).map(async k => {
+    const c = D.nx[k]; if (c && now() - c.at < 15 * MIN) return;
+    const T = TEAMS[k], L = LEAGUES[T.l];
+    try {
+      const j = await getJSON(`${espnBase(L)}/teams/${T.espn}/schedule${L.sport === 'soccer' ? '?fixture=true' : ''}`, { timeout: 8000 });
+      const gs = []; (j.events || []).forEach(ev => { try { const g = normGame(ev, (ev.league && lkOfSlug(ev.league.slug)) || T.l); if (LEAGUES[g.lk]) { gs.push(g); if (!findGame(g.id)) D.extra[g.id] = g; } } catch (er) { } });
+      D.nx[k] = { at: now(), gs };
+    } catch (er) { D.nx[k] = { at: now() - 14 * MIN, gs: c ? c.gs : [] }; }
+  }));
 }
+function affGames(games) {
+  const t0 = dayOf(0), lim = now() + 7 * DAY; const out = []; const seen = new Set();
+  const sameDay = g => new Date(g.date).toDateString() === t0.toDateString();
+  S.fav.filter(id => id[0] === 'C').map(id => id.slice(2)).filter(k => TEAMS[k]).forEach(k => {
+    const has = g => gameClubs(g).includes(k);
+    const td = games.filter(has);
+    const nx = ((D.nx[k] && D.nx[k].gs) || []).filter(g => has(g) && g.date <= lim).map(g => findGame(g.id) || g);
+    const g = td.find(x => x.state === 'in') || nx.find(x => x.state === 'in') || td.find(x => x.state === 'pre') || td.filter(x => x.state === 'post').pop()
+      || nx.filter(x => x.state === 'pre' && x.date > now() - 3 * HOUR).sort((a, b) => a.date - b.date)[0] || nx.filter(x => x.state === 'post' && sameDay(x)).pop();
+    if (g && !seen.has(g.id)) { seen.add(g.id); out.push({ g, k }); }
+  });
+  return out.sort((a, b) => (b.g.state === 'in') - (a.g.state === 'in'));
+}
+function aCard({ g, k }, i) {
+  const L = LEAGUES[g.lk], T = TEAMS[k];
+  const [a, b] = awayFirst(g) ? [g.away, g.home] : [g.home, g.away];
+  const d = new Date(g.date), dd = Math.round((new Date(d).setHours(12, 0, 0, 0) - dayOf(0)) / DAY);
+  const wd = d.toLocaleDateString('fr-FR', { weekday: 'long' }); const Wd = wd[0].toUpperCase() + wd.slice(1);
+  const title = g.state === 'in' ? 'En<br>direct.' : g.state === 'post' ? 'C’est<br>fini.' : dd <= 0 ? (awayFirst(g) && d.getHours() >= 17 ? 'Game<br>night.' : 'Jour de<br>match.') : dd === 1 ? 'C’est<br>demain.' : Wd + '<br>prochain.';
+  const dt = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const tm = g.state === 'pre' ? fmtT(g.date) : masked(g) ? 'Score masqué' : `${a.score} – ${b.score}`;
+  const line = g.state === 'pre' ? `${a.short} ${awayFirst(g) ? 'chez' : 'contre'} ${b.short}${g.venue ? ' · ' + g.venue : ''}` : g.state === 'in' ? `${g.clock || 'En cours'}${g.venue ? ' · ' + g.venue : ''}` : `${a.short} – ${b.short}${g.venue ? ' · ' + g.venue : ''}`;
+  // photo : un article sur les deux clubs pour toute la largeur, sinon une moitié par club, à sa couleur, avec son logo
+  const txt = n => norm(n.title + ' ' + n.desc);
+  const kwOf = t => { const ck = clubOf(t, g.lk); return ck ? TEAMS[ck].kw : [t.short, t.name].filter(Boolean); };
+  const pool = D.news.filter(n => n.img && !n.demo && (!n.sport || n.sport === L.sport));
+  const both = pool.find(n => kwHit(txt(n), kwOf(a)) && kwHit(txt(n), kwOf(b)));
+  // le calendrier d'un club ne donne pas les couleurs : celles des matchs du jour, sinon celles du catalogue
+  const colOf = t => { if (t.col) return '#' + t.col; for (const d in D.days) for (const x of D.days[d].games) for (const c of [x.home, x.away]) if (c.id === t.id && c.col) return '#' + c.col; const ck = clubOf(t, g.lk); return ck ? TEAMS[ck].pc || TEAMS[ck].col : '#2a2b2e'; };
+  const half = (t, side) => `<div class="hf ${side}" style="background:color-mix(in srgb,${colOf(t)} 84%,#000)">${logo(t.logo, t.abbr, 'wm')}</div>`;
+  const md = both ? `<div class="md one"><div class="hf"><img class="ph" src="${esc(both.img)}" alt="" loading="lazy" onerror="this.remove()"></div></div>` : `<div class="md">${half(a, 'a')}${half(b, 'b')}</div>`;
+  const base = T.pc || (T.col && T.col !== '#ffffff' ? T.col : colOf(clubOf(g.home, g.lk) === k ? g.home : g.away));
+  return `<article class="acard" style="background:color-mix(in srgb,${base} 34%,#0b0b0d)" aria-roledescription="affiche" aria-label="${esc(a.short)} – ${esc(b.short)}" data-i="${i}">${md}
+    <div class="pq"><div class="cr">${logo(a.logo, a.abbr, '')}${logo(b.logo, b.abbr, '')}</div><h3><span>${esc(a.short)}</span><span>${esc(b.short)}</span></h3><div class="dt">${esc(dt)}</div><div class="tm ${g.state === 'in' ? 'lv' : ''}">${esc(tm)}</div></div>
+    <div class="bd"><span class="eyebrow" style="color:#fff">${esc(L.name)}${g.state === 'pre' ? ' · ' + (dd <= 0 ? 'Aujourd’hui' : dd === 1 ? 'Demain' : Wd) + ' ' + fmtT(g.date) : ''}</span><h2>${title}</h2><p>${esc(line)}</p><button class="btn" data-act="match" data-id="${g.id}">Voir le match</button></div></article>`;
+}
+function affiche(games) {
+  const C = affGames(games); if (!C.length) return '';
+  const dots = C.length > 1 ? `<div class="adots" role="group" aria-label="Choisir une affiche">${C.map((c, i) => `<button data-act="car-go" data-i="${i}" aria-label="Affiche ${i + 1} sur ${C.length}" aria-current="${i === 0}"></button>`).join('')}</div>` : '';
+  return `<section class="acar" aria-label="Tes affiches" aria-roledescription="carrousel"><div class="acr hx">${C.map(aCard).join('')}</div>${dots}</section>`;
+}
+// la pastille suit l'affiche visible ; la position est gardée d'un rendu à l'autre (le direct rafraîchit l'accueil)
+const carIdx = r => { const c = r.querySelector('.acard'); return c ? Math.round(r.scrollLeft / (c.offsetWidth + 12)) : 0; };
+function carDots(r) { const i = carIdx(r); UI.carX = r.scrollLeft; const ds = r.parentNode.querySelectorAll('.adots button'); ds.forEach((d, j) => d.setAttribute('aria-current', String(j === i))); }
+document.addEventListener('scroll', e => { const r = e.target; if (r && r.classList && r.classList.contains('acr')) carDots(r); }, true);
+function carRestore() { const r = $('#v-home .acr'); if (r && UI.carX) { r.scrollLeft = UI.carX; carDots(r); } }
 function renderHome() {
   if (UI.comp !== 'all' && LEAGUES[UI.comp]) return renderComp();
   const row0 = $('#v-home .sports'), ln0 = row0 && $('.slens', row0);
@@ -1696,6 +1789,7 @@ function renderHome() {
       h += `</section>`;
     }
     h += affiche(games);
+    if (!D.nxP && S.clubs.some(k => TEAMS[k] && TEAMS[k].espn && (!D.nx[k] || now() - D.nx[k].at > 15 * MIN))) D.nxP = loadNext().finally(() => { D.nxP = null; if (UI.view === 'home' && UI.comp === 'all' && UI.day === 0) renderHome(); });
   }
   if (mine.length) {
     const lab = isToday ? 'Aujourd’hui' : dayOf(UI.day).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -1717,7 +1811,7 @@ function renderHome() {
   if (day && day.off) h += offEmpty(false);
   else if (day && !mine.length && !sports.length) h += `<div class="empty"><b>Aucun match ${f || q ? 'pour ce filtre' : 'ce jour-là'}</b><span>${f || q ? 'Élargis la recherche ou retire le filtre.' : 'Ni tes suivis ni les compétitions suivies ne jouent. Choisis un autre jour.'}</span><button class="btn" data-act="reset-home">Revenir à aujourd’hui</button></div>`;
   h += `<div style="height:28px"></div></div>${homeSide()}</div>`;
-  $('#v-home').innerHTML = h; fixLayout($('#v-home')); placeSportLens(prevLens);
+  $('#v-home').innerHTML = h; fixLayout($('#v-home')); placeSportLens(prevLens); carRestore();
   const qi = $('#q'); if (qi && UI.searchOn && document.activeElement !== qi && UI._focusQ) { qi.focus(); UI._focusQ = false; qi.setSelectionRange(qi.value.length, qi.value.length); }
 }
 
@@ -2743,11 +2837,22 @@ const LHD = {}; // par compétition : actus ESPN (avec leur type), vidéos, joue
 
 /* ---------- sélecteur ---------- */
 function compList() { const l = S.leagues.slice(); if (UI.comp !== 'all' && !l.includes(UI.comp)) l.push(UI.comp); return l; }
+// une coupe nationale suivie rejoint la bulle de sa ligue (par) : la bulle prend un chevron et ouvre une boîte de choix
+UI.grp = {};
+function compGroups() {
+  const G = [];
+  compList().forEach(k => { const f = LEAGUES[k].par || k; let g = G.find(x => x.f === f); if (!g) G.push(g = { f, ks: [] }); g.ks.push(k); });
+  G.forEach(g => g.ks.sort((a, b) => (b === g.f) - (a === g.f) || LEAGUE_ORDER.indexOf(a) - LEAGUE_ORDER.indexOf(b)));
+  return G;
+}
+const grpCur = g => g.ks.includes(UI.comp) ? UI.comp : g.ks.includes(UI.grp[g.f]) ? UI.grp[g.f] : g.ks[0];
 function compRow() {
   const td = D.days[TODAY()]; const live = lk => !!(td && td.games.some(g => g.lk === lk && g.state === 'in'));
   const chip = (k, label, ic) => { const on = UI.comp === k;
     return `<button class="spt ${k === 'all' ? 'all' : 'cp'} ${on ? 'on' : ''}" data-act="comp" data-k="${k}" aria-pressed="${on}">${ic}<span>${esc(label)}</span>${k !== 'all' && live(k) ? '<span class="n"><span class="dot"></span></span>' : ''}</button>`; };
-  return `<div class="sports comps hx" role="group" aria-label="Compétitions"><span class="slens" aria-hidden="true"></span>${chip('all', 'Pour toi', svg('home'))}${compList().map(k => chip(k, LEAGUES[k].name, logo(LEAGUES[k].logo, LEAGUES[k].abbr, 'cpl'))).join('')}<button class="spt add" data-act="comp-add" aria-label="Ajouter ou choisir une compétition">${svg('plus')}</button></div>`;
+  const grp = g => { const k = grpCur(g); const L = LEAGUES[k]; const on = UI.comp === k; if (g.ks.length < 2) return chip(k, L.name, logo(L.logo, L.abbr, 'cpl'));
+    return `<button class="spt cp mg ${on ? 'on' : ''}" data-act="${on ? 'comp-menu' : 'comp'}" data-k="${k}" data-g="${g.f}" aria-pressed="${on}" aria-haspopup="menu">${logo(L.logo, L.abbr, 'cpl')}<span>${esc(L.name)}</span>${g.ks.some(live) ? '<span class="n"><span class="dot"></span></span>' : ''}<span class="chv" data-act="comp-menu" data-k="${k}" data-g="${g.f}" aria-label="Choisir entre ${esc(g.ks.map(x => LEAGUES[x].name).join(', '))}">${svg('down')}</span></button>`; };
+  return `<div class="sports comps hx" role="group" aria-label="Compétitions"><span class="slens" aria-hidden="true"></span>${chip('all', 'Pour toi', svg('home'))}${compGroups().map(grp).join('')}<button class="spt add" data-act="comp-add" aria-label="Ajouter ou choisir une compétition">${svg('plus')}</button></div>`;
 }
 // feuille des compétitions : recherche, rangement par sport, suivre ou ne plus suivre, ouvrir
 function openCompSheet() {
@@ -2761,6 +2866,21 @@ function openCompSheet() {
 document.addEventListener('input', e => { if (e.target.id !== 'cpq') return; const q = norm(e.target.value).trim(); let n = 0;
   $$('#sheet .cprow').forEach(r => { const ok = !q || r.dataset.q.includes(q); r.hidden = !ok; if (ok) n++; });
   $$('#sheet .cpsp').forEach(s => { s.hidden = !$$('.cprow', s).some(r => !r.hidden); }); const z = $('#sheet .cpnone'); if (z) z.hidden = n > 0; });
+function closeCompMenu() { const m = $('#cmenu'); if (m) m.remove(); document.querySelectorAll('.comps .spt.mg[aria-expanded]').forEach(b => b.removeAttribute('aria-expanded')); }
+function openCompMenu(f, btn) {
+  const was = $('#cmenu'); closeCompMenu(); if (was && was.dataset.g === f) return;
+  const g = compGroups().find(x => x.f === f); if (!g || !btn) return;
+  const row = btn.closest('.spt') || btn;
+  const m = document.createElement('div'); m.id = 'cmenu'; m.className = 'cmenu'; m.dataset.g = f; m.setAttribute('role', 'menu'); m.setAttribute('aria-label', LEAGUES[g.f].name + ' et ses coupes');
+  m.innerHTML = g.ks.map(k => { const L = LEAGUES[k];
+    return `<button role="menuitemradio" aria-checked="${k === UI.comp}" data-act="comp-go" data-k="${k}" data-g="${f}">${logo(L.logo, L.abbr, 'cpl')}<span><b>${esc(L.name)}</b><small>${L.cup === 'nat' ? 'Coupe nationale' : 'Championnat'}</small></span>${k === UI.comp ? svg('Officiel') : '<span></span>'}</button>`; }).join('');
+  document.body.appendChild(m); row.setAttribute('aria-expanded', 'true');
+  const r = row.getBoundingClientRect(), w = m.offsetWidth;
+  m.style.top = Math.round(r.bottom + 8) + 'px'; m.style.left = Math.round(Math.max(12, Math.min(r.left, innerWidth - w - 12))) + 'px';
+  const fb = m.querySelector('[aria-checked="true"]') || m.querySelector('button'); if (fb) fb.focus({ preventScroll: true });
+}
+addEventListener('scroll', e => { if ($('#cmenu') && !(e.target && e.target.closest && e.target.closest('#cmenu'))) closeCompMenu(); }, true);
+addEventListener('resize', closeCompMenu);
 function pickComp(k) {
   if (k !== 'all' && !LEAGUES[k]) return;
   if (UI.comp === k) { window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); return; }
@@ -3041,7 +3161,7 @@ function renderComp() {
   const main = cfg.mods.filter(m => !side.includes(m)).map(m => M[m](lk)).join('');
   let h = homeTop();
   h += `<div class="lh hmain${swap ? ' swap' : ''}" data-k="${lk}"><div class="lhmain">${main}</div>${side.length ? `<aside class="lhside">${cfg.mods.filter(m => side.includes(m)).map(m => M[m](lk)).join('')}</aside>` : ''}</div><div style="height:28px"></div>`;
-  $('#v-home').innerHTML = h; fixLayout($('#v-home')); placeSportLens(prevLens);
+  $('#v-home').innerHTML = h; fixLayout($('#v-home')); placeSportLens(prevLens); carRestore();
   lhFit(); mdFit('#v-home'); mlFit('#v-home');
   if (!LHD[lk] || (!LHD[lk].p && now() - LHD[lk].at > 2 * MIN)) lhLoad(lk);
 }
@@ -3128,6 +3248,7 @@ function changeDay(o) {
   loadDay(ymd(dayOf(o))).then(() => { if (UI.day === o) renderHome(); });
 }
 document.addEventListener('click', e => {
+  if ($('#cmenu') && !e.target.closest('#cmenu, [data-act="comp-menu"]')) closeCompMenu();
   const t = e.target.closest('[data-act]'); if (!t) return;
   const a = t.dataset.act, k = t.dataset.k;
   if (a === 'filter' && (UI.railEdit || (UI.noClick && now() - UI.noClick < 700))) return;
@@ -3164,7 +3285,10 @@ document.addEventListener('click', e => {
     case 'cal': { const p = $('#datepick'); p.value = dayOf(UI.day).toISOString().slice(0, 10); if (p.showPicker) { try { p.showPicker(); } catch (er) { p.click(); } } else p.click(); break; }
     case 'acc': UI.open[k] = !UI.open[k]; renderHome(); break;
     case 'acc-all': { const ks = $$('#v-home .acc [data-act="acc"]').map(b => b.dataset.k); const all = $$('#v-home .acc [data-act="acc"]').every(b => b.getAttribute('aria-expanded') === 'true'); ks.forEach(x => { UI.open[x] = !all; }); renderHome(); break; }
-    case 'comp': pickComp(k); break;
+    case 'comp': closeCompMenu(); if (t.dataset.g) UI.grp[t.dataset.g] = k; pickComp(k); break;
+    case 'comp-menu': openCompMenu(t.dataset.g, t); break;
+    case 'comp-go': closeCompMenu(); UI.grp[t.dataset.g] = k; pickComp(k); break;
+    case 'car-go': { const r = $('#v-home .acr'); const c = r && r.querySelector('.acard'); if (c) r.scrollTo({ left: +t.dataset.i * (c.offsetWidth + 12), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); break; }
     case 'comp-add': openCompSheet(); break;
     case 'comp-pick': closeSheet(); while (PG.stack.length) pgBack(); if (UI.view !== 'home') go('home'); pickComp(k); break;
     case 'comp-fol': { const id = 'L:' + k; const L = LEAGUES[k]; if (!L) break;
@@ -3226,7 +3350,7 @@ document.addEventListener('change', e => { if (e.target.id === 'ctheme') { const
 document.addEventListener('input', e => { if (e.target.id === 'obq') { OB.q = e.target.value; obUpdate(); return; } if (e.target.id === 'q') { UI.query = e.target.value; UI._focusQ = true; renderHome(); } });
 $('#datepick').addEventListener('change', e => { const v = e.target.value; if (!v) return; const d = new Date(v + 'T12:00:00'); const o = Math.round((d - dayOf(0)) / DAY); changeDay(o); });
 window.addEventListener('popstate', () => { if (UI.skipPop) { UI.skipPop--; return; } const top = UI.layers[UI.layers.length - 1]; if (top === 'page') pgBack(true); else if (top === 'reader') closeReader(true); else if (top === 'match') closeMatch(true); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#sheet').classList.contains('on')) closeSheet(); else { const top = UI.layers[UI.layers.length - 1]; if (top === 'page') pgBack(); else if (top === 'reader') closeReader(); else if (top === 'match') closeMatch(); } } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#cmenu')) { const f = $('#cmenu').dataset.g; closeCompMenu(); const b = $(`.comps .spt.mg[data-g="${f}"]`); if (b) b.focus(); } else if ($('#sheet').classList.contains('on')) closeSheet(); else { const top = UI.layers[UI.layers.length - 1]; if (top === 'page') pgBack(); else if (top === 'reader') closeReader(); else if (top === 'match') closeMatch(); } } });
 /* Le réseau revient : on recharge tout de suite les scores et les actus */
 addEventListener('online', () => { loadDay(ymd(dayOf(UI.day)), true).then(() => { if (UI.view === 'home') renderHome(); }); if (D.newsOff || now() - D.newsAt > 5 * MIN) syncNews(); });
 /* ---------- nouvelle version : empreinte du code (CSS et JS en ligne) comparée à celle en ligne ---------- */
