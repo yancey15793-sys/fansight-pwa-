@@ -19,14 +19,16 @@ export const test = base.extend({
   }, { auto: true }]
 });
 
-/* Ouvre l'app avec un stockage donné (null : premier lancement) et attend la fin du splash. */
-export async function boot(page, { store = { onboarded: true, fav: FAVS }, path = '/' } = {}) {
-  await page.addInitScript(([k, v]) => {
+/* Ouvre l'app avec un stockage donné (null : premier lancement) et attend la fin du splash.
+   ls : d'autres clés de localStorage à poser avant le démarrage (par exemple sifflet.news). */
+export async function boot(page, { store = { onboarded: true, fav: FAVS }, path = '/', ls = {} } = {}) {
+  await page.addInitScript(([k, v, ls]) => {
     if (sessionStorage.getItem('fs-test-init')) return; // une seule fois : les rechargements gardent l'état
     sessionStorage.setItem('fs-test-init', '1');
     localStorage.clear();
     if (v) localStorage.setItem(k, JSON.stringify(v));
-  }, [STORE, store]);
+    for (const x in ls) localStorage.setItem(x, JSON.stringify(ls[x]));
+  }, [STORE, store, ls]);
   await page.goto(path);
   await expect(page.locator('#splash')).toHaveCount(0, { timeout: 8000 });
 }
