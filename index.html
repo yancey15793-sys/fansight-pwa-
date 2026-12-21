@@ -23,7 +23,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,600&display=swap">
 <style>
 :root{
   --bg:#090a0c;--s1:#1b1c1e;--s2:#2a2b2e;--line:rgba(255,255,255,.14);--line2:rgba(255,255,255,.07);
@@ -155,8 +155,6 @@ img{display:block}
 .brief li span{font-size:14px;line-height:1.45}
 .since{margin:6px 0 0;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--tx2)}
 .quiet{margin-top:14px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;color:var(--tx2)}
-
-/* affiche */
 
 /* match rows */
 .glabel{padding:20px 0 4px;border-bottom:1px solid var(--line)}
@@ -701,41 +699,6 @@ body.cmp .vfix .comps .slens{top:2px;bottom:10px}
 .cmenu small{display:block;margin-top:1px;font-size:11px;color:var(--mu)}
 .cmenu svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (prefers-reduced-motion:reduce){.cmenu{animation:none}}
-/* affiches : un poster par club suivi (son prochain match dans les 7 jours) ; les deux équipes à égalité, une photo chacune */
-.acar{margin-top:28px}
-.acr{display:flex;gap:14px;padding:4px 20px 8px;scroll-padding:0 20px;scroll-snap-type:x mandatory;overscroll-behavior-x:contain}
-.acard{--paper:#f1f0ec;position:relative;flex:none;width:min(300px,calc(100% - 56px));aspect-ratio:4/5;container-type:inline-size;scroll-snap-align:start;border-radius:20px;overflow:hidden;isolation:isolate;cursor:pointer;color:#111;background:var(--paper);box-shadow:0 1px 2px rgba(0,0,0,.12),0 14px 34px -14px rgba(0,0,0,.45);transition:transform .4s var(--ease),opacity .4s var(--ease);-webkit-tap-highlight-color:transparent}
-.acr>.acard:only-child{width:min(340px,100%)}
-.acard.off{transform:scale(.93);opacity:.6}
-.acard:focus-visible{outline:2px solid var(--acx);outline-offset:3px}
-.acard>*{position:absolute}
-.acard .pg{inset:0;z-index:-5;background:var(--paper)}
-.acard .pg::after{content:"";position:absolute;inset:0;opacity:.18;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .38 0 0 0 0 .34 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-.acard .ptop{left:6cqw;right:6cqw;top:0;height:11cqw;display:flex;align-items:center;justify-content:space-between;gap:3cqw;font-family:Newsreader,Georgia,serif;font-size:max(10px,2.8cqw);letter-spacing:.07em;text-transform:uppercase;color:#1a1a1a;white-space:nowrap}
-.acard .ptop>span{overflow:hidden}
-.acard .ptop .lv{display:flex;align-items:center;gap:1.4cqw;color:var(--red)}
-.acard .ptop .lv .dot{width:1.6cqw;height:1.6cqw;color:var(--red);animation:pulse 1.4s ease-in-out infinite}
-.acard .fr2{left:4cqw;right:4cqw;top:11cqw;bottom:11cqw;overflow:hidden;background:#fbfbfa}
-.acard .st{position:absolute;left:0;right:0;bottom:0;height:42%;width:100%;object-fit:cover;object-position:50% 62%;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 30%);mask-image:linear-gradient(180deg,transparent 0,#000 30%)}
-.acard svg.st{height:37%;-webkit-mask-image:none;mask-image:none}
-.acard .tt{position:absolute;left:5cqw;right:5cqw;top:5.4cqw;display:flex;flex-direction:column;align-items:center;text-align:center;color:#1b1b1b}
-.acard .tt .cr{display:flex;gap:2.6cqw;margin-bottom:2.2cqw}
-.acard .tt .cr .lg{width:8.6cqw;height:8.6cqw;background:transparent;border-radius:0;color:#111}
-.acard .tt .cr .lg img{width:100%;height:100%}
-.acard .tt .n{display:block;width:100%;font-family:var(--an);font-weight:400;font-size:12.75cqw;line-height:.88;text-transform:uppercase;letter-spacing:-.005em;overflow:hidden}
-.acard .tt .n span{display:inline-block}
-.acard .tt .vs{display:block;margin:-.6cqw 0 .4cqw;font-family:Newsreader,Georgia,serif;font-style:italic;font-size:7.14cqw;line-height:1.05;letter-spacing:-.01em}
-.acard .tt .sc{display:block;margin:.4cqw 0 1cqw;font-family:var(--an);font-size:10.2cqw;line-height:1;font-variant-numeric:tabular-nums;color:#1b1b1b}
-.acard .tt .dt{display:block;margin-top:2cqw;font-family:Newsreader,Georgia,serif;font-style:italic;font-size:max(11px,3.74cqw);line-height:1.2}
-.acard .tt .dt.lv{color:var(--red);font-style:normal;font-family:var(--sans);font-weight:700;font-size:max(10px,2.55cqw);letter-spacing:.12em;text-transform:uppercase}
-.acard .pft{left:6cqw;right:6cqw;bottom:0;height:11cqw;display:flex;justify-content:space-between;align-items:center;gap:3cqw;font-family:Newsreader,Georgia,serif;font-size:max(10px,2.8cqw);color:#1a1a1a;white-space:nowrap}
-.acard .pft span:first-child{overflow:hidden;letter-spacing:.07em;text-transform:uppercase}
-.acard .pft .go{flex:none;font-style:italic}
-.adots{display:flex;justify-content:center;gap:4px;padding-top:12px}
-.adots button{width:30px;height:20px;display:grid;place-items:center}
-.adots button::before{content:"";width:24px;height:3px;border-radius:2px;background:var(--tx);opacity:.18;transition:opacity .25s var(--ease)}
-.adots button[aria-current="true"]::before{opacity:1}
-@media (prefers-reduced-motion:reduce){.acard{transition:none}.acard .ptop .lv .dot{animation:none}}
 /* tickets de match (accueil) */
 .tix .sechead{align-items:flex-end}
 .tkr{display:flex;gap:12px;margin:14px -20px 0;padding:2px 20px 6px;scroll-padding:0 20px;scroll-snap-type:x proximity}
@@ -982,6 +945,114 @@ body.cmp .hmain>.days{top:var(--fixc,var(--fixh,0px))}
 /* grand écran */
 @media (min-width:768px){.lh{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start;max-width:1200px;padding:0 20px}.lhside{position:sticky;top:calc(var(--fixh,120px) + 8px)}.lhhero .tt{font-size:22px}.lhh{grid-column:1/-1}.lhid h1{font-size:44px}}
 @media (prefers-reduced-motion:reduce){.lhvid{scroll-snap-type:none}.afx .chev,.hmain>.days{transition:none}.lbx button{transition:none}}
+/* histoires de tes clubs (demande n° 27) : anneau sur la tuile du rail, plein écran à la manière des stories */
+.rail .ring.sn:not(.live){box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--fg)}
+.rail .ring.ss:not(.live){box-shadow:0 0 0 2px var(--bg),0 0 0 3px rgba(var(--fgr),.24)}
+#story{position:fixed;inset:0;z-index:56;background:#000;display:none;color:#fff;overscroll-behavior:contain}
+#story.on{display:block}
+#story .sti{position:absolute;inset:0;display:flex;flex-direction:column;background:#0b0c0e;overflow:hidden;transition:transform .2s var(--ease);touch-action:none;user-select:none;-webkit-user-select:none}
+#story .sti.res,#story .sti.next{background:var(--sc)}
+#story .sti.res.lt,#story .sti.next.lt{color:#111}
+.stbar{position:relative;z-index:3;display:flex;gap:4px;padding:calc(10px + var(--safe-t)) 10px 0}
+.stbar i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}
+.stbar b{display:block;height:100%;background:#fff}
+.lt.res .stbar i,.lt.next .stbar i{background:rgba(0,0,0,.18)}.lt.res .stbar b,.lt.next .stbar b{background:#111}
+.sthd{position:relative;z-index:3;display:flex;align-items:center;gap:10px;padding:10px 6px 0 14px}
+.stlg{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.18)}
+.stlg .lg.rt{width:28px;height:28px;border-radius:8px}
+.stn{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.stn b{font-size:14px;font-weight:600;line-height:1.25}.stn small{font-size:11px;opacity:.75}
+.stb{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:inherit}
+.stb svg,.stsnd svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.stz{position:absolute;top:0;bottom:0;z-index:2}.stz.l{left:0;width:30%}.stz.r{right:0;width:70%}
+.stbody{position:relative;z-index:1;flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;pointer-events:none}
+.stbody .btn,.stsnd{pointer-events:auto;position:relative;z-index:3}
+.stft{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px calc(16px + var(--safe-b))}
+.stft .btn{background:#fff;color:#111}
+.lt.res .stft .btn,.lt.next .stft .btn{background:#111;color:#fff}
+.stclub{display:flex;align-items:center;gap:2px;min-height:44px;font-size:13px;font-weight:600;color:inherit;opacity:.85}
+.stclub svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+#story.held .sthd,#story.held .stft{opacity:0;transition:opacity .2s}
+.stc{display:flex;flex-direction:column;align-items:center;gap:12px;padding:0 24px;text-align:center}
+.steb{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+.steb.lv{color:var(--red);opacity:1}.steb .dot{color:var(--red)}
+.stbig{font-family:var(--an);font-weight:400;font-size:61px;line-height:.95;text-transform:uppercase;letter-spacing:.01em}
+.next .stbig{font-size:44px}
+.stsc{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;width:100%;max-width:420px;margin-top:8px}
+.stt{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.stt .lg{width:56px;height:56px;background:transparent;color:inherit}
+.next .stt .lg{width:80px;height:80px}
+.stt b{font-size:14px;font-weight:600;line-height:1.25}
+.next .stt b{font-size:19px}
+.sts{font-family:var(--an);font-size:48px;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sts i{font-style:normal;opacity:.5;margin:0 .12em}
+.stkey{margin:4px 0 0;max-width:340px;font-size:13px;line-height:1.45;opacity:.85}
+.stvs{margin-top:10px;font-size:13px;opacity:.75}
+.stdt{font-size:13px;line-height:1.5;opacity:.85}
+.sti.news .stbody,.sti.vid .stbody{position:static;justify-content:flex-end}
+.stim,.stvid{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;background:#000}
+.sti.vid .stvid{object-fit:contain}
+.sti.news::before,.sti.vid::before{content:"";position:absolute;left:0;right:0;top:0;height:140px;z-index:1;background:linear-gradient(rgba(0,0,0,.55),transparent);pointer-events:none}
+.stnw{position:relative;z-index:1;padding:120px 20px 4px;background:linear-gradient(to top,rgba(0,0,0,.88) 35%,transparent)}
+.sttag{display:inline-block;margin-bottom:8px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.sttt{display:block;font-family:Newsreader,Georgia,serif;font-size:24px;font-weight:600;line-height:1.2;text-wrap:pretty}
+.stnw small{display:block;margin-top:8px;font-size:11px;opacity:.75}
+.stsnd{position:absolute;right:12px;top:calc(76px + var(--safe-t));width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.45);color:#fff}
+@media (min-width:768px){#story .sti{left:50%;right:auto;width:440px;transform:translateX(-50%)}#story{background:rgba(0,0,0,.9)}}
+@media (prefers-reduced-motion:reduce){#story .sti{transition:none}}
+
+/* direct épinglé : dans l'en-tête fixe de « Pour toi », un match en cours de tes clubs par carte */
+.vfix .ldock{display:flex;gap:10px;padding:0 20px 12px;scroll-snap-type:x mandatory;scroll-padding:0 20px}
+.ldc{flex:none;width:100%;display:flex;align-items:center;gap:12px;padding:8px 14px 8px 8px;border-radius:20px;background:var(--box);border:1px solid color-mix(in srgb,var(--red) 45%,transparent);text-align:left;scroll-snap-align:start}
+.ldock.many .ldc{width:calc(100% - 36px)}
+.ldc .rg{position:relative;width:40px;height:40px;flex:none}
+.ldc .rg svg{width:40px;height:40px;transform:rotate(-90deg);fill:none;stroke-width:3}
+.ldc .rg circle{stroke:var(--line)}.ldc .rg circle.p{stroke:var(--red);stroke-linecap:round;transition:stroke-dasharray .6s var(--ease)}
+.ldc .rg i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
+.ldx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ldt{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.ldt .lg{width:22px;height:22px;background:transparent}
+.lds{margin:0 2px;font-family:var(--an);font-size:20px;line-height:1;font-variant-numeric:tabular-nums}
+.lds i{font-style:normal;opacity:.5;margin:0 .1em}
+.ldm{display:flex;align-items:center;gap:6px;min-width:0;font-size:11px;color:var(--mu)}
+.ldm .dot{color:var(--red);animation:pulse 1.4s ease-in-out infinite}
+.ldm.ev{color:var(--red);font-weight:700}
+.ldc.goal{animation:ldg 1.1s ease-in-out 3}
+.ldc.goal .lds{animation:ldb .5s var(--ease)}
+@keyframes ldg{50%{background:color-mix(in srgb,var(--red) 24%,var(--box))}}
+@keyframes ldb{40%{transform:scale(1.25)}}
+body.cmp .vfix .ldock{padding-bottom:8px}
+body.cmp .ldc{padding-top:5px;padding-bottom:5px}
+body.cmp .ldc .rg,body.cmp .ldc .rg svg{width:32px;height:32px}
+@media (prefers-reduced-motion:reduce){.ldc.goal,.ldc.goal .lds,.ldm .dot{animation:none}}
+
+/* Pendant ta nuit : cartes à retourner, deux par rangée */
+.ncs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.nc{position:relative;perspective:900px;text-align:left;border-radius:20px}
+.nc:focus-visible{outline:2px solid var(--acx);outline-offset:3px}
+.nci{display:grid;transform-style:preserve-3d;transition:transform .55s var(--ease)}
+.nc.on .nci{transform:rotateY(180deg)}
+.nfa{grid-area:1/1;display:flex;flex-direction:column;gap:8px;min-height:200px;padding:14px;border-radius:20px;background:var(--box);border:1px solid var(--boxl);-webkit-backface-visibility:hidden;backface-visibility:hidden;overflow:hidden}
+.nb{transform:rotateY(180deg)}
+.nf{background:repeating-linear-gradient(135deg,transparent 0 9px,rgba(var(--fgr),.035) 9px 10px),var(--box)}
+.nl{display:flex;align-items:center;gap:6px;min-width:0;font-size:11px;font-weight:500;color:var(--mu)}
+.nl .lg{width:16px;height:16px}
+.nlg{display:flex;justify-content:center;gap:12px;margin:8px 0 2px}
+.nlg .lg{width:40px;height:40px;background:transparent}
+.nn{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:13px;line-height:1.25}
+.nn b{font-weight:600}.nn i{margin:2px 0;font-style:normal;font-size:11px;color:var(--mu)}
+.nh{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;color:var(--mu)}
+.nh svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nb .nh{justify-content:flex-start;color:var(--tx);font-weight:600}
+.nr{font-family:var(--an);font-weight:400;font-size:26px;line-height:1;text-transform:uppercase}
+.nr.d{color:var(--mu)}
+.nrw{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:8px;font-size:13px;color:var(--mu)}
+.nrw.w{color:var(--tx)}.nrw b{font-weight:600}
+.nrw span{font-family:var(--an);font-size:20px;line-height:1;font-variant-numeric:tabular-nums}
+.nrw .lg{width:22px;height:22px;background:transparent}
+.nk{font-size:11px;line-height:1.4;color:var(--mu)}
+@media (prefers-reduced-motion:reduce){.nci{transition:none}.nc.on .nci{transform:none}.nb{transform:none;opacity:0}.nc.on .nb{opacity:1}.nc.on .nf{opacity:0}}
+
 /* Liquid Glass (repris de Carnet) : voile sombre, flou, reflet sur le pourtour, ombres internes. Barre du bas en capsule flottante, en-têtes fixes, barre « Nouvelle version », feuilles, barre et boutons du lecteur, boutons ronds des pages club et ligue. Les cartes d'articles restent sans verre. */
 :root{--lg-fill:color-mix(in srgb,var(--bg) 60%,transparent);--lg-bar:color-mix(in srgb,var(--bg) 72%,transparent);--lg-pop:color-mix(in srgb,var(--s1) 78%,transparent);--lg-hi:rgba(255,255,255,.42);--lg-lo:rgba(255,255,255,.06);--lg-in:rgba(255,255,255,.16);--lg-lens:rgba(255,255,255,.12);--lg-sh:0 14px 36px -10px rgba(0,0,0,.7),0 0 0 .5px rgba(0,0,0,.5);--lg-blur:blur(14px) saturate(1.9);--lg-edge:inset 0 1px 1px var(--lg-in),inset 0 -1px 1px color-mix(in srgb,var(--lg-in) 40%,transparent)}
 nav.main::after,.upd::after,.pgbar .gb::after,#reader .bar .ib::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(135deg,var(--lg-hi),var(--lg-lo) 28%,var(--lg-lo) 72%,var(--lg-hi));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
@@ -1077,6 +1148,11 @@ const I = {
   up: '<path d="m6 15 6-6 6 6"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  play: '<path d="M8 5.5v13l10.5-6.5z"/>',
+  pause: '<path d="M9 5.5v13M15 5.5v13"/>',
+  vol: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>',
+  mute: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',
+  flip: '<path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5"/>',
   eye: '<path d="M3 3l18 18"/><path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c5 0 8.5 4.5 9.5 7a11.6 11.6 0 0 1-2.6 3.8M6.2 6.6C4.4 7.9 3.1 9.8 2.5 12c1 2.5 4.5 7 9.5 7 1.7 0 3.2-.5 4.5-1.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
   ext: '<path d="M14 5h5v5M19 5l-8 8M18 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/>',
   sync: '<path d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4"/>',
@@ -1199,6 +1275,9 @@ function normPrefs(v) {
   ['lastVisit', 'briefRead'].forEach(k => { if (!Number.isFinite(o[k])) o[k] = 0; });
   if (!['auto', 'dark', 'light'].includes(o.theme)) o.theme = 'auto'; // apparence : Automatique suit l'iPhone
   ['comp', 'compOpen'].forEach(k => { if (k in o && typeof o[k] !== 'string') delete o[k]; }); // compétition vue en dernier, page à l'ouverture
+  // histoires vues (par club, les dernières diapositives) et cartes retournées de « Pendant ta nuit » (4 jours)
+  if (!isObj(o.stSeen)) o.stSeen = {}; Object.keys(o.stSeen).forEach(k => { const a = strArr(o.stSeen[k]); if (a) o.stSeen[k] = a.slice(-30); else delete o.stSeen[k]; });
+  if (!isObj(o.flip)) o.flip = {}; Object.keys(o.flip).forEach(id => { if (!(o.flip[id] > now() - 4 * DAY)) delete o.flip[id]; });
   const lim = now() - 7 * DAY; Object.keys(o.read).forEach(id => { if (!(o.read[id] > lim)) delete o.read[id]; });
   o.v = 1;
   return o;
@@ -1310,7 +1389,7 @@ function logo(src, abbr, cls = '') {
 /* =========================================================
    DONNÉES
    ========================================================= */
-const D = { nx: {}, vph: {}, days: {}, loading: {}, news: [], src: {}, newsAt: 0, syncing: false, newsDemo: false, summary: {}, extra: {}, team: {}, stand: {}, standY: {}, cal: {}, sea: {}, lteams: {}, lteamsP: {}, lteamsR: {}, ltRichAt: {}, dayTry: {}, dayT: {}, lteamsErr: {} };
+const D = { nx: {}, days: {}, loading: {}, news: [], src: {}, newsAt: 0, syncing: false, newsDemo: false, summary: {}, extra: {}, team: {}, stand: {}, standY: {}, cal: {}, sea: {}, lteams: {}, lteamsP: {}, lteamsR: {}, ltRichAt: {}, dayTry: {}, dayT: {}, lteamsErr: {} };
 
 /* ---------- ESPN : tableau des matchs ---------- */
 const espnBase = L => `https://site.api.espn.com/apis/site/v2/sports/${L.sport}/${L.lg}`;
@@ -1690,7 +1769,7 @@ function followsRail(todayGames) {
   const live = new Set(); todayGames.filter(g => g.state === 'in').forEach(g => { gameClubs(g).forEach(k => live.add(k)); live.add(g.lk); });
   const item = (k, kind) => {
     const X = kind === 'club' ? TEAMS[k] : LEAGUES[k]; const on = UI.filter && UI.filter.k === k;
-    return `<button data-act="filter" data-kind="${kind}" data-k="${k}" data-fi="${kind === 'club' ? 'C' : 'L'}:${k}" class="${on ? 'on' : ''}" aria-pressed="${on}"><span class="ring ${live.has(k) ? 'live' : ''}" style="background:${X.col || 'var(--s2)'};color:${isLight(X.col) ? '#111' : '#fff'}">${logo(X.logo, X.abbr, 'rt')}${live.has(k) ? '<span class="badge">DIRECT</span>' : ''}${S.spoiler[k] ? `<span class="eye" title="Sans spoiler">${svg('eye')}</span>` : ''}</span><span class="lb">${esc(kind === 'club' ? nickOf(X) : X.name)}</span><span class="u"></span></button>`;
+    return `<button data-act="filter" data-kind="${kind}" data-k="${k}" data-fi="${kind === 'club' ? 'C' : 'L'}:${k}" class="${on ? 'on' : ''}" aria-pressed="${on}"><span class="ring ${live.has(k) ? 'live' : ''} ${kind === 'club' ? { new: 'sn', seen: 'ss' }[storyState(k)] || '' : ''}" style="background:${X.col || 'var(--s2)'};color:${isLight(X.col) ? '#111' : '#fff'}">${logo(X.logo, X.abbr, 'rt')}${live.has(k) ? '<span class="badge">DIRECT</span>' : ''}${S.spoiler[k] ? `<span class="eye" title="Sans spoiler">${svg('eye')}</span>` : ''}</span><span class="lb">${esc(kind === 'club' ? nickOf(X) : X.name)}</span>${kind === 'club' && storyState(k) === 'new' ? '<span class="sr">, nouvelle histoire</span>' : ''}<span class="u"></span></button>`;
   };
   const end = UI.railEdit ? `<button data-act="rail-done" aria-label="Terminer le rangement"><span class="ring" style="background:var(--fg);color:var(--fgi)">${svg('Officiel')}</span><span class="lb" style="color:var(--tx)">Terminé</span><span class="u"></span></button>`
     : `<button data-act="sheet" data-kind="club" aria-label="Suivre une équipe"><span class="ring" style="background:transparent"><span class="add">${svg('plus')}</span></span><span class="lb">Suivre</span><span class="u"></span></button>`;
@@ -1728,7 +1807,9 @@ function briefLines(games) {
     const h = +g.home.score, a = +g.away.score; const s = gStatus(g); const when = s.top === 'Mi-temps' ? 'à la mi-temps' : g.sport === 'soccer' ? `à la ${String(g.clock).replace("'", '')}e` : (g.sport === 'basketball' || g.sport === 'football') ? `au ${s.top}` : `(${s.top}${s.sub === 'manche' ? ' manche' : ''})`;
     L.push(h === a ? `Égalité ${h}–${a} entre ${g.home.short} et ${g.away.short} ${when}.` : `${(h > a ? g.home : g.away).short} mène ${Math.max(h, a)}–${Math.min(h, a)} contre ${(h > a ? g.away : g.home).short} ${when}.`);
   });
-  mine.filter(g => g.state === 'post' && g.date > PREV_VISIT - 12 * HOUR).forEach(g => {
+  const ng = nightGames(), nid = new Set(ng.map(g => g.id));
+  if (ng.length) L.push(`${ng.length} résultat${ng.length > 1 ? 's' : ''} de tes clubs ${nightWord(ng) ? 'pendant ta nuit' : 'depuis ta visite'} : retourne les cartes plus bas.`);
+  mine.filter(g => g.state === 'post' && g.date > PREV_VISIT - 12 * HOUR && !nid.has(g.id)).forEach(g => {
     if (masked(g)) { L.push(`${g.home.short} – ${g.away.short} est terminé. Score masqué : mode sans spoiler.`); return; }
     const h = +g.home.score, a = +g.away.score;
     L.push(h === a ? `${g.home.short} et ${g.away.short} se quittent sur un nul ${h}–${a}.` : `${(h > a ? g.home : g.away).short} a battu ${(h > a ? g.away : g.home).short} ${Math.max(h, a)} à ${Math.min(h, a)}.`);
@@ -1746,8 +1827,8 @@ function briefTitle(games) {
   if (h >= 21) return 'Bilan du soir';
   return 'Aujourd’hui';
 }
-/* affiches : le prochain match de chaque club suivi dans les 7 jours, en carrousel (comme l'app de la Premier League) ;
-   le calendrier du club (ESPN, toutes compétitions) complète les matchs du jour, plus frais pour le direct */
+/* calendrier de chaque club suivi (ESPN, toutes compétitions) : dernier résultat et prochain match des histoires,
+   et le direct plus frais que les matchs du jour */
 async function loadNext() {
   await Promise.all(S.clubs.filter(k => TEAMS[k] && TEAMS[k].espn).map(async k => {
     const c = D.nx[k]; if (c && now() - c.at < 15 * MIN) return;
@@ -1759,105 +1840,6 @@ async function loadNext() {
     } catch (er) { D.nx[k] = { at: now() - 14 * MIN, gs: c ? c.gs : [] }; }
   }));
 }
-// la photo du stade où se joue le match : ESPN la donne pour les ligues américaines (fiche du club qui reçoit), Wikipédia pour le reste
-async function venuePhoto(g) {
-  const k = norm(g.venue).trim(), c = D.vph[k]; if (!k || (c && now() - c.at < DAY)) return;
-  const L = LEAGUES[g.lk]; let url = '';
-  try {
-    if (L.sport !== 'soccer' && g.home.id) {
-      const j = await getJSON(`${espnBase(L)}/teams/${g.home.id}`, { timeout: 8000 });
-      const v = j.team && j.team.franchise && j.team.franchise.venue, im = v && (v.images || []).find(x => /^https:\/\/a\.espncdn\.com\/i\/venues\//.test(x.href || ''));
-      if (im && norm(v.fullName).trim() === k) url = `https://a.espncdn.com/combiner/i?img=${new URL(im.href).pathname}&w=900&h=506&scale=crop&cquality=70`;
-    }
-    if (!url) {
-      const q = /stad|arena|park|ground|field|center|centre|garden|dome/i.test(g.venue) ? g.venue : g.venue + ' stadium';
-      // Wikipédia accepte les appels directs (origin=*) : pas de relais
-      const j = JSON.parse(await fetchT(`https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=1&prop=pageimages&piprop=thumbnail&pithumbsize=960`, 8000));
-      const pg = Object.values((j.query && j.query.pages) || {})[0], src = pg && pg.thumbnail && pg.thumbnail.source;
-      if (src && /^https:\/\/upload\.wikimedia\.org\//.test(src) && !/\.svg/i.test(src)) url = src;
-    }
-    D.vph[k] = { at: now(), url };
-  } catch (er) { D.vph[k] = { at: now() - DAY + 10 * MIN, url: c ? c.url : url }; }
-}
-function stadSvg(g, col) {
-  const id = 'sk' + String(g.id).replace(/\W/g, ''), out = g.sport === 'soccer', dk = `color-mix(in srgb,${col} 62%,#000)`;
-  const lights = Array.from({ length: 9 }, (_, i) => `<circle cx="${18 + i * 33}" cy="13" r="2.2" fill="#fff"/><circle cx="${18 + i * 33}" cy="13" r="7" fill="url(#${id}g)"/>`).join('');
-  const aisles = y1 => Array.from({ length: 7 }, (_, i) => `<path d="M${22 + i * 43} ${y1}v-${y1 === 92 ? 32 : 38}" stroke="rgba(255,255,255,.32)" stroke-width="1.6"/>`).join('');
-  return `<svg class="st" viewBox="0 0 300 124" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>
-    <pattern id="${id}s" width="5" height="4.2" patternUnits="userSpaceOnUse"><rect width="5" height="4.2" fill="${dk}"/><rect width="4.2" height="2.8" rx=".6" fill="${col}"/></pattern>
-    <radialGradient id="${id}g"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-    <linearGradient id="${id}d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".5" stop-color="#000" stop-opacity="0"/></linearGradient>
-    <linearGradient id="${id}p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f8a35"/><stop offset="1" stop-color="#5aa548"/></linearGradient></defs>
-    ${out ? '<path d="M0 6h300v4H0z" fill="#e4e6e8"/><path d="M0 10h300v6H0z" fill="#3a3d42"/>' + Array.from({ length: 16 }, (_, i) => `<path d="M${i * 20} 6l10-6 10 6" fill="none" stroke="#c9cdd1" stroke-width="1"/>`).join('') : '<path d="M0 0h300v16H0z" fill="#17181b"/>'}
-    ${lights}
-    <rect y="16" width="300" height="38" fill="url(#${id}s)"/>${aisles(54)}<rect y="16" width="300" height="38" fill="url(#${id}d)"/>
-    <rect y="54" width="300" height="6" fill="#1d1e21"/><rect y="56" width="300" height="1.6" fill="${col}" opacity=".9"/>
-    <rect y="60" width="300" height="32" fill="url(#${id}s)"/>${aisles(92)}
-    <rect y="92" width="300" height="7" fill="#151618"/><rect y="94" width="300" height="2.4" fill="#fff" opacity=".85"/>
-    <rect y="99" width="300" height="25" fill="${out ? `url(#${id}p)` : '#c8a172'}"/>${out ? Array.from({ length: 8 }, (_, i) => `<path d="M${i * 40} 99h20l${-6 + i * 1.5} 25h-20z" fill="#fff" opacity=".07"/>`).join('') : '<path d="M0 108h300" stroke="#fff" stroke-width=".8" opacity=".6"/>'}</svg>`;
-}
-const vphOf = g => { const c = D.vph[norm(g.venue).trim()]; return c && c.url ? c.url : ''; };
-function affGames(games) {
-  const t0 = dayOf(0), lim = now() + 7 * DAY; const out = []; const seen = new Set();
-  const sameDay = g => new Date(g.date).toDateString() === t0.toDateString();
-  S.fav.filter(id => id[0] === 'C').map(id => id.slice(2)).filter(k => TEAMS[k]).forEach(k => {
-    const has = g => gameClubs(g).includes(k);
-    const td = games.filter(has);
-    const nx = ((D.nx[k] && D.nx[k].gs) || []).filter(g => has(g) && g.date <= lim).map(g => findGame(g.id) || g);
-    const g = td.find(x => x.state === 'in') || nx.find(x => x.state === 'in') || td.find(x => x.state === 'pre') || td.filter(x => x.state === 'post').pop()
-      || nx.filter(x => x.state === 'pre' && x.date > now() - 3 * HOUR).sort((a, b) => a.date - b.date)[0] || nx.filter(x => x.state === 'post' && sameDay(x)).pop();
-    if (g && !seen.has(g.id)) { seen.add(g.id); out.push({ g, k }); }
-  });
-  return out.sort((a, b) => (b.g.state === 'in') - (a.g.state === 'in'));
-}
-function aCard({ g, k }, i) {
-  const L = LEAGUES[g.lk];
-  const d = new Date(g.date), dd = Math.round((new Date(d).setHours(12, 0, 0, 0) - dayOf(0)) / DAY);
-  const hide = masked(g);
-  // le calendrier d'un club ne donne pas les couleurs : celles des matchs du jour, sinon celles du catalogue
-  const colOf = t => { if (t.col) return '#' + t.col; for (const x in D.days) for (const y of D.days[x].games) for (const c of [y.home, y.away]) if (c.id === t.id && c.col) return '#' + c.col; const ck = clubOf(t, g.lk); return ck ? TEAMS[ck].pc || TEAMS[ck].col : '#2a2b2e'; };
-  const tcol = t => { const ck = clubOf(t, g.lk), T = ck && TEAMS[ck]; const c = T && T.pc ? T.pc : colOf(t); return isLight(c) ? '#26262a' : c; };
-  // comme les affiches officielles : qui reçoit en premier au football, « visiteur chez hôte » pour les sports américains
-  const us = awayFirst(g), [a, b] = us ? [g.away, g.home] : [g.home, g.away];
-  const dl = d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/^./, c => c.toUpperCase());
-  const tag = g.state === 'in' ? `<span class="lv"><span class="dot"></span>En direct${g.clock ? ' ' + esc(g.clock) : ''}</span>` : g.state === 'post' ? '<span>Terminé</span>'
-    : dd <= 0 ? `<span data-cd="${g.date}">${esc(cdText(g.date))}</span>` : `<span>${dd === 1 ? 'Demain' : 'J-' + dd}</span>`;
-  const words = t => t.split(/\s+/).map(w => `<span>${esc(w)}</span>`).join(' ');
-  const mid = g.state === 'pre' || hide ? `<i class="vs">${us ? 'chez' : 'Versus'}</i>` : `<b class="sc">${esc(a.score)} – ${esc(b.score)}</b>`;
-  const dt = g.state === 'pre' ? `<i class="dt">${esc(dl)} · ${fmtT(g.date)}</i>` : hide ? '<i class="dt">Score masqué</i>'
-    : g.state === 'in' ? `<i class="dt lv">${esc(g.clock || 'En cours')}</i>` : `<i class="dt">Score final · ${esc(dl)}</i>`;
-  const vp = vphOf(g);
-  return `<article class="acard ${i ? 'off' : ''}" style="--ch:${tcol(g.home)}" data-act="match" data-id="${g.id}" role="button" tabindex="0" aria-roledescription="affiche" aria-label="${esc(a.short)} ${us ? 'chez' : 'contre'} ${esc(b.short)}, ${esc(dl)}${g.state === 'pre' ? ' à ' + fmtT(g.date) : ''}${g.venue ? ', ' + esc(g.venue) : ''}" data-i="${i}">
-    <span class="pg" aria-hidden="true"></span>
-    <div class="ptop">${tag}<span>${esc(L.name)}</span></div>
-    <div class="fr2" aria-hidden="true">${vp ? `<img class="st" src="${esc(safe.url(vp))}" alt="" loading="lazy" onerror="this.remove()">` : stadSvg(g, tcol(g.home))}
-      <div class="tt"><span class="cr">${logo(a.logo, a.abbr, '')}${logo(b.logo, b.abbr, '')}</span><b class="n">${words(a.short)}</b>${mid}<b class="n">${words(b.short)}</b>${dt}</div></div>
-    <div class="pft"><span>${esc(g.venue || L.name)}</span><i class="go">Voir le match ›</i></div></article>`;
-}
-// noms à toute la largeur, sans jamais couper : une ligne si possible, sinon un mot par ligne
-function fitPosters() {
-  $$('#v-home .acard .n').forEach(el => {
-    const W = el.closest('.acard').offsetWidth; const mx = Math.round(W * .136), mn = Math.round(W * .068);
-    el.style.whiteSpace = 'nowrap'; let s = mx; el.style.fontSize = s + 'px';
-    while (el.scrollWidth > el.clientWidth + 1 && s > mn) { s -= 2; el.style.fontSize = s + 'px'; }
-    if (el.scrollWidth <= el.clientWidth + 1) return;
-    el.style.whiteSpace = 'normal'; s = mx; el.style.fontSize = s + 'px';
-    const over = () => [...el.children].some(w => w.offsetWidth > el.clientWidth + 1);
-    while (over() && s > mn) { s -= 2; el.style.fontSize = s + 'px'; }
-  });
-}
-addEventListener('resize', () => { if (UI.view === 'home') fitPosters(); });
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (UI.view === 'home') fitPosters(); });
-function affiche(games) {
-  const C = affGames(games); if (!C.length) return '';
-  const dots = C.length > 1 ? `<div class="adots" role="group" aria-label="Choisir une affiche">${C.map((c, i) => `<button data-act="car-go" data-i="${i}" aria-label="Affiche ${i + 1} sur ${C.length}" aria-current="${i === 0}"></button>`).join('')}</div>` : '';
-  return `<section class="acar" aria-label="Tes affiches" aria-roledescription="carrousel"><div class="acr hx">${C.map(aCard).join('')}</div>${dots}</section>`;
-}
-// la pastille suit l'affiche visible ; la position est gardée d'un rendu à l'autre (le direct rafraîchit l'accueil)
-const carIdx = r => { const c = r.querySelector('.acard'); return c ? Math.round(r.scrollLeft / (c.offsetWidth + 14)) : 0; };
-function carDots(r) { const i = carIdx(r); UI.carX = r.scrollLeft; r.querySelectorAll('.acard').forEach((c, j) => c.classList.toggle('off', j !== i)); const ds = r.parentNode.querySelectorAll('.adots button'); ds.forEach((d, j) => d.setAttribute('aria-current', String(j === i))); }
-document.addEventListener('scroll', e => { const r = e.target; if (r && r.classList && r.classList.contains('acr')) carDots(r); }, true);
-function carRestore() { const r = $('#v-home .acr'); if (r && UI.carX) { r.scrollLeft = UI.carX; carDots(r); } }
 /* ---------- tickets de match (accueil) : forme, compte à rebours, anneau du temps de jeu, rebond du score ---------- */
 const FORM_FR = { W: 'V', D: 'N', L: 'D' };
 function cdText(ms) {
@@ -1888,6 +1870,189 @@ function ticket(g) {
     stub = `<div class="tb lv"><span class="rg" aria-hidden="true"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" pathLength="100"/><circle class="p" cx="22" cy="22" r="19" pathLength="100" style="stroke-dasharray:${(p * 100).toFixed(1)} 100"/></svg><i>${esc(g.clock || '')}</i></span><span><b><span class="dot"></span>En direct</b><small>${hide ? 'Score masqué' : esc(L.name)}</small></span></div>`; }
   else stub = `<div class="tb"><b>${hide ? 'Score masqué' : 'Terminé'}</b><small>${esc(L.name)}</small></div>`;
   return `<button class="tk ${g.state === 'in' ? 'lv' : ''} ${bump ? 'bump' : ''}" data-act="match" data-id="${g.id}"><div class="th"><span class="tl">${logo(L.logo, L.abbr, 'cpl')}<span>${esc(L.name)}</span></span>${mineG ? '<span class="tf">Ton club</span>' : ''}</div>${tl(a)}${tl(b)}<span class="perf" aria-hidden="true"></span>${stub}</button>`;
+}
+
+/* ---------- histoires de tes clubs, direct épinglé, Pendant ta nuit (demande n° 27) ---------- */
+// tous les matchs connus d'un club : journées chargées, puis son calendrier ESPN (loadNext) ; la version des journées est la plus fraîche
+function clubGames(k) {
+  const m = new Map(), has = g => gameClubs(g).includes(k);
+  Object.values(D.days).forEach(d => { if (d && d.games) d.games.forEach(g => { if (!g.demo && has(g)) m.set(g.id, g); }); });
+  ((D.nx[k] && D.nx[k].gs) || []).forEach(g => { const f = findGame(g.id) || g; if (!m.has(f.id) && has(f)) m.set(f.id, f); });
+  return [...m.values()].sort((a, b) => a.date - b.date);
+}
+const clubSide = (g, k) => clubOf(g.home, g.lk) === k ? g.home : clubOf(g.away, g.lk) === k ? g.away : null;
+function outcome(g, me) {
+  const op = me === g.home ? g.away : g.home, a = +me.score, b = +op.score;
+  return me.winner || (!op.winner && a > b) ? 'Victoire' : op.winner || b > a ? 'Défaite' : 'Nul';
+}
+const dayWord = ms => { const d = Math.round((new Date(ms).setHours(12, 0, 0, 0) - dayOf(0)) / DAY); return d === 0 ? 'aujourd’hui' : d === -1 ? 'hier' : d === 1 ? 'demain' : new Date(ms).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }); };
+// les vidéos ESPN d'un match terminé (temps forts), gardées 30 min
+const SSUM = {};
+async function storyVids(g) {
+  const c = SSUM[g.id]; if (c && now() - c.at < 30 * MIN) return;
+  try {
+    const j = await getJSON(`${espnBase(LEAGUES[g.lk])}/summary?event=${g.id}`, { timeout: 8000 });
+    const v = (j.videos || []).map(x => { const so = (x.links && x.links.source) || {}; return { id: String(x.id || ''), h: x.headline || '', th: https(x.thumbnail || ''), src: https((so.HD && so.HD.href) || so.href || (so.full && so.full.href) || ''), t: Date.parse(x.originalPublishDate || x.lastModified) || g.date }; })
+      .filter(x => x.h && x.src && !/_[A-Z]{2,4}_ONLY\b/.test(x.src + ' ' + x.th));
+    SSUM[g.id] = { at: now(), v };
+  } catch (er) { SSUM[g.id] = { at: now() - 25 * MIN, v: c ? c.v : [] }; }
+}
+const lastDone = k => clubGames(k).filter(g => g.state === 'post' && now() - g.date < 40 * HOUR).pop();
+function storyPrefetch() {
+  if (D.stP) return;
+  const need = S.clubs.map(lastDone).filter(g => g && (!SSUM[g.id] || now() - SSUM[g.id].at > 30 * MIN));
+  if (need.length) D.stP = Promise.all(need.map(storyVids)).finally(() => { D.stP = null; if (UI.view === 'home' && UI.comp === 'all') renderHome(); });
+}
+/* les diapositives d'un club : le direct, le dernier résultat (40 h) et ses temps forts, deux actus du jour avec photo,
+   puis le prochain match. Sans direct, résultat ni actu, pas d'histoire : la tuile ouvre la page du club. */
+function storySlides(k) {
+  if (!TEAMS[k]) return [];
+  const gs = clubGames(k), out = [];
+  const live = gs.find(g => g.state === 'in'); if (live) out.push({ t: 'live', g: live, sig: 'l' + live.id, at: live.date });
+  const last = lastDone(k);
+  if (last) { out.push({ t: 'res', g: last, sig: 'r' + last.id, at: last.date });
+    const v = ((SSUM[last.id] && SSUM[last.id].v) || [])[0]; if (v) out.push({ t: 'vid', g: last, v, sig: 'v' + v.id, at: v.t }); }
+  newsFor('club', k).filter(n => !n.demo && n.img && now() - n.date < DAY).sort((a, b) => b.date - a.date).slice(0, 2).forEach(n => out.push({ t: 'news', n, sig: 'n' + n.id, at: n.date }));
+  if (!out.length) return [];
+  const nx = gs.find(g => g.state === 'pre' && g.date > now() && g.date < now() + 8 * DAY); if (nx) out.push({ t: 'next', g: nx, sig: 'x' + nx.id, at: 0, soft: true });
+  return out;
+}
+const stSeen = k => S.stSeen[k] || [];
+function storyState(k) { const L = storySlides(k); if (!L.length) return ''; const s = stSeen(k); return L.some(x => !x.soft && !s.includes(x.sig)) ? 'new' : 'seen'; }
+function markSeen(k, sig) { const s = stSeen(k); if (s.includes(sig)) return; S.stSeen[k] = s.concat(sig).slice(-30); save(); }
+
+const ST = { k: null, i: 0, list: [], el: 0, t0: 0, paused: false, hold: false, raf: 0 };
+function openStory(k) {
+  const L = storySlides(k); if (!L.length) return false;
+  let el = $('#story'); if (!el) { el = document.createElement('div'); el.id = 'story'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); document.body.appendChild(el); }
+  const s = stSeen(k), j = L.findIndex(x => !x.soft && !s.includes(x.sig));
+  Object.assign(ST, { k, list: L, i: j < 0 ? 0 : j, paused: false, hold: false });
+  if (!UI.layers.includes('story')) { layerOpen('story', el); history.pushState({ o: 'story' }, ''); }
+  el.classList.add('on'); el.setAttribute('aria-hidden', 'false'); stPaint(); return true;
+}
+function closeStory(fromPop) {
+  if (!UI.layers.includes('story')) return; cancelAnimationFrame(ST.raf); ST.k = null; layerClose('story');
+  const el = $('#story'); if (el) { el.classList.remove('on'); el.setAttribute('aria-hidden', 'true'); el.innerHTML = ''; }
+  if (!fromPop) { UI.skipPop = (UI.skipPop || 0) + 1; history.back(); }
+  if (UI.view === 'home') renderHome();
+}
+const stOrder = () => S.clubs.filter(k => storySlides(k).length);
+function stNext() { if (ST.i < ST.list.length - 1) { ST.i++; stPaint(); return; } const o = stOrder(), n = o[o.indexOf(ST.k) + 1]; if (n) openStory(n); else closeStory(); }
+function stPrev() { if (ST.i > 0) { ST.i--; stPaint(); return; } const o = stOrder(), p = o[o.indexOf(ST.k) - 1]; if (p) { openStory(p); ST.i = 0; stPaint(); } else stPaint(); }
+function stWhen(s) { if (s.t === 'live') return 'En direct'; if (s.t === 'next') return 'Prochain match'; return s.at ? ago(s.at) : ''; }
+const stTeam = t => `<span class="stt">${logo(t.logo, t.abbr, '')}<b>${esc(t.short || t.name)}</b></span>`;
+function stSlide(s) {
+  if (s.t === 'news') { const n = s.n, ty = typeOf(n);
+    return `<img class="stim" src="${esc(n.img)}" alt="" onerror="this.remove()"><div class="stnw">${ty ? `<span class="sttag">${esc(ty)}</span>` : ''}<b class="sttt">${esc(n.title)}</b><small>${esc(n.src)} · ${esc(newsTime(n.date))}</small></div>`; }
+  if (s.t === 'vid') { const v = s.v;
+    return `<video class="stvid" src="${esc(v.src)}" poster="${esc(v.th)}" playsinline muted autoplay preload="auto"></video><div class="stnw"><span class="sttag">Temps forts</span><b class="sttt">${esc(v.h)}</b><small>ESPN</small></div><button class="stsnd" data-act="st-sound" aria-label="Activer le son">${svg('vol')}</button>`; }
+  const g = s.g, L = LEAGUES[g.lk], [a, b] = awayFirst(g) ? [g.away, g.home] : [g.home, g.away], me = clubSide(g, ST.k) || g.home, op = me === g.home ? g.away : g.home;
+  if (s.t === 'next') return `<div class="stc"><span class="steb">${esc(L.name)}</span><b class="stbig" data-cd="${g.date}">${esc(cdText(g.date))}</b><span class="stvs">${me === g.home ? 'contre' : 'chez'}</span>${stTeam(op)}<span class="stdt">${esc(dayWord(g.date))} · ${fmtT(g.date)}${g.venue ? '<br>' + esc(g.venue) : ''}</span></div>`;
+  const hide = masked(g), sc = hide ? '<span class="sts">– : –</span>' : `<span class="sts">${esc(a.score)}<i>-</i>${esc(b.score)}</span>`;
+  if (s.t === 'live') { const st = gStatus(g), gl = g.sport === 'soccer' && !hide ? g.details.filter(d => d.kind === 'goal').pop() : null;
+    return `<div class="stc"><span class="steb lv"><span class="dot"></span>En direct · ${esc(L.name)}</span><div class="stsc">${stTeam(a)}${sc}${stTeam(b)}</div><span class="stdt">${esc(st.top)}${st.sub ? ' · ' + esc(st.sub) : ''}</span>${gl ? `<p class="stkey">Dernier but : ${esc(gl.who)} ${esc(gl.clock)}</p>` : ''}${hide ? `<button class="btn s" data-act="st-reveal" data-id="${g.id}">Révéler le score</button>` : ''}</div>`; }
+  const ej = hide ? '' : enjeu(g);
+  return `<div class="stc"><span class="steb">${esc(L.name)} · ${esc(dayWord(g.date))}</span><b class="stbig">${hide ? 'Terminé' : outcome(g, me)}</b><div class="stsc">${stTeam(a)}${sc}${stTeam(b)}</div>${ej ? `<p class="stkey">${esc(ej)}</p>` : ''}${hide ? `<button class="btn s" data-act="st-reveal" data-id="${g.id}">Révéler le score</button>` : ''}</div>`;
+}
+function stPaint() {
+  const el = $('#story'), k = ST.k, T = TEAMS[k], s = ST.list[ST.i]; if (!el || !s) return;
+  markSeen(k, s.sig);
+  const col = safe.color(T.pc || T.col) || '#2a2b2e', lt = isLight(col);
+  const bars = ST.list.map((x, i) => `<i><b style="width:${i < ST.i ? 100 : 0}%"${i === ST.i ? ' class="cur"' : ''}></b></i>`).join('');
+  const cta = s.t === 'news' ? `<button class="btn" data-act="st-read" data-id="${s.n.id}">Lire l’actu</button>` : `<button class="btn" data-act="st-match" data-id="${s.g.id}">${s.t === 'live' ? 'Suivre le match' : 'Voir le match'}</button>`;
+  el.innerHTML = `<div class="sti ${s.t}${lt ? ' lt' : ''}" style="--sc:${col}">
+    <div class="stbar" aria-hidden="true">${bars}</div>
+    <header class="sthd"><span class="stlg" style="background:${safe.color(T.col) || 'var(--s2)'}">${logo(T.logo, T.abbr, 'rt')}</span><span class="stn"><b>${esc(T.name)}</b><small>${esc(stWhen(s))}</small></span>
+      <button class="stb" data-act="st-pause" aria-label="${ST.paused ? 'Reprendre' : 'Mettre en pause'}">${svg(ST.paused ? 'play' : 'pause')}</button><button class="stb" data-act="st-close" aria-label="Fermer">${svg('x')}</button></header>
+    <button class="stz l" data-act="st-prev" aria-label="Précédent"></button><button class="stz r" data-act="st-next" aria-label="Suivant"></button>
+    <div class="stbody">${stSlide(s)}</div>
+    <footer class="stft">${cta}<button class="stclub" data-act="st-club">Page du club${svg('chev')}</button></footer></div>`;
+  el.setAttribute('aria-label', `Histoire de ${T.name}, ${ST.i + 1} sur ${ST.list.length}`);
+  stRun(s);
+}
+// 6 s par diapositive ; une vidéo dure ce qu'elle dure. Pause : bouton, appui long, ou une autre couche ouverte par-dessus
+function stRun(s) {
+  cancelAnimationFrame(ST.raf); ST.el = 0; ST.t0 = performance.now(); const v = $('#story video'); let vok = false;
+  if (v) { v.addEventListener('loadedmetadata', () => { vok = true; }); v.addEventListener('error', () => { vok = false; v.remove(); }); }
+  const tick = t => {
+    if (!$('#story.on') || ST.list[ST.i] !== s) return;
+    const held = ST.paused || ST.hold || UI.layers[UI.layers.length - 1] !== 'story' || document.hidden;
+    if (v && vok) { if (held && !v.paused) v.pause(); else if (!held && v.paused && !v.ended) v.play().catch(() => {}); }
+    let p;
+    if (v && vok && v.isConnected && v.duration) p = v.currentTime / v.duration;
+    else { if (!held) ST.el += t - ST.t0; p = ST.el / (s.t === 'vid' ? 8000 : 6000); }
+    ST.t0 = t;
+    const b = $('#story .stbar b.cur'); if (b) b.style.width = Math.min(100, p * 100).toFixed(2) + '%';
+    if (p >= 1 || (v && vok && v.ended)) { stNext(); return; }
+    ST.raf = requestAnimationFrame(tick);
+  };
+  ST.raf = requestAnimationFrame(tick);
+}
+// appui long : pause tant que le doigt reste ; glisser vers le bas : fermer
+(() => {
+  let p = null;
+  document.addEventListener('pointerdown', e => { if (!e.target.closest || !e.target.closest('#story .sti') || e.target.closest('.sthd button, .stft, .stsnd, .stc .btn')) return;
+    p = { y: e.clientY, x: e.clientX, tm: setTimeout(() => { ST.hold = true; $('#story') && $('#story').classList.add('held'); }, 220) }; });
+  document.addEventListener('pointermove', e => { if (!p) return; const dy = e.clientY - p.y; if (dy > 12 || Math.abs(e.clientX - p.x) > 12) clearTimeout(p.tm);
+    const s = $('#story .sti'); if (s && dy > 0 && Math.abs(dy) > Math.abs(e.clientX - p.x)) s.style.transform = `translateY(${dy}px) scale(${Math.max(.9, 1 - dy / 1600)})`; });
+  const up = e => { if (!p) return; const q = p; p = null; clearTimeout(q.tm); const s = $('#story .sti'); const dy = e.clientY - q.y;
+    if (s) s.style.transform = ''; $('#story') && $('#story').classList.remove('held');
+    if (dy > 90) { UI.noClick = now(); closeStory(); return; }
+    if (ST.hold) { ST.hold = false; UI.noClick = now(); } };
+  document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+})();
+
+/* direct épinglé : les matchs en cours de tes clubs, dans l'en-tête fixe de « Pour toi ». Un but fait clignoter la bande
+   avec le buteur (au football) ; le score rebondit dans les autres sports. Rien n'est révélé en mode sans spoiler. */
+UI.ldS = {}; UI.ldGoal = {};
+function liveGames() {
+  const m = new Map(), t = D.days[TODAY()];
+  ((t && t.games) || []).filter(g => g.state === 'in' && isMine(g)).forEach(g => m.set(g.id, g));
+  S.clubs.forEach(k => ((D.nx[k] && D.nx[k].gs) || []).forEach(g => { const f = findGame(g.id) || g; if (f.state === 'in' && !f.demo && now() - f.date < 4 * HOUR && !m.has(f.id)) m.set(f.id, f); }));
+  return [...m.values()].sort((a, b) => a.date - b.date);
+}
+function ldCard(g) {
+  const hide = masked(g), [a, b] = awayFirst(g) ? [g.away, g.home] : [g.home, g.away], st = gStatus(g), p = gProg(g), L = LEAGUES[g.lk];
+  const sc = `${a.score}-${b.score}`, prev = UI.ldS[g.id]; UI.ldS[g.id] = sc;
+  if (prev && prev !== sc && !hide) { UI.ldGoal[g.id] = now() + 9000; setTimeout(() => { if (UI.view === 'home' && UI.comp === 'all') renderHome(); }, 9100); }
+  const goal = UI.ldGoal[g.id] > now(); let ev = '';
+  if (goal && g.sport === 'soccer') { const d = g.details.filter(x => x.kind === 'goal').pop(); if (d) ev = `But · ${d.who}${d.pen ? ' (pén.)' : ''} ${d.clock}`; }
+  const line = hide ? 'Score masqué' : ev || `${st.top}${st.sub ? ' · ' + st.sub : ''} · ${L.name}`;
+  return `<button class="ldc ${goal ? 'goal' : ''}" data-act="match" data-id="${g.id}" aria-label="En direct : ${esc(a.short)} ${hide ? '' : esc(a.score)}, ${esc(b.short)} ${hide ? '' : esc(b.score)}. ${esc(line)}">
+    <span class="rg" aria-hidden="true"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" pathLength="100"/><circle class="p" cx="22" cy="22" r="19" pathLength="100" style="stroke-dasharray:${(p * 100).toFixed(1)} 100"/></svg><i>${esc(g.sport === 'soccer' ? g.clock || '' : st.top)}</i></span>
+    <span class="ldx"><span class="ldt">${logo(a.logo, a.abbr, '')}<b>${esc(a.abbr || a.short)}</b><span class="lds">${hide ? '–' : `${esc(a.score)}<i>-</i>${esc(b.score)}`}</span><b>${esc(b.abbr || b.short)}</b>${logo(b.logo, b.abbr, '')}</span>
+    <span class="ldm ${ev ? 'ev' : ''}"><span class="dot"></span>${esc(line)}</span></span></button>`;
+}
+function liveDock() { if (UI.comp !== 'all') return ''; const L = liveGames(); return L.length ? `<div class="ldock hx ${L.length > 1 ? 'many' : ''}" role="region" aria-label="En direct">${L.map(ldCard).join('')}</div>` : ''; }
+
+/* Pendant ta nuit : les résultats de tes clubs depuis ta dernière visite (36 h au plus), en cartes à retourner */
+function nightGames() {
+  const from = Math.max(PREV_VISIT - 3 * HOUR, now() - 36 * HOUR), seen = new Set(), out = [];
+  S.clubs.forEach(k => clubGames(k).forEach(g => { if (g.state === 'post' && g.date >= from && !seen.has(g.id)) { seen.add(g.id); out.push(g); } }));
+  return out.sort((a, b) => a.date - b.date).slice(-6);
+}
+const nightWord = gs => gs.some(g => { const h = new Date(g.date).getHours(); return h >= 18 || h < 5; });
+function nCard(g) {
+  const on = !!S.flip[g.id], L = LEAGUES[g.lk], us = awayFirst(g), [a, b] = us ? [g.away, g.home] : [g.home, g.away];
+  const me = gameClubs(g).map(k => clubSide(g, k)).find(Boolean), res = me ? outcome(g, me) : 'Terminé';
+  const row = t => { const o = t === a ? b : a, w = t.winner || (!o.winner && +t.score > +o.score); return `<span class="nrw ${w ? 'w' : ''}">${logo(t.logo, t.abbr, '')}<b>${esc(t.abbr || t.short || t.name)}</b><span>${esc(t.score)}</span></span>`; };
+  if (on) UI.revealed[g.id] = true; // retourner la carte vaut « Révéler » (mode sans spoiler)
+  const ej = enjeu(g);
+  return `<button class="nc ${on ? 'on' : ''}" data-act="${on ? 'match' : 'nt-flip'}" data-id="${g.id}" aria-label="${on ? `${esc(a.short)} ${esc(a.score)}, ${esc(b.short)} ${esc(b.score)}. Voir le match` : `${esc(a.short)} ${us ? 'chez' : 'contre'} ${esc(b.short)}. Retourner la carte pour voir le score`}"><span class="nci">
+    <span class="nfa nf" aria-hidden="${on}"><span class="nl">${logo(L.logo, L.abbr, 'cpl')}<span>${esc(L.name)}</span></span><span class="nlg">${logo(a.logo, a.abbr, '')}${logo(b.logo, b.abbr, '')}</span><span class="nn"><b>${esc(a.short || a.name)}</b><i>${us ? 'chez' : 'contre'}</i><b>${esc(b.short || b.name)}</b></span><span class="nh">${svg('flip')}Touche pour retourner</span></span>
+    <span class="nfa nb" aria-hidden="${!on}"><span class="nl"><span>${esc(dayWord(g.date))} · ${fmtT(g.date)}</span></span><b class="nr ${res === 'Victoire' ? 'v' : res === 'Défaite' ? 'd' : ''}">${res}</b>${row(a)}${row(b)}${ej ? `<span class="nk">${esc(ej)}</span>` : ''}<span class="nh">Voir le match${svg('chev')}</span></span></span></button>`;
+}
+function nightSec(gs) {
+  if (!gs.length) return '';
+  const left = gs.filter(g => !S.flip[g.id]).length;
+  return `<section class="sec night" aria-labelledby="nt"><div class="sechead"><div><span class="eyebrow">${gs.length} résultat${gs.length > 1 ? 's' : ''} de tes clubs</span><h2 class="h2" id="nt">${nightWord(gs) ? 'Pendant ta nuit' : 'Depuis ta visite'}</h2></div>${left > 1 ? '<button class="btn s line" data-act="nt-all">Tout retourner</button>' : ''}</div><div class="ncs">${gs.map(nCard).join('')}</div></section>`;
+}
+function flipCard(b) {
+  const id = b.dataset.id; if (!id || S.flip[id]) return; S.flip[id] = now(); UI.revealed[id] = true; save();
+  b.classList.add('on'); b.dataset.act = 'match'; const g = findGame(id);
+  if (g) { const [x, y] = awayFirst(g) ? [g.away, g.home] : [g.home, g.away]; b.setAttribute('aria-label', `${x.short} ${x.score}, ${y.short} ${y.score}. Voir le match`); }
+  $$('.nfa', b).forEach(f => f.setAttribute('aria-hidden', String(f.classList.contains('nf'))));
+  const all = $('#v-home .night [data-act="nt-all"]'); if (all && $$('#v-home .nc:not(.on)').length < 2) all.remove();
 }
 
 /* ---------- onglet Matchs : tes favoris, puis chaque compétition dans sa boîte ---------- */
@@ -1950,23 +2115,22 @@ function renderHome() {
         : `<p class="since"><span class="dot" style="color:var(--tx)"></span>Depuis ta dernière visite, ${ago(PREV_VISIT)}</p><ol>${lines.map((l, i) => `<li><i>0${i + 1}</i><span>${esc(l)}</span></li>`).join('')}</ol><button class="btn s ghost" style="margin-top:14px" data-act="brief-read">J’ai lu</button>`;
       h += `</section>`;
     }
-    h += affiche(games);
-    const pend = affGames(games).map(c => c.g).filter(g => { const c = D.vph[norm(g.venue).trim()]; return g.venue && (!c || now() - c.at > DAY); });
-    if (pend.length && !D.vphP) D.vphP = Promise.all(pend.map(venuePhoto)).finally(() => { D.vphP = null; if (UI.view === 'home' && UI.comp === 'all' && UI.day === 0) renderHome(); });
+    h += nightSec(nightGames()); storyPrefetch();
     if (!D.nxP && S.clubs.some(k => TEAMS[k] && TEAMS[k].espn && (!D.nx[k] || now() - D.nx[k].at > 15 * MIN))) D.nxP = loadNext().finally(() => { D.nxP = null; if (UI.view === 'home' && UI.comp === 'all' && UI.day === 0) renderHome(); });
   }
   // quelques matchs en tickets : directs, puis tes clubs, puis tes ligues ; la liste complète est dans l'onglet Matchs
   if (mine.length || others.length) {
     const lab = isToday ? 'Aujourd’hui' : dayOf(UI.day).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
     const st = g => ({ in: 0, pre: 1, post: 2 })[g.state] ?? 1, who = g => isMine(g) ? 0 : S.leagues.includes(g.lk) ? 1 : 2;
-    const all = mine.concat(others).sort((x, y) => st(x) - st(y) || who(x) - who(y) || x.date - y.date);
+    const nh = new Set(isToday && !f && !q ? nightGames().filter(g => !S.flip[g.id]).map(g => g.id) : []);
+    const all = mine.concat(others).filter(g => !nh.has(g.id)).sort((x, y) => st(x) - st(y) || who(x) - who(y) || x.date - y.date);
     const tk = q || f ? all : all.slice(0, 6); const n = mine.length + others.length;
     h += `<section class="sec tix" aria-labelledby="tk"><div class="sechead"><div><span class="eyebrow">${esc(lab)}</span><h2 class="h2" id="tk">${q || f ? 'Les matchs' : 'À suivre'}</h2></div><button class="btn s line" data-act="go" data-v="games">Tous les matchs${n > tk.length ? ' · ' + n : ''}</button></div><div class="tkr hx">${tk.map(ticket).join('')}</div></section>`;
   }
   if (day && day.off) h += offEmpty(false);
   else if (day && !mine.length && !sports.length) h += `<div class="empty"><b>Aucun match ${f || q ? 'pour ce filtre' : 'ce jour-là'}</b><span>${f || q ? 'Élargis la recherche ou retire le filtre.' : 'Ni tes suivis ni les compétitions suivies ne jouent. Choisis un autre jour.'}</span><button class="btn" data-act="reset-home">Revenir à aujourd’hui</button></div>`;
   h += `<div style="height:28px"></div></div>${homeSide()}</div>`;
-  $('#v-home').innerHTML = h; fixLayout($('#v-home')); placeSportLens(prevLens); carRestore(); fitPosters();
+  $('#v-home').innerHTML = h; fixLayout($('#v-home')); placeSportLens(prevLens);
   const qi = $('#q'); if (qi && UI.searchOn && document.activeElement !== qi && UI._focusQ) { qi.focus(); UI._focusQ = false; qi.setSelectionRange(qi.value.length, qi.value.length); }
 }
 
@@ -2075,7 +2239,7 @@ const STANDALONE = !!(navigator.standalone || (window.matchMedia && matchMedia('
 (function edgeSwipe() {
   if (!STANDALONE) return;
   let sw = null;
-  document.addEventListener('touchstart', e => { const t = e.touches[0]; if (e.touches.length !== 1 || t.clientX > 24 || DRAG) return; const top = UI.layers[UI.layers.length - 1]; if (!top) return;
+  document.addEventListener('touchstart', e => { const t = e.touches[0]; if (e.touches.length !== 1 || t.clientX > 24 || DRAG) return; const top = UI.layers[UI.layers.length - 1]; if (!top || top === 'story') return;
     sw = { el: top === 'page' ? $('#page') : top === 'match' ? $('#match') : $('#reader'), top, x0: t.clientX, y0: t.clientY, dx: 0, t0: now(), on: false }; }, { passive: true });
   document.addEventListener('touchmove', e => { if (!sw) return; const t = e.touches[0]; const dx = t.clientX - sw.x0, dy = t.clientY - sw.y0;
     if (!sw.on) { if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { sw = null; return; } if (dx < 10) return; sw.on = true; sw.el.style.transition = 'none'; }
@@ -3300,7 +3464,7 @@ function renderComp() {
   const main = cfg.mods.filter(m => !side.includes(m)).map(m => M[m](lk)).join('');
   let h = homeTop();
   h += `<div class="lh hmain${swap ? ' swap' : ''}" data-k="${lk}"><div class="lhmain">${main}</div>${side.length ? `<aside class="lhside">${cfg.mods.filter(m => side.includes(m)).map(m => M[m](lk)).join('')}</aside>` : ''}</div><div style="height:28px"></div>`;
-  $('#v-home').innerHTML = h; fixLayout($('#v-home')); placeSportLens(prevLens); carRestore(); fitPosters();
+  $('#v-home').innerHTML = h; fixLayout($('#v-home')); placeSportLens(prevLens);
   lhFit(); mdFit('#v-home'); mlFit('#v-home');
   if (!LHD[lk] || (!LHD[lk].p && now() - LHD[lk].at > 2 * MIN)) lhLoad(lk);
 }
@@ -3308,7 +3472,7 @@ function renderComp() {
 function homeTop(demo) {
   return `<div class="vfix"><div class="vin"><header class="top"><div class="brand"><h1>FanSight</h1>${demo ? '<span class="pill">Démo</span>' : ''}</div><div class="row-actions"><button class="ib ${UI.searchOn ? 'on' : ''}" data-act="search" aria-label="Rechercher" aria-pressed="${UI.searchOn}">${svg('search')}</button><button class="ib" data-act="cal" aria-label="Choisir une date">${svg('cal')}</button></div></header>`
     + (UI.searchOn ? `<label class="search">${svg('search')}<span class="sr">Rechercher une équipe ou une compétition</span><input id="q" type="search" placeholder="Équipe ou compétition" value="${esc(UI.query)}" autocomplete="off"></label>` : '')
-    + compRow() + `</div></div><div class="vspace"></div>`;
+    + compRow() + liveDock() + `</div></div><div class="vspace"></div>`;
 }
 /* Classement : si le nom d'un club de la ligue (un mot qui ne peut pas passer à la ligne) ne tiendrait pas, le tableau masque
    une colonne (V, ou Écart), comme sous 360 px. On mesure tous les clubs de la ligue, pas seulement ceux affichés : le format ne dépend ni des suivis ni de la conférence. */
@@ -3391,10 +3555,22 @@ document.addEventListener('click', e => {
   const t = e.target.closest('[data-act]'); if (!t) return;
   const a = t.dataset.act, k = t.dataset.k;
   if (a === 'filter' && (UI.railEdit || (UI.noClick && now() - UI.noClick < 700))) return;
+  if (/^st-(prev|next)$/.test(a) && UI.noClick && now() - UI.noClick < 400) return;
   switch (a) {
     case 'rail-done': UI.railEdit = false; renderHome(); break;
     case 'go': UI.railEdit = false; if (UI.item) closeReader(); if (UI.match) closeMatch(); while (PG.stack.length) pgBack(); closeSheet(); go(t.dataset.v); break;
-    case 'filter': if (t.dataset.kind === 'club') { const T = TEAMS[k]; if (T) openTeam(T.l, T.espn); } else openLeague(k); break;
+    case 'filter': if (t.dataset.kind === 'club') { const T = TEAMS[k]; if (T && !openStory(k)) openTeam(T.l, T.espn); } else openLeague(k); break;
+    case 'st-next': stNext(); break;
+    case 'st-prev': stPrev(); break;
+    case 'st-close': closeStory(); break;
+    case 'st-pause': ST.paused = !ST.paused; t.setAttribute('aria-label', ST.paused ? 'Reprendre' : 'Mettre en pause'); t.innerHTML = svg(ST.paused ? 'play' : 'pause'); break;
+    case 'st-sound': { const v = $('#story video'); if (v) { v.muted = !v.muted; t.innerHTML = svg(v.muted ? 'vol' : 'mute'); t.setAttribute('aria-label', v.muted ? 'Activer le son' : 'Couper le son'); } break; }
+    case 'st-reveal': UI.revealed[t.dataset.id] = true; stPaint(); break;
+    case 'st-match': openMatch(t.dataset.id); break;
+    case 'st-read': openReader(t.dataset.id); break;
+    case 'st-club': { const T = TEAMS[ST.k]; if (T) openTeam(T.l, T.espn); break; }
+    case 'nt-flip': flipCard(t); break;
+    case 'nt-all': $$('#v-home .nc:not(.on)').forEach((b, i) => setTimeout(() => flipCard(b), i * 110)); t.remove(); break;
     case 'page-team': e.stopPropagation(); if (t.dataset.id) openTeam(t.dataset.lk, t.dataset.id, { name: t.dataset.n || '', logo: t.dataset.logo || '', abbr: t.dataset.abbr || '' }); break;
     case 'page-league': e.stopPropagation(); openLeague(k); break;
     case 'pg-back': pgBack(); break;
@@ -3428,7 +3604,6 @@ document.addEventListener('click', e => {
     case 'comp': closeCompMenu(); if (t.dataset.g) UI.grp[t.dataset.g] = k; pickComp(k); break;
     case 'comp-menu': openCompMenu(t.dataset.g, t); break;
     case 'comp-go': closeCompMenu(); UI.grp[t.dataset.g] = k; pickComp(k); break;
-    case 'car-go': { const r = $('#v-home .acr'); const c = r && r.querySelector('.acard'); if (c) r.scrollTo({ left: +t.dataset.i * (c.offsetWidth + 14), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); break; }
     case 'comp-add': openCompSheet(); break;
     case 'comp-pick': closeSheet(); while (PG.stack.length) pgBack(); if (UI.view !== 'home') go('home'); pickComp(k); break;
     case 'comp-fol': { const id = 'L:' + k; const L = LEAGUES[k]; if (!L) break;
@@ -3489,8 +3664,8 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => { if (e.target.id === 'ctheme') { const v = e.target.value; S.theme = ['auto', 'dark', 'light'].includes(v) ? v : 'auto'; save(); if (window.fsTheme) window.fsTheme(S.theme); } if (e.target.id === 'copen') { const v = e.target.value; S.compOpen = v === 'all' || v === 'last' || LEAGUES[v] ? v : 'all'; save(); } });
 document.addEventListener('input', e => { if (e.target.id === 'obq') { OB.q = e.target.value; obUpdate(); return; } if (e.target.id === 'q') { UI.query = e.target.value; UI._focusQ = true; renderHome(); } });
 $('#datepick').addEventListener('change', e => { const v = e.target.value; if (!v) return; const d = new Date(v + 'T12:00:00'); const o = Math.round((d - dayOf(0)) / DAY); changeDay(o); });
-window.addEventListener('popstate', () => { if (UI.skipPop) { UI.skipPop--; return; } const top = UI.layers[UI.layers.length - 1]; if (top === 'page') pgBack(true); else if (top === 'reader') closeReader(true); else if (top === 'match') closeMatch(true); });
-document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('acard')) { e.preventDefault(); e.target.click(); return; } if (e.key === 'Escape') { if ($('#cmenu')) { const f = $('#cmenu').dataset.g; closeCompMenu(); const b = $(`.comps .spt.mg[data-g="${f}"]`); if (b) b.focus(); } else if ($('#sheet').classList.contains('on')) closeSheet(); else { const top = UI.layers[UI.layers.length - 1]; if (top === 'page') pgBack(); else if (top === 'reader') closeReader(); else if (top === 'match') closeMatch(); } } });
+window.addEventListener('popstate', () => { if (UI.skipPop) { UI.skipPop--; return; } const top = UI.layers[UI.layers.length - 1]; if (top === 'page') pgBack(true); else if (top === 'reader') closeReader(true); else if (top === 'match') closeMatch(true); else if (top === 'story') closeStory(true); });
+document.addEventListener('keydown', e => { if (UI.layers[UI.layers.length - 1] === 'story' && /^Arrow(Left|Right)$|^ $/.test(e.key)) { e.preventDefault(); if (e.key === 'ArrowRight') stNext(); else if (e.key === 'ArrowLeft') stPrev(); else { const b = $('#story [data-act="st-pause"]'); if (b) b.click(); } return; } if (e.key === 'Escape') { if ($('#cmenu')) { const f = $('#cmenu').dataset.g; closeCompMenu(); const b = $(`.comps .spt.mg[data-g="${f}"]`); if (b) b.focus(); } else if ($('#sheet').classList.contains('on')) closeSheet(); else { const top = UI.layers[UI.layers.length - 1]; if (top === 'page') pgBack(); else if (top === 'reader') closeReader(); else if (top === 'match') closeMatch(); else if (top === 'story') closeStory(); } } });
 /* Le réseau revient : on recharge tout de suite les scores et les actus */
 addEventListener('online', () => { loadDay(ymd(dayOf(UI.day)), true).then(() => { reDay(); }); if (D.newsOff || now() - D.newsAt > 5 * MIN) syncNews(); });
 /* ---------- nouvelle version : empreinte du code (CSS et JS en ligne) comparée à celle en ligne ---------- */
