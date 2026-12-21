@@ -9,7 +9,11 @@
    - Cache Cloudflare : flux 5 min, clubs ESPN 24 h, articles 1 h. Rien n'est enregistré.
    - GET /?og=1&url=<article> : ne renvoie que l'image de partage de la page ({"img": adresse ou null}),
      lue dans son en-tête (og:image, twitter:image, image_src, puis "image" des données structurées),
-     sans lire plus de 512 Ko. Sert aux actus dont le flux n'a pas d'image (comme dans Carnet). */
+     sans lire plus de 512 Ko. Sert aux actus dont le flux n'a pas d'image (comme dans Carnet).
+   - GET /?squad=1&name=<club>&country=<pays en anglais> (ou &team=<id API-Football>) : l'effectif d'un club de
+     football chez API-Football, avec la photo de chaque joueur. La clé est le secret API_FOOTBALL_KEY du Worker,
+     jamais envoyée à l'app. Offre gratuite : 100 requêtes par jour, d'où le cache de Cloudflare (seules les
+     réponses valides) : correspondance nom → club 30 jours, effectif 7 jours. */
 
 const ORIGINS = ['https://yancey15793-sys.github.io'];
 // bbc : plus de flux BBC depuis le 21 décembre 2026, mais les articles gardés dans l'archive s'ouvrent encore dans le lecteur
@@ -65,16 +69,89 @@ async function ogReply(res, target, origin) {
   return new Response(JSON.stringify({ img }), { status: 200, headers: cors(origin, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=' + (img ? 86400 : 600), 'X-Content-Type-Options': 'nosniff' }) });
 }
 
+/* ---- API-Football (photos des joueurs) ---- */
+const AF = 'https://v3.football.api-sports.io';
+const AF_TEAM_TTL = 30 * 86400, AF_SQUAD_TTL = 7 * 86400;
+const afNorm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+const afWords = s => afNorm(s).toLowerCase().split(' ').filter(w => w.length > 2 && !['fc', 'afc', 'cf', 'sc', 'club', 'the'].includes(w));
+const afKey = path => new Request('https://af-cache.fansight.invalid' + path);
+const json = (o, status, origin, ttl) => new Response(JSON.stringify(o), { status, headers: cors(origin, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=' + ttl, 'X-Content-Type-Options': 'nosniff' }) });
+
+// une requête à API-Football ; ses erreurs (quota, offre, clé) arrivent en 200 avec un objet errors
+async function afGet(path, key, meta) {
+  let r;
+  try { r = await fetch(AF + path, { headers: { 'x-apisports-key': key, 'Accept': 'application/json' } }); } catch (e) { throw new Error('API-Football injoignable'); }
+  const left = r.headers.get('x-ratelimit-requests-remaining'); if (left != null) meta.left = left;
+  let j; try { j = await r.json(); } catch (e) { throw new Error('API-Football : réponse illisible (' + r.status + ')'); }
+  const err = j && j.errors && (Array.isArray(j.errors) ? j.errors.join(' ') : Object.values(j.errors).join(' '));
+  if (!r.ok || err) throw new Error('API-Football : ' + (err || r.status));
+  return Array.isArray(j.response) ? j.response : [];
+}
+// mis en cache seulement si la réponse est bonne (une erreur de quota ne doit pas rester 7 jours)
+async function afCached(path, ttl, make) {
+  const c = typeof caches !== 'undefined' ? caches.default : null, k = afKey(path);
+  if (c) { const hit = await c.match(k); if (hit) return hit.json(); }
+  const v = await make();
+  if (c && v) await c.put(k, new Response(JSON.stringify(v), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=' + (v.none ? 86400 : ttl) } }));
+  return v;
+}
+// le club d'API-Football qui correspond au nom et au pays d'ESPN
+function afPick(list, name, country) {
+  const want = afWords(name), cn = afNorm(country).toLowerCase();
+  let best = null, bs = 0;
+  for (const it of list) {
+    const t = it && it.team; if (!t || t.national) continue;
+    if (cn && afNorm(t.country).toLowerCase() !== cn) continue;
+    const got = afWords(t.name), common = want.filter(w => got.includes(w)).length;
+    const sc = common / Math.max(want.length, got.length, 1) + (afNorm(t.name).toLowerCase() === afNorm(name).toLowerCase() ? 1 : 0);
+    if (sc > bs) { bs = sc; best = t; }
+  }
+  return bs >= 0.34 ? best : null;
+}
+async function afSquad(qs, env, origin) {
+  const key = env && env.API_FOOTBALL_KEY;
+  if (!key) return json({ error: 'Clé API-Football absente du Worker' }, 503, origin, 60);
+  const meta = {};
+  try {
+    let id = /^\d{1,7}$/.test(qs.get('team') || '') ? +qs.get('team') : 0, team = null;
+    if (!id) {
+      const name = afNorm(qs.get('name')).slice(0, 40), country = afNorm(qs.get('country')).slice(0, 30);
+      if (name.length < 3) return json({ error: 'Nom de club manquant' }, 400, origin, 60);
+      team = await afCached('/team?n=' + encodeURIComponent(name.toLowerCase()) + '&c=' + encodeURIComponent(country.toLowerCase()), AF_TEAM_TTL, async () => {
+        let t = afPick(await afGet('/teams?search=' + encodeURIComponent(name), key, meta), name, country);
+        // « Paris Saint Germain » introuvable en entier : on cherche son mot le plus long
+        if (!t) { const w = afWords(name).sort((a, b) => b.length - a.length)[0]; if (w && w.length >= 4 && w !== name.toLowerCase()) t = afPick(await afGet('/teams?search=' + encodeURIComponent(w), key, meta), name, country); }
+        return t ? { id: t.id, name: t.name, logo: t.logo || '' } : { none: true }; // club absent : gardé aussi, pour ne pas user le quota
+      });
+      if (!team || team.none) return json({ error: 'Club introuvable chez API-Football', name, country }, 404, origin, 3600);
+      id = team.id;
+    }
+    const sq = await afCached('/squad?t=' + id, AF_SQUAD_TTL, async () => {
+      const r = (await afGet('/players/squads?team=' + id, key, meta))[0];
+      if (!r || !Array.isArray(r.players) || !r.players.length) return null;
+      return { team: { id: r.team && r.team.id || id, name: r.team && r.team.name || '', logo: r.team && r.team.logo || '' },
+        players: r.players.map(p => ({ id: p.id, name: p.name || '', number: p.number == null ? null : p.number, pos: p.position || '', age: p.age || null, photo: /^https:\/\/media\.api-sports\.io\//.test(p.photo || '') ? p.photo : '' })) };
+    });
+    if (!sq) return json({ error: 'Effectif vide chez API-Football', team: id }, 404, origin, 3600);
+    const out = json(Object.assign({ fetched: new Date().toISOString() }, sq), 200, origin, 86400);
+    if (meta.left != null) out.headers.set('X-AF-Remaining', meta.left);
+    return out;
+  } catch (e) {
+    return json({ error: String(e && e.message || e).slice(0, 200) }, 502, origin, 60);
+  }
+}
+
 const fail = (status, msg, origin) => new Response(msg, { status, headers: cors(origin || 'null', { 'Content-Type': 'text/plain; charset=utf-8' }) });
 
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
     const origin = request.headers.get('Origin') || '';
     if (!allowedOrigin(origin, new URL(request.url).hostname)) return fail(403, 'Origine non autorisée');
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(origin) });
     if (request.method !== 'GET') return fail(405, 'Méthode non autorisée', origin);
 
     const qs = new URL(request.url).searchParams, raw = qs.get('url') || '', og = qs.get('og') === '1';
+    if (qs.get('squad') === '1') return afSquad(qs, env, origin);
     if (!raw || raw.length > MAX_URL) return fail(400, 'Paramètre url manquant', origin);
     let target;
     try { target = new URL(raw); } catch (e) { return fail(400, 'Adresse invalide', origin); }

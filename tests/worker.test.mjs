@@ -12,9 +12,30 @@ writeFileSync(f, readFileSync(join(ROOT, 'worker.js'), 'utf8'));
 const W = (await import(pathToFileURL(f).href)).default;
 
 const calls = [];
+// faux API-Football : erreurs en 200 avec un objet errors, comme le vrai
+const AFX = { quota: false };
+const afRes = (response, errors = []) => new Response(JSON.stringify({ errors, response }), { status: 200, headers: { 'Content-Type': 'application/json', 'x-ratelimit-requests-remaining': '97' } });
+const afT = (id, name, country, national = false) => ({ team: { id, name, country, national, logo: `https://media.api-sports.io/football/teams/${id}.png` } });
 globalThis.fetch = async (url, init = {}) => {
   calls.push({ url: String(url), init });
   const u = new URL(url);
+  if (u.hostname === 'v3.football.api-sports.io') {
+    if (init.headers?.['x-apisports-key'] !== 'cle-de-test') return afRes([], { token: 'Error/Missing application key.' });
+    if (AFX.quota) return afRes([], { requests: 'You have reached the request limit for the day.' });
+    const q = u.searchParams;
+    if (u.pathname === '/teams') {
+      const s = q.get('search');
+      if (s === 'Liverpool') return afRes([afT(40, 'Liverpool', 'England'), afT(1234, 'Liverpool', 'Uruguay'), afT(5555, 'Liverpool W', 'England')]);
+      if (s === 'germain') return afRes([afT(85, 'Paris Saint Germain', 'France'), afT(1611, 'Paris Saint Germain W', 'France')]);
+      return afRes([]);
+    }
+    if (u.pathname === '/players/squads') {
+      const id = +q.get('team');
+      const names = { 40: ['Alisson Becker', 'Mohamed Salah'], 85: ['G. Donnarumma', 'O. Dembélé'] }[id];
+      if (!names) return afRes([]);
+      return afRes([{ team: { id, name: id === 40 ? 'Liverpool' : 'Paris Saint Germain', logo: '' }, players: names.map((n, i) => ({ id: id * 100 + i, name: n, age: 25 + i, number: i + 1, position: i ? 'Attacker' : 'Goalkeeper', photo: i === 1 && id === 85 ? 'http://evil.example/x.png' : `https://media.api-sports.io/football/players/${id * 100 + i}.png` })) }]);
+    }
+  }
   if (u.hostname === 'site.api.espn.com')
     return new Response(JSON.stringify({ sports: [{ leagues: [{ teams: Array.from({ length: 20 }, (_, i) => ({ team: { id: String(i) } })) }] }] }),
       { status: 200, headers: { 'Content-Type': 'application/json;charset=UTF-8', 'Set-Cookie': 'suivi=1', 'X-Secret': 'non' } });
@@ -43,6 +64,12 @@ globalThis.fetch = async (url, init = {}) => {
 const O = 'https://yancey15793-sys.github.io';
 const req = (target, { origin = O, method = 'GET', host = 'fansight-pwa.test', og = false } = {}) =>
   W.fetch(new Request('https://' + host + '/' + (target === null ? '' : '?' + (og ? 'og=1&' : '') + 'url=' + encodeURIComponent(target)), { method, headers: origin ? { Origin: origin } : {} }));
+// cache de Cloudflare simulé (caches.default)
+const CACHE = new Map();
+globalThis.caches = { default: { match: async k => { const v = CACHE.get(k.url); return v ? new Response(v) : undefined; }, put: async (k, r) => { CACHE.set(k.url, await r.text()); } } };
+const ENV = { API_FOOTBALL_KEY: 'cle-de-test' };
+const sq = (params, { origin = O, env = ENV } = {}) => W.fetch(new Request('https://fansight-pwa.test/?squad=1&' + params, { headers: origin ? { Origin: origin } : {} }), env);
+const afCalls = () => calls.filter(c => c.url.startsWith('https://v3.football.api-sports.io')).length;
 const ogIs = want => async r => { const j = await r.json(); return j.img !== want ? 'image ' + JSON.stringify(j.img) + ' au lieu de ' + JSON.stringify(want) : r.headers.get('access-control-allow-origin') !== O ? 'autorisation CORS absente' : ''; };
 const last = () => calls[calls.length - 1];
 const fails = [];
@@ -116,6 +143,34 @@ await t('image de partage absente : null, gardé 10 min', req('https://www.onzem
 await t('image de partage : rien lu au-delà de 512 Ko', req('https://www.foot01.com/og-tard', { og: true }), 200, ogIs(null));
 await t('image de partage : page en erreur, null', req('https://www.espn.com/absent', { og: true }), 200, ogIs(null));
 await t('image de partage : site hors liste refusé', req('https://example.com/a', { og: true }), 403);
+
+// ---- photos des joueurs (API-Football) ----
+await t('effectif : clé absente du Worker (503)', sq('name=Liverpool&country=England', { env: {} }), 503);
+await t('effectif : origine inconnue refusée', sq('name=Liverpool&country=England', { origin: 'https://evil.example.com' }), 403);
+await t('effectif : nom manquant (400)', sq('name=Li&country=England'), 400);
+{ const before = afCalls();
+  await t('effectif de Liverpool (Angleterre, pas l\'Uruguay ni l\'équipe féminine) avec photos', sq('name=Liverpool&country=England'), 200, async r => {
+    const txt = await r.text(), j = JSON.parse(txt);
+    if (j.team?.id !== 40) return 'club ' + j.team?.id;
+    if (j.players.length !== 2 || !j.players.every(p => /^https:\/\/media\.api-sports\.io\/football\/players\/\d+\.png$/.test(p.photo))) return 'photos ' + JSON.stringify(j.players);
+    if (txt.includes('cle-de-test')) return 'la clé est dans la réponse';
+    if (r.headers.get('access-control-allow-origin') !== O) return 'autorisation CORS absente';
+    if (r.headers.get('x-af-remaining') !== '97') return 'quota restant absent';
+    if (afCalls() - before !== 2) return (afCalls() - before) + ' requêtes à API-Football au lieu de 2';
+  });
+  const b2 = afCalls();
+  await t('effectif de Liverpool redemandé : servi par le cache, aucune requête', sq('name=Liverpool&country=England'), 200, () => afCalls() !== b2 ? 'nouvelle requête à API-Football' : '');
+}
+await t('« Paris Saint-Germain » : nom complet introuvable, cherché par « germain », photo http écartée', sq('name=' + encodeURIComponent('Paris Saint-Germain') + '&country=France'), 200, async r => {
+  const j = await r.json();
+  return j.team?.id !== 85 ? 'club ' + j.team?.id : j.players[1].photo !== '' ? 'photo hors media.api-sports.io gardée' : '';
+});
+await t('effectif par numéro de club, sans recherche', sq('team=40'), 200, async r => (await r.json()).players.length !== 2 ? 'effectif' : '');
+await t('club introuvable (404)', sq('name=Inconnu%20United&country=England'), 404);
+AFX.quota = true; CACHE.delete('https://af-cache.fansight.invalid/squad?t=40');
+await t('quota du jour atteint : erreur 502, rien gardé', sq('team=40'), 502, async r => /request limit/.test((await r.json()).error) ? (CACHE.has('https://af-cache.fansight.invalid/squad?t=40') ? 'erreur mise en cache' : '') : 'message absent');
+AFX.quota = false;
+await t('après le quota : l\'effectif revient', sq('team=40'), 200);
 
 console.log(fails.length ? `\n${fails.length} test(s) du Worker en échec.` : '\nTous les tests du Worker passent.');
 process.exit(fails.length ? 1 : 0);
