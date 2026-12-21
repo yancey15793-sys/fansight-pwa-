@@ -51,7 +51,7 @@ test('stockage aux types faux : l\'app démarre, chaque écran s\'ouvre, rien ne
   expect(s.fav).toEqual(['C:liv', 'C:nyk', 'C:rma', 'L:pl', 'L:nba', 'L:ll']);
   expect(s.types).toEqual([true, true, true, true, true]);
   expect([s.lv, s.br]).toEqual(['number', 'number']);
-  for (const v of ['news', 'disc', 'me', 'home']) {
+  for (const v of ['news', 'games', 'me', 'home']) {
     await page.locator(`#nav [data-v="${v}"]`).click();
     await expect(page.locator(`#v-${v}`)).toBeVisible();
   }

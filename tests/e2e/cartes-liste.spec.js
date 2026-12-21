@@ -1,8 +1,8 @@
 import { test, expect, boot } from '../support/fixtures.js';
 
-// Depuis le 19 décembre 2026 (prototype validé) : dans chaque section d'Actus et de Découvrir, le plus récent
+// Depuis le 19 décembre 2026 (prototype validé) : dans chaque section d'Actus, le plus récent
 // en grande carte, les suivants en liste comme la vue Liste de Carnet, avec une vignette carrée de 120 px.
-// Titres sur trois lignes au plus. Découvrir n'a plus de carrousel. Sous 360 px, Récents masque le logo
+// Titres sur trois lignes au plus (Découvrir est retiré depuis le 21 décembre 2026). Sous 360 px, Récents masque le logo
 // d'une carte qui a une vignette. Liquid Glass : en-têtes fixes en verre, barre du bas en capsule flottante.
 const lines = (page, v) => page.$$eval(`${v} .tt`, ts => ts.filter(t => t.offsetParent).map(t => ({
   t: t.textContent.slice(0, 50), n: t.getBoundingClientRect().height / parseFloat(getComputedStyle(t).lineHeight) })));
@@ -37,19 +37,6 @@ for (const width of [320, 390]) {
       expect(th.length, 'vignettes chargées dans Actus').toBeGreaterThan(2);
       expect([...new Set(th)], 'taille des vignettes').toEqual([120]);
 
-      await page.locator('#nav [data-v="disc"]').click();
-      await eager(page); await settle(page);
-      expect(await page.locator('#v-disc .drail, #v-disc .dcard').count(), 'plus de carrousel').toBe(0);
-      const secs = await page.$$eval('#v-disc section.sec', ss => ss.filter(s => /À lire/.test(s.textContent)).map(s => {
-        const cards = [...s.querySelectorAll('.hero, .nrow')]; return { first: cards[0] && cards[0].className, heroes: s.querySelectorAll('.hero').length, rows: s.querySelectorAll('.nrow').length };
-      }));
-      expect(secs.length, 'sections À lire').toBeGreaterThan(0);
-      secs.forEach(s => { expect(s.first).toContain('hero'); expect(s.heroes).toBe(1); expect(s.rows).toBeLessThanOrEqual(4); });
-      const dl = await lines(page, '#v-disc');
-      expect(dl.filter(l => l.n > 3.05), 'titres de plus de trois lignes (Découvrir)').toEqual([]);
-      const dt = await thumbs(page, '#v-disc');
-      dt.forEach(w => expect(w).toBe(120));
-      expect(await page.evaluate(() => document.scrollingElement.scrollWidth)).toBeLessThanOrEqual(width);
     });
 
     test('Liquid Glass : en-tête en verre et barre du bas en capsule', async ({ page }) => {

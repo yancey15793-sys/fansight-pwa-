@@ -35,6 +35,12 @@
   "type": "application/json",
   "cors": true
  },
+ "https://fansight-pwa.yancey15793.workers.dev/?url=https%3A%2F%2Fsite.api.espn.com%2Fapis%2Fsite%2Fv2%2Fsports%2Fbasketball%2Fnba%2Fteams%2F27": {
+  "f": "31333b1d5f2bf452.json",
+  "status": 200,
+  "type": "application/json",
+  "cors": true
+ },
  "https://fansight-pwa.yancey15793.workers.dev/?url=https%3A%2F%2Fsite.api.espn.com%2Fapis%2Fsite%2Fv2%2Fsports%2Fbasketball%2Fnba%2Fteams%3Flimit%3D200": {
   "f": "071e3e293b7445fb.json",
   "status": 200,
@@ -77,6 +83,12 @@
   "type": "text/xml; charset=UTF-8",
   "cors": true
  },
+ "https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap": {
+  "f": "16e88f82cd4ac6e0.css",
+  "status": 200,
+  "type": "text/css; charset=utf-8",
+  "cors": true
+ },
  "https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,600&display=swap": {
   "f": "63187067281427f5.css",
   "status": 200,
@@ -97,6 +109,12 @@
  },
  "https://fonts.gstatic.com/s/newsreader/v26/cY9AfjOCX1hbuyalUrK4397yjA.woff2": {
   "f": "f24c3215230ad7ff.woff2",
+  "status": 200,
+  "type": "font/woff2",
+  "cors": true
+ },
+ "https://fonts.gstatic.com/s/newsreader/v26/cY9XfjOCX1hbuyalUrK439vogqCz_goCYw7oRd6JFYYzbA.woff2": {
+  "f": "97c9a2c1e64c1244.woff2",
   "status": 200,
   "type": "font/woff2",
   "cors": true
@@ -268,6 +286,12 @@
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/27": {
+  "f": "9f4f7aa2e35bf379.json",
+  "status": 200,
+  "type": "application/json",
+  "cors": false
  },
  "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams?limit=200": {
   "f": "8f88e68a53e20267.json",
@@ -757,6 +781,12 @@
  },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261218&limit=100": {
   "f": "5203136acfd779af.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/teams/86/schedule?fixture=true": {
+  "f": "41c62a095599660f.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
