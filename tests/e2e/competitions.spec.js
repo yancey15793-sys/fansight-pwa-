@@ -152,7 +152,7 @@ for (const w of [320, 390]) {
 
 test('classement : le format dépend des noms de toute la ligue, pas des suivis ; toutes les colonnes quand elles tiennent', async ({ page }) => {
   const cls = async () => { await expect(page.locator('#v-home .lhtab')).toBeVisible({ timeout: 15000 }); return page.locator('#v-home .lhtab').evaluate(e => e.classList.contains('nx')); };
-  await page.setViewportSize({ width: 390, height: 800 });
+  await page.setViewportSize({ width: 320, height: 800 });
   await boot(page, { store: store({ fav: ['L:pl', 'L:nba'] }) }); await homeReady(page); // aucun club suivi : « Bournemouth » n'est pas affiché
   await pick(page, 'pl');
   expect(await cls()).toBe(true);
