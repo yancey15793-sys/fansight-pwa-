@@ -69,7 +69,8 @@ test('l\'archive survit au rechargement (au-delà des 4 jours des actus) ; Mon e
   await page.locator('#page [data-act="pg-back"]').click();
   await page.click('#nav [data-act="go"][data-v="me"]');
   const sec = page.locator('#v-me section.sec').filter({ has: page.locator('.h2', { hasText: 'Archive des actus' }) });
-  await expect(sec.locator('.prefl').first()).toContainText(/Actus gardées\s*3\d/);
+  // au moins les 30 anciennes et les 2 du cache (plus celles des flux figés)
+  await expect.poll(async () => +((await sec.locator('.prefl').first().innerText()).match(/\d+/) || [0])[0]).toBeGreaterThanOrEqual(32);
   await expect(sec).toContainText('Depuis le');
   page.once('dialog', d => d.accept());
   await sec.locator('[data-act="arc-clear"]').click();
@@ -124,4 +125,26 @@ test('lecture des flux comme dans Carnet : flux réparé, image la plus large, i
     ['Trois', 'https://cdn.foot01.com/1500.jpg', 'Résumé.'],
     ['Quatre', '', 'sans image']]);
   expect(r.atom).toEqual(['https://www.sofoot.com/a']);
+});
+
+test('plus aucune actu ESPN en football : ni source, ni cache, ni archive ; ESPN garde la NBA', async ({ page }) => {
+  const espn = (id, sport, extra = {}) => Object.assign({ id, title: 'ESPN story ' + id, link: 'https://www.espn.com/' + id, date: NOW - 3 * H, desc: '', img: '', src: 'ESPN', sport, lgKey: sport === 'soccer' ? 'pl' : 'nba', teamKey: null }, extra);
+  const items = [espn('e-pl', 'soccer', { sid: 'espn-pl' }), espn('e-rss', 'soccer', { sid: 'espn-soccer-rss' }), espn('e-nba', 'basketball', { sid: 'espn-nba' })];
+  await boot(page, { ls: { 'sifflet.news': { at: NOW - 600000, src: {}, items } } });
+  await page.evaluate(async list => { await arcLoad(); await arcPut(list); }, [espn('a-pl', 'soccer'), espn('a-nba', 'basketball')]);
+  await page.reload();
+  await expect(page.locator('#splash')).toHaveCount(0, { timeout: 8000 });
+  const r = await page.evaluate(async () => {
+    await arcLoad(); await new Promise(r => setTimeout(r, 300));
+    const db = await arcOpen();
+    const arc = await new Promise(res => { const q = db.transaction('news').objectStore('news').getAll(); q.onsuccess = () => res(q.result); });
+    return { src: allSources().map(s => s.id), news: D.news.map(n => n.id), arc: arc.map(n => n.id) };
+  });
+  expect(r.src).not.toContain('espn-soccer-rss');
+  expect(r.src.filter(id => /^espn-(pl|ll|ucl)$/.test(id))).toEqual([]);
+  expect(r.src).toContain('espn-nba');
+  expect(r.news).not.toContain('e-pl');
+  expect(r.news).not.toContain('e-rss');
+  expect(r.arc).not.toContain('a-pl');
+  expect(r.arc).toContain('a-nba');
 });

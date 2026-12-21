@@ -31,9 +31,10 @@ test('synchronisation : toutes les sources traînent, elle se termine en moins d
 
 test('synchronisation : une actu gardée au titre illisible ne bloque plus les suivantes', async ({ page }) => {
   const t = Date.parse(JSON.parse(fs.readFileSync(path.join(LIB, '..', 'meta.json'), 'utf8')).time);
+  // (pas une actu ESPN de football : celles-là sont écartées du cache depuis le 21 décembre 2026)
   const items = [
-    { id: 'bad1', title: 42, link: 'https://www.espn.com/a', date: t - 3600000, src: 'ESPN', sid: 'x', sport: 'soccer' },
-    { id: 'ok1', title: 'Une actu gardée', link: 'https://www.espn.com/b', date: t - 3600000, src: 'ESPN', sid: 'x', sport: 'soccer' }
+    { id: 'bad1', title: 42, link: 'https://www.lequipe.fr/a', date: t - 3600000, src: 'L’Équipe', sid: 'x', sport: 'soccer' },
+    { id: 'ok1', title: 'Une actu gardée', link: 'https://www.lequipe.fr/b', date: t - 3600000, src: 'L’Équipe', sid: 'x', sport: 'soccer' }
   ];
   await boot(page);
   // cache écrit juste avant le script de l'app, au redémarrage
