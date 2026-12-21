@@ -934,5 +934,23 @@
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/statistics": {
+  "f": "49c41b8fa14f37a2.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/statistics": {
+  "f": "72f695a2fd523020.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v3/sports/basketball/nba/leaders?limit=5": {
+  "f": "37dbc3f06a694d1e.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
  }
 }
