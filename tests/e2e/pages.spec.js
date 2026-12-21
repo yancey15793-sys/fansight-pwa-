@@ -1,8 +1,11 @@
 import { test, expect, boot, homeReady } from '../support/fixtures.js';
 
-test('une tuile du rail ouvre la page du club, avec ses onglets', async ({ page }) => {
+test('une tuile du rail ouvre l\'histoire du club, puis « Page du club » sa page, avec ses onglets', async ({ page }) => {
   await boot(page);
+  await page.waitForFunction(() => D.days[TODAY()] && !D.nxP, null, { timeout: 15000 });
   await page.locator('#v-home [data-act="filter"][data-fi="C:liv"]').click();
+  // sans histoire (ni direct, ni résultat, ni actu du jour), la tuile ouvre directement la page
+  if (await page.evaluate(() => storySlides('liv').length)) await page.locator('#story [data-act="st-club"]').click();
   await expect(page.locator('#page')).toHaveClass(/\bon\b/);
   await expect(page.locator('#page .pgbar')).toBeVisible();
   const tabs = await page.locator('#page .tabs [data-act="pg-tab"]').allTextContents();
