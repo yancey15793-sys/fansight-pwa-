@@ -23,7 +23,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap">
 <style>
 :root{
   --bg:#090a0c;--s1:#1b1c1e;--s2:#2a2b2e;--line:rgba(255,255,255,.14);--line2:rgba(255,255,255,.07);
@@ -711,64 +711,38 @@ body.cmp .vfix .comps .slens{top:2px;bottom:10px}
 /* affiches : un poster par club suivi (son prochain match dans les 7 jours) ; les deux équipes à égalité, une photo chacune */
 .acar{margin-top:28px}
 .acr{display:flex;gap:14px;padding:4px 20px 8px;scroll-padding:0 20px;scroll-snap-type:x mandatory;overscroll-behavior-x:contain}
-.acard{--paper:#eeece6;position:relative;flex:none;width:min(300px,calc(100% - 56px));aspect-ratio:4/5;container-type:inline-size;scroll-snap-align:start;border-radius:20px;overflow:hidden;isolation:isolate;cursor:pointer;color:#111;background:var(--paper);box-shadow:0 1px 2px rgba(0,0,0,.12),0 14px 34px -14px rgba(0,0,0,.45);transition:transform .4s var(--ease),opacity .4s var(--ease);-webkit-tap-highlight-color:transparent}
+.acard{--paper:#f1f0ec;position:relative;flex:none;width:min(300px,calc(100% - 56px));aspect-ratio:4/5;container-type:inline-size;scroll-snap-align:start;border-radius:20px;overflow:hidden;isolation:isolate;cursor:pointer;color:#111;background:var(--paper);box-shadow:0 1px 2px rgba(0,0,0,.12),0 14px 34px -14px rgba(0,0,0,.45);transition:transform .4s var(--ease),opacity .4s var(--ease);-webkit-tap-highlight-color:transparent}
 .acr>.acard:only-child{width:min(340px,100%)}
 .acard.off{transform:scale(.93);opacity:.6}
 .acard:focus-visible{outline:2px solid var(--acx);outline-offset:3px}
 .acard>*{position:absolute}
 .acard .pg{inset:0;z-index:-5;background:var(--paper)}
-.acard .pg::after{content:"";position:absolute;inset:0;opacity:.3;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .38 0 0 0 0 .34 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-.acard .ptop{left:5cqw;right:5cqw;top:4.6cqw;height:7cqw;display:flex;align-items:center;gap:2.6cqw}
-.acard .plg{display:flex;align-items:center;gap:1.8cqw;min-width:0;font-size:max(10px,3cqw);font-weight:700;letter-spacing:.04em;color:#1a1a1a;white-space:nowrap}
-.acard .plg .lg.cpl{width:6cqw;height:6cqw;border-radius:1.6cqw;background:#fff;color:#111;font-size:7px;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
-.acard .plg .lg.cpl img{width:80%;height:80%}
-.acard .ptop .rl{flex:1;height:.5cqw;min-width:4cqw;background:linear-gradient(90deg,var(--ca) 0 50%,var(--cb) 50% 100%);border-radius:1px}
-.acard .pcd{flex:none;padding:1.1cqw 2.8cqw;border-radius:999px;box-shadow:inset 0 0 0 .4cqw #1a1a1a;font-size:max(10px,2.8cqw);font-weight:700;text-transform:uppercase;letter-spacing:.05em;display:flex;align-items:center;gap:1.4cqw;color:#111}
-.acard .pcd.lv{background:var(--red);box-shadow:none;color:#fff}
-.acard .pcd .dot{width:1.6cqw;height:1.6cqw;color:#fff;animation:pulse 1.4s ease-in-out infinite}
-.acard .fr2{left:4cqw;right:9cqw;top:14cqw;bottom:11cqw;border-radius:2.4cqw;overflow:hidden;background:var(--paper);box-shadow:0 2cqw 6cqw -3cqw rgba(0,0,0,.4)}
-.acard .hv{position:absolute;left:0;right:0;overflow:hidden;background:color-mix(in srgb,var(--c) 82%,#000)}
-.acard .hv.a{top:0;height:58%;clip-path:polygon(0 0,100% 0,100% 74.1%,0 96.6%)}
-.acard .hv.b{top:44%;bottom:0;clip-path:polygon(0 25%,100% 1.8%,100% 100%,0 100%)}
-.acard .hv>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(1.05) contrast(1.06)}
-.acard .hv.a>img{object-position:50% 30%}.acard .hv.b>img{object-position:50% 40%}
-.acard .hv .tn{position:absolute;inset:0;background:var(--c);mix-blend-mode:color;opacity:.22}
-.acard .hv.a .tn{background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,0) 40%),var(--c)}
-.acard .hv .lg.wm{position:absolute;width:44cqw;height:44cqw;background:transparent;border-radius:0;filter:drop-shadow(0 0 1.5px rgba(255,255,255,.7)) drop-shadow(0 3cqw 5cqw rgba(0,0,0,.35))}
-.acard .hv .lg.wm img{width:100%;height:100%}
-.acard .hv.a .lg.wm{right:6cqw;top:7cqw}.acard .hv.b .lg.wm{left:6cqw;bottom:5cqw}
-.acard .hv.tp .lg.wm{width:12cqw;height:12cqw;padding:1.8cqw;border-radius:50%;background:#fff;filter:none;box-shadow:0 1cqw 3cqw rgba(0,0,0,.35)}
-.acard .hv.tp.a .lg.wm{right:3cqw;top:3cqw}.acard .hv.tp.b .lg.wm{left:auto;right:3cqw;bottom:3cqw}
-.acard .hv.cut .pl{position:absolute;bottom:0;height:96%;width:auto;-webkit-mask-image:linear-gradient(180deg,#000 72%,transparent 100%);mask-image:linear-gradient(180deg,#000 72%,transparent 100%)}
-.acard .hv.cut.a .pl{left:-2cqw}.acard .hv.cut.b .pl{right:-2cqw;bottom:-6%}
-.acard .hv.cut .lg.wm{opacity:.25;filter:grayscale(1)}
-.acard .np{z-index:2;max-width:70cqw;padding:2.4cqw 3.6cqw 2.8cqw;background:#141416;color:#fff;box-shadow:0 2cqw 5cqw -2cqw rgba(0,0,0,.5)}
-.acard .np::before{content:"";position:absolute;top:2.6cqw;bottom:2.6cqw;width:1.8cqw;background:var(--c)}
-.acard .np.a{left:0;top:37cqw;padding-left:6cqw}.acard .np.a::before{left:0}
-.acard .np.b{right:0;top:79cqw;padding-right:6cqw;text-align:right}.acard .np.b::before{right:0}
-.acard .np .ey{display:block;font-size:max(9px,2.5cqw);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:color-mix(in srgb,var(--c) 45%,#fff)}
-.acard .np .n{display:block;margin-top:.6cqw;font-family:var(--an);font-weight:400;font-size:13cqw;line-height:.9;text-transform:uppercase;overflow:hidden}
-.acard .np .n span{display:inline-block}
-.acard .np .ey{white-space:nowrap}
-.acard .np .tc{position:absolute;top:0;transform:translateY(-100%);padding:1cqw 2.4cqw;background:var(--c);color:#fff;font-size:max(8.5px,2.2cqw);font-weight:800;letter-spacing:.14em;text-transform:uppercase;line-height:1.2}
-.acard .np.a .tc{left:0}.acard .np.b .tc{right:0}
-.acard .md{z-index:3;left:50%;top:65cqw;transform:translate(-50%,-50%);display:flex;align-items:center;gap:2.6cqw;padding:2cqw 3.6cqw 2cqw 2.4cqw;border-radius:999px;background:var(--paper);box-shadow:0 1.5cqw 5cqw -1cqw rgba(0,0,0,.45)}
-.acard .md .cr{display:flex}
-.acard .md .cr .lg{width:7.4cqw;height:7.4cqw;border-radius:50%;background:#fff;box-shadow:0 0 0 .5cqw var(--paper)}
-.acard .md .cr .lg+.lg{margin-left:-1.6cqw}
-.acard .md .cr .lg img{width:74%;height:74%}
-.acard .tm{position:relative;padding:0 1.6cqw;font-family:var(--an);font-size:8.6cqw;line-height:1;color:#111;font-variant-numeric:tabular-nums;white-space:nowrap}
-.acard .ov{position:absolute;left:-1.6cqw;top:-2.2cqw;width:calc(100% + 3.2cqw);height:calc(100% + 4.4cqw);fill:none;stroke:#e0a526;stroke-width:2.2;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none}
-.acard .vt{z-index:1;right:2.4cqw;top:14cqw;bottom:11cqw;writing-mode:vertical-rl;font-size:max(8.5px,2.3cqw);font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#3a3a3a;white-space:nowrap;overflow:hidden;text-align:center}
-.acard .pft{left:5cqw;right:5cqw;bottom:3.4cqw;display:flex;justify-content:space-between;align-items:center;gap:3cqw;font-size:max(9.5px,2.7cqw);font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#2a2a2a}
-.acard .pft span:first-child{white-space:nowrap;overflow:hidden;text-overflow:clip}
-.acard .pft .go{flex:none;color:#111}
-@container (max-width:280px){.acard .pft span:first-child{display:none}.acard .pft{justify-content:flex-end}}
+.acard .pg::after{content:"";position:absolute;inset:0;opacity:.18;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .38 0 0 0 0 .34 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.acard .ptop{left:6cqw;right:6cqw;top:0;height:11cqw;display:flex;align-items:center;justify-content:space-between;gap:3cqw;font-family:Newsreader,Georgia,serif;font-size:max(10px,3.3cqw);letter-spacing:.07em;text-transform:uppercase;color:#1a1a1a;white-space:nowrap}
+.acard .ptop>span{overflow:hidden}
+.acard .ptop .lv{display:flex;align-items:center;gap:1.4cqw;color:var(--red)}
+.acard .ptop .lv .dot{width:1.6cqw;height:1.6cqw;color:var(--red);animation:pulse 1.4s ease-in-out infinite}
+.acard .fr2{left:4cqw;right:4cqw;top:11cqw;bottom:11cqw;overflow:hidden;background:#fbfbfa}
+.acard .st{position:absolute;left:0;right:0;bottom:0;height:42%;width:100%;object-fit:cover;object-position:50% 62%;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 30%);mask-image:linear-gradient(180deg,transparent 0,#000 30%)}
+.acard svg.st{height:37%;-webkit-mask-image:none;mask-image:none}
+.acard .tt{position:absolute;left:5cqw;right:5cqw;top:5.4cqw;display:flex;flex-direction:column;align-items:center;text-align:center;color:#1b1b1b}
+.acard .tt .cr{display:flex;gap:2.6cqw;margin-bottom:2.2cqw}
+.acard .tt .cr .lg{width:8.6cqw;height:8.6cqw;background:transparent;border-radius:0;color:#111}
+.acard .tt .cr .lg img{width:100%;height:100%}
+.acard .tt .n{display:block;width:100%;font-family:var(--an);font-weight:400;font-size:15cqw;line-height:.88;text-transform:uppercase;letter-spacing:-.005em;overflow:hidden}
+.acard .tt .n span{display:inline-block}
+.acard .tt .vs{display:block;margin:-.6cqw 0 .4cqw;font-family:Newsreader,Georgia,serif;font-style:italic;font-size:8.4cqw;line-height:1.05;letter-spacing:-.01em}
+.acard .tt .sc{display:block;margin:.4cqw 0 1cqw;font-family:var(--an);font-size:12cqw;line-height:1;font-variant-numeric:tabular-nums;color:#1b1b1b}
+.acard .tt .dt{display:block;margin-top:2cqw;font-family:Newsreader,Georgia,serif;font-style:italic;font-size:max(11px,4.4cqw);line-height:1.2}
+.acard .tt .dt.lv{color:var(--red);font-style:normal;font-family:var(--sans);font-weight:700;font-size:max(10px,3cqw);letter-spacing:.12em;text-transform:uppercase}
+.acard .pft{left:6cqw;right:6cqw;bottom:0;height:11cqw;display:flex;justify-content:space-between;align-items:center;gap:3cqw;font-family:Newsreader,Georgia,serif;font-size:max(10px,3.3cqw);color:#1a1a1a;white-space:nowrap}
+.acard .pft span:first-child{overflow:hidden;letter-spacing:.07em;text-transform:uppercase}
+.acard .pft .go{flex:none;font-style:italic}
 .adots{display:flex;justify-content:center;gap:4px;padding-top:12px}
 .adots button{width:30px;height:20px;display:grid;place-items:center}
 .adots button::before{content:"";width:24px;height:3px;border-radius:2px;background:var(--tx);opacity:.18;transition:opacity .25s var(--ease)}
 .adots button[aria-current="true"]::before{opacity:1}
-@media (prefers-reduced-motion:reduce){.acard{transition:none}.acard .pcd .dot{animation:none}}
+@media (prefers-reduced-motion:reduce){.acard{transition:none}.acard .ptop .lv .dot{animation:none}}
 /* tickets de match (accueil) */
 .tix .sechead{align-items:flex-end}
 .tkr{display:flex;gap:12px;margin:14px -20px 0;padding:2px 20px 6px;scroll-padding:0 20px;scroll-snap-type:x proximity}
@@ -1341,7 +1315,7 @@ function logo(src, abbr, cls = '') {
 /* =========================================================
    DONNÉES
    ========================================================= */
-const D = { nx: {}, tph: {}, days: {}, loading: {}, news: [], src: {}, newsAt: 0, syncing: false, newsDemo: false, summary: {}, extra: {}, team: {}, stand: {}, standY: {}, cal: {}, sea: {}, lteams: {}, lteamsP: {}, lteamsR: {}, ltRichAt: {}, dayTry: {}, dayT: {}, lteamsErr: {} };
+const D = { nx: {}, vph: {}, days: {}, loading: {}, news: [], src: {}, newsAt: 0, syncing: false, newsDemo: false, summary: {}, extra: {}, team: {}, stand: {}, standY: {}, cal: {}, sea: {}, lteams: {}, lteamsP: {}, lteamsR: {}, ltRichAt: {}, dayTry: {}, dayT: {}, lteamsErr: {} };
 
 /* ---------- ESPN : tableau des matchs ---------- */
 const espnBase = L => `https://site.api.espn.com/apis/site/v2/sports/${L.sport}/${L.lg}`;
@@ -1790,18 +1764,44 @@ async function loadNext() {
     } catch (er) { D.nx[k] = { at: now() - 14 * MIN, gs: c ? c.gs : [] }; }
   }));
 }
-// la photo d'une équipe : la plus récente des actus ESPN qui ne parlent que d'elle (ses joueurs à l'image), en grand format
-async function teamPhoto(lk, id) {
-  const k = lk + ':' + id, c = D.tph[k]; if (!id || (c && now() - c.at < HOUR)) return;
+// la photo du stade où se joue le match : ESPN la donne pour les ligues américaines (fiche du club qui reçoit), Wikipédia pour le reste
+async function venuePhoto(g) {
+  const k = norm(g.venue).trim(), c = D.vph[k]; if (!k || (c && now() - c.at < DAY)) return;
+  const L = LEAGUES[g.lk]; let url = '';
   try {
-    const j = await getJSON(`${espnBase(LEAGUES[lk])}/news?team=${id}&limit=25`, { timeout: 8000 });
-    const img = a => { const im = (a.images || []).find(x => /^https:\/\/a\.espncdn\.com\/photo\//.test(x.url || '') && (x.width || 0) >= 1000); return im ? im.url : ''; };
-    const tids = a => (a.categories || []).filter(x => x.type === 'team').map(x => String(x.teamId || (x.team && x.team.id) || ''));
-    const one = (j.articles || []).filter(a => a.type !== 'Media' && img(a)).find(a => { const t = tids(a); return t.length === 1 && t[0] === String(id); });
-    D.tph[k] = { at: now(), url: one ? img(one) : '' };
-  } catch (er) { D.tph[k] = { at: now() - HOUR + 5 * MIN, url: c ? c.url : '' }; }
+    if (L.sport !== 'soccer' && g.home.id) {
+      const j = await getJSON(`${espnBase(L)}/teams/${g.home.id}`, { timeout: 8000 });
+      const v = j.team && j.team.franchise && j.team.franchise.venue, im = v && (v.images || []).find(x => /^https:\/\/a\.espncdn\.com\/i\/venues\//.test(x.href || ''));
+      if (im && norm(v.fullName).trim() === k) url = `https://a.espncdn.com/combiner/i?img=${new URL(im.href).pathname}&w=900&h=506&scale=crop&cquality=70`;
+    }
+    if (!url) {
+      const q = /stad|arena|park|ground|field|center|centre|garden|dome/i.test(g.venue) ? g.venue : g.venue + ' stadium';
+      // Wikipédia accepte les appels directs (origin=*) : pas de relais
+      const j = JSON.parse(await fetchT(`https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=1&prop=pageimages&piprop=thumbnail&pithumbsize=960`, 8000));
+      const pg = Object.values((j.query && j.query.pages) || {})[0], src = pg && pg.thumbnail && pg.thumbnail.source;
+      if (src && /^https:\/\/upload\.wikimedia\.org\//.test(src) && !/\.svg/i.test(src)) url = src;
+    }
+    D.vph[k] = { at: now(), url };
+  } catch (er) { D.vph[k] = { at: now() - DAY + 10 * MIN, url: c ? c.url : url }; }
 }
-const tphOf = (lk, id) => { const c = D.tph[lk + ':' + id]; if (!c || !c.url) return ''; const p = new URL(c.url).pathname; return `https://a.espncdn.com/combiner/i?img=${p}&w=720&h=405&scale=crop&cquality=72`; };
+function stadSvg(g, col) {
+  const id = 'sk' + String(g.id).replace(/\W/g, ''), out = g.sport === 'soccer', dk = `color-mix(in srgb,${col} 62%,#000)`;
+  const lights = Array.from({ length: 9 }, (_, i) => `<circle cx="${18 + i * 33}" cy="13" r="2.2" fill="#fff"/><circle cx="${18 + i * 33}" cy="13" r="7" fill="url(#${id}g)"/>`).join('');
+  const aisles = y1 => Array.from({ length: 7 }, (_, i) => `<path d="M${22 + i * 43} ${y1}v-${y1 === 92 ? 32 : 38}" stroke="rgba(255,255,255,.32)" stroke-width="1.6"/>`).join('');
+  return `<svg class="st" viewBox="0 0 300 124" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>
+    <pattern id="${id}s" width="5" height="4.2" patternUnits="userSpaceOnUse"><rect width="5" height="4.2" fill="${dk}"/><rect width="4.2" height="2.8" rx=".6" fill="${col}"/></pattern>
+    <radialGradient id="${id}g"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="${id}d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".5" stop-color="#000" stop-opacity="0"/></linearGradient>
+    <linearGradient id="${id}p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f8a35"/><stop offset="1" stop-color="#5aa548"/></linearGradient></defs>
+    ${out ? '<path d="M0 6h300v4H0z" fill="#e4e6e8"/><path d="M0 10h300v6H0z" fill="#3a3d42"/>' + Array.from({ length: 16 }, (_, i) => `<path d="M${i * 20} 6l10-6 10 6" fill="none" stroke="#c9cdd1" stroke-width="1"/>`).join('') : '<path d="M0 0h300v16H0z" fill="#17181b"/>'}
+    ${lights}
+    <rect y="16" width="300" height="38" fill="url(#${id}s)"/>${aisles(54)}<rect y="16" width="300" height="38" fill="url(#${id}d)"/>
+    <rect y="54" width="300" height="6" fill="#1d1e21"/><rect y="56" width="300" height="1.6" fill="${col}" opacity=".9"/>
+    <rect y="60" width="300" height="32" fill="url(#${id}s)"/>${aisles(92)}
+    <rect y="92" width="300" height="7" fill="#151618"/><rect y="94" width="300" height="2.4" fill="#fff" opacity=".85"/>
+    <rect y="99" width="300" height="25" fill="${out ? `url(#${id}p)` : '#c8a172'}"/>${out ? Array.from({ length: 8 }, (_, i) => `<path d="M${i * 40} 99h20l${-6 + i * 1.5} 25h-20z" fill="#fff" opacity=".07"/>`).join('') : '<path d="M0 108h300" stroke="#fff" stroke-width=".8" opacity=".6"/>'}</svg>`;
+}
+const vphOf = g => { const c = D.vph[norm(g.venue).trim()]; return c && c.url ? c.url : ''; };
 function affGames(games) {
   const t0 = dayOf(0), lim = now() + 7 * DAY; const out = []; const seen = new Set();
   const sameDay = g => new Date(g.date).toDateString() === t0.toDateString();
@@ -1822,36 +1822,29 @@ function aCard({ g, k }, i) {
   // le calendrier d'un club ne donne pas les couleurs : celles des matchs du jour, sinon celles du catalogue
   const colOf = t => { if (t.col) return '#' + t.col; for (const x in D.days) for (const y of D.days[x].games) for (const c of [y.home, y.away]) if (c.id === t.id && c.col) return '#' + c.col; const ck = clubOf(t, g.lk); return ck ? TEAMS[ck].pc || TEAMS[ck].col : '#2a2b2e'; };
   const tcol = t => { const ck = clubOf(t, g.lk), T = ck && TEAMS[ck]; const c = T && T.pc ? T.pc : colOf(t); return isLight(c) ? '#26262a' : c; };
-  // les deux équipes à égalité : celle du haut reçoit (football) ou se déplace (sports américains, écrits « visiteur chez hôte »)
-  const [a, b] = awayFirst(g) ? [g.away, g.home] : [g.home, g.away];
-  const badge = g.state === 'in' ? `<span class="pcd lv"><span class="dot"></span>En direct${g.clock ? ' ' + esc(g.clock) : ''}</span>` : g.state === 'post' ? '<span class="pcd">Terminé</span>'
-    : `<span class="pcd">${dd <= 0 ? esc(cdText(g.date)) : dd === 1 ? 'Demain' : 'J-' + dd}</span>`;
-  const mid = g.state === 'pre' ? fmtT(g.date) : hide ? '– –' : `${a.score}–${b.score}`;
-  const dl = d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+  // comme les affiches officielles : qui reçoit en premier au football, « visiteur chez hôte » pour les sports américains
+  const us = awayFirst(g), [a, b] = us ? [g.away, g.home] : [g.home, g.away];
+  const dl = d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/^./, c => c.toUpperCase());
+  const tag = g.state === 'in' ? `<span class="lv"><span class="dot"></span>En direct${g.clock ? ' ' + esc(g.clock) : ''}</span>` : g.state === 'post' ? '<span>Terminé</span>'
+    : dd <= 0 ? `<span data-cd="${g.date}">${esc(cdText(g.date))}</span>` : `<span>${dd === 1 ? 'Demain' : 'J-' + dd}</span>`;
   const words = t => t.split(/\s+/).map(w => `<span>${esc(w)}</span>`).join(' ');
-  const role = t => g.sport === 'soccer' ? (t === g.home ? 'Domicile' : 'Extérieur') : (t === g.home ? 'Reçoit' : 'Se déplace');
-  const fm = t => t.form ? [...t.form].map(c => FORM_FR[c] || c).join(' ') : t.rec || '';
-  const half = (t, side) => {
-    const ph = tphOf(g.lk, t.id), hs = !ph && g.sport === 'basketball' && t.lead && t.lead.pointsPerGame && t.lead.pointsPerGame.h;
-    return `<div class="hv ${side} ${ph ? 'tp' : hs ? 'cut' : 'cr'}" style="--c:${tcol(t)}">${ph ? `<img src="${esc(safe.url(ph))}" alt="" loading="lazy" onerror="this.remove()">` : hs ? `<img class="pl" src="${esc(safe.url(hs))}" alt="" loading="lazy" onerror="this.remove()">` : ''}${logo(t.logo, t.abbr, 'wm')}<span class="tn" aria-hidden="true"></span></div>`; };
-  const plate = (t, side) => { const mine = !!clubOf(t, g.lk);
-    return `<div class="np ${side}" style="--c:${tcol(t)}"><span class="ey">${esc(role(t))}${fm(t) ? ' · ' + esc(fm(t)) : ''}</span>${mine ? '<span class="tc">Ton club</span>' : ''}<b class="n">${words(t.short)}</b></div>`; };
-  const side = [L.name, g.venue, dl].filter(Boolean).join('  //  ');
-  return `<article class="acard ${i ? 'off' : ''}" style="--ca:${tcol(a)};--cb:${tcol(b)}" data-act="match" data-id="${g.id}" role="button" tabindex="0" aria-roledescription="affiche" aria-label="${esc(a.short)} contre ${esc(b.short)}, ${esc(dl)}${g.state === 'pre' ? ' à ' + fmtT(g.date) : ''}" data-i="${i}">
+  const mid = g.state === 'pre' || hide ? `<i class="vs">${us ? 'chez' : 'Versus'}</i>` : `<b class="sc">${esc(a.score)} – ${esc(b.score)}</b>`;
+  const dt = g.state === 'pre' ? `<i class="dt">${esc(dl)} · ${fmtT(g.date)}</i>` : hide ? '<i class="dt">Score masqué</i>'
+    : g.state === 'in' ? `<i class="dt lv">${esc(g.clock || 'En cours')}</i>` : `<i class="dt">Score final · ${esc(dl)}</i>`;
+  const vp = vphOf(g);
+  return `<article class="acard ${i ? 'off' : ''}" style="--ch:${tcol(g.home)}" data-act="match" data-id="${g.id}" role="button" tabindex="0" aria-roledescription="affiche" aria-label="${esc(a.short)} ${us ? 'chez' : 'contre'} ${esc(b.short)}, ${esc(dl)}${g.state === 'pre' ? ' à ' + fmtT(g.date) : ''}${g.venue ? ', ' + esc(g.venue) : ''}" data-i="${i}">
     <span class="pg" aria-hidden="true"></span>
-    <div class="ptop"><span class="plg">${logo(L.logo, L.abbr, 'cpl')}<span>${esc(L.name)}</span></span><span class="rl"></span>${badge}</div>
-    <div class="fr2" aria-hidden="true">${half(a, 'a')}${half(b, 'b')}</div>
-    ${plate(a, 'a')}${plate(b, 'b')}
-    <div class="md"><span class="cr">${logo(a.logo, a.abbr, '')}${logo(b.logo, b.abbr, '')}</span><span class="tm">${esc(mid)}<svg class="ov" viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true"><path d="M8 24 C6 9 40 3 64 5 C90 7 99 17 94 28 C88 40 50 42 28 39 C12 37 3 31 9 20"/></svg></span></div>
-    <span class="vt" aria-hidden="true">${esc(side)}</span>
-    <div class="pft"><span>${esc(dl)}${g.venue ? ' · ' + esc(g.venue) : ''}</span><span class="go">Voir le match ›</span></div></article>`;
+    <div class="ptop">${tag}<span>${esc(L.name)}</span></div>
+    <div class="fr2" aria-hidden="true">${vp ? `<img class="st" src="${esc(safe.url(vp))}" alt="" loading="lazy" onerror="this.remove()">` : stadSvg(g, tcol(g.home))}
+      <div class="tt"><span class="cr">${logo(a.logo, a.abbr, '')}${logo(b.logo, b.abbr, '')}</span><b class="n">${words(a.short)}</b>${mid}<b class="n">${words(b.short)}</b>${dt}</div></div>
+    <div class="pft"><span>${esc(g.venue || L.name)}</span><i class="go">Voir le match ›</i></div></article>`;
 }
 // noms à toute la largeur, sans jamais couper : une ligne si possible, sinon un mot par ligne
 function fitPosters() {
   $$('#v-home .acard .n').forEach(el => {
-    const W = el.closest('.acard').offsetWidth; const mx = Math.round(W * .14), mn = Math.round(W * .075);
+    const W = el.closest('.acard').offsetWidth; const mx = Math.round(W * .16), mn = Math.round(W * .08);
     el.style.whiteSpace = 'nowrap'; let s = mx; el.style.fontSize = s + 'px';
-    while (el.scrollWidth > el.clientWidth + 1 && s > mn * 1.4) { s -= 2; el.style.fontSize = s + 'px'; }
+    while (el.scrollWidth > el.clientWidth + 1 && s > mn) { s -= 2; el.style.fontSize = s + 'px'; }
     if (el.scrollWidth <= el.clientWidth + 1) return;
     el.style.whiteSpace = 'normal'; s = mx; el.style.fontSize = s + 'px';
     const over = () => [...el.children].some(w => w.offsetWidth > el.clientWidth + 1);
@@ -1963,8 +1956,8 @@ function renderHome() {
       h += `</section>`;
     }
     h += affiche(games);
-    const pend = affGames(games).flatMap(({ g }) => [g.home, g.away].map(t => [g.lk, t.id])).filter(([lk, id]) => { const c = D.tph[lk + ':' + id]; return id && (!c || now() - c.at > HOUR); });
-    if (pend.length && !D.tphP) D.tphP = Promise.all(pend.map(([lk, id]) => teamPhoto(lk, id))).finally(() => { D.tphP = null; if (UI.view === 'home' && UI.comp === 'all' && UI.day === 0) renderHome(); });
+    const pend = affGames(games).map(c => c.g).filter(g => { const c = D.vph[norm(g.venue).trim()]; return g.venue && (!c || now() - c.at > DAY); });
+    if (pend.length && !D.vphP) D.vphP = Promise.all(pend.map(venuePhoto)).finally(() => { D.vphP = null; if (UI.view === 'home' && UI.comp === 'all' && UI.day === 0) renderHome(); });
     if (!D.nxP && S.clubs.some(k => TEAMS[k] && TEAMS[k].espn && (!D.nx[k] || now() - D.nx[k].at > 15 * MIN))) D.nxP = loadNext().finally(() => { D.nxP = null; if (UI.view === 'home' && UI.comp === 'all' && UI.day === 0) renderHome(); });
   }
   // quelques matchs en tickets : directs, puis tes clubs, puis tes ligues ; la liste complète est dans l'onglet Matchs
