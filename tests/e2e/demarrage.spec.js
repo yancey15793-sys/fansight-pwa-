@@ -19,10 +19,11 @@ test('l\'accueil démarre avec les vrais matchs du jour, sans badge Démo', asyn
   expect(day.ko).toEqual([]);
 });
 
-test('le rail montre les suivis dans l\'ordre choisi', async ({ page }) => {
-  await boot(page, { store: { onboarded: true, fav: ['L:nba', 'C:liv', 'L:pl'] } });
+test('« Tes clubs » montre les clubs suivis dans l\'ordre choisi (les ligues sont dans le sélecteur)', async ({ page }) => {
+  await boot(page, { store: { onboarded: true, fav: ['L:nba', 'C:nyk', 'L:pl', 'C:liv'] } });
   const order = await page.locator('#v-home [data-act="filter"]').evaluateAll(b => b.map(x => x.dataset.fi));
-  expect(order.slice(0, 3)).toEqual(['L:nba', 'C:liv', 'L:pl']);
+  expect(order.slice(0, 2)).toEqual(['C:nyk', 'C:liv']);
+  await expect(page.locator('#v-home .comps .spt[data-act="comp"]')).toHaveText(['Pour toi', 'NBA', 'Premier League']);
 });
 
 test('les actus arrivent par le Worker, sans démo', async ({ page }) => {

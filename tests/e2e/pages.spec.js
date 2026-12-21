@@ -16,7 +16,8 @@ test('une tuile du rail ouvre la page du club, avec ses onglets', async ({ page 
 
 test('la page de ligue s\'ouvre sur le jour de matchs en cours (onglet Matchs, détaillé dans journees.spec.js)', async ({ page }) => {
   await boot(page);
-  await page.locator('#v-home [data-act="filter"][data-fi="L:nba"]').click();
+  await page.locator('#v-home .comps .spt[data-k="nba"]').click(); // la compétition, puis sa page complète
+  await page.locator('#v-home .lhh [data-act="page-league"]').click();
   await expect(page.locator('#page')).toHaveClass(/\bon\b/);
   await expect(page.locator('#page .mdt b')).toHaveText('Aujourd’hui', { timeout: 15000 });
   await expect(page.locator('#page .mdt .tag')).toHaveText('Prochaine');
