@@ -599,6 +599,75 @@ body.cmp .vfix .sports .slens{top:4px;bottom:8px}
 .hmain.swap{animation:spswap .18s var(--ease)}
 @keyframes spswap{from{opacity:0;transform:translateY(6px)}}
 @media (prefers-reduced-motion:reduce){.sports .slens.mv{transition:none}.hmain.swap{animation:none}}
+
+/* onglet Matchs d'une ligue : une journée à la fois (football : journée ; NFL : semaine ; NBA, MLB, NHL : jour) */
+.mdnav{position:sticky;top:calc(104px + var(--safe-t));z-index:4;background:var(--bg);margin:0 -20px;padding:14px 20px 12px;box-shadow:inset 0 -1px 0 var(--line2)}
+.mdnav .row{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:10px}
+.mdar{width:44px;height:44px;border-radius:50%;background:var(--s1);color:#fff;display:flex;align-items:center;justify-content:center;transition:transform .15s var(--ease),opacity .2s}
+.mdar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mdar:active{transform:scale(.92)}.mdar:disabled{opacity:.28;cursor:default}
+.mdt{text-align:center;min-width:0}
+.mdt b{display:block;font-size:22px;font-weight:700;line-height:1.15;letter-spacing:-.01em}
+.mdt small{display:block;margin-top:3px;font-size:14px;color:var(--tx2);line-height:1.3}
+.mdt .tag{display:inline-flex;align-items:center;gap:6px;margin-top:8px;height:22px;padding:0 9px;border-radius:11px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--tx2);box-shadow:inset 0 0 0 1px var(--line)}
+.mdt .tag.lv{color:var(--red);box-shadow:inset 0 0 0 1px rgba(255,90,82,.45)}
+.mdt .tag .dot{width:6px;height:6px;border-radius:50%;background:currentColor;animation:pulse 1.2s ease-in-out infinite}
+.mdnow{display:flex;justify-content:center;margin-top:10px}
+.mdnow button{height:32px;padding:0 14px;border-radius:16px;font-size:13px;font-weight:600;color:#fff;background:var(--s1);display:inline-flex;align-items:center;gap:6px}
+.mdnow svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mdwk{position:static;background:none;box-shadow:none;margin:12px -12px 0;padding:0}
+.mdwk button{min-height:54px}.mdwk button:disabled{opacity:.3;cursor:default}
+.mdbody{padding-top:6px}
+.mdbody.go-l{animation:mdl .24s var(--ease)}.mdbody.go-r{animation:mdr .24s var(--ease)}
+@keyframes mdl{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+@keyframes mdr{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+.mdday{margin-top:14px;background:var(--s1);border-radius:24px;padding:4px 10px 2px;container-type:inline-size}
+.mdday .mdh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:16px 6px 6px}
+.mdday .mdh b{flex:1 1 auto;min-width:0;font-size:20px;font-weight:700;letter-spacing:-.01em;color:#fff}
+.mdday .mdh small{flex:none;font-size:13px;color:var(--mu);font-weight:500;text-align:right;white-space:nowrap}
+.mdday .mdh small.lv{color:var(--red);font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.mdday .mdh small.lv .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.mdrow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:6px;width:100%;padding:16px 0 14px;text-align:left;position:relative}
+.mdrow+.mdrow::before{content:"";position:absolute;top:0;left:12%;right:12%;height:1px;background:var(--line)}
+.mdrow .sd{display:flex;align-items:center;gap:7px;min-height:44px;min-width:0}
+.mdrow .sd.a{justify-content:flex-end;text-align:right}
+.mdrow .tx{display:flex;flex-direction:column;gap:5px;min-width:0}
+.mdrow .sd.a .tx{align-items:flex-end}
+.mdrow .nm{font-size:15px;font-weight:600;line-height:1.25;overflow-wrap:normal;word-break:normal;hyphens:manual}
+.mdrow .rec{font-size:12px;color:var(--mu);font-weight:500;font-variant-numeric:tabular-nums}
+.mdrow .rcs{display:flex;gap:3px}.mdrow .rcs i{width:7px;height:10px;border-radius:1.5px;background:var(--red)}
+.mdrow .lg{width:26px;height:26px;flex:none;font-size:9px}
+.mdrow .lg:has(img){background:none;border-radius:0}.mdrow .lg img{width:100%;height:100%}
+.mdrow .mid{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:58px}
+.mdrow .bx{height:44px;min-width:58px;padding:0 10px;border-radius:12px;background:rgba(255,255,255,.075);display:flex;align-items:center;justify-content:center;gap:7px;font-family:var(--an);font-size:24px;line-height:1;letter-spacing:.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mdrow .bx{min-width:64px}.mdday.bk .mdrow .bx{min-width:100px}
+.mdrow .bx b{font-weight:400}.mdrow .bx b.l{color:var(--mu)}.mdrow .bx i{font-style:normal;color:var(--mu);font-size:.7em}
+.mdrow .bx.t{font-family:var(--sans);font-size:15px;font-weight:600;color:#fff;background:none;box-shadow:inset 0 0 0 1px var(--line)}
+.mdrow .bx.lvb{box-shadow:inset 0 0 0 1px rgba(255,90,82,.5)}
+.mdrow .bx.hid{font-family:var(--sans);font-size:12px;font-weight:600;color:var(--tx2)}
+.mdrow .bx.hid svg{width:16px;height:16px}
+.mdrow .st{font-size:12px;font-weight:600;color:var(--mu);white-space:nowrap;display:inline-flex;align-items:center;gap:5px;min-height:15px}
+.mdrow .st.lv{color:var(--red)}.mdrow .st.lv .dot{width:6px;height:6px;border-radius:50%;background:currentColor;animation:pulse 1.2s ease-in-out infinite}
+.mdrow.lose-a .sd.a .nm,.mdrow.lose-b .sd.b .nm{color:var(--tx2)}
+.mdrow:active{opacity:.7}
+/* format empilé, celui de l'en-tête du centre de match : logos sur les bords, nom dessous sur la moitié de la largeur.
+   Il sert quand un nom ne tiendrait pas à côté de son logo : tout petit écran, scores à trois chiffres. */
+.mdday.stk .mdrow{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);row-gap:8px}
+.mdday.stk .mdrow .sd{display:contents}
+.mdday.stk .mdrow .sd .lg{grid-row:1;width:34px;height:34px;margin-top:5px}
+.mdday.stk .mdrow .sd.a .lg{grid-column:1;justify-self:start;margin-left:4px}
+.mdday.stk .mdrow .sd.b .lg{grid-column:3;justify-self:end;margin-right:4px}
+.mdday.stk .mdrow .mid{grid-row:1;grid-column:2}
+.mdday.stk .mdrow .sd .tx{grid-row:2;max-width:calc(50cqi - 8px)}
+.mdday.stk .mdrow .sd.a .tx{grid-column:1/3;justify-self:start;align-items:flex-start;text-align:left;padding-left:4px}
+.mdday.stk .mdrow .sd.b .tx{grid-column:2/4;justify-self:end;align-items:flex-end;text-align:right;padding-right:4px}
+@container (max-width:400px){.mdday:not(.stk) .mdrow .nm{font-size:14px}}
+.mdskel{margin-top:14px;background:var(--s1);border-radius:24px;padding:18px 16px}
+.mdskel .skel{background:var(--s2)}
+.mdempty{padding:48px 8px 0;text-align:center;color:var(--tx2);font-size:15px;line-height:1.5}
+.mdempty b{display:block;color:#fff;font-size:17px;margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){.mdbody.go-l,.mdbody.go-r{animation:none}.mdar{transition:none}}
+
 /* Liquid Glass (repris de Carnet) : voile sombre, flou, reflet sur le pourtour, ombres internes. Barre du bas en capsule flottante, en-têtes fixes, barre « Nouvelle version », feuilles, barre et boutons du lecteur, boutons ronds des pages club et ligue. Les cartes d'articles restent sans verre. */
 :root{--lg-fill:color-mix(in srgb,var(--bg) 60%,transparent);--lg-bar:color-mix(in srgb,var(--bg) 72%,transparent);--lg-pop:color-mix(in srgb,var(--s1) 78%,transparent);--lg-hi:rgba(255,255,255,.42);--lg-lo:rgba(255,255,255,.06);--lg-in:rgba(255,255,255,.16);--lg-lens:rgba(255,255,255,.12);--lg-sh:0 14px 36px -10px rgba(0,0,0,.7),0 0 0 .5px rgba(0,0,0,.5);--lg-blur:blur(14px) saturate(1.9);--lg-edge:inset 0 1px 1px var(--lg-in),inset 0 -1px 1px color-mix(in srgb,var(--lg-in) 40%,transparent)}
 nav.main::after,.upd::after,.pgbar .gb::after,#reader .bar .ib::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(135deg,var(--lg-hi),var(--lg-lo) 28%,var(--lg-lo) 72%,var(--lg-hi));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
@@ -2130,64 +2199,180 @@ async function seaInit(lk) {
   await seaLoad(lk);
 }
 async function seaLoad(lk) {
-  const s = D.sea[lk]; if (!s || s.busy) return; s.busy = true;
+  const s = D.sea[lk]; if (!s) return; if (s.busy) return s.p; s.busy = true; let done; s.p = new Promise(r => { done = r; });
   const todo = s.slots.slice(s.lo, s.hi + 1).filter(x => !s.got[x.k]);
   for (let i = 0; i < todo.length; i += 4) await Promise.all(todo.slice(i, i + 4).map(async x => {
     for (let a = 0; a < 2 && !s.got[x.k]; a++) { try { const j = await getJSON(x.url, { timeout: a ? 12000 : 8000 }); s.got[x.k] = (j.events || []).map(ev => normGame(ev, lk)); s.got[x.k].forEach(g => { D.extra[g.id] = g; }); } catch (er) { } }
   }));
-  s.busy = false;
+  s.busy = false; done();
+}
+/* ---------- onglet Matchs d'une ligue : une journée à la fois ----------
+   Football : journées reconstituées à partir des dates du calendrier (un nouveau groupe commence dès qu'une équipe rejoue
+   ou après 5 jours sans match). NFL : la semaine du calendrier. NBA, MLB, NHL : un jour du calendrier (date américaine). */
+// unité de la navigation : la journée en football, la semaine du calendrier en NFL, sinon le jour
+// (aussi en NFL quand ESPN n'a pas donné de calendrier : les créneaux sont alors des dates)
+const mdKind = lk => { const s = D.sea[lk]; return LEAGUES[lk].sport === 'soccer' ? 'round' : s && s.slots[0] && s.slots[0].te ? 'week' : 'day'; };
+const mdIx = (lk, k) => D.sea[lk].slots.findIndex(x => x.k === k);
+function mdGroups(lk) {
+  const s = D.sea[lk]; const L = LEAGUES[lk]; if (!s) return [];
+  const win = s.slots.slice(s.lo, s.hi + 1);
+  if (L.sport !== 'soccer') return win.map((x, j) => ({ i: s.lo + j, keys: [x.k], slot: x, games: (s.got[x.k] || []).slice().sort((a, b) => a.date - b.date), ok: !!s.got[x.k] }));
+  // football : il faut des créneaux contigus chargés
+  const groups = []; let cur = null; let gap = false;
+  win.forEach((x, j) => {
+    const gs = s.got[x.k]; if (!gs) { gap = true; cur = null; return; }
+    gs.slice().sort((a, b) => a.date - b.date).forEach(g => { const ids = [g.home.id, g.away.id];
+      if (!cur || gap || ids.some(id => cur.ids.has(id)) || (cur.games.length && g.date - cur.games[cur.games.length - 1].date > 5 * DAY)) { cur = { games: [], ids: new Set(), keys: [], ok: true }; groups.push(cur); gap = false; }
+      cur.games.push(g); ids.forEach(id => cur.ids.add(id)); if (!cur.keys.includes(x.k)) cur.keys.push(x.k); });
+  });
+  // un groupe qui touche le bord de la fenêtre chargée peut être incomplet
+  const first = s.slots[s.lo] && s.slots[s.lo].k, last = s.slots[s.hi] && s.slots[s.hi].k;
+  groups.forEach(g => { g.edgeLo = s.lo > 0 && g.keys.includes(first); g.edgeHi = s.hi < s.slots.length - 1 && g.keys.includes(last); });
+  // numéro : d'après les matchs joués au classement, recalés sur la journée en cours
+  const st = D.stand[lk]; const gpOf = new Map(); ((st && st.groups) || []).forEach(gr => gr.entries.forEach(e => { if (e.team) gpOf.set(String(e.team.id), +stv(e, ['gamesPlayed', 'GP']) || 0); }));
+  const ck = mdCurrent(lk); let a = groups.findIndex(g => g.keys.includes(ck)); if (a < 0) a = groups.findIndex(g => g.games.some(x => x.state !== 'post')); if (a < 0) a = groups.length - 1;
+  if (a >= 0 && gpOf.size) {
+    const ns = []; groups[a].games.forEach(g => [g.home.id, g.away.id].forEach(id => { if (!gpOf.has(id)) return; let after = 0; groups.slice(a).forEach(G => G.games.forEach(x => { if (x.state === 'post' && (x.home.id === id || x.away.id === id)) after++; })); ns.push(gpOf.get(id) - after + 1); }));
+    ns.sort((p, q) => p - q); const n = ns.length ? ns[Math.floor(ns.length / 2)] : 0;
+    if (n > 0) groups.forEach((g, i) => { g.num = n + (i - a); });
+  }
+  return groups;
+}
+// unité affichée : la clé d'un de ses créneaux (p.mdk). Par défaut, celle du premier créneau d'aujourd'hui ou d'après
+// (s.nx, tiré du calendrier) : la journée en cours, sinon la prochaine. Elle ne dépend pas de ce qui est déjà chargé.
+function mdCurrent(lk) {
+  const s = D.sea[lk];
+  if (mdKind(lk) === 'day') { const td = ymd(new Date(now())); const x = s.slots.find(y => y.k >= td) || s.slots[s.slots.length - 1]; return x && x.k; }
+  const x = s.slots[s.nx]; return x && x.k;
+}
+const mdFind = (groups, k) => groups.findIndex(g => g.keys.includes(k));
+// charge ce qu'il faut autour de l'unité k pour qu'elle soit complète, avec une unité d'avance de chaque côté
+async function mdEnsure(lk, k) {
+  const s = D.sea[lk]; if (!s) return; const L = LEAGUES[lk];
+  for (let n = 0; n < 6; n++) {
+    const ix = s.slots.findIndex(x => x.k === k); if (ix < 0) return;
+    const need = L.sport === 'soccer' ? 5 : 1;
+    let lo = Math.min(s.lo, Math.max(0, ix - need)), hi = Math.max(s.hi, Math.min(s.slots.length - 1, ix + need));
+    if (L.sport === 'soccer') { await seaLoad(lk); const gs = mdGroups(lk); const i = mdFind(gs, k); const G = gs[i];
+      if (G && (G.edgeLo || i <= 0) && s.lo > 0) lo = Math.max(0, s.lo - 3);
+      if (G && (G.edgeHi || i >= gs.length - 1) && s.hi < s.slots.length - 1) hi = Math.min(s.slots.length - 1, s.hi + 3); }
+    if (lo === s.lo && hi === s.hi && s.slots.slice(lo, hi + 1).every(x => s.got[x.k])) return;
+    s.lo = lo; s.hi = hi; await seaLoad(lk);
+    if (s.slots.slice(lo, hi + 1).every(x => s.got[x.k]) && (L.sport !== 'soccer' || (() => { const gs = mdGroups(lk); const i = mdFind(gs, k); const G = gs[i]; return G && !(G.edgeLo && s.lo > 0) && !(G.edgeHi && s.hi < s.slots.length - 1) && i > 0 && i < gs.length - 1; })())) return;
+  }
+}
+const frDay = (t, o) => new Date(t).toLocaleDateString('fr-FR', o);
+const cap1 = x => x.replace(/^./, c => c.toUpperCase());
+function relDay(t) { const d0 = new Date(now()); d0.setHours(0, 0, 0, 0); const d = new Date(t); d.setHours(0, 0, 0, 0); const o = Math.round((d - d0) / DAY);
+  return o === 0 ? 'Aujourd’hui' : o === -1 ? 'Hier' : o === 1 ? 'Demain' : ''; }
+function mdRow(g) {
+  const hide = masked(g); const s = gStatus(g); const soc = g.sport === 'soccer';
+  const played = g.state !== 'pre' && g.home.score !== '' && !/POSTPONED|CANCEL/.test(g.stName);
+  const [a, b] = awayFirst(g) ? [g.away, g.home] : [g.home, g.away];
+  const fin = g.state === 'post' && played && !hide;
+  const la = fin && +a.score < +b.score, lb = fin && +b.score < +a.score;
+  const sub = t => soc ? (() => { const n = g.details.filter(d => d.kind === 'red' && d.team === t.id).length; return n && !hide ? `<span class="rcs" aria-label="${n} carton${n > 1 ? 's' : ''} rouge${n > 1 ? 's' : ''}">${'<i></i>'.repeat(n)}</span>` : ''; })() : (t.rec ? `<span class="rec">${esc(t.rec)}</span>` : '');
+  const side = (t, cls) => { const tx = `<span class="tx"><span class="nm">${esc(t.short || t.name)}</span>${sub(t)}</span>`; return `<span class="sd ${cls}">${cls === 'a' ? tx + logo(t.logo, t.abbr) : logo(t.logo, t.abbr) + tx}</span>`; };
+  let box, st = '';
+  if (hide && g.state !== 'pre') { box = `<span class="bx hid">${svg('eye')}Masqué</span>`; st = `<span class="st ${s.cls === 'lv' ? 'lv' : ''}">${s.cls === 'lv' ? '<span class="dot"></span>' : ''}${esc(s.top)}</span>`; }
+  else if (played) { box = `<span class="bx ${g.state === 'in' ? 'lvb' : ''}"><b class="${la ? 'l' : ''}">${esc(a.score)}</b><i>-</i><b class="${lb ? 'l' : ''}">${esc(b.score)}</b></span>`;
+    st = g.state === 'in' ? `<span class="st lv"><span class="dot"></span>${esc(s.top)}${!soc && s.sub ? ' · ' + esc(s.sub) : ''}</span>` : `<span class="st">${esc(s.top)}</span>`; }
+  else { box = `<span class="bx t">${esc(s.top)}</span>`; st = /^Dans /.test(s.sub) ? `<span class="st">${esc(s.sub)}</span>` : ''; }
+  const lab = `${a.short || a.name} ${played && !hide ? a.score + ' - ' + b.score : 'contre'} ${b.short || b.name}, ${s.top}`;
+  return `<button class="mdrow ${la ? 'lose-a' : ''} ${lb ? 'lose-b' : ''}" data-act="match" data-id="${g.id}" aria-label="${esc(lab)}">${side(a, 'a')}<span class="mid">${box}${st}</span>${side(b, 'b')}</button>`;
+}
+function mdDayCard(title, sub, games, lvCount) {
+  const bk = games.some(g => g.sport === 'basketball');
+  const right = lvCount ? `<small class="lv"><span class="dot"></span>${lvCount} en direct</small>` : `<small>${esc(sub)}</small>`;
+  return `<section class="mdday ${bk ? 'bk' : ''}" aria-label="${esc(title)}">${title ? `<div class="mdh"><b>${esc(title)}</b>${right}</div>` : ''}${games.map(mdRow).join('')}</section>`;
 }
 function seaHTML(p) {
-  const s = D.sea[p.lk]; if (!s) return pgSkel(); const L = LEAGUES[p.lk];
-  const seen = new Set(); let games = [];
-  s.slots.slice(s.lo, s.hi + 1).forEach(x => (s.got[x.k] || []).forEach(g => { if (!seen.has(g.id)) { seen.add(g.id); games.push(Object.assign({ slot: x }, g)); } }));
-  games.sort((a, b) => a.date - b.date);
-  if (!games.length && s.slots.slice(s.lo, s.hi + 1).every(x => s.got[x.k])) return '';
-  const t0 = new Date(); t0.setHours(0, 0, 0, 0);
-  const groups = [];
-  if (L.sport === 'soccer') {
-    let cur = null; games.forEach(g => { const ids = [g.home.id, g.away.id]; if (!cur || ids.some(id => cur.ids.has(id)) || (cur.games.length && g.date - cur.games[cur.games.length - 1].date > 5 * DAY)) { cur = { games: [], ids: new Set() }; groups.push(cur); } cur.games.push(g); ids.forEach(id => cur.ids.add(id)); });
-    const st = D.stand[p.lk]; const gp = st && st.groups[0] ? st.groups[0].entries.map(x => +stv(x, ['gamesPlayed', 'GP']) || 0) : [];
-    const base = gp.length ? gp.sort((a, b) => a - b)[Math.floor(gp.length / 2)] : 0;
-    const nxi = groups.findIndex(g => g.games.some(x => x.state !== 'post'));
-    groups.forEach((g, i) => { const a = new Date(g.games[0].date), z = new Date(g.games[g.games.length - 1].date);
-      const range = sameDay(+a, +z) ? a.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) : `${a.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })} – ${z.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}`;
-      const n = base && nxi >= 0 ? base + 1 + (i - nxi) : 0; g.title = n > 0 ? `${n}e journée` : 'Journée'; g.sub = range; g.next = i === nxi; });
-  } else if (L.sport === 'football') {
-    const by = new Map(); games.forEach(g => { const k = g.slot.k; if (!by.has(k)) by.set(k, { games: [], title: g.slot.label || 'Semaine', slot: g.slot }); by.get(k).games.push(g); });
-    groups.push(...by.values()); const nxi = groups.findIndex(g => g.games.some(x => x.state !== 'post'));
-    groups.forEach((g, i) => { const a = new Date(g.games[0].date), z = new Date(g.games[g.games.length - 1].date); g.sub = `${a.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })} – ${z.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}`; g.next = i === nxi; });
+  const s = D.sea[p.lk]; if (!s) return pgSkel(); const L = LEAGUES[p.lk]; const soc = L.sport === 'soccer', byDay = mdKind(p.lk) === 'day';
+  const groups = mdGroups(p.lk); const cur = mdCurrent(p.lk);
+  if (!p.mdk) p.mdk = cur;
+  let i = mdFind(groups, p.mdk); const G = groups[i];
+  // football : un créneau chargé sans match (dates de repli, sans calendrier ESPN) donne « Pas de match »
+  const ready = G ? G.ok && !(soc && ((G.edgeLo && s.lo > 0) || (G.edgeHi && s.hi < s.slots.length - 1))) : soc && !!s.got[p.mdk];
+  const isCur = G && cur && G.keys.includes(cur);
+  const ixs = G ? G.keys.map(k => mdIx(p.lk, k)) : [mdIx(p.lk, p.mdk)];
+  const canPrev = Math.min(...ixs) > 0, canNext = Math.max(...ixs) < s.slots.length - 1;
+  // titre et sous-titre
+  let title = '', sub = '', tag = '';
+  const gs = G ? G.games : []; const lv = gs.filter(x => x.state === 'in').length;
+  if (soc) {
+    title = G && G.num ? (G.num === 1 ? '1re journée' : G.num + 'e journée') : 'Journée';
+    if (gs.length) { const a = gs[0].date, z = gs[gs.length - 1].date; sub = sameDay(a, z) ? cap1(frDay(a, { weekday: 'long', day: 'numeric', month: 'long' })) : `${frDay(a, { weekday: 'short', day: 'numeric' })} – ${frDay(z, { weekday: 'short', day: 'numeric', month: 'short' })}`; }
+  } else if (byDay) {
+    const t = G ? G.slot.t : now(); const r = relDay(t); const dl = cap1(frDay(t, { weekday: 'long', day: 'numeric', month: 'long' }));
+    title = r || dl; sub = [r ? frDay(t, { day: 'numeric', month: 'long' }) : '', G && G.ok && gs.length ? `${gs.length} match${gs.length > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ');
   } else {
-    const by = new Map(); games.forEach(g => { const k = ymd(new Date(g.date)); if (!by.has(k)) by.set(k, { games: [] }); by.get(k).games.push(g); });
-    groups.push(...by.values()); const nxi = groups.findIndex(g => g.games.some(x => x.state !== 'post') || g.games[0].date >= +t0);
-    groups.forEach((g, i) => { const a = new Date(g.games[0].date); g.title = sameDay(+a, now()) ? 'Aujourd’hui' : a.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, c => c.toUpperCase()); g.sub = `${g.games.length} match${g.games.length > 1 ? 's' : ''}`; g.next = i === nxi; });
+    title = (G && G.slot.label) || 'Semaine';
+    if (gs.length) sub = `${frDay(gs[0].date, { day: 'numeric', month: 'short' })} – ${frDay(gs[gs.length - 1].date, { day: 'numeric', month: 'short' })}`;
   }
-  const more = (dir, on) => on ? `<div class="sload" id="sea-${dir}" data-lk="${p.lk}"><span class="spin"></span></div>` : '';
-  let h = more('top', s.lo > 0);
-  groups.forEach(g => {
-    h += `<section class="jblk ${g.next ? 'nx' : ''}" ${g.next ? 'id="sea-next"' : ''} aria-label="${esc(g.title)}"><div class="jhead"><b>${esc(g.title)}</b><span style="display:flex;align-items:center;gap:8px"><small>${esc(g.sub || '')}</small>${g.next ? '<span class="nx">PROCHAINE</span>' : ''}</span></div>`;
-    let lastDay = '';
-    g.games.forEach(x => { const dk = ymd(new Date(x.date)); if (L.sport !== 'basketball' && L.sport !== 'hockey' && L.sport !== 'baseball' && dk !== lastDay) { lastDay = dk; h += `<div class="dsub">${esc(new Date(x.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }))}</div>`; } h += mrow(x, { meta: '' }); });
-    h += `</section>`;
-  });
-  return h + more('bot', s.hi < s.slots.length - 1);
+  if (ready && gs.length) { const allPost = gs.every(x => x.state === 'post'), nonePlayed = gs.every(x => x.state === 'pre');
+    tag = lv ? `<span class="tag lv"><span class="dot"></span>En direct</span>` : isCur && !allPost ? `<span class="tag">${nonePlayed ? 'Prochaine' : 'En cours'}</span>` : ''; }
+  const unitName = soc ? 'cette journée' : byDay ? 'ce jour-là' : 'cette semaine';
+  let wk = '';
+  if (byDay && G) { // la semaine du jour choisi, du lundi au dimanche
+    const d = new Date(G.slot.t); const mon = new Date(d); mon.setDate(d.getDate() - ((d.getDay() + 6) % 7)); mon.setHours(12, 0, 0, 0);
+    const lab = ['DIM.', 'LUN.', 'MAR.', 'MER.', 'JEU.', 'VEN.', 'SAM.']; let w = '';
+    for (let o = 0; o < 7; o++) { const x = new Date(mon); x.setDate(mon.getDate() + o); const k = ymd(x); const sl = s.slots.find(y => y.k === k); const on = sl && sl.k === p.mdk; const td = sameDay(+x, now());
+      w += `<button data-act="md-go" data-k="${sl ? sl.k : ''}" class="${on ? 'on' : ''}" ${sl ? '' : 'disabled'} aria-pressed="${!!on}" aria-label="${esc(cap1(frDay(+x, { weekday: 'long', day: 'numeric', month: 'long' })))}${sl ? '' : ', pas de match'}"><span>${td ? 'AUJ.' : lab[x.getDay()]}</span><b>${x.getDate()}</b></button>`; }
+    wk = `<nav class="days mdwk" aria-label="Jours de la semaine">${w}</nav>`;
+  }
+  const back = !isCur && cur ? `<div class="mdnow"><button data-act="md-go" data-k="${esc(cur)}" data-dir="${groups.findIndex(g => g.keys.includes(cur)) > i || s.slots.findIndex(x => x.k === cur) > s.slots.findIndex(x => x.k === p.mdk) ? 'r' : 'l'}"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>${soc ? 'Journée en cours' : byDay ? 'Aujourd’hui' : 'Semaine en cours'}</button></div>` : '';
+  const nav = `<div class="mdnav"><div class="row"><button class="mdar" data-act="md-step" data-dir="l" ${canPrev ? '' : 'disabled'} aria-label="${soc ? 'Journée précédente' : byDay ? 'Jour précédent' : 'Semaine précédente'}"><svg viewBox="0 0 24 24">${I.back}</svg></button><div class="mdt" aria-live="polite"><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}${tag}</div><button class="mdar" data-act="md-step" data-dir="r" ${canNext ? '' : 'disabled'} aria-label="${soc ? 'Journée suivante' : byDay ? 'Jour suivant' : 'Semaine suivante'}"><svg viewBox="0 0 24 24">${I.chev}</svg></button></div>${wk}${back}</div>`;
+  let body = '';
+  if (!ready) {
+    const tries = (p.mdTry || {})[p.mdk] || 0;
+    if (tries >= 2) body = `<div class="mdempty"><b>Matchs indisponibles</b>ESPN n’a pas répondu à temps.<div style="margin-top:16px"><button class="btn" data-act="md-retry">Réessayer</button></div></div>`;
+    else { body = '<div class="mdskel">' + '<div class="skel"></div>'.repeat(4) + '</div>';
+      if (!p.mdPend) { const k0 = p.mdk; p.mdPend = mdEnsure(p.lk, k0).then(() => { p.mdPend = null; p.mdTry = p.mdTry || {}; p.mdTry[k0] = (p.mdTry[k0] || 0) + 1; if (pgTop() === p && p.tab === 'matchs') renderPage(); }); } }
+  }
+  else if (!gs.length) body = `<div class="mdempty"><b>Pas de match</b>Rien n’est prévu ${byDay ? '' : 'pour '}${unitName}.</div>`;
+  else if (byDay) { const lvc = lv; body = mdDayCard('', '', gs, lvc); }
+  else { // une carte par jour
+    const days = new Map(); gs.forEach(x => { const k = ymd(new Date(x.date)); if (!days.has(k)) days.set(k, []); days.get(k).push(x); });
+    body = [...days.values()].map(dg => { const t = dg[0].date; const r = relDay(t); const dl = cap1(frDay(t, { weekday: 'long', day: 'numeric', month: 'long' }));
+      return mdDayCard(r || dl, r ? frDay(t, { weekday: 'long', day: 'numeric', month: 'long' }) : `${dg.length} match${dg.length > 1 ? 's' : ''}`, dg, dg.filter(x => x.state === 'in').length); }).join('');
+  }
+  const anim = p.mdAnim ? (p.mdAnim === 'l' ? 'go-l' : 'go-r') : ''; p.mdAnim = '';
+  if (ready && !p.mdPend) { p.mdPend = mdEnsure(p.lk, p.mdk).then(() => { p.mdPend = null; }); } // l'unité d'avance de chaque côté, sans attendre
+  return nav + `<div class="mdbody ${anim}">${body}</div>`;
+}
+// format empilé quand un nom ne tient pas à côté de son logo (mesuré, carte par carte de la même façon)
+function mdFit() {
+  const cards = $$('#page .mdday'); if (!cards.length) return;
+  cards.forEach(c => c.classList.remove('stk'));
+  const tight = cards.some(c => $$('.mdrow .nm', c).some(n => n.scrollWidth > n.clientWidth + 1) || $$('.mdrow', c).some(r => r.scrollWidth > r.clientWidth + 1));
+  if (tight) cards.forEach(c => c.classList.add('stk'));
+}
+async function mdStep(p, dir) {
+  const s = D.sea[p.lk]; const L = LEAGUES[p.lk];
+  if (L.sport !== 'soccer') { // on saute les créneaux déjà chargés sans match (dates de repli, sans calendrier ESPN)
+    const st = dir === 'r' ? 1 : -1; let j = mdIx(p.lk, p.mdk) + st; while (s.slots[j + st] && s.got[s.slots[j].k] && !s.got[s.slots[j].k].length) j += st;
+    const nx = s.slots[j]; if (!nx) return; p.mdk = nx.k; }
+  else { let gs = mdGroups(p.lk); let i = mdFind(gs, p.mdk);
+    if ((dir === 'l' && i <= 0) || (dir === 'r' && (i < 0 || i >= gs.length - 1))) { await mdEnsure(p.lk, p.mdk); gs = mdGroups(p.lk); i = mdFind(gs, p.mdk); }
+    // la journée voisine ; à défaut (créneau en échec ou sans match), le créneau voisin, qui dira lui-même ce qu'il en est
+    const G = gs[i]; const ixs = G ? G.keys.map(k => mdIx(p.lk, k)) : [mdIx(p.lk, p.mdk)]; const lo = Math.min(...ixs), hi = Math.max(...ixs);
+    const N = dir === 'r' ? gs.find(g => mdIx(p.lk, g.keys[0]) > hi) : gs.slice().reverse().find(g => mdIx(p.lk, g.keys[g.keys.length - 1]) < lo);
+    const nb = N ? N.keys[0] : (s.slots[dir === 'r' ? hi + 1 : lo - 1] || {}).k; if (!nb) return; p.mdk = nb; }
+  p.mdAnim = dir; mdPaint(p);
+}
+function mdPaint(p) {
+  const pg = $('#page'); const nav = $('#page .mdnav'); const navTop = nav ? nav.offsetTop : 0;
+  const stuck = nav && pg.scrollTop > navTop - (104 + 2);
+  renderPage();
+  // la navigation reste à sa place : on remonte au début de la journée seulement si on l'avait dépassé
+  const n2 = $('#page .mdnav'); if (stuck && n2) pg.scrollTop = n2.offsetTop - 104;
 }
 let seaIO = null;
 function seaAfterRender(p) {
-  if (seaIO) { seaIO.disconnect(); seaIO = null; }
-  if (!p || p.kind !== 'league' || p.tab !== 'matchs') return; const s = D.sea[p.lk]; if (!s) return;
-  const pg = $('#page');
-  if (!p.placed && $('#sea-next')) { p.placed = true; const tabs = $('#page .tabs'), bar = $('#page .pgbar'); const el = $('#sea-next'); pg.scrollTop = Math.max(0, el.offsetTop - (tabs ? tabs.offsetHeight : 48) - (bar ? bar.offsetHeight : 56) - 6); }
-  if (!('IntersectionObserver' in window)) return;
-  seaIO = new IntersectionObserver(ents => ents.forEach(en => {
-    if (!en.isIntersecting || s.busy || !p.placed) return; const top = en.target.id === 'sea-top';
-    if (top) s.lo = Math.max(0, s.lo - SEA_STEP); else s.hi = Math.min(s.slots.length - 1, s.hi + SEA_STEP);
-    seaLoad(p.lk).then(() => { if (pgTop() !== p) return; const oldH = pg.scrollHeight, oldT = pg.scrollTop; renderPage(); if (top) pg.scrollTop = oldT + (pg.scrollHeight - oldH); });
-  }), { root: pg, rootMargin: '400px 0px' });
-  ['sea-top', 'sea-bot'].forEach(id => { const el = document.getElementById(id); if (el) seaIO.observe(el); });
+  if (!p || p.kind !== 'league' || p.tab !== 'matchs') return; mdFit();
 }
-
 $('#page').addEventListener('scroll', e => { const el = e.currentTarget; const c = el.scrollTop > 110; if (c !== el.classList.contains('cmp')) el.classList.toggle('cmp', c); }, { passive: true });
+if ('ResizeObserver' in window) { let rw = 0; new ResizeObserver(en => { const w = Math.round(en[0].contentRect.width); if (w !== rw) { rw = w; mdFit(); } }).observe(document.getElementById('page')); }
 function renderPage() { const p = pgTop(); if (!p) return; $('#page-in').innerHTML = p.kind === 'team' ? teamPage(p) : leaguePage(p); seaAfterRender(p); }
 
 /* =========================================================
@@ -2253,6 +2438,9 @@ document.addEventListener('click', e => {
     case 'page-team': e.stopPropagation(); if (t.dataset.id) openTeam(t.dataset.lk, t.dataset.id, { name: t.dataset.n || '', logo: t.dataset.logo || '', abbr: t.dataset.abbr || '' }); break;
     case 'page-league': e.stopPropagation(); openLeague(k); break;
     case 'pg-back': pgBack(); break;
+    case 'md-step': { const p = pgTop(); if (!p || t.disabled) break; mdStep(p, t.dataset.dir); break; }
+    case 'md-go': { const p = pgTop(); if (!p || !k || k === p.mdk) break; const s = D.sea[p.lk]; const a = s.slots.findIndex(x => x.k === p.mdk), b = s.slots.findIndex(x => x.k === k); p.mdk = k; p.mdAnim = t.dataset.dir || (b > a ? 'r' : 'l'); mdPaint(p); break; }
+    case 'md-retry': { const p = pgTop(); if (!p) break; if (p.mdTry) delete p.mdTry[p.mdk]; renderPage(); break; }
     case 'pg-tab': { const p = pgTop(); if (!p) break; p.tab = k; p.placed = false; renderPage(); if (k !== 'matchs') $('#page').scrollTop = 0; break; }
     case 'pg-day': { const p = pgTop(); if (!p) break; p.day = +t.dataset.o; renderPage(); loadDay(ymd(dayOf(p.day))).then(() => { if (pgTop() === p) renderPage(); }); break; }
     case 'pg-retry': { const p = pgTop(); if (!p) break; delete D.team[p.lk + ':' + p.id]; delete D.stand[p.lk]; delete D.sea[p.lk]; delete D.lteamsErr[p.lk]; if (p.kind === 'league' && !(D.lteams[p.lk] || []).length) delete D.lteams[p.lk]; p.placed = false; renderPage(); pgLoad(p).then(() => { if (pgTop() === p) renderPage(); }); break; }

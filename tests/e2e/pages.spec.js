@@ -14,12 +14,12 @@ test('une tuile du rail ouvre la page du club, avec ses onglets', async ({ page 
   await expect(page.locator('#page')).not.toHaveClass(/\bon\b/);
 });
 
-test('la page de ligue s\'ouvre sur la prochaine journée', async ({ page }) => {
+test('la page de ligue s\'ouvre sur le jour de matchs en cours (onglet Matchs, détaillé dans journees.spec.js)', async ({ page }) => {
   await boot(page);
   await page.locator('#v-home [data-act="filter"][data-fi="L:nba"]').click();
   await expect(page.locator('#page')).toHaveClass(/\bon\b/);
-  await expect(page.locator('#sea-next')).toBeVisible({ timeout: 15000 });
-  await expect(page.locator('#sea-next')).toContainText(/PROCHAINE/i);
+  await expect(page.locator('#page .mdt b')).toHaveText('Aujourd’hui', { timeout: 15000 });
+  await expect(page.locator('#page .mdt .tag')).toHaveText('Prochaine');
 });
 
 test('l\'onglet Équipes d\'une ligue liste tous les clubs (le bug des clubs absents)', async ({ page }) => {
