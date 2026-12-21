@@ -2657,7 +2657,7 @@ function lhTable(lk) {
     rows += `<button class="lhr ${mine.has(id) ? 'me' : ''}" data-act="page-team" data-lk="${lk}" data-id="${esc(id)}" data-n="${esc(t.displayName || '')}" data-abbr="${esc(t.abbreviation || '')}" data-logo="${esc(lgo || '')}"><span class="z ${z}"></span><span class="p">${rk}</span>${cfg.table === 'soccer' ? `<span class="mv ${mv > 0 ? 'up' : mv < 0 ? 'dn' : ''}" aria-label="${mv > 0 ? 'Gagne ' + mv + ' place' + (mv > 1 ? 's' : '') : mv < 0 ? 'Perd ' + -mv + ' place' + (mv < -1 ? 's' : '') : 'Même place'}">${mv > 0 ? svg('up', '') : mv < 0 ? svg('down', '') : '–'}</span>` : ''}<span class="n">${logo(lgo, t.abbreviation)}<span>${esc(t.shortDisplayName || t.displayName || '')}</span></span>${cols.map(c => `<span class="c ${c[2] || ''}">${esc(stv(e, c[1]))}</span>`).join('')}</button>`; });
   const head = `<div class="lhr hd"><span class="z"></span><span class="p">#</span>${cfg.table === 'soccer' ? '<span class="mv"></span>' : ''}<span class="n">Équipe</span>${cols.map(c => `<span class="c ${c[2] || ''}">${c[0]}</span>`).join('')}</div>`;
   const leg = zones.size ? `<div class="lhleg">${[...zones].map(([z, l]) => `<span><i class="z ${z}"></i>${esc(l)}</span>`).join('')}</div>` : '';
-  return `<section class="lhsec" aria-labelledby="lht">${lhSec('lht', 'Classement', st.season ? 'Saison ' + esc(seasonLab(st.season)) : '', tabs)}<div class="lhtab ${cfg.table}">${head}${rows}</div>${leg}${lhMore('lh-table', lk, 'Tout le classement')}</section>`;
+  return `<section class="lhsec" aria-labelledby="lht">${lhSec('lht', 'Classement', st.season ? 'Saison ' + esc(seasonLab(st.season)) : '', tabs)}<div class="lhtab ${cfg.table}" data-k="${lk}">${head}${rows}</div>${leg}${lhMore('lh-table', lk, 'Tout le classement')}</section>`;
 }
 // « Ce qui compte en ce moment » : des règles sur le classement et les matchs ESPN, jamais de texte inventé.
 // Chaque phrase cite sa source et l'heure de la donnée.
@@ -2729,9 +2729,18 @@ function renderComp() {
   lhFit();
   if (!LHD[lk] || (!LHD[lk].p && now() - LHD[lk].at > 2 * MIN)) lhLoad(lk);
 }
-/* Classement : si un nom (un mot qui ne peut pas passer à la ligne) ne tient pas, le tableau garde J, Diff. et Pts (ou V, D, %), comme sous 360 px. */
+/* Classement : si le nom d'un club de la ligue (un mot qui ne peut pas passer à la ligne) ne tiendrait pas, le tableau garde J, Diff. et Pts
+   (ou V, D, %), comme sous 360 px. On mesure tous les clubs de la ligue, pas seulement ceux affichés : le format ne dépend ni des suivis ni de la conférence. */
 function lhFit() {
-  $$('#v-home .lhtab').forEach(t => { t.classList.toggle('nx', false); t.classList.toggle('nx', $$('.lhr:not(.hd) .n', t).some(n => n.scrollWidth > n.clientWidth + 1)); });
+  $$('#v-home .lhtab').forEach(t => {
+    const st = D.stand[t.dataset.k]; const n = $('.lhr:not(.hd) .n', t); const sp = n && $(':scope > span:not(.lg)', n); if (!st || !sp) return;
+    t.classList.toggle('nx', false);
+    const pr = sp.cloneNode(); pr.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap'; n.appendChild(pr);
+    const lg = $('.lg', n); const extra = (lg ? lg.offsetWidth : 0) + (parseFloat(getComputedStyle(n).columnGap) || 0); let w = 0;
+    new Set(st.groups.flatMap(g => g.entries.flatMap(e => String(e.team.shortDisplayName || e.team.displayName || '').split(/\s+/)))).forEach(x => { pr.textContent = x; w = Math.max(w, pr.getBoundingClientRect().width); });
+    pr.parentNode.removeChild(pr);
+    t.classList.toggle('nx', Math.ceil(w) + extra > n.clientWidth + 1);
+  });
 }
 if (document.fonts) document.fonts.ready.then(() => lhFit()); // les noms se mesurent dans la vraie police
 async function lhStep(lk, dir) { const nk = await mdNext(lk, UI.lhK[lk] || mdCurrent(lk), dir); if (!nk) return; UI.lhK[lk] = nk; UI.lhX._k = ''; renderHome(); }
