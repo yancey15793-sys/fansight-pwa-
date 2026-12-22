@@ -262,6 +262,9 @@ for (const width of [320, 390]) {
       expect(await boxes(page)).toEqual(['compte', 'Bilans', 'Forme', 'Joueurs clés', 'La patinoire']);
       await expect(page.locator('#match .amk .n')).toHaveText('1 h 42');
       await expect(page.locator('#match .amk')).toContainText('avant le début du match');
+      // diffuseur habituel donné par Yancey le 22 décembre 2026
+      await expect(page.locator('#match .amb').first()).toContainText('NHL.tv');
+      await expect(page.locator('#match .amb').first()).toContainText('Diffuseur habituel en France');
       const bil = page.locator('#match .amb', { has: page.locator('.bxh h2', { hasText: 'Bilans' }) });
       await expect(bil.locator('.stat').first()).toContainText('20-12-4');
       await expect(bil).toContainText('V-D-défaites en prolongation');
