@@ -1,6 +1,6 @@
 import { test, expect, boot, homeReady } from '../support/fixtures.js';
 
-// « Tendance actuelle » et « Statistiques » sur « Pour toi » (22 décembre 2026). Heure figée : 17 décembre 2026, 22:18 UTC.
+// « Tendance actuelle », « Vidéos » et « Statistiques » sur « Pour toi » (22 décembre 2026), après les tickets « À suivre ». Heure figée : 17 décembre 2026, 22:18 UTC.
 // Les tendances sont posées dans le cache des actus (sifflet.news) : trois médias sur un même sujet de Liverpool (dont deux dans
 // les 6 dernières heures : « En hausse »), deux médias sur les Knicks, un article seul (jamais une tendance), un sujet vieux de
 // 30 h, et un sujet repris par deux médias mais sans photo (gardé hors du carrousel : une tendance a toujours sa photo).
@@ -19,7 +19,12 @@ const NEWS = { 'sifflet.news': { at: T0 - 600e3, src: {}, items: [
   it('e2', 'Un nouvel entraîneur adjoint venu de Miami chez les Knicks', 'Basket Session', 5, { sport: 'basketball', img: '' })] } };
 // seules ces actus comptent : les flux (par le Worker) et ESPN News des données figées sont coupés
 const onlyCache = page => page.route(u => /[?&]url=|\/news(\?|$)|\.rss|\/feed|\/rss/.test(u.href), r => r.abort());
-const ready = async page => { await homeReady(page); await page.waitForFunction(() => !D.nxP && !D.stP, null, { timeout: 15000 }); await page.waitForTimeout(200); };
+const ready = async page => { await homeReady(page); await page.waitForFunction(() => !D.nxP && !D.stP && !D.hvP, null, { timeout: 15000 }); await page.waitForTimeout(200); };
+
+// les résumés ESPN des matchs ne sont pas dans les données figées : chaque match terminé répond ici trois vidéos
+const VIDS = page => page.route(/\/summary\?event=/, r => { const ev = new URL(r.request().url()).searchParams.get('event');
+  const v = (n, h, d, x = '') => ({ id: `${ev}-${n}`, headline: h, thumbnail: `https://a.espncdn.com/media/${ev}-${n}.jpg`, duration: d, originalPublishDate: '2026-12-17T12:00:00Z', links: { source: { href: `https://media.video-cdn.espn.com/${ev}-${n}${x}.mp4` } } });
+  return r.fulfill({ json: { videos: [v(1, 'Full highlights of the game', 192), v(2, 'Buzzer-beater three to win it', 27), v(3, 'Coach reacts after the win', 95), v(4, 'Mitchell Robinson stuffs the shot', 20, '_US_ONLY')] } }); });
 
 for (const width of [320, 390]) {
   test.describe(`iPhone ${width} px`, () => {
@@ -61,6 +66,37 @@ for (const width of [320, 390]) {
       await expect(page.locator('#reader')).toHaveClass(/\bon\b/);
     });
 
+    test('Vidéos : résumés, actions et réactions des derniers matchs de tes clubs, filtrables et lues dans l’app ; À suivre avant les tendances', async ({ page }) => {
+      await onlyCache(page); await VIDS(page); await boot(page, { ls: NEWS });
+      await ready(page);
+      // l'ordre de « Pour toi » : À suivre, puis Tendance actuelle, Vidéos et Statistiques
+      const order = await page.$$eval('#v-home .hmain>.sec', a => a.map(e => ['tix', 'trd', 'hvd', 'stx'].find(c => e.classList.contains(c))).filter(Boolean));
+      expect(order).toEqual(['tix', 'trd', 'hvd', 'stx']);
+      // de l'air entre deux sections
+      expect(await page.locator('#v-home .trd').evaluate(e => parseFloat(getComputedStyle(e).paddingTop))).toBeGreaterThanOrEqual(56);
+      const sec = page.locator('#v-home .hvd');
+      await expect(sec.locator('.h2')).toHaveText('Vidéos');
+      const cards = sec.locator('.hvc'); const n = await cards.count();
+      expect(n).toBeGreaterThanOrEqual(3); expect(n).toBeLessThanOrEqual(16);
+      await expect(sec).not.toContainText('stuffs the shot'); // la vidéo réservée aux États-Unis est écartée
+      const nRes = await page.evaluate(() => D.hv.filter(x => x.c === 'res').length); expect(nRes).toBeGreaterThanOrEqual(1);
+      await expect(sec.locator('.hvf .pf')).toHaveText([/^Tout/, /^Résumés/, /^Actions/, /^Réactions/]);
+      await expect(cards.first().locator('.du')).toBeVisible();
+      await expect(cards.first().locator('.mt .lg')).toHaveCount(1);
+      // filtrer : seuls les résumés restent
+      await sec.locator('.hvf .pf', { hasText: 'Résumés' }).click();
+      const vis = page.locator('#v-home .hvd .hvc:visible');
+      await expect(vis).toHaveCount(nRes);
+      await expect(vis.locator('.hvt')).toHaveText(Array(nRes).fill('Résumé'));
+      await expect(page.locator('#v-home .hvd .hvf .pf.on')).toContainText('Résumés');
+      expect(await page.evaluate(() => document.scrollingElement.scrollWidth)).toBeLessThanOrEqual(width);
+      // toucher une vidéo la lit dans l'app
+      await vis.first().click();
+      await expect(page.locator('#lhplay')).toHaveClass(/\bon\b/);
+      await expect(page.locator('#lhplay video')).toHaveAttribute('src', /\.mp4$/);
+      await expect(page.locator('#lhplay b')).toHaveText(await page.evaluate(() => D.hv.find(x => x.c === 'res').h));
+    });
+
     test('Statistiques : la place de tes clubs au classement et les records entre eux, rien d\'inventé', async ({ page }) => {
       await onlyCache(page); await boot(page, { ls: NEWS });
       await ready(page);
@@ -91,6 +127,14 @@ for (const width of [320, 390]) {
     });
   });
 }
+
+test('Vidéos : un match masqué par le mode sans spoiler n’en donne aucune ; sans vidéo, pas de section', async ({ page }) => {
+  await onlyCache(page); await VIDS(page); await boot(page, { ls: NEWS });
+  await ready(page);
+  await expect(page.locator('#v-home .hvd')).toHaveCount(1);
+  await page.evaluate(() => { S.clubs.forEach(k => { S.spoiler[k] = true; }); renderHome(); });
+  await expect(page.locator('#v-home .hvd')).toHaveCount(0);
+});
 
 test('sans sujet repris par deux médias, pas de Tendance actuelle ; sans classement, pas de Statistiques', async ({ page }) => {
   await page.route(/\/standings(\?|$)/, r => r.abort()); await onlyCache(page);

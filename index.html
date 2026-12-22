@@ -998,12 +998,14 @@ body.cmp .hmain>.days{top:var(--fixc,var(--fixh,0px))}
 
 /* Tendance actuelle : carrousel de cartes numérotées, le chiffre en Anton en haut, le titre, un trait, le club ou la ligue,
    la photo en bas ; la première carte est inversée (d'après la référence fournie par Yancey le 22 décembre 2026) */
+/* « Pour toi » respire : plus d'air entre deux sections qui se suivent (demande du 22 décembre 2026) */
+.hgrid>.hmain>.sec+.sec{padding-top:60px}
 .trl{display:flex;gap:12px;margin:16px -20px 0;padding:0 20px 4px;scroll-snap-type:x mandatory;scroll-padding:0 20px}
 .trc{flex:none;width:200px;display:flex;flex-direction:column;scroll-snap-align:start;border-radius:20px;overflow:hidden;background:var(--box);border:1px solid var(--boxl);text-align:center}
 .trc.one{background:var(--fg);color:var(--fgi);border-color:transparent}
-.trci{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 14px 16px}
-.trcn{font-family:var(--an);font-weight:400;font-size:61px;line-height:.9;font-variant-numeric:tabular-nums}
-.trc .tt{font-family:var(--an);font-weight:400;font-size:18px;line-height:1.12;letter-spacing:.005em;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.trci{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 12px 12px}
+.trcn{font-family:var(--an);font-weight:400;font-size:40px;line-height:.9;font-variant-numeric:tabular-nums}
+.trc .tt{font-family:var(--an);font-weight:400;font-size:16px;line-height:1.12;letter-spacing:.005em;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .trc.read .tt{opacity:.6}
 .trcd{width:14px;height:2px;margin-top:auto;background:currentColor}
 .trw{display:flex;align-items:center;justify-content:center;gap:6px;max-width:100%;font-size:11px;font-weight:600}
@@ -1014,8 +1016,24 @@ body.cmp .hmain>.days{top:var(--fixc,var(--fixh,0px))}
 .trm{font-size:11px;opacity:.65}
 .trup{display:flex;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--red)}
 .trup svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.trc .im{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--s2)}
-@media (max-width:359px){.trc{width:176px}.trcn{font-size:52px}}
+.trc .im{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;background:var(--s2)}
+@media (max-width:359px){.trc{width:176px}.trcn{font-size:36px}}
+
+/* Vidéos de « Pour toi » : filtres en pilules, puis un carrousel de vignettes 16:9 avec le type, la durée et le club */
+.hvf{display:flex;gap:8px;margin:14px -20px 0;padding:0 20px}
+.hvf .pf{height:34px;padding:0 14px}.hvf .pf i{font-style:normal;opacity:.55;margin-left:2px}
+.hvl{display:flex;gap:12px;margin:14px -20px 0;padding:0 20px 4px;scroll-snap-type:x mandatory;scroll-padding:0 20px}
+.hvc{flex:none;width:min(260px,72vw);scroll-snap-align:start;text-align:left;display:flex;flex-direction:column}
+.hvc[hidden]{display:none}
+.hvc .th{position:relative;display:block;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:var(--s2)}
+.hvc .th img{width:100%;height:100%;object-fit:cover;display:block}
+.hvc .hvt{position:absolute;left:10px;top:10px;height:22px;padding:0 9px;border-radius:11px;background:#fff;color:#111;font-size:11px;font-weight:700;display:flex;align-items:center}
+.hvc .pl{position:absolute;left:10px;bottom:10px;width:38px;height:38px;border-radius:50%;background:rgba(20,21,23,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+.hvc .pl svg{width:15px;height:15px;fill:#fff;stroke:none;margin-left:2px}
+.hvc .du{position:absolute;right:10px;bottom:10px;height:22px;padding:0 8px;border-radius:11px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center}
+.hvc .tt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:10px;font-size:13px;font-weight:600;line-height:1.35}
+.hvc .mt{display:flex;align-items:center;gap:5px;margin-top:6px;font-size:11px;color:var(--mu)}
+.hvc .mt .lg{width:16px;height:16px;flex:none;background:transparent}.hvc .mt b{font-weight:600;color:var(--tx2)}
 
 /* Statistiques : l'échelle des clubs dans une boîte, puis les records en tuiles de deux colonnes, chiffres en Anton */
 .scbx{margin-top:16px;padding:16px;border-radius:20px;background:var(--box);border:1px solid var(--boxl)}
@@ -2267,6 +2285,40 @@ function trendSec() {
     <div class="trl hx" role="list">${T.map(card).join('')}</div></section>`;
 }
 
+/* Vidéos : les résumés, les actions et les réactions des derniers matchs de tes clubs (vidéos des résumés ESPN, 72 h au plus,
+   six matchs au plus), lues dans l'app. Un match masqué par le mode sans spoiler ne donne aucune vidéo (le titre dirait le score). */
+const VCAT = [['res', 'Résumés', 'Résumé'], ['act', 'Actions', 'Action'], ['rea', 'Réactions', 'Réaction'], ['aut', 'Autres', 'Vidéo']];
+const vCat = h => /highlight|résumé|resume|recap|all goals|extended/i.test(h) ? 'res'
+  : /press conference|conférence|react|réaction|says|said|speaks|interview|post-?match|post-?game|postgame|explains|talks|discusses|praises|admits/i.test(h) ? 'rea'
+  : /goal|\bbut\b|scores?\b|strike|header|penalty|free kick|save|stops|winner|equali[sz]er|dunk|jam\b|slams?\b|alley|trey|triple|3-point|three|and-1|bucket|basket|layup|lay-in|buries|drills|nails|hits|knocks down|denies|rejects|stuff|swats|block|steal|dime|assist|finish|rim|buzzer|stuns|poster/i.test(h) ? 'act' : 'aut';
+function vidGames() {
+  const seen = new Set(), out = [];
+  S.clubs.forEach(k => clubGames(k).forEach(g => { if (g.state === 'post' && now() - g.date < 72 * HOUR && !seen.has(g.id) && !masked(g)) { seen.add(g.id); out.push(g); } }));
+  return out.sort((a, b) => b.date - a.date).slice(0, 6);
+}
+function vidLoad() {
+  D.hvs = D.hvs || {}; if (D.hvP) return;
+  const need = vidGames().filter(g => { const c = D.hvs[g.id]; return !c || (!c.ok && now() - c.at > 10 * MIN); });
+  if (!need.length) return;
+  D.hvP = Promise.all(need.map(async g => { const L = LEAGUES[g.lk]; if (!L) return;
+    try { const j = await getJSON(`${espnBase(L)}/summary?event=${g.id}`, { timeout: 8000 }); D.hvs[g.id] = { at: now(), ok: true, v: espnVids(j, g) }; }
+    catch (er) { D.hvs[g.id] = { at: now(), ok: false, v: [] }; } }))
+    .finally(() => { D.hvP = null; if (UI.view === 'home' && UI.comp === 'all' && UI.day === 0) renderHome(); });
+}
+function vidSec() {
+  const hv = D.hvs || {}; const seen = new Set();
+  const all = [].concat(...vidGames().map(g => ((hv[g.id] || {}).v || []).map(x => ({ ...x, c: vCat(x.h) }))))
+    .filter(x => !seen.has(x.id || x.src) && seen.add(x.id || x.src)).sort((a, b) => b.t - a.t).slice(0, 16);
+  D.hv = all; if (!all.length) return '';
+  const cats = VCAT.filter(c => all.some(x => x.c === c[0]));
+  const f = cats.some(c => c[0] === UI.vf) ? UI.vf : 'all';
+  const dur = s => s ? `${Math.floor(s / 60)}:${pad(s % 60)}` : '';
+  const card = (x, i) => { const g = findGame(x.gid), k = g && gameClubs(g).find(c => S.clubs.includes(c)), T = k && TEAMS[k], lab = (VCAT.find(c => c[0] === x.c) || VCAT[3])[2];
+    return `<button class="hvc" data-act="hv-vid" data-i="${i}"${f !== 'all' && x.c !== f ? ' hidden' : ''}><span class="th">${x.th ? `<img src="${esc(x.th)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<span class="hvt">${lab}</span><span class="pl">${svg('<path d="M8.5 5.8v12.4L19 12z"/>', '')}</span>${x.dur ? `<span class="du">${dur(x.dur)}</span>` : ''}</span><span class="tt">${esc(x.h)}</span><span class="mt">${T ? logo(T.logo, T.abbr) + `<b>${esc(T.short || T.name)}</b> · ` : ''}${esc(ago(x.t))}</span></button>`; };
+  const chips = cats.length > 1 ? `<div class="hvf hx" role="group" aria-label="Type de vidéo">${[['all', 'Tout']].concat(cats.map(c => [c[0], c[1]])).map(([k, l]) => `<button class="pf${f === k ? ' on' : ''}" data-act="hv-f" data-f="${k}" aria-pressed="${f === k}">${l}${k === 'all' ? '' : ` <i>${all.filter(x => x.c === k).length}</i>`}</button>`).join('')}</div>` : '';
+  return `<section class="sec hvd" aria-labelledby="hvh"><div class="sechead"><div><span class="eyebrow">Résumés, actions et réactions</span><h2 class="h2" id="hvh">Vidéos</h2></div><span class="count">${all.length} vidéo${all.length > 1 ? 's' : ''}</span></div>${chips}<div class="hvl hx">${all.map(card).join('')}</div></section>`;
+}
+
 /* Statistiques : tes clubs en chiffres, lus dans le classement ESPN de leur ligue (rien d'inventé : sans classement, rien).
    « Où en sont tes clubs » : la place de chacun sur la longueur du classement. Puis quatre records entre tes clubs :
    meilleure attaque et meilleure défense (rang dans toute la ligue, par match), meilleur bilan, plus longue série en cours. */
@@ -2406,6 +2458,7 @@ function renderHome() {
   if (demo) h += `<div class="note">${svg('info')}<span>ESPN ne répond pas pour le moment : ces scores sont des données de démonstration.</span></div>`;
   if (day && !demo && !day.off && day.ko && day.ko.length) h += staleLine(day);
   if (!day) h += `<div class="sec">${'<div class="skel"></div>'.repeat(6)}</div>`;
+  let tail = '';
   if (day && !day.off && isToday && !f && !q) {
     const lines = briefLines(games);
     if (lines.length) {
@@ -2415,8 +2468,10 @@ function renderHome() {
         : `<p class="since"><span class="dot" style="color:var(--tx)"></span>Depuis ta dernière visite, ${ago(PREV_VISIT)}</p><ol>${lines.map((l, i) => `<li><i>0${i + 1}</i><span>${esc(l)}</span></li>`).join('')}</ol><button class="btn s ghost" style="margin-top:14px" data-act="brief-read">J’ai lu</button>`;
       h += `</section>`;
     }
-    h += nightSec(nightGames()) + trendSec() + statSec();
-    statLoad();
+    h += nightSec(nightGames());
+    // « À suivre » passe avant les tendances : elles, les vidéos et les statistiques viennent après les tickets
+    tail = trendSec() + vidSec() + statSec();
+    statLoad(); vidLoad();
     if (!D.nxP && S.clubs.some(k => TEAMS[k] && TEAMS[k].espn && (!D.nx[k] || now() - D.nx[k].at > 15 * MIN))) D.nxP = loadNext().finally(() => { D.nxP = null; if (UI.view === 'home' && UI.comp === 'all' && UI.day === 0) renderHome(); });
   }
   // quelques matchs en tickets : directs, puis tes clubs, puis tes ligues ; la liste complète est dans l'onglet Matchs
@@ -2430,7 +2485,7 @@ function renderHome() {
   }
   if (day && day.off) h += offEmpty(false);
   else if (day && !mine.length && !sports.length) h += `<div class="empty"><b>Aucun match ${f || q ? 'pour ce filtre' : 'ce jour-là'}</b><span>${f || q ? 'Élargis la recherche ou retire le filtre.' : 'Ni tes suivis ni les compétitions suivies ne jouent. Choisis un autre jour.'}</span><button class="btn" data-act="reset-home">Revenir à aujourd’hui</button></div>`;
-  h += `<div style="height:28px"></div></div>${homeSide()}</div>`;
+  h += tail + `<div style="height:28px"></div></div>${homeSide()}</div>`;
   $('#v-home').innerHTML = h; fixLayout($('#v-home')); placeSportLens(prevLens);
   const qi = $('#q'); if (qi && UI.searchOn && document.activeElement !== qi && UI._focusQ) { qi.focus(); UI._focusQ = false; qi.setSelectionRange(qi.value.length, qi.value.length); }
 }
@@ -3535,16 +3590,20 @@ async function lhLoad(lk, force) {
   return d.p;
 }
 // vidéos : celles des feuilles de match ESPN des derniers matchs terminés (jamais inventées ; absentes, la boîte disparaît)
+// les vidéos du résumé ESPN d'un match
+function espnVids(j, g) {
+  return (j.videos || []).map(v => { const so = (v.links && v.links.source) || {}; const src = https((so.HD && so.HD.href) || so.href || (so.full && so.full.href) || '');
+    return { id: String(v.id || ''), h: v.headline || '', th: https(v.thumbnail || ''), dur: +v.duration || 0, src, gid: g.id, t: Date.parse(v.originalPublishDate || v.lastModified) || g.date }; })
+    // une vidéo réservée à un pays (« _AUS_ONLY », « _US_ONLY » dans l'adresse) n'est pas proposée : elle ne se lirait pas ici
+    .filter(v => v.h && v.src && !/_[A-Z]{2,4}_ONLY\b/.test(v.src + ' ' + v.th));
+}
 async function lhVideos(lk, d) {
   const s = D.sea[lk]; if (!s || !lhCfg(lk).mods.includes('video')) return; const L = LEAGUES[lk];
   const done = [].concat(...Object.values(s.got)).filter(g => g.state === 'post' && now() - g.date < 6 * DAY).sort((a, b) => b.date - a.date).slice(0, 4);
   d.vsum = d.vsum || {};
   await Promise.all(done.filter(g => !d.vsum[g.id]).map(async g => {
     try { const j = await getJSON(`${espnBase(L)}/summary?event=${g.id}`, { timeout: 8000 });
-      d.vsum[g.id] = (j.videos || []).map(v => { const so = (v.links && v.links.source) || {}; const src = https((so.HD && so.HD.href) || so.href || (so.full && so.full.href) || '');
-        return { id: String(v.id || ''), h: v.headline || '', th: https(v.thumbnail || ''), dur: +v.duration || 0, src, gid: g.id, t: Date.parse(v.originalPublishDate || v.lastModified) || g.date }; })
-        // une vidéo réservée à un pays (« _AUS_ONLY », « _US_ONLY » dans l'adresse) n'est pas proposée : elle ne se lirait pas ici
-        .filter(v => v.h && v.src && !/_[A-Z]{2,4}_ONLY\b/.test(v.src + ' ' + v.th)); }
+      d.vsum[g.id] = espnVids(j, g); }
     catch (er) { }
   }));
   d.vids = [].concat(...done.map(g => d.vsum[g.id] || [])).slice(0, 10);
@@ -3708,8 +3767,9 @@ function lhVideo(lk) {
   const dur = s => s ? `${Math.floor(s / 60)}:${pad(s % 60)}` : '';
   return bx('lhv', 'Temps forts', '', `<div class="lhvid hx">${v.map((x, i) => `<button class="lhvc" data-act="lh-vid" data-k="${lk}" data-i="${i}"><span class="th">${(() => { const g = findGame(x.gid); return g ? `<span class="fb">${logo(g.home.logo, g.home.abbr)}${logo(g.away.logo, g.away.abbr)}</span>` : ''; })()}${x.th ? `<img src="${esc(x.th)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<span class="pl">${svg('<path d="M8.5 5.8v12.4L19 12z"/>', '')}</span>${x.dur ? `<span class="du">${dur(x.dur)}</span>` : ''}</span><span class="tt">${esc(x.h)}</span></button>`).join('')}</div>`, 'vid');
 }
-function lhPlay(lk, i) {
-  const x = ((LHD[lk] || {}).vids || [])[+i]; if (!x) return;
+function lhPlay(lk, i) { vidOpen(((LHD[lk] || {}).vids || [])[+i]); }
+function vidOpen(x) {
+  if (!x) return;
   let el = $('#lhplay'); if (!el) { el = document.createElement('div'); el.id = 'lhplay'; document.body.appendChild(el); }
   el.innerHTML = `<div class="in"><button class="gb" data-act="lh-vclose" aria-label="Fermer la vidéo">${svg('x')}</button><video src="${esc(x.src)}" poster="${esc(x.th)}" controls playsinline autoplay onerror="this.parentNode.querySelector('p').hidden=false"></video><b>${esc(x.h)}</b><p hidden>La vidéo ne peut pas être lue ici.</p><small>ESPN</small></div>`;
   el.classList.add('on');
@@ -3935,6 +3995,8 @@ document.addEventListener('click', e => {
     case 'lh-news': openLeague(k, 'news'); break;
     case 'lh-conf': UI.lhConf[k] = +t.dataset.i; renderHome(); break;
     case 'lh-vid': lhPlay(k, t.dataset.i); break;
+    case 'hv-vid': vidOpen((D.hv || [])[+t.dataset.i]); break;
+    case 'hv-f': { UI.vf = t.dataset.f; const el = $('#v-home .hvd'); if (el) el.outerHTML = vidSec(); break; }
     case 'lh-vclose': { const el = $('#lhplay'); if (el) { el.classList.remove('on'); el.innerHTML = ''; } break; }
     case 'lh-retry': if (UI.lhTry) delete UI.lhTry[k + UI.lhK[k]]; renderHome(); break;
     case 'reveal': e.stopPropagation(); UI.revealed[t.dataset.id] = true; renderAll(); break;
