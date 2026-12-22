@@ -1202,6 +1202,14 @@ const LEAGUES = {
   cdr: { par: 'll', name: 'Copa del Rey', col: '#ffffff', abbr: 'CDR', sport: 'soccer', lg: 'esp.copa_del_rey', cup: 'nat', od: 1, sub: 'Football · Espagne', kw: ['copa del rey', 'coupe du roi'], logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/80.png' },
   dfb: { par: 'bl', name: 'Coupe d’Allemagne', col: '#ffffff', abbr: 'DFB', sport: 'soccer', lg: 'ger.dfb_pokal', cup: 'nat', od: 1, sub: 'Football · Allemagne', kw: ['dfb-pokal', 'dfb pokal', 'coupe d’allemagne', "coupe d'allemagne"], logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/2061.png' },
   cit: { par: 'sa', name: 'Coupe d’Italie', col: '#ffffff', abbr: 'CIT', sport: 'soccer', lg: 'ita.coppa_italia', cup: 'nat', od: 1, sub: 'Football · Italie', kw: ['coppa italia', 'coupe d’italie', "coupe d'italie"], logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/2192.png' },
+  // supercoupes (demande n° 32) : un match par an (trois en Espagne), suivies à part, rattachées à la bulle de leur championnat (sup) ou de la Ligue des champions
+  tdc: { par: 'l1', sup: 'nat', name: 'Trophée des champions', col: '#ffffff', abbr: 'TDC', sport: 'soccer', lg: 'fra.super_cup', cup: 'nat', od: 1, sub: 'Football · France · Supercoupe', kw: ['trophée des champions', 'trophee des champions'], logo: '' },
+  ccs: { par: 'pl', sup: 'nat', name: 'Community Shield', col: '#ffffff', abbr: 'CS', sport: 'soccer', lg: 'eng.charity', cup: 'nat', od: 1, sub: 'Football · Angleterre · Supercoupe', kw: ['community shield'], logo: '' },
+  sce: { par: 'll', sup: 'nat', name: 'Supercoupe d’Espagne', col: '#ffffff', abbr: 'SCE', sport: 'soccer', lg: 'esp.super_cup', cup: 'nat', od: 1, sub: 'Football · Espagne · Supercopa', kw: ['supercopa', 'supercoupe d’espagne', "supercoupe d'espagne"], logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/431.png' },
+  sca: { par: 'bl', sup: 'nat', name: 'Supercoupe d’Allemagne', col: '#ffffff', abbr: 'SCA', sport: 'soccer', lg: 'ger.super_cup', cup: 'nat', od: 1, sub: 'Football · Allemagne · Supercup', kw: ['supercoupe d’allemagne', "supercoupe d'allemagne", 'dfl-supercup', 'beckenbauer supercup'], logo: '' },
+  sci: { par: 'sa', sup: 'nat', name: 'Supercoupe d’Italie', col: '#ffffff', abbr: 'SCI', sport: 'soccer', lg: 'ita.super_cup', cup: 'nat', od: 1, sub: 'Football · Italie · Supercoppa', kw: ['supercoppa', 'supercoupe d’italie', "supercoupe d'italie"], logo: '' },
+  sue: { par: 'ucl', sup: 'int', name: 'Supercoupe de l’UEFA', col: '#ffffff', abbr: 'SCU', sport: 'soccer', lg: 'uefa.super_cup', cup: 'nat', od: 1, sub: 'Football · Europe · Supercoupe d’Europe', kw: ['supercoupe de l’uefa', "supercoupe de l'uefa", 'supercoupe d’europe', "supercoupe d'europe", 'uefa super cup'], logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/1272.png' },
+  fci: { par: 'ucl', sup: 'int', name: 'Coupe intercontinentale', col: '#ffffff', abbr: 'CI', sport: 'soccer', lg: 'fifa.intercontinental_cup', cup: 'nat', od: 1, sub: 'Football · Monde · FIFA', kw: ['coupe intercontinentale', 'intercontinental cup'], logo: '' },
   nfl: { name: 'NFL', col: '#ffffff', abbr: 'NFL', sport: 'football', lg: 'nfl', sub: 'Foot US · États-Unis', kw: ['nfl', 'super bowl'], logo: CDN + 'leagues/500/nfl.png' },
   mlb: { name: 'MLB', col: '#ffffff', abbr: 'MLB', sport: 'baseball', lg: 'mlb', sub: 'Baseball · États-Unis', kw: ['mlb', 'world series'], logo: CDN + 'leagues/500/mlb.png' },
   nhl: { name: 'NHL', col: '#ffffff', abbr: 'NHL', sport: 'hockey', lg: 'nhl', sub: 'Hockey · Amérique du Nord', kw: ['nhl', 'stanley cup', 'coupe stanley'], logo: CDN + 'leagues/500/nhl.png' }
@@ -1237,7 +1245,7 @@ const TEAMS = {
   edm: { name: 'Edmonton Oilers', fd: 1972, col: '#00205b', abbr: 'EDM', l: 'nhl', espn: '6', m: ['oilers'], kw: ['oilers'], logo: CDN + 'nhl/500/edm.png' },
   nyr: { name: 'New York Rangers', fd: 1926, col: '#0056ae', abbr: 'NYR', l: 'nhl', espn: '13', m: ['new york rangers', 'ny rangers'], kw: ['new york rangers', 'ny rangers'], logo: CDN + 'nhl/500/nyr.png' }
 };
-const LEAGUE_ORDER = ['pl', 'll', 'l1', 'ucl', 'sa', 'bl', 'uel', 'uecl', 'cdf', 'fac', 'efl', 'cdr', 'dfb', 'cit', 'nba', 'wnba', 'nfl', 'mlb', 'nhl'];
+const LEAGUE_ORDER = ['pl', 'll', 'l1', 'ucl', 'sa', 'bl', 'uel', 'uecl', 'cdf', 'fac', 'efl', 'cdr', 'dfb', 'cit', 'tdc', 'ccs', 'sce', 'sca', 'sci', 'sue', 'fci', 'nba', 'wnba', 'nfl', 'mlb', 'nhl'];
 // les ligues chargées dans une journée de l'accueil : toutes, sauf celles « à la demande » (od) qui ne sont pas suivies
 const dayLeagues = () => LEAGUE_ORDER.filter(k => !LEAGUES[k].od || S.leagues.includes(k));
 // championnat de football à journées (une coupe se joue par tours)
@@ -2783,7 +2791,7 @@ function amKick(g, j) {
   const cap = dt <= 0 ? 'Le match va commencer' : dt < 12 * HOUR ? (g.sport === 'soccer' ? 'avant le coup d’envoi' : 'avant le début du match') : od <= 1 ? 'à ' + fmtT(g.date) : 'jours avant le match';
   const date = frDay(g.date, { weekday: 'long', day: 'numeric', month: 'long' }); const Dt = date.charAt(0).toUpperCase() + date.slice(1);
   const ph = amPhase(g, j); const tv = TV_FR[g.lk];
-  const rows = amRow('Compétition', `${logo(L.logo, L.abbr, 'amlg')}${esc(L.name)}`) + amRow(g.sport === 'soccer' ? 'Journée / phase' : 'Phase', ph ? esc(ph) : '') +
+  const rows = amRow('Compétition', `${L.logo ? logo(L.logo, L.abbr, 'amlg') : ''}${esc(L.name)}`) + amRow(g.sport === 'soccer' ? 'Journée / phase' : 'Phase', ph ? esc(ph) : '') +
     amRow(g.sport === 'soccer' ? 'Coup d’envoi' : 'Début', esc(Dt + ' · ' + fmtT(g.date))) + amRow('Diffusion', tv ? `${esc(tv)}<small>Diffuseur habituel en France</small>` : '');
   return bx('am-k', '', '', `<div class="amk"><b class="n">${esc(big)}</b><span>${esc(cap)}</span></div>${rows}`, 'amb');
 }
@@ -3432,7 +3440,10 @@ async function seaInit(lk) {
   if (D.sea[lk]) return; const L = LEAGUES[lk]; let slots = [], meta = null;
   try {
     const j = await getJSON(`${espnBase(L)}/scoreboard`, { timeout: 8000 }); const cal = (j.leagues && j.leagues[0] && j.leagues[0].calendar) || [];
-    if (L.cup && cal[0] && Array.isArray(cal[0].entries)) { const se = j.leagues[0].season || null; slots = cupSlots(cal[0].entries); meta = { season: se, curEn: (se && se.type && se.type.name) || '' }; }
+    if (L.cup && cal[0] && Array.isArray(cal[0].entries)) { const se = j.leagues[0].season || null; slots = cupSlots(cal[0].entries, !!L.sup); meta = { season: se, curEn: (se && se.type && se.type.name) || '' };
+      if (L.sup && slots.length === 1) slots[0].label = 'Finale'; }
+    // supercoupe au calendrier en dates (une par édition) : chaque date devient un tour « Finale », lu sur sa journée
+    else if (L.sup && cal.length && typeof cal[0] === 'string') { slots = cal.map((d, i) => { const t = Date.parse(d); return { k: 'r' + (i + 1), t, te: t + DAY, slug: '', tw: true, label: 'Finale', en: 'Final', months: [ymOf(t)] }; }).filter(x => x.t); meta = { season: j.leagues[0].season || null, curEn: '' }; }
     else if (cal.length && typeof cal[0] === 'string') slots = cal.map(s => { const k = s.slice(0, 10).replace(/-/g, ''); return { k, t: Date.parse(s.slice(0, 10) + 'T12:00:00'), url: `${espnBase(L)}/scoreboard?dates=${k}&limit=100` }; });
     else cal.forEach(st => (st.entries || []).forEach(en => slots.push({ k: st.value + '-' + en.value, t: Date.parse(en.startDate), te: Date.parse(en.endDate), label: (en.label || '').replace(/^Week /, 'Semaine ').replace(/^Wild Card$/, 'Tour préliminaire').replace(/^Divisional Round$/, 'Demi-finales de division').replace(/^Conference Championship$/, 'Finales de conférence').replace(/^Super Bowl$/, 'Super Bowl'), url: `${espnBase(L)}/scoreboard?seasontype=${st.value}&week=${en.value}&limit=100` })));
   } catch (er) { }
@@ -3462,7 +3473,7 @@ async function slotEvents(lk, x, timeout, fresh) {
     return s.mon[ym] || (s.mon[ym] = getJSON(`${espnBase(L)}/scoreboard?dates=${ym}&limit=300`, { timeout }).then(j => j.events || []).catch(er => { delete s.mon[ym]; throw er; })); }));
   const seen = new Set();
   return [].concat(...all).filter(ev => { if (seen.has(ev.id)) return false; seen.add(ev.id); const sl = (ev.season && ev.season.slug) || ''; const t = Date.parse(ev.date);
-    return x.lp ? sl === 'league-phase' && t >= x.t && t < x.te : sl ? sl === x.slug : t >= x.t && t < x.te; });
+    return x.lp ? sl === 'league-phase' && t >= x.t && t < x.te : sl && !x.tw ? sl === x.slug : t >= x.t && t < x.te; });
 }
 /* ---------- coupes : un créneau par tour ; la phase de ligue des coupes d'Europe, une semaine par créneau (une journée par semaine).
    ESPN ne sert pas un tour d'un coup : on lit les mois du tour (« dates=AAAAMM »), puis on garde les matchs du tour (slug ESPN). ---------- */
@@ -3470,13 +3481,13 @@ const CUP_FR = { 'Preliminary Round': 'Tour préliminaire', 'Qualifying Round': 
 const cupSlug = l => String(l || '').toLowerCase().replace(/^rd /, 'round ').replace(/\s+/g, '-');
 const ymOf = t => { const d = new Date(t); return d.getUTCFullYear() + pad(d.getUTCMonth() + 1); };
 function monthsIn(a, b) { const out = []; const d = new Date(a); d.setUTCDate(1); while (+d <= b && out.length < 13) { out.push(ymOf(+d)); d.setUTCMonth(d.getUTCMonth() + 1); } return out; }
-function cupSlots(entries) {
+function cupSlots(entries, sup) {
   const slots = [];
   entries.forEach(en => { const t = Date.parse(en.startDate), te = Date.parse(en.endDate); if (!t || !te) return; const slug = cupSlug(en.label);
     if (slug === 'league-phase') { // semaines du lundi au dimanche (heure UTC)
       const d = new Date(t); d.setUTCHours(0, 0, 0, 0); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
       for (; +d < te; d.setUTCDate(d.getUTCDate() + 7)) { const a = +d, z = a + 7 * DAY; slots.push({ k: 'w' + ymOf(a) + pad(new Date(a).getUTCDate()), t: a, te: z, lp: true, slug, label: 'Phase de ligue', en: en.label, months: [...new Set([ymOf(a), ymOf(z - 1)])] }); } }
-    else slots.push({ k: 'r' + (en.value || slots.length), t, te, slug, label: CUP_FR[en.label] || en.label, en: en.label, months: monthsIn(t - 10 * DAY, te - 1).slice(0, 8) });
+    else slots.push({ k: 'r' + (en.value || slots.length), t, te, slug, label: CUP_FR[en.label] || en.label, en: en.label, months: sup ? monthsIn(t - 10 * DAY, te - 1).slice(-8) : monthsIn(t - 10 * DAY, te - 1).slice(0, 8) }); // une supercoupe se joue au bout de sa fenêtre (Espagne : juillet à février)
   });
   return slots;
 }
@@ -3755,7 +3766,7 @@ function openCompSheet() {
   const row = k => { const L = LEAGUES[k]; const on = S.leagues.includes(k);
     return `<div class="cprow" data-q="${esc(norm(L.name + ' ' + L.sub + ' ' + L.kw.join(' ')))}"><button class="go" data-act="comp-pick" data-k="${k}">${logo(L.logo, L.abbr)}<span><b>${esc(L.name)}</b><small>${esc(L.sub)}</small></span></button><button class="ib ${on ? 'on' : ''}" data-act="comp-fol" data-k="${k}" aria-pressed="${on}" aria-label="${on ? 'Ne plus suivre ' : 'Suivre '}${esc(L.name)}">${svg(on ? 'Officiel' : 'plus')}</button></div>`; };
   const blk = (lab, ks) => ks.length ? `<div class="cpsp"><div class="eyebrow">${esc(lab)}</div>${ks.map(row).join('')}</div>` : '';
-  const bySp = SPORT_ORDER.map(sp => { const ks = LEAGUE_ORDER.filter(k => LEAGUES[k].sport === sp); return blk(SPORT_FR[sp], ks.filter(k => !LEAGUES[k].cup)) + blk(sp === 'soccer' ? 'Coupes' : '', ks.filter(k => LEAGUES[k].cup)); }).join('');
+  const bySp = SPORT_ORDER.map(sp => { const ks = LEAGUE_ORDER.filter(k => LEAGUES[k].sport === sp); return blk(SPORT_FR[sp], ks.filter(k => !LEAGUES[k].cup)) + blk(sp === 'soccer' ? 'Coupes' : '', ks.filter(k => LEAGUES[k].cup && !LEAGUES[k].sup)) + blk('Supercoupes', ks.filter(k => LEAGUES[k].sup)); }).join('');
   $('#sheet-in').innerHTML = `<div class="grab"></div><h2 class="h2" style="margin-bottom:12px">Compétitions</h2><label class="search" style="margin:0 0 6px">${svg('search')}<span class="sr">Rechercher une compétition</span><input id="cpq" type="search" placeholder="Compétition, pays, sport" autocomplete="off"></label>${bySp}<p class="cpnone" hidden>Aucune compétition ne correspond.</p><button class="more" data-act="go" data-v="me"><span>Ranger mes compétitions dans Mon espace</span><svg class="chev" viewBox="0 0 24 24">${I.chev}</svg></button>`;
   $('#sheet').classList.add('on'); $('#sheet').setAttribute('aria-hidden', 'false');
 }
@@ -3769,7 +3780,7 @@ function openCompMenu(f, btn) {
   const row = btn.closest('.spt') || btn;
   const m = document.createElement('div'); m.id = 'cmenu'; m.className = 'cmenu'; m.dataset.g = f; m.dataset.at = String(performance.now()); m.setAttribute('role', 'menu'); m.setAttribute('aria-label', LEAGUES[g.f].name + ' et ses coupes');
   m.innerHTML = g.ks.map(k => { const L = LEAGUES[k];
-    return `<button role="menuitemradio" aria-checked="${k === UI.comp}" data-act="comp-go" data-k="${k}" data-g="${f}">${logo(L.logo, L.abbr, 'cpl')}<span><b>${esc(L.name)}</b><small>${L.cup === 'nat' ? 'Coupe nationale' : 'Championnat'}</small></span>${k === UI.comp ? svg('Officiel') : '<span></span>'}</button>`; }).join('');
+    return `<button role="menuitemradio" aria-checked="${k === UI.comp}" data-act="comp-go" data-k="${k}" data-g="${f}">${logo(L.logo, L.abbr, 'cpl')}<span><b>${esc(L.name)}</b><small>${L.sup === 'int' ? 'Compétition internationale' : L.sup ? 'Supercoupe' : L.cup === 'nat' ? 'Coupe nationale' : L.cup ? 'Coupe d’Europe' : 'Championnat'}</small></span>${k === UI.comp ? svg('Officiel') : '<span></span>'}</button>`; }).join('');
   document.body.appendChild(m); row.setAttribute('aria-expanded', 'true');
   const r = row.getBoundingClientRect(), w = m.offsetWidth;
   m.style.top = Math.round(r.bottom + 8) + 'px'; m.style.left = Math.round(Math.max(12, Math.min(r.left, innerWidth - w - 12))) + 'px';
@@ -3809,8 +3820,8 @@ async function lhLoad(lk, force) {
         .catch(() => { }).then(rr),
       plUrl(L) && lhCfg(lk).mods.includes('players') ? getJSON(plUrl(L), { timeout: 8000 }).then(j => { d.pl = plParse(L, j); }).catch(() => { }).then(rr) : null
     ]);
-    await lhVideos(lk, d); d.at = now(); rr();
-  })().finally(() => { d.p = null; });
+    await lhVideos(lk, d); d.at = now();
+  })().finally(() => { d.p = null; rr(); }); // redessiné une fois le chargement fini : une boîte sans données (À la une) disparaît au lieu de rester en squelette
   return d.p;
 }
 // vidéos : celles des feuilles de match ESPN des derniers matchs terminés (jamais inventées ; absentes, la boîte disparaît)
