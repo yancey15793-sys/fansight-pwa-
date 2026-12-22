@@ -43,7 +43,7 @@ test('titres : seuls les résumés qui nomment les deux équipes, aux bonnes dat
   expect(r.parse).toEqual([['UDqRsJTSwss', 'NBA', 'basketball']]);
 });
 
-test('CANAL+ Sport : en complément pour la Premier League et les coupes d\'Europe, ouvert dans YouTube', async ({ page }) => {
+test('CANAL+ Sport : en priorité pour la Premier League et les coupes d\'Europe, ouvert dans YouTube', async ({ page }) => {
   await boot(page);
   const r = await page.evaluate(() => {
     const T = Date.UTC(2026, 11, 13, 15);
@@ -60,7 +60,8 @@ test('CANAL+ Sport : en complément pour la Premier League et les coupes d\'Euro
     ];
     ytStore().e = xs;
     const out = { all: ytFor(g).map(x => [x.yt, !!x.ext]), one: ytItems([g]).map(x => x.yt) };
-    // sans résumé officiel, celui du diffuseur suffit
+    // sans CANAL+, la chaîne de la compétition
+    ytStore().e = xs.filter(x => x.fk !== 'T:cps'); out.noTv = ytItems([g]).map(x => x.yt);
     ytStore().e = xs.filter(x => x.fk === 'T:cps');
     out.alone = ytItems([g]).map(x => x.yt);
     // pas en Ligue 1 (autre diffuseur), ni dans un autre sport
@@ -75,9 +76,10 @@ test('CANAL+ Sport : en complément pour la Premier League et les coupes d\'Euro
     ytOpen('dddddddddd1'); out.opened = opened; out.player = !!document.querySelector('#lhplay iframe');
     return out;
   });
-  expect(r.all).toEqual([['dddddddddd2', false], ['dddddddddd3', false], ['dddddddddd1', true]]);
-  expect(r.one).toEqual(['dddddddddd2']);
+  expect(r.all).toEqual([['dddddddddd1', true], ['dddddddddd2', false], ['dddddddddd3', false]]);
+  expect(r.one).toEqual(['dddddddddd1']);
   expect(r.alone).toEqual(['dddddddddd1']);
+  expect(r.noTv).toEqual(['dddddddddd2']);
   expect(r.l1).toBe(0);
   expect(r.feeds[0]).toEqual(expect.arrayContaining(['L:pl', 'T:cps']));
   expect(r.feeds[1]).not.toContain('T:cps');
@@ -87,11 +89,43 @@ test('CANAL+ Sport : en complément pour la Premier League et les coupes d\'Euro
   expect(r.player).toBe(false);
 });
 
+test('chaînes des clubs, titres de la Ligue 1, équipes de jeunes écartées, un seul résumé avec ESPN', async ({ page }) => {
+  await boot(page);
+  const r = await page.evaluate(() => {
+    const T = Date.UTC(2026, 11, 13, 20);
+    const g = { id: 't3', lk: 'l1', sport: 'soccer', state: 'post', date: T, home: { id: '6997', name: 'Brest', short: 'Brest' }, away: { id: '170', name: 'Troyes', short: 'Troyes' } };
+    const xml = `<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns="http://www.w3.org/2005/Atom"><author><name>Ligue 1 McDonald’s</name></author>
+      <entry><yt:videoId>eeeeeeeeee1</yt:videoId><title>STADE BRESTOIS 29 - ESTAC TROYES (0-1) | Week 14 - Ligue 1 McDonald's 26/27</title><published>2026-12-13T23:00:00+00:00</published></entry>
+      <entry><yt:videoId>eeeeeeeeee2</yt:videoId><title>SOUS TOUS LES ANGLES : "VÉRITÉ" | OL-OM (1-2)</title><published>2026-12-14T16:00:00+00:00</published></entry></feed>`;
+    const out = { l1: ytParse(xml, 'L:l1').map(x => x.yt), pl: ytParse(xml, 'L:pl').map(x => x.yt) };
+    ytStore().e = ytParse(xml, 'L:l1'); out.match = ytFor(g).map(x => x.yt);
+    // les chaînes des deux clubs (numéro ESPN), en plus de celle de la compétition
+    out.feeds = ytFeeds([{ ...g, lk: 'pl', home: { id: '363' }, away: { id: '362' } }]);
+    // équipes de jeunes, réserves et filiales écartées
+    out.youth = ['HIGHLIGHTS | Spurs U21 v Albion U21 | PL2', 'Resumen del partido Betis Deportivo - Sevilla Atlético (3-0) | CANTERA',
+      'Celta Fortuna vs CD Eldense (1-3) | Resumen y goles | LALIGA Hypermotion', "Getafe CF 'B' 4-2 Paso | RESUMEN J16", 'HL | GENOA 0-2 UDINESE | SERIE A ENILIVE 2026/27'].map(h => ytIsRes(h, 'S:1'));
+    // Vidéos de Pour toi : le résumé YouTube remplace celui d'ESPN, les autres vidéos ESPN restent
+    const m = { id: 't4', lk: 'pl', sport: 'soccer', state: 'post', date: Date.now() - 5 * 3600e3, home: { id: '364', name: 'Liverpool', short: 'Liverpool' }, away: { id: '367', name: 'Tottenham Hotspur', short: 'Tottenham' } };
+    ytStore().e = [{ yt: 'ffffffffff1', h: 'Highlights: Liverpool 2-1 Tottenham Hotspur', t: m.date + 3 * 3600e3, ch: 'Liverpool FC', fk: 'S:364', sp: 'soccer' }];
+    D.extra[m.id] = m; vidGames = () => [m]; ytLoad = () => { };
+    D.hvs = { t4: { v: [{ id: 'esp1', h: 'Liverpool vs. Tottenham Hotspur - Game Highlights', src: 'https://x/1.mp4', th: '', gid: 't4', t: m.date + 2 * 3600e3 },
+      { id: 'esp2', h: 'Salah reacts to the win', src: 'https://x/2.mp4', th: '', gid: 't4', t: m.date + 4 * 3600e3 }] } };
+    ptVids(); out.pt = D.hv.map(x => x.yt || x.id);
+    return out;
+  });
+  expect(r.l1).toEqual(['eeeeeeeeee1']);
+  expect(r.pl).toEqual([]);
+  expect(r.match).toEqual(['eeeeeeeeee1']);
+  expect(r.feeds).toEqual(expect.arrayContaining(['L:pl', 'T:cps', 'S:363', 'S:362']));
+  expect(r.youth).toEqual([false, false, false, false, true]);
+  expect(r.pt.sort()).toEqual(['esp2', 'ffffffffff1']);
+});
+
 test('fiche d\'un match joué : résumé vidéo sous le score, lecteur YouTube, rien en mode sans spoiler', async ({ page }) => {
   let calls = 0; let g = null;
   await page.route(YT_ROUTE, route => { calls++;
     // la chaîne de CANAL+ Sport (diffuseur) ne donne rien dans ce test
-    const xml = /UULF8ggH3zU61XO0nMskSQwZdA/.test(route.request().url()) ? feed('CANAL+ Sport', []) : g ? feed('Officiel', [entry('cccccccccc1', `${g.home} vs ${g.away} | Highlights`, g.date + 3 * 3600e3), entry('cccccccccc2', 'Inside training | Highlights of the week', g.date + 3600e3)]) : feed('Officiel', []);
+    const xml = /UULF8ggH3zU61XO0nMskSQwZdA/.test(route.request().url()) ? feed('CANAL+ Sport', []) : g ? feed('Officiel', [entry('cccccccccc1', `${g.home} vs ${g.away} | Highlights`, g.date + 3 * 3600e3), entry('cccccccccc3', `${g.home} vs ${g.away} | Extended Highlights`, g.date + 5 * 3600e3), entry('cccccccccc2', 'Inside training | Highlights of the week', g.date + 3600e3)]) : feed('Officiel', []);
     route.fulfill({ status: 200, contentType: 'application/atom+xml', body: xml, headers: { 'access-control-allow-origin': '*' } }); });
   // le lecteur YouTube n'est pas joignable dans les tests : une page vide à sa place
   await page.route(/youtube-nocookie\.com/, route => route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>lecteur</title>' }));
@@ -104,6 +138,7 @@ test('fiche d\'un match joué : résumé vidéo sous le score, lecteur YouTube, 
   await page.evaluate(id => openMatch(id), g.id);
   const box = page.locator('#match .ytm');
   await expect(box.locator('.bxh h2')).toHaveText('Résumé vidéo', { timeout: 10000 });
+  // un seul résumé par match, le premier paru
   await expect(box.locator('[data-act="yt-vid"]')).toHaveCount(1);
   await expect(box.locator('.tt')).toHaveText(`${g.home} vs ${g.away} | Highlights`);
   await expect(box.locator('.mt')).toHaveText('YouTube · Officiel');
