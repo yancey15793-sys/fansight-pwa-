@@ -47,6 +47,12 @@
   "type": "application/json",
   "cors": true
  },
+ "https://fansight-pwa.yancey15793.workers.dev/?url=https%3A%2F%2Fsite.api.espn.com%2Fapis%2Fsite%2Fv2%2Fsports%2Ffootball%2Fnfl%2Fteams%2F21": {
+  "f": "f332545530e51e4c.json",
+  "status": 200,
+  "type": "application/json",
+  "cors": true
+ },
  "https://fansight-pwa.yancey15793.workers.dev/?url=https%3A%2F%2Fsite.api.espn.com%2Fapis%2Fsite%2Fv2%2Fsports%2Fhockey%2Fnhl%2Fteams%3Flimit%3D200": {
   "f": "349cc137170bad08.json",
   "status": 200,
@@ -233,6 +239,12 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910111": {
+  "f": "c75889fbf519f41f.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910117": {
   "f": "e6b79ae1fa53a1dc.json",
   "status": 200,
@@ -247,6 +259,12 @@
  },
  "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910125": {
   "f": "2e20e5028d169b9a.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910126": {
+  "f": "b7977d19dd261cc9.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
@@ -413,6 +431,24 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/21": {
+  "f": "12cc47798951f2ed.json",
+  "status": 200,
+  "type": "application/json",
+  "cors": false
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/21/roster": {
+  "f": "c28036334d763674.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/21/schedule": {
+  "f": "ede61b38bffa648c.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/news?limit=25": {
   "f": "7b1cd6e28103d6c4.json",
   "status": 200,
@@ -532,6 +568,18 @@
   "status": 200,
   "type": "application/json",
   "cors": false
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/all/summary?event=401838097": {
+  "f": "9cd3ca49113c0c69.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/all/summary?event=737138": {
+  "f": "631bc6c1458dbaff.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
  },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/news?limit=25": {
   "f": "96a81b6b01e03fc5.json",
@@ -731,6 +779,12 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879219": {
+  "f": "01d169fb68c4875b.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/364": {
   "f": "44d8a0331ae414ef.json",
   "status": 200,
@@ -751,6 +805,42 @@
  },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/364/schedule?fixture=true": {
   "f": "683f45c23bf66c98.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.charity/teams/364/schedule": {
+  "f": "78eb9126a579f81b.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.charity/teams/364/schedule?fixture=true": {
+  "f": "9ba579cc88c06b02.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.fa/teams/364/schedule": {
+  "f": "40c6ba3ba1d09f97.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.fa/teams/364/schedule?fixture=true": {
+  "f": "97e4640d86af749e.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.league_cup/teams/364/schedule": {
+  "f": "a713b9c0f4b76a92.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.league_cup/teams/364/schedule?fixture=true": {
+  "f": "1c2a36696b998104.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
@@ -787,6 +877,156 @@
  },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/teams/86/schedule?fixture=true": {
   "f": "41c62a095599660f.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.super_cup/scoreboard": {
+  "f": "58549d9588ea83a3.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.super_cup/scoreboard?dates=202607&limit=300": {
+  "f": "6b4d165bf213427b.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.super_cup/scoreboard?dates=202608&limit=300": {
+  "f": "43f2936a52b59c4c.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.super_cup/scoreboard?dates=202609&limit=300": {
+  "f": "ab3ebef64d1480e0.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.super_cup/scoreboard?dates=202610&limit=300": {
+  "f": "0a113fb73aed1813.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.super_cup/scoreboard?dates=202611&limit=300": {
+  "f": "4c02261e63e05202.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.super_cup/scoreboard?dates=202612&limit=300": {
+  "f": "eba37c8c21e36be7.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.super_cup/scoreboard?dates=20261216&limit=100": {
+  "f": "2addc856e497aaaf.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.super_cup/scoreboard?dates=20261217&limit=100": {
+  "f": "3927effa0cc6c507.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.super_cup/scoreboard?dates=20261218&limit=100": {
+  "f": "9461584cfff7ce38.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.super_cup/scoreboard?dates=202701&limit=300": {
+  "f": "07a6ef6a0da983e5.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.super_cup/scoreboard?dates=202702&limit=300": {
+  "f": "eea8388a02acfa86.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.super_cup/scoreboard?dates=202703&limit=300": {
+  "f": "255d78f6e244a5a3.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.super_cup/scoreboard?dates=202704&limit=300": {
+  "f": "28efcd65dbc98b01.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.super_cup/scoreboard?dates=202705&limit=300": {
+  "f": "74afc14d610eab0c.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.super_cup/scoreboard?dates=202706&limit=300": {
+  "f": "adc99fe3cb2e0135.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.intercontinental_cup/scoreboard": {
+  "f": "f0ed1f0e38d98bc0.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.intercontinental_cup/scoreboard?dates=202612&limit=300": {
+  "f": "3a3c6a612ab35278.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.intercontinental_cup/scoreboard?dates=20261216&limit=100": {
+  "f": "62d2a78210a364eb.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.intercontinental_cup/scoreboard?dates=20261217&limit=100": {
+  "f": "b825f2d2e9f8c5fe.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.intercontinental_cup/scoreboard?dates=20261218&limit=100": {
+  "f": "73470288dbb87760.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.intercontinental_cup/summary?event=401931554": {
+  "f": "15e4ee2c5a2a54a6.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.intercontinental_cup/summary?event=401931575": {
+  "f": "36649f0f148d8726.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.intercontinental_cup/teams/364/schedule": {
+  "f": "eb86d86d9d22de1d.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.intercontinental_cup/teams/364/schedule?fixture=true": {
+  "f": "b8d448360756b41f.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
@@ -1019,6 +1259,42 @@
   "type": "application/json",
   "cors": false
  },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.super_cup/scoreboard": {
+  "f": "49db663132d51db4.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.super_cup/scoreboard?dates=202608&limit=300": {
+  "f": "b9e9818684b52c1a.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.super_cup/scoreboard?dates=20261216&limit=100": {
+  "f": "eb642ddaf10b52af.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.super_cup/scoreboard?dates=20261217&limit=100": {
+  "f": "cdb207d922b20831.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.super_cup/scoreboard?dates=20261218&limit=100": {
+  "f": "a8cf7f5339a6fe29.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.super_cup/teams?limit=200": {
+  "f": "168c307ab8f0db07.json",
+  "status": 200,
+  "type": "application/json",
+  "cors": false
+ },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261213&limit=100": {
   "f": "e41028b25f29c147.json",
   "status": 200,
@@ -1067,6 +1343,84 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.super_cup/scoreboard": {
+  "f": "0ec13ab2ddfe1e87.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.super_cup/scoreboard?dates=202611&limit=300": {
+  "f": "19f4eafee7ef7bdf.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.super_cup/scoreboard?dates=202612&limit=300": {
+  "f": "276fccdc5fd4947e.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.super_cup/scoreboard?dates=20261216&limit=100": {
+  "f": "21d02cf5ecf64ac5.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.super_cup/scoreboard?dates=20261217&limit=100": {
+  "f": "276ccc80a9d12dbd.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.super_cup/scoreboard?dates=20261218&limit=100": {
+  "f": "213a5b3f6ade956e.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.super_cup/scoreboard?dates=202701&limit=300": {
+  "f": "15e5ba79427dbfd3.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.super_cup/scoreboard?dates=202702&limit=300": {
+  "f": "6b5876b3d47df0a8.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.super_cup/scoreboard?dates=202703&limit=300": {
+  "f": "38d9fd54d4c35110.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.super_cup/scoreboard?dates=202704&limit=300": {
+  "f": "5b1730ef87b6c81b.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.super_cup/scoreboard?dates=202705&limit=300": {
+  "f": "dff89b9fd4c547f8.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.super_cup/scoreboard?dates=202706&limit=300": {
+  "f": "85156e67d207be82.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.super_cup/summary?event=401928184": {
+  "f": "8bfd69f960491b84.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=20261213&limit=100": {
   "f": "79d5755752dbb395.json",
   "status": 200,
@@ -1087,6 +1441,30 @@
  },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=20261218&limit=100": {
   "f": "f083ce687eba0ceb.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/teams/364/schedule": {
+  "f": "0e666ee7254903f8.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/teams/364/schedule?fixture=true": {
+  "f": "212d3a763d9bfe11.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa.conf/teams/364/schedule": {
+  "f": "4b1d3ba4765e3fd8.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa.conf/teams/364/schedule?fixture=true": {
+  "f": "546f73d301cf6a57.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
@@ -1181,6 +1559,60 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/364/schedule": {
+  "f": "67b7206fca171d7e.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/364/schedule?fixture=true": {
+  "f": "9017fcf13426d383.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.super_cup/scoreboard": {
+  "f": "6c7b584d73ccd2b6.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.super_cup/scoreboard?dates=202608&limit=300": {
+  "f": "ce500a987ff7259a.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.super_cup/scoreboard?dates=20261216&limit=100": {
+  "f": "805d939653b56785.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.super_cup/scoreboard?dates=20261217&limit=100": {
+  "f": "890d1b07ff3ef49a.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.super_cup/scoreboard?dates=20261218&limit=100": {
+  "f": "1090de1fa4d38c8d.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.super_cup/teams/364/schedule": {
+  "f": "d3abd88d49632be0.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.super_cup/teams/364/schedule?fixture=true": {
+  "f": "a71e00a4e9296f8a.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/site/v3/sports/basketball/nba/leaders?limit=5": {
   "f": "37dbc3f06a694d1e.json",
   "status": 200,
@@ -1223,6 +1655,30 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/v2/sports/football/nfl/standings": {
+  "f": "3bea73978f1ac3af.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/football/nfl/standings?season=2023": {
+  "f": "28b4bfd91f30d840.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/football/nfl/standings?season=2024": {
+  "f": "b91ed18ea663cd9b.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/football/nfl/standings?season=2025": {
+  "f": "ec90076be8ed0bed.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/v2/sports/hockey/nhl/standings": {
   "f": "7eff58ae3e69a558.json",
   "status": 200,
@@ -1253,6 +1709,12 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/v2/sports/soccer/esp.1/standings": {
+  "f": "7ef3a1b2f9be120f.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/v2/sports/soccer/fra.1/standings": {
   "f": "63479e402a19efa3.json",
   "status": 200,
@@ -1261,6 +1723,12 @@
  },
  "https://site.api.espn.com/apis/v2/sports/soccer/fra.coupe_de_france/standings": {
   "f": "1d937224b8fe44cc.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/soccer/fra.super_cup/standings": {
+  "f": "16b4654e5d40daf5.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
