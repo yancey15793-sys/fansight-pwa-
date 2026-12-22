@@ -108,9 +108,10 @@ function afPick(list, name, country) {
   }
   return bs >= 0.34 ? best : null;
 }
-async function afSquad(qs, env, origin) {
+async function afSquad(qs, env, origin, host) {
   const key = env && env.API_FOOTBALL_KEY;
-  if (!key) return json({ error: 'Clé API-Football absente du Worker' }, 503, origin, 60);
+  // sur un aperçu de branche, les noms des réglages reçus (jamais leurs valeurs) aident à trouver une clé mal rangée
+  if (!key) return json(Object.assign({ error: 'Clé API-Football absente du Worker' }, PROD.test(host) ? {} : { names: Object.keys(env || {}) }), 503, origin, 60);
   const meta = {};
   try {
     let id = /^\d{1,7}$/.test(qs.get('team') || '') ? +qs.get('team') : 0, team = null;
@@ -151,7 +152,7 @@ export default {
     if (request.method !== 'GET') return fail(405, 'Méthode non autorisée', origin);
 
     const qs = new URL(request.url).searchParams, raw = qs.get('url') || '', og = qs.get('og') === '1';
-    if (qs.get('squad') === '1') return afSquad(qs, env, origin);
+    if (qs.get('squad') === '1') return afSquad(qs, env, origin, new URL(request.url).hostname);
     if (!raw || raw.length > MAX_URL) return fail(400, 'Paramètre url manquant', origin);
     let target;
     try { target = new URL(raw); } catch (e) { return fail(400, 'Adresse invalide', origin); }
