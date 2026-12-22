@@ -44,8 +44,11 @@ for (const width of [320, 390]) {
       // rien de l'ancienne page
       await expect(page.locator('#v-home .tix, #v-home .brief, #v-home .night, #v-home .trd, #v-home .hvd, #v-home .stx, #story, #v-home .ring.sn, #v-home .ring.ss')).toHaveCount(0);
       // un seul modèle de boîte : même rayon et même marge intérieure partout
-      const st = await page.$$eval('#v-home .lh.pt .lbx', a => [...new Set(a.map(e => { const c = getComputedStyle(e); return c.borderRadius + ' ' + c.paddingLeft; }))]);
+      // (le carrousel des clubs porte sa marge sur chaque panneau)
+      const st = await page.$$eval('#v-home .lh.pt .lbx', a => [...new Set(a.map(e => getComputedStyle(e).borderRadius))]);
       expect(st).toHaveLength(1);
+      const pd = await page.$$eval('#v-home .lh.pt .lbx:not(.ptcar), #v-home .ptpn', a => [...new Set(a.map(e => getComputedStyle(e).paddingLeft))]);
+      expect(pd).toHaveLength(1);
       // Aujourd'hui : cinq matchs des suivis au plus, le direct d'abord, puis à venir, puis terminés
       const box = page.locator('#v-home .ptday');
       const rows = await box.locator('.mln').evaluateAll(a => a.map(b => { const g = findGame(b.dataset.id); return { f: isMine(g) || S.leagues.includes(g.lk), s: g.state }; }));
@@ -71,14 +74,28 @@ for (const width of [320, 390]) {
       const lines = une.locator('.lht2 .dzr');
       expect(await lines.count()).toBeLessThanOrEqual(3);
       await expect(lines.filter({ hasText: 'Salah' })).toHaveCount(0); // le sujet de la une n'est pas répété
-      // les boîtes des clubs : dans l'ordre des favoris, trois actus au plus, avec le logo et « Tout voir »
-      const clubs = page.locator('#v-home .lbx.ptclub');
-      const names = await clubs.locator('.bxh h2').allTextContents();
-      const order = await page.evaluate(() => S.clubs.map(k => TEAMS[k].name));
-      expect(names.length).toBeGreaterThan(0); expect(names.length).toBeLessThanOrEqual(3);
-      expect(names).toEqual(order.filter(n => names.includes(n)));
-      for (let i = 0; i < names.length; i++) { expect(await clubs.nth(i).locator('.dzr').count()).toBeLessThanOrEqual(3); await expect(clubs.nth(i).locator('.bxh .lg')).toHaveCount(1); }
+      // les clubs : une seule boîte en carrousel, 5 panneaux au plus, les clubs suivis à l'actu la plus récente d'abord (demande n° 34)
+      await expect(page.locator('#v-home .lbx.ptclub')).toHaveCount(1);
+      const car = page.locator('#v-home .ptcar'); const panes = car.locator('.ptpn');
+      const names = await panes.locator('.bxh h2').allTextContents();
+      expect(names.length).toBeGreaterThan(0); expect(names.length).toBeLessThanOrEqual(5);
+      const fresh = await panes.evaluateAll(a => a.map(pn => Math.max(...[...pn.querySelectorAll('[data-act="read"]')].map(b => findNews(b.dataset.id).date || 0))));
+      expect(fresh).toEqual([...fresh].sort((x, y) => y - x));
+      const fol = await page.evaluate(() => S.clubs.map(k => TEAMS[k].name)); expect(names.every(n => fol.includes(n))).toBe(true);
+      for (let i = 0; i < names.length; i++) { expect(await panes.nth(i).locator('.dzr').count()).toBeLessThanOrEqual(3); await expect(panes.nth(i).locator('.bxh .lg')).toHaveCount(1); }
+      await expect(car.locator('.ptdots button')).toHaveCount(names.length > 1 ? names.length : 0);
       await expect(page.locator('#v-home .ptclub', { hasText: 'Brunson' })).toHaveCount(1);
+      // un panneau prend toute la largeur de la boîte ; un point amène son club
+      const bw = await car.evaluate(e => e.querySelector('.ptrk').clientWidth);
+      expect(await panes.first().evaluate(e => e.getBoundingClientRect().width)).toBeCloseTo(bw, 0);
+      if (names.length > 1) {
+        await car.locator('.ptdots button').nth(1).click();
+        await expect.poll(() => car.evaluate(e => Math.round(e.querySelector('.ptrk').scrollLeft))).toBe(Math.round(bw));
+        await expect(car.locator('.ptdots button').nth(1)).toHaveClass(/\bon\b/);
+        await car.locator('.ptdots button').first().click();
+        await expect.poll(() => car.evaluate(e => e.querySelector('.ptrk').scrollLeft)).toBe(0);
+      }
+      const clubs = panes;
       // aucune actu deux fois sur la page
       const ids = await page.$$eval('#v-home [data-act="read"]', a => a.map(e => e.dataset.id));
       expect(new Set(ids).size).toBe(ids.length);

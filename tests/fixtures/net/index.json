@@ -35,8 +35,20 @@
   "type": "application/json",
   "cors": true
  },
+ "https://fansight-pwa.yancey15793.workers.dev/?url=https%3A%2F%2Fsite.api.espn.com%2Fapis%2Fsite%2Fv2%2Fsports%2Fbasketball%2Fnba%2Fteams%2F2": {
+  "f": "4e8292dbcf0bbfae.json",
+  "status": 200,
+  "type": "application/json",
+  "cors": true
+ },
  "https://fansight-pwa.yancey15793.workers.dev/?url=https%3A%2F%2Fsite.api.espn.com%2Fapis%2Fsite%2Fv2%2Fsports%2Fbasketball%2Fnba%2Fteams%2F27": {
   "f": "31333b1d5f2bf452.json",
+  "status": 200,
+  "type": "application/json",
+  "cors": true
+ },
+ "https://fansight-pwa.yancey15793.workers.dev/?url=https%3A%2F%2Fsite.api.espn.com%2Fapis%2Fsite%2Fv2%2Fsports%2Fbasketball%2Fnba%2Fteams%2F6": {
+  "f": "bbd43802020a3036.json",
   "status": 200,
   "type": "application/json",
   "cors": true
@@ -61,6 +73,12 @@
  },
  "https://fansight-pwa.yancey15793.workers.dev/?url=https%3A%2F%2Fsite.api.espn.com%2Fapis%2Fsite%2Fv2%2Fsports%2Fsoccer%2Feng.1%2Fteams%2F364": {
   "f": "c3ef4a6ee4db2468.json",
+  "status": 200,
+  "type": "application/json",
+  "cors": true
+ },
+ "https://fansight-pwa.yancey15793.workers.dev/?url=https%3A%2F%2Fsite.api.espn.com%2Fapis%2Fsite%2Fv2%2Fsports%2Fsoccer%2Feng.1%2Fteams%3Flimit%3D200": {
+  "f": "a3b1aee3bce5aaf0.json",
   "status": 200,
   "type": "application/json",
   "cors": true
@@ -305,11 +323,47 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/2": {
+  "f": "f48ac0397a88291e.json",
+  "status": 200,
+  "type": "application/json",
+  "cors": false
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/2/roster": {
+  "f": "30c622387f066407.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/2/schedule": {
+  "f": "4c9e090515e845a1.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/27": {
   "f": "9f4f7aa2e35bf379.json",
   "status": 200,
   "type": "application/json",
   "cors": false
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/6": {
+  "f": "fa015de83a53573d.json",
+  "status": 200,
+  "type": "application/json",
+  "cors": false
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/6/roster": {
+  "f": "05dffae557fa9cec.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/6/schedule": {
+  "f": "d4ad0664d407d87c.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
  },
  "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams?limit=200": {
   "f": "8f88e68a53e20267.json",
@@ -808,6 +862,12 @@
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams?limit=200": {
+  "f": "966b71900be89f0d.json",
+  "status": 200,
+  "type": "application/json",
+  "cors": false
  },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.charity/teams/364/schedule": {
   "f": "78eb9126a579f81b.json",
@@ -1631,6 +1691,18 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?level=1": {
+  "f": "4e2db481ef867cd5.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?level=3": {
+  "f": "0338a4cd26ca7700.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?season=2024": {
   "f": "6a1c5e0e9333f6ba.json",
   "status": 200,
@@ -1681,6 +1753,12 @@
  },
  "https://site.api.espn.com/apis/v2/sports/hockey/nhl/standings": {
   "f": "7eff58ae3e69a558.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/hockey/nhl/standings?level=3": {
+  "f": "5a8d47f8f231099d.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true

@@ -37,7 +37,7 @@ test('Premier League : en-tête, la journée sur une ligne, À la une, classemen
   // classement : le haut du tableau et les suivis, zones lues dans les notes d'ESPN
   const tab = page.locator('#v-home .lhtab.soccer');
   await expect(tab).toBeVisible({ timeout: 15000 });
-  await expect(tab.locator('.z.q1').first()).toBeVisible();
+  await expect(tab.locator('.z.zc-cl').first()).toBeVisible(); // demande n° 34 : les zones en couleurs (vert pour la Ligue des champions)
   const n = await tab.locator('.lhr:not(.hd)').count();
   expect(n).toBeGreaterThanOrEqual(6); expect(n).toBeLessThan(20);
   await expect(page.locator('#v-home section[aria-labelledby="lht"]')).toContainText('Ligue des champions');
