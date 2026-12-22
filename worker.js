@@ -18,7 +18,7 @@
 const ORIGINS = ['https://yancey15793-sys.github.io'];
 // bbc : plus de flux BBC depuis le 21 décembre 2026, mais les articles gardés dans l'archive s'ouvrent encore dans le lecteur
 const SITES = ['lequipe.fr', 'bfmtv.com', 'bbci.co.uk', 'bbc.co.uk', 'bbc.com', 'theguardian.com', 'basketusa.com', 'basketsession.com', 'footmercato.net', 'nytimes.com', 'espn.com',
-  'onzemondial.com', 'foot01.com', 'sofoot.com', 'feeds.feedburner.com', 'feedproxy.google.com', 'topmercato.com'];
+  'onzemondial.com', 'foot01.com', 'sofoot.com', 'feeds.feedburner.com', 'feedproxy.google.com', 'topmercato.com', 'youtube.com'];
 const UA = 'Mozilla/5.0 (compatible; FanSight/0.3; lecteur RSS)';
 const MAX_URL = 2048;
 const MAX_BODY = 3 * 1024 * 1024;
@@ -29,6 +29,8 @@ const PROD = /^fansight-pwa\.[a-z0-9-]+\.workers\.dev$/;
 const allowedOrigin = (o, host) => ORIGINS.includes(o) || (!PROD.test(host) && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o));
 const toHttps = u => { if (u.protocol === 'http:') u.protocol = 'https:'; return u; };
 const allowedHost = h => SITES.some(s => h === s || h.endsWith('.' + s));
+// YouTube : seulement les flux publics des chaînes (résumés vidéo officiels), aucune autre page
+const allowedUrl = u => allowedHost(u.hostname) && (!/(^|\.)youtube\.com$/.test(u.hostname) || u.pathname === '/feeds/videos.xml');
 
 function ttlFor(u) {
   if (u.hostname === 'site.api.espn.com' && /\/teams$/.test(u.pathname)) return 86400; // liste des clubs
@@ -158,7 +160,7 @@ export default {
     try { target = new URL(raw); } catch (e) { return fail(400, 'Adresse invalide', origin); }
     if (target.protocol !== 'https:' && target.protocol !== 'http:') return fail(400, 'Adresse invalide', origin);
     toHttps(target);
-    if (!allowedHost(target.hostname)) return fail(403, 'Site non autorisé', origin);
+    if (!allowedUrl(target)) return fail(403, 'Site non autorisé', origin);
 
     const ttl = ttlFor(target);
     let res;
@@ -177,7 +179,7 @@ export default {
       try { target = new URL(loc, target); } catch (e) { return fail(502, 'Redirection invalide', origin); }
       if (target.protocol !== 'https:' && target.protocol !== 'http:') return fail(403, 'Redirection non autorisée', origin);
       toHttps(target);
-      if (!allowedHost(target.hostname)) return fail(403, 'Redirection vers un site non autorisé', origin);
+      if (!allowedUrl(target)) return fail(403, 'Redirection vers un site non autorisé', origin);
     }
 
     if (og) return ogReply(res, target, origin);
