@@ -1000,7 +1000,7 @@ body.cmp .hmain>.days{top:var(--fixc,var(--fixh,0px))}
 .trtop{position:relative;display:block;width:100%;margin-top:16px;text-align:left;border-radius:20px;overflow:hidden;background:var(--box);border:1px solid var(--boxl)}
 .trtop .im{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--s2)}
 .trtop .in{display:flex;flex-direction:column;gap:8px;padding:14px 16px 16px}
-.trtop .tt{font-size:19px;font-weight:700;line-height:1.25;letter-spacing:-.015em;text-wrap:pretty;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.trtop .tt{font-family:var(--an);font-size:27px;font-weight:400;line-height:1.08;letter-spacing:.005em;text-wrap:pretty;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
 .trtop>.trk{position:absolute;left:12px;top:12px;min-width:40px;height:40px;padding:0 8px;display:grid;place-items:center;border-radius:12px;background:var(--fg);color:var(--fgi);font-size:24px}
 .trtop.noim{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start}
 .trtop.noim>.trk{position:static;margin:16px 0 0 16px}
@@ -1011,7 +1011,7 @@ body.cmp .hmain>.days{top:var(--fixc,var(--fixh,0px))}
 .trl li:last-child .trr{border-bottom:0;padding-bottom:0}
 .trr .trk{font-size:32px;color:var(--mu);padding-top:2px}
 .trr .tx{display:flex;flex-direction:column;gap:6px;min-width:0}
-.trr .tt{font-size:15px;font-weight:600;line-height:1.3;text-wrap:pretty;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.trr .tt{font-family:var(--an);font-size:20px;font-weight:400;line-height:1.12;letter-spacing:.005em;text-wrap:pretty;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .trtop.read .tt,.trr.read .tt{color:var(--tx2)}
 .trh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;font-size:11px}
 .trw{display:flex;align-items:center;gap:6px;min-width:0;font-weight:600}
@@ -1027,6 +1027,38 @@ body.cmp .hmain>.days{top:var(--fixc,var(--fixh,0px))}
 .trg i:nth-child(1){height:5px}.trg i:nth-child(2){height:7px}.trg i:nth-child(3){height:9px}.trg i:nth-child(4){height:11px}.trg i:nth-child(5){height:14px}
 .trg i.on{background:var(--tx)}
 @media (min-width:768px){.trtop{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}.trtop .im{height:100%;aspect-ratio:auto;min-height:200px}.trtop .in{justify-content:center;padding:20px}.trtop.noim{grid-template-columns:auto minmax(0,1fr)}}
+
+/* Statistiques : l'échelle des clubs dans une boîte, puis les records en tuiles de deux colonnes, chiffres en Anton */
+.scbx{margin-top:16px;padding:16px;border-radius:20px;background:var(--box);border:1px solid var(--boxl)}
+.scbh{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.scbh b{font-size:15px;font-weight:600}.scbh small{font-size:11px;color:var(--mu)}
+.scl{list-style:none;margin:8px 0 0;padding:0}
+.sclr{padding:12px 0;border-bottom:1px solid var(--line2)}
+.sclr:last-child{border-bottom:0;padding-bottom:4px}
+.sclh{display:flex;align-items:center;gap:10px}
+.sclh .lg{width:28px;height:28px;flex:none;background:transparent}
+.scln{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.scln b{font-size:14px;font-weight:600;line-height:1.25}
+.scln small{font-size:11px;color:var(--mu)}
+.sclp{display:flex;flex-direction:column;align-items:flex-end;flex:none}
+.sclp b{font-family:var(--an);font-weight:400;font-size:26px;line-height:1}
+.sclp small{font-size:11px;color:var(--mu)}
+.sctr{position:relative;display:block;height:6px;margin:10px 7px 2px 38px;border-radius:3px;background:var(--line)}
+.sctr i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:rgba(var(--fgr),.35)}
+.sctr b{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--tx);box-shadow:0 0 0 3px var(--box)}
+.scends{display:flex;justify-content:space-between;margin:6px 0 0 38px;font-size:11px;color:var(--mu)}
+.scg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.sct{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:14px;border-radius:20px;background:var(--box);border:1px solid var(--boxl);text-align:left}
+.sctt{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mu)}
+.sctv{margin-top:10px;font-family:var(--an);font-weight:400;font-size:44px;line-height:.95;font-variant-numeric:tabular-nums}
+.sct.hot .sctv{color:var(--red)}
+.sctu{margin-top:4px;font-size:11px;line-height:1.35;color:var(--tx2)}
+.sctc{display:flex;align-items:center;gap:8px;min-width:0;margin-top:auto;padding-top:14px}
+.sctc .lg{width:22px;height:22px;flex:none;background:transparent}
+.sctc>span{display:flex;flex-direction:column;min-width:0}
+.sctc b{font-size:13px;font-weight:600;line-height:1.25}
+.sctc small{font-size:11px;line-height:1.3;color:var(--mu)}
+@media (min-width:768px){.scg{grid-template-columns:repeat(4,1fr)}}
 
 /* Pendant ta nuit : cartes à retourner, deux par rangée */
 .ncs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
@@ -2251,6 +2283,64 @@ function trendSec() {
   return h;
 }
 
+/* Statistiques : tes clubs en chiffres, lus dans le classement ESPN de leur ligue (rien d'inventé : sans classement, rien).
+   « Où en sont tes clubs » : la place de chacun sur la longueur du classement. Puis quatre records entre tes clubs :
+   meilleure attaque et meilleure défense (rang dans toute la ligue, par match), meilleur bilan, plus longue série en cours. */
+function statLoad() {
+  if (D.stP) return;
+  const need = [...new Set(S.clubs.map(k => TEAMS[k] && TEAMS[k].espn && TEAMS[k].l).filter(lk => lk && LEAGUES[lk] && !LEAGUES[lk].cup && (!D.stand[lk] || now() - D.stand[lk].at > 10 * MIN)))];
+  if (need.length) D.stP = Promise.all(need.map(lk => pgStand(lk))).finally(() => { D.stP = null; if (UI.view === 'home' && UI.comp === 'all' && UI.day === 0) renderHome(); });
+}
+const stNum = (e, ks) => { for (const s of (e && e.stats) || []) if (ks.includes(s.name)) { const v = parseFloat(String(s.displayValue).replace(',', '.')); return isNaN(v) ? +s.value || 0 : v; } return 0; };
+const stRaw = (e, k) => { for (const s of (e && e.stats) || []) if (s.name === k) return s.displayValue || ''; return ''; };
+function statClubs() {
+  return S.clubs.map(k => {
+    const T = TEAMS[k], s = T && T.espn && D.stand[T.l]; if (!s || !s.groups.length) return null;
+    const all = s.groups.flatMap(g => g.entries);
+    for (const g of s.groups) {
+      const en = sortEntries(g.entries), ix = en.findIndex(x => x.team && String(x.team.id) === String(T.espn)); if (ix < 0) continue;
+      const e = en[ix], w = stNum(e, ['wins']), l = stNum(e, ['losses']), t = stNum(e, ['ties']), gp = stNum(e, ['gamesPlayed']) || w + l + t;
+      if (!gp) return null;
+      const per = (x, kk) => { const g2 = stNum(x, ['gamesPlayed']) || stNum(x, ['wins']) + stNum(x, ['losses']) + stNum(x, ['ties']); return g2 ? stNum(x, [kk]) / g2 : 0; };
+      const rankBy = (kk, hi) => { const v = per(e, kk); return 1 + all.filter(x => hi ? per(x, kk) > v : per(x, kk) < v).length; };
+      const m = /^([WL])(\d+)$/.exec(stRaw(e, 'streak'));
+      return { k, T, L: LEAGUES[T.l], pos: +stv(e, ['rank']) || +stv(e, ['playoffSeed']) || ix + 1, n: en.length, grp: s.groups.length > 1 ? (GROUP_FR[g.name] || g.name) : '',
+        w, l, t, gp, pf: stNum(e, ['pointsFor']) / gp, pa: stNum(e, ['pointsAgainst']) / gp, atk: rankBy('pointsFor', true), def: rankBy('pointsAgainst', false), nAll: all.length,
+        pct: w / gp, pts: T.l && LEAGUES[T.l].sport === 'soccer' ? stNum(e, ['points']) : 0, sk: m ? { win: m[1] === 'W', n: +m[2] } : null };
+    }
+    return null;
+  }).filter(Boolean);
+}
+const ordFrF = n => n === 1 ? '1re' : n + 'e';
+const frDec = (v, d = 1) => v.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
+// « 1,6 but par match », « 2,1 buts », « 112,4 points » (le pluriel à partir de 2, comme en français)
+const unitOf = (L, n) => ({ soccer: 'but', hockey: 'but' }[L.sport] || 'point') + (n >= 2 ? 's' : '') + ' par match';
+function statSec() {
+  const C = statClubs(); if (!C.length) return '';
+  const lg = c => `${logo(c.T.logo, c.T.abbr, '')}`;
+  const nm = c => esc(c.T.short || c.T.name);
+  const where = c => c.grp ? `${c.grp}` : esc(c.L.name);
+  // l'échelle : de la dernière place (à gauche) à la première (à droite)
+  const lad = C.slice().sort((a, b) => (a.pos - 1) / Math.max(1, a.n - 1) - (b.pos - 1) / Math.max(1, b.n - 1)).map(c => {
+    const x = c.n > 1 ? (c.n - c.pos) / (c.n - 1) : 1;
+    return `<li class="sclr"><span class="sclh">${lg(c)}<span class="scln"><b>${nm(c)}</b><small>${where(c)} · ${c.pts ? `${c.pts} pts` : `${c.w}-${c.l}`}</small></span><span class="sclp"><b>${esc(ordFr(c.pos))}</b><small>sur ${c.n}</small></span></span>
+      <span class="sctr" role="img" aria-label="${esc(ordFr(c.pos))} sur ${c.n}"><i style="width:${(x * 100).toFixed(1)}%"></i><b style="left:${(x * 100).toFixed(1)}%"></b></span></li>`; }).join('');
+  const tiles = [];
+  const best = (f) => C.slice().sort(f)[0];
+  const a = best((x, y) => x.atk / x.nAll - y.atk / y.nAll);
+  if (a && a.pf) tiles.push({ h: 'Meilleure attaque', v: frDec(a.pf), u: unitOf(a.L, a.pf), c: a, f: `${ordFrF(a.atk)} attaque ${a.L.sport === 'basketball' ? 'de la' : 'de'} ${a.L.name}` });
+  const d = best((x, y) => x.def / x.nAll - y.def / y.nAll);
+  if (d && d.gp) tiles.push({ h: 'Meilleure défense', v: frDec(d.pa), u: unitOf(d.L, d.pa).replace(' par match', ' encaissés par match'), c: d, f: `${ordFrF(d.def)} défense ${d.L.sport === 'basketball' ? 'de la' : 'de'} ${d.L.name}` });
+  const r = best((x, y) => y.pct - x.pct);
+  if (r) tiles.push({ h: 'Meilleur bilan', v: Math.round(r.pct * 100) + ' %', u: 'de victoires', c: r, f: r.L.sport === 'soccer' ? `${r.w} V · ${r.t} N · ${r.l} D` : `${r.w} V · ${r.l} D` });
+  const sk = C.filter(c => c.sk).sort((x, y) => (y.sk.win - x.sk.win) || y.sk.n - x.sk.n)[0];
+  if (sk) tiles.push({ h: 'Série en cours', v: String(sk.sk.n), u: `${sk.sk.win ? 'victoire' : 'défaite'}${sk.sk.n > 1 ? 's' : ''} de suite`, c: sk, f: sk.sk.win ? (sk.sk.n >= 3 ? 'Ça chauffe' : 'Sur la bonne voie') : 'Il faut réagir', hot: sk.sk.win && sk.sk.n >= 3 });
+  const tl = t => `<button class="sct ${t.hot ? 'hot' : ''}" data-act="st-club-open" data-k="${t.c.k}"><span class="sctt">${esc(t.h)}</span><b class="sctv">${esc(t.v)}</b><span class="sctu">${esc(t.u)}</span><span class="sctc">${lg(t.c)}<span><b>${nm(t.c)}</b><small>${esc(t.f)}</small></span></span></button>`;
+  return `<section class="sec stx" aria-labelledby="sth"><div class="sechead"><div><span class="eyebrow">Tes clubs en chiffres</span><h2 class="h2" id="sth">Statistiques</h2></div></div>
+    <div class="scbx"><div class="scbh"><b>Où en sont tes clubs</b><small>Leur place au classement</small></div><ol class="scl">${lad}</ol><div class="scends" aria-hidden="true"><span>Dernier</span><span>Premier</span></div></div>
+    ${tiles.length ? `<div class="scg">${tiles.map(tl).join('')}</div>` : ''}</section>`;
+}
+
 /* Pendant ta nuit : les résultats de tes clubs depuis ta dernière visite (36 h au plus), en cartes à retourner */
 function nightGames() {
   const from = Math.max(PREV_VISIT - 3 * HOUR, now() - 36 * HOUR), seen = new Set(), out = [];
@@ -2341,7 +2431,8 @@ function renderHome() {
         : `<p class="since"><span class="dot" style="color:var(--tx)"></span>Depuis ta dernière visite, ${ago(PREV_VISIT)}</p><ol>${lines.map((l, i) => `<li><i>0${i + 1}</i><span>${esc(l)}</span></li>`).join('')}</ol><button class="btn s ghost" style="margin-top:14px" data-act="brief-read">J’ai lu</button>`;
       h += `</section>`;
     }
-    h += nightSec(nightGames()) + trendSec();
+    h += nightSec(nightGames()) + trendSec() + statSec();
+    statLoad();
     if (!D.nxP && S.clubs.some(k => TEAMS[k] && TEAMS[k].espn && (!D.nx[k] || now() - D.nx[k].at > 15 * MIN))) D.nxP = loadNext().finally(() => { D.nxP = null; if (UI.view === 'home' && UI.comp === 'all' && UI.day === 0) renderHome(); });
   }
   // quelques matchs en tickets : directs, puis tes clubs, puis tes ligues ; la liste complète est dans l'onglet Matchs
@@ -3805,8 +3896,8 @@ document.addEventListener('click', e => {
     case 'st-close': closeStory(); break;
     case 'st-pause': ST.paused = !ST.paused; t.setAttribute('aria-label', ST.paused ? 'Reprendre' : 'Mettre en pause'); t.innerHTML = svg(ST.paused ? 'play' : 'pause'); break;
     case 'st-sound': { const v = $('#story video'); if (v) { v.muted = !v.muted; t.innerHTML = svg(v.muted ? 'vol' : 'mute'); t.setAttribute('aria-label', v.muted ? 'Activer le son' : 'Couper le son'); } break; }
-    case 'st-reveal': UI.revealed[t.dataset.id] = true; stPaint(); break;
     case 'st-read': openReader(t.dataset.id); break;
+    case 'st-club-open': { const T = TEAMS[t.dataset.k]; if (T) openTeam(T.l, T.espn); break; }
     case 'st-club': { const T = TEAMS[ST.k]; if (T) openTeam(T.l, T.espn); break; }
     case 'nt-flip': flipCard(t); break;
     case 'nt-all': $$('#v-home .nc:not(.on)').forEach((b, i) => setTimeout(() => flipCard(b), i * 110)); t.remove(); break;

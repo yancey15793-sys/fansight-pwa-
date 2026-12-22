@@ -1,10 +1,11 @@
 import { test, expect, boot, homeReady, FAVS } from '../support/fixtures.js';
 
 // Depuis le 21 décembre 2026 (demande n° 27) : les affiches de l'accueil sont retirées. « Pour toi » gagne
-// les histoires des clubs suivis (la tuile du rail porte un anneau et ouvre l'histoire), le direct épinglé
-// dans l'en-tête fixe et « Pendant ta nuit » (les résultats depuis la dernière visite, en cartes à retourner).
-// Données figées du 17 décembre 2026 à 22:18 UTC : Liverpool a deux actus avec photo puis son prochain match,
-// les Knicks un résultat (Pelicans–Knicks, la veille à 20:00 heure de Guadeloupe), deux actus et le prochain match.
+// les histoires des clubs suivis (la tuile du rail porte un anneau et ouvre l'histoire) et « Pendant ta nuit »
+// (les résultats depuis la dernière visite, en cartes à retourner). Depuis le 22 décembre 2026, les histoires ne
+// contiennent que des articles (« que des écrits ») et le direct épinglé de l'en-tête est retiré.
+// Données figées du 17 décembre 2026 à 22:18 UTC : Liverpool a deux actus avec photo, les Knicks un résultat
+// (Pelicans–Knicks, la veille à 20:00 heure de Guadeloupe) et leurs actus du jour.
 // Les deux actus de Liverpool venaient du flux BBC du club, retiré le 21 décembre 2026 (demande n° 28) : elles sont
 // posées dans le cache des actus (sifflet.news), que la synchronisation garde.
 const livNews = (id, title, h) => ({ id, title, link: 'https://www.theguardian.com/football/2026/dec/17/' + id, date: Date.parse(`2026-12-17T${h}:00Z`), desc: title, img: `https://a.espncdn.com/photo/2026/1217/${id}.jpg`, src: 'The Guardian', sid: 'guardian-foot', sport: 'soccer', lgKey: null, teamKey: null });
@@ -26,44 +27,42 @@ for (const width of [320, 390]) {
   test.describe(`iPhone ${width} px`, () => {
     test.use({ viewport: { width, height: 844 } });
 
-    test('histoires : l\'anneau du rail ouvre l\'histoire, on avance, on enchaîne le club suivant, rien ne déborde', async ({ page }) => {
+    test('histoires : que des articles ; l\'anneau ouvre l\'histoire, on avance, on enchaîne le club suivant, rien ne déborde', async ({ page }) => {
       await boot(page, { ls: LS });
       await ready(page);
       const tile = page.locator('#v-home [data-act="filter"][data-fi="C:liv"]');
       await expect(tile.locator('.ring')).toHaveClass(/\bsn\b/);
       await expect(tile).toContainText('nouvelle histoire');
       const n = await page.evaluate(() => storySlides('liv').length);
-      expect(n).toBe(3);
+      expect(n).toBe(2);
+      // chaque diapositive est un article des dernières 24 h, la plus récente d'abord, quatre au plus
+      const all = await page.evaluate(() => S.clubs.flatMap(k => storySlides(k).map(s => ({ t: s.t, age: now() - s.n.date, k }))));
+      expect(all.length).toBeGreaterThan(2);
+      expect(all.every(s => s.t === 'news' && s.age < 24 * 3600e3)).toBe(true);
+      expect(await page.evaluate(() => S.clubs.every(k => storySlides(k).length <= 4))).toBe(true);
       await tile.click();
       const st = page.locator('#story');
       await expect(st).toHaveClass(/\bon\b/);
       await expect(st).toHaveAttribute('role', 'dialog');
       await expect(st.locator('.stbar i')).toHaveCount(n);
       await expect(st.locator('.sthd .stn b')).toHaveText('Liverpool');
-      expect(await label(page)).toBe('Histoire de Liverpool, 1 sur 3');
-      // une actu : sa photo, son titre, « Lire l'actu » et « Page du club »
-      await expect(st.locator('.sti.news .sttt')).not.toBeEmpty();
+      expect(await label(page)).toBe('Histoire de Liverpool, 1 sur 2');
+      // l'actu la plus récente : sa photo, son titre, « Lire l'actu » et « Page du club » ; aucun bouton de match
+      await expect(st.locator('.sti.news .sttt')).toHaveText('Slot wants Liverpool to stay calm before the Anfield test');
+      await expect(st.locator('.sti.news .stim')).toHaveCount(1);
       await expect(st.locator('.stft [data-act="st-read"]')).toHaveText('Lire l’actu');
       await expect(st.locator('.stft [data-act="st-club"]')).toContainText('Page du club');
+      await expect(st.locator('.stc, .stvid, [data-act="st-match"]')).toHaveCount(0);
       expect(await overflow(page)).toEqual([]);
       await st.locator('.stz.r').click();
-      expect(await label(page)).toBe('Histoire de Liverpool, 2 sur 3');
-      await st.locator('.stz.r').click();
-      // le prochain match : le compte à rebours, l'adversaire en entier
-      await expect(st.locator('.sti.next .stbig')).not.toBeEmpty();
-      await expect(st.locator('.sti.next .stvs')).toHaveText(/^(contre|chez)$/);
-      const cut = await page.evaluate(() => [...document.querySelectorAll('#story .stt b, #story .stbig')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent));
-      expect(cut, 'noms coupés').toEqual([]);
-      expect(await overflow(page)).toEqual([]);
+      expect(await label(page)).toBe('Histoire de Liverpool, 2 sur 2');
+      await expect(st.locator('.sti.news .sttt')).toHaveText('Salah back in Liverpool training ahead of the weekend');
       // gauche revient en arrière, droite enchaîne sur les Knicks
       await st.locator('.stz.l').click();
-      expect(await label(page)).toBe('Histoire de Liverpool, 2 sur 3');
+      expect(await label(page)).toBe('Histoire de Liverpool, 1 sur 2');
       await st.locator('.stz.r').click(); await st.locator('.stz.r').click();
-      expect(await label(page)).toMatch(/^Histoire de New York Knicks, 1 sur 4$/);
-      // le résultat : l'issue en grand et le score
-      await expect(st.locator('.sti.res .stbig')).toHaveText(/^(Victoire|Défaite|Nul)$/);
-      await expect(st.locator('.sti.res .sts')).toHaveText(/^\d+-\d+$/);
-      await expect(st.locator('.stft [data-act="st-match"]')).toHaveText('Voir le match');
+      expect(await label(page)).toMatch(/^Histoire de New York Knicks, 1 sur \d$/);
+      await expect(st.locator('.sti.news .sttt')).not.toBeEmpty();
       expect(await overflow(page)).toEqual([]);
       // fermer : l'histoire de Liverpool est vue (anneau gris), celle des Knicks a encore des actus non vues
       await st.locator('[data-act="st-close"]').click();
@@ -75,51 +74,65 @@ for (const width of [320, 390]) {
       await expect(page.locator('#v-home [data-fi="C:liv"] .ring')).toHaveClass(/\bss\b/);
       expect(await page.evaluate(() => document.scrollingElement.scrollWidth)).toBeLessThanOrEqual(width);
     });
+
+    test('histoire sans photo : le titre seul en grand sur la couleur du club, le résumé dessous', async ({ page }) => {
+      const noImg = { ...LS['sifflet.news'], items: [{ ...LS['sifflet.news'].items[0], id: 'liv-txt', img: '', desc: 'Arne Slot asks for patience before Sunday.', date: Date.parse('2026-12-17T21:00:00Z'), title: 'Slot asks Liverpool fans for patience before the Anfield derby' }, LS['sifflet.news'].items[1]] };
+      await boot(page, { ls: { 'sifflet.news': noImg } });
+      await ready(page);
+      await page.locator('#v-home [data-fi="C:liv"]').click();
+      const sti = page.locator('#story .sti');
+      await expect(sti).toHaveClass(/\btx\b/);
+      await expect(sti.locator('.stim')).toHaveCount(0);
+      await expect(sti.locator('.sttt')).toHaveText('Slot asks Liverpool fans for patience before the Anfield derby');
+      await expect(sti.locator('.stds')).toHaveText('Arne Slot asks for patience before Sunday.');
+      const bg = await sti.evaluate(e => getComputedStyle(e).backgroundColor);
+      expect(bg).not.toBe('rgb(11, 12, 14)');
+      expect(await overflow(page)).toEqual([]);
+    });
   });
 }
 
-test('histoire : rouvrir reprend à la première diapositive non vue ; pause, Échap, retour arrière', async ({ page }) => {
-  await boot(page, { ls: LS });
+// quatre actus de Liverpool : l'histoire a quatre diapositives
+const LS4 = { 'sifflet.news': { ...LS['sifflet.news'], items: LS['sifflet.news'].items.concat([
+  livNews('liv-konate', 'Konaté is fit again for Liverpool after his knee scare', '14'), livNews('liv-anfield', 'Anfield ready for a full house against Arsenal', '12')]) } };
+test('histoire : rouvrir reprend à la première diapositive non vue ; pause, Échap, flèches, retour arrière', async ({ page }) => {
+  await boot(page, { ls: LS4 });
   await ready(page);
-  await page.locator('#v-home [data-fi="C:nyk"]').click();
+  const n = await page.evaluate(() => storySlides('liv').length);
+  expect(n).toBe(4);
+  await page.locator('#v-home [data-fi="C:liv"]').click();
   const st = page.locator('#story');
-  expect(await label(page)).toBe('Histoire de New York Knicks, 1 sur 4');
+  expect(await label(page)).toBe(`Histoire de Liverpool, 1 sur ${n}`);
   await st.locator('.stz.r').click();
   await page.keyboard.press('Escape');
   await expect(st).not.toHaveClass(/\bon\b/);
   // la 3e diapositive n'a pas été vue : l'histoire reprend là
-  await page.locator('#v-home [data-fi="C:nyk"]').click();
-  expect(await label(page)).toBe('Histoire de New York Knicks, 3 sur 4');
+  await page.locator('#v-home [data-fi="C:liv"]').click();
+  expect(await label(page)).toBe(`Histoire de Liverpool, 3 sur ${n}`);
   // pause : la barre ne bouge plus, même quand le temps de la diapositive serait écoulé
   await st.locator('[data-act="st-pause"]').click();
   await expect(st.locator('[data-act="st-pause"]')).toHaveAttribute('aria-label', 'Reprendre');
   await page.evaluate(() => { ST.el = 5990; });
   await page.waitForTimeout(400);
-  expect(await label(page)).toBe('Histoire de New York Knicks, 3 sur 4');
+  expect(await label(page)).toBe(`Histoire de Liverpool, 3 sur ${n}`);
   // reprise : la diapositive se termine et la suivante arrive seule
   await st.locator('[data-act="st-pause"]').click();
   await page.evaluate(() => { ST.el = 5990; });
-  await expect.poll(() => label(page)).toBe('Histoire de New York Knicks, 4 sur 4');
+  await expect.poll(() => label(page)).toBe(`Histoire de Liverpool, 4 sur ${n}`);
   // flèches du clavier
   await page.keyboard.press('ArrowLeft');
-  expect(await label(page)).toBe('Histoire de New York Knicks, 3 sur 4');
+  expect(await label(page)).toBe(`Histoire de Liverpool, 3 sur ${n}`);
   // le retour arrière du navigateur ferme l'histoire, pas l'accueil
   await page.goBack();
   await expect(st).not.toHaveClass(/\bon\b/);
   await expect(page.locator('#v-home')).toBeVisible();
 });
 
-test('histoire : « Page du club » ouvre la page par-dessus ; sans spoiler, le score attend « Révéler le score »', async ({ page }) => {
-  await boot(page, { store: { onboarded: true, fav: FAVS, spoiler: { nyk: true }, spo0: 1 }, ls: LS });
+test('histoire : « Page du club » ouvre la page par-dessus, l\'histoire attend en pause', async ({ page }) => {
+  await boot(page, { ls: LS });
   await ready(page);
   await page.locator('#v-home [data-fi="C:nyk"]').click();
   const st = page.locator('#story');
-  await expect(st.locator('.sti.res .stbig')).toHaveText('Terminé');
-  await expect(st.locator('.sti.res .sts')).toHaveText('– : –');
-  await st.locator('[data-act="st-reveal"]').click();
-  await expect(st.locator('.sti.res .stbig')).toHaveText(/^(Victoire|Défaite|Nul)$/);
-  await expect(st.locator('.sti.res .sts')).toHaveText(/^\d+-\d+$/);
-  // la page du club s'ouvre au-dessus : l'histoire est en pause, la refermer y ramène
   await st.locator('[data-act="st-club"]').click();
   await expect(page.locator('#page')).toHaveClass(/\bon\b/);
   await expect(page.locator('#page')).toContainText('Knicks');
@@ -132,33 +145,17 @@ test('histoire : « Page du club » ouvre la page par-dessus ; sans spoiler, le 
   await expect(st).toHaveClass(/\bon\b/);
 });
 
-test('direct épinglé : un match en cours de tes clubs reste dans l\'en-tête fixe, s\'anime au but, ouvre le centre de match', async ({ page }) => {
+test('plus de direct épinglé : un match en cours de tes clubs n\'est plus dans l\'en-tête fixe, il reste dans les tickets', async ({ page }) => {
   await boot(page, { ls: LS });
   await ready(page);
-  await expect(page.locator('#v-home .ldock')).toHaveCount(0);
-  // aucun club suivi ne joue dans les données figées : on met en direct un match de foot du jour, rattaché à Liverpool
-  // par son calendrier (comme loadNext le fait pour un match hors des ligues du jour)
   const id = await page.evaluate(() => {
-    const g = Object.values(D.days).flatMap(d => (d && d.games) || []).find(x => x.sport === 'soccer' && !x.demo);
-    g.date = now() - 70 * MIN; D.nx.liv = { at: now(), gs: [g] };
-    Object.assign(g, { state: 'in', clock: "67'", details: [] }); g.home.score = '1'; g.away.score = '0';
+    const g = D.days[TODAY()].games.find(x => isMine(x) && !x.demo) || D.days[TODAY()].games.find(x => !x.demo);
+    Object.assign(g, { state: 'in', clock: "67'", details: [] }); g.home.score = '1'; g.away.score = '0'; g.date = now() - 70 * MIN;
     renderHome(); return g.id;
   });
-  const card = page.locator(`#v-home .vfix .ldock .ldc[data-id="${id}"]`);
-  await expect(card).toBeVisible();
-  await expect(card.locator('.rg i')).toHaveText("67'");
-  await expect(card.locator('.lds')).toHaveText('1-0');
-  // toujours visible en bas de page : il est dans l'en-tête fixe
-  await page.evaluate(() => scrollTo(0, document.scrollingElement.scrollHeight));
-  await page.waitForTimeout(300);
-  await expect(card).toBeInViewport();
-  // un but : la carte s'anime avec le buteur
-  await page.evaluate(id => { const g = findGame(id); g.home.score = '2'; g.clock = "71'"; g.details.push({ kind: 'goal', who: 'Buteur Test', clock: "71'", side: 'home' }); renderHome(); }, id);
-  await expect(card).toHaveClass(/\bgoal\b/);
-  await expect(card.locator('.ldm')).toHaveText(/But · Buteur Test 71'/);
-  expect(await page.evaluate(() => document.scrollingElement.scrollWidth)).toBeLessThanOrEqual(390);
-  await card.click();
-  await expect(page.locator('#match')).toHaveClass(/\bon\b/);
+  await expect(page.locator('.ldock, .ldc')).toHaveCount(0);
+  await expect(page.locator('#v-home .vfix [data-id="' + id + '"]')).toHaveCount(0);
+  await expect(page.locator(`#v-home .tix [data-id="${id}"]`)).toHaveCount(1);
 });
 
 test('Pendant ta nuit : le score reste caché jusqu\'au retournement, gardé à la relance ; le briefing ne le dévoile pas', async ({ page }) => {
