@@ -2286,8 +2286,10 @@ document.addEventListener('scroll', e => { const r = e.target; if (!r.classList 
 function ptVids() {
   const hv = D.hvs || {}; const seen = new Set();
   // les résumés officiels YouTube d'abord (trois au plus), puis les vidéos ESPN
-  const all = ytItems(vidGames()).sort((a, b) => b.t - a.t).slice(0, 3).concat([].concat(...vidGames().map(g => ((hv[g.id] || {}).v || []).map(x => ({ ...x, c: vCat(x.h) }))))
-    .filter(x => !seen.has(x.id || x.src) && seen.add(x.id || x.src)).sort((a, b) => b.t - a.t)).slice(0, 4);
+  // un seul résumé par match : celui de YouTube remplace celui d'ESPN
+  const yv = ytItems(vidGames()).sort((a, b) => b.t - a.t).slice(0, 3); const yg = new Set(yv.map(x => x.gid));
+  const all = yv.concat([].concat(...vidGames().map(g => ((hv[g.id] || {}).v || []).map(x => ({ ...x, c: vCat(x.h) }))))
+    .filter(x => !(x.c === 'res' && yg.has(x.gid)) && !seen.has(x.id || x.src) && seen.add(x.id || x.src)).sort((a, b) => b.t - a.t)).slice(0, 4);
   D.hv = all; if (!all.length) return '';
   const dur = s => s ? `${Math.floor(s / 60)}:${pad(s % 60)}` : '';
   const lab = x => (VCAT.find(c => c[0] === x.c) || VCAT[3])[2];
@@ -4378,10 +4380,12 @@ function lhVideo(lk) {
   const s = D.sea[lk]; const done = s ? [].concat(...Object.values(s.got)).filter(g => g.state === 'post' && now() - g.date < 4 * DAY).sort((a, b) => b.date - a.date).slice(0, 12) : [];
   if (done.length) ytLoad(done, () => { if (UI.view === 'home' && UI.comp === lk) renderHome(); });
   const yv = ytItems(done).slice(0, 6);
-  const v = (LHD[lk] || {}).vids || []; if (!v.length && !yv.length) return '';
+  // un seul résumé par match : celui de YouTube remplace celui d'ESPN (les autres vidéos ESPN restent)
+  const yg = new Set(yv.map(x => x.gid));
+  const v = ((LHD[lk] || {}).vids || []).map((x, i) => ({ x, i })).filter(o => !(vCat(o.x.h) === 'res' && yg.has(o.x.gid))); if (!v.length && !yv.length) return '';
   const dur = s => s ? `${Math.floor(s / 60)}:${pad(s % 60)}` : '';
   const yc = yv.map(x => `<button class="lhvc" data-act="yt-vid" data-v="${esc(x.yt)}"><span class="th"><img src="${esc(x.th)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><span class="pl">${svg('<path d="M8.5 5.8v12.4L19 12z"/>', '')}</span></span><span class="tt">${esc(x.h)}</span><span class="ytc">${esc(ytChan(x))}</span></button>`).join('');
-  return bx('lhv', 'Temps forts', '', `<div class="lhvid hx">${yc}${v.map((x, i) => `<button class="lhvc" data-act="lh-vid" data-k="${lk}" data-i="${i}"><span class="th">${(() => { const g = findGame(x.gid); return g ? `<span class="fb">${logo(g.home.logo, g.home.abbr)}${logo(g.away.logo, g.away.abbr)}</span>` : ''; })()}${x.th ? `<img src="${esc(x.th)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<span class="pl">${svg('<path d="M8.5 5.8v12.4L19 12z"/>', '')}</span>${x.dur ? `<span class="du">${dur(x.dur)}</span>` : ''}</span><span class="tt">${esc(x.h)}</span></button>`).join('')}</div>`, 'vid');
+  return bx('lhv', 'Temps forts', '', `<div class="lhvid hx">${yc}${v.map(({ x, i }) => `<button class="lhvc" data-act="lh-vid" data-k="${lk}" data-i="${i}"><span class="th">${(() => { const g = findGame(x.gid); return g ? `<span class="fb">${logo(g.home.logo, g.home.abbr)}${logo(g.away.logo, g.away.abbr)}</span>` : ''; })()}${x.th ? `<img src="${esc(x.th)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<span class="pl">${svg('<path d="M8.5 5.8v12.4L19 12z"/>', '')}</span>${x.dur ? `<span class="du">${dur(x.dur)}</span>` : ''}</span><span class="tt">${esc(x.h)}</span></button>`).join('')}</div>`, 'vid');
 }
 function lhPlay(lk, i) { vidOpen(((LHD[lk] || {}).vids || [])[+i]); }
 function vidOpen(x) {
@@ -4402,9 +4406,32 @@ const YT_LG = { pl: 'UCG5qGWdu8nIRZqJ_GgDwQ-w', l1: 'UCQsH5XtIc9hONE1BQjucM0g', 
   ucl: 'UCyGa1YEx9ST66rYrJTGIKOw', uel: 'UCyGa1YEx9ST66rYrJTGIKOw', uecl: 'UCyGa1YEx9ST66rYrJTGIKOw', nba: 'UCWJ2lWNubArHWmf3FIHbfcQ', wnba: 'UCO9a_ryN_l7DIDS-VIt-zmw',
   nfl: 'UCDVYQ4Zhbm3S2dlz7P1GBDg', nhl: 'UCqFMzb-4AUf6WAIbl132QKA', mlb: 'UCoLrcjPV5PbUrUyXq5mjc_A' };
 const YT_LGN = { ucl: 'UEFA', uel: 'UEFA', uecl: 'UEFA', ll: 'LALIGA', l1: 'Ligue 1' };
-const YT_CL = { liv: 'UC9LQwHZoucFT94I2h6JOcjw', ars: 'UCpryVRk_VDudG8SHXgWcG0w', mci: 'UCkzCjdRMrW2vXLx8mvPVLdQ', che: 'UCU2PacFf99vhb3hNiYDmxww', mun: 'UC6yW44UGJJBvYTlfC7CRg2Q',
-  rma: 'UCWV3obpZVGgJ3j9FVhEjF2Q', bar: 'UC14UlmYlSNiQCBe9Eookf_A', psg: 'UCt9a_qP9CqHCNwilf-iULag', bay: 'UCZkcxFIsqW5htimoUQKA0iA', int: 'UCvXzEblUa0cfny4HAJ_ZOWw',
-  nyk: 'UC0hb8f0OXHEzDrJDUq-YVVw', lal: 'UC8CSt-oVqy8pUAoKSApTxQw', bos: 'UCMfT9dr6xC_RIWoA9hI0meQ', gsw: 'UCeYc_OjHs3QNxIjti2whKzg', sas: 'UCEZHE-0CoHqeL1LGFa2EmQw',
+// football : les chaînes des clubs des cinq championnats qui publient leurs résumés, par numéro ESPN du club (relevées le 22 décembre 2026)
+const YT_SO = {
+  // Premier League : Arsenal, Manchester City, Brighton & Hove Albion, Liverpool, Leeds United, Brentford, Aston Villa, Newcastle United, Hull City, Chelsea, AFC Bournemouth, Tottenham Hotspur, Nottingham Forest, Everton, Coventry City, Sunderland, Fulham, Crystal Palace, Ipswich Town, Manchester United
+  '359': 'UCpryVRk_VDudG8SHXgWcG0w', '382': 'UCkzCjdRMrW2vXLx8mvPVLdQ', '331': 'UCf-cpC9WAdOsas19JHipukA', '364': 'UC9LQwHZoucFT94I2h6JOcjw', '357': 'UCyQcJHDN4uYfPa1DHzKVSnw',
+  '337': 'UCAalMUm3LIf504ItA3rqfug', '362': 'UCICNP0mvtr0prFwGUQIABfQ', '361': 'UCywGl_BPp9QhD0uAcP2HsJw', '306': 'UC8MRV5E-Bi5qWomGjOF0ZQg', '363': 'UCU2PacFf99vhb3hNiYDmxww',
+  '349': 'UCeOCuVSSweaEj6oVtJZEKQw', '367': 'UCEg25rdRZXg32iwai6N6l0w', '393': 'UCyAxjuAr8f_BFDGCO3Htbxw', '368': 'UCtK4QAczAN2mt2ow_jlGinQ', '388': 'UCch_NWdo3JWKngAyO9XlycA',
+  '366': 'UCrw-7k6yJc0EMJdf-0BAkoQ', '370': 'UC2VLfz92cTT8jHIFOecC-LA', '384': 'UCWB9N0012fG6bGyj486Qxmg', '373': 'UCjNwxJec96lMWgCXjEDhXgQ', '360': 'UC6yW44UGJJBvYTlfC7CRg2Q',
+  // Liga : Barcelona, Real Madrid, Atlético Madrid, Real Betis, Sevilla, Athletic Club, Villarreal, Real Sociedad, Alavés, Espanyol, Racing Santander, Deportivo, Osasuna, Valencia, Getafe, Celta Vigo, Levante, Elche, Málaga
+  '83': 'UC14UlmYlSNiQCBe9Eookf_A', '86': 'UCWV3obpZVGgJ3j9FVhEjF2Q', '1068': 'UCuzKFwdh7z2GHcIOX_tXgxA', '244': 'UCeB7JZwcar2fVoK2w2f9OwA', '243': 'UCLy9lmj_0cqffXUzbGHNmYA',
+  '93': 'UCUiLE_NqFKarAXFhhmXiIFA', '102': 'UC0MLWyQ0L7uEZY8wbkDSTkw', '89': 'UCfeqewEKWQ8CXY8OiXoMxxw', '96': 'UC5yHOZPDde9RWodH5bn4QgA', '88': 'UClywhnD01yUU5kO6OgAeHUQ',
+  '87': 'UCPkCdE745MkHLx8YWOwi8ew', '90': 'UCY2s1XaPzO60Hu6M_YZCTgA', '97': 'UC2JTagDPIChbcEeiLjypuYA', '94': 'UCgvyo5x49J8ht5H9imKfxMQ', '2922': 'UC34fUqq4rxJc0cj5Hart0zQ',
+  '85': 'UCCJLVZYqRb_85b2Flpg04cg', '1538': 'UCvOegN2N1FGPPv4xBNN2F9A', '3751': 'UCeY_BssoWHlT-juP90UcZZg', '99': 'UCo_PhWZulZooYfQRo00vU-Q',
+  // Serie A : Lazio, Internazionale, AC Milan, AS Roma, Juventus, Bologna, Atalanta, Napoli, Torino, Monza, Cagliari, Genoa, Sassuolo, Lecce, Fiorentina, Udinese, Parma
+  '112': 'UCVtDCsB0UlIkDn2kjsva3WA', '110': 'UCvXzEblUa0cfny4HAJ_ZOWw', '103': 'UCKcx1uK38H4AOkmfv4ywlrg', '104': 'UCLttSYJ6kPtlcurY96kXkQw', '111': 'UCLzKhsxrExAC6yAdtZ-BOWw',
+  '107': 'UCaUywe79ysewBvPXljIZ__w', '105': 'UC0R-isVeRhMDe3vFTWP5Spg', '114': 'UCTnCzHi0P6MH83er5OfZbzQ', '239': 'UCD-Q9QNPEmhrxyZb2yn3juA', '4007': 'UCgFNZmFK4tLKPpXpvJGS9dQ',
+  '2925': 'UCKPvGWyCL62gKy-i_Fz_CJA', '3263': 'UCcFYiZvNtDbvVak3wEj3usA', '3997': 'UCok6j2Pw2VsM-QYP_bmwU6g', '113': 'UCzc84VvVxLbeCQ2wYXV0VOg', '109': 'UC9nwpWq73kl4e2a51d1aCog',
+  '118': 'UCbz89vmhZ0uerNuVKxur9lA', '115': 'UCXKXzx4PG8dcqExNJ5npUkg',
+  // Bundesliga : Bayer Leverkusen, Borussia Dortmund, Bayern Munich, RB Leipzig, Werder Bremen, VfB Stuttgart, Hamburg SV, 1. FC Union Berlin
+  '131': 'UCSMZmPVql528Cph9WPvt0GA', '124': 'UCK8rTVgp3-MebXkmeJcQb1Q', '132': 'UCZkcxFIsqW5htimoUQKA0iA', '11420': 'UCkZwB4IGoNBvRmVT2gaO4XA', '137': 'UCdjedrfgyFQEkqbkq1DJf3w',
+  '134': 'UCNjHTx_URHNiZvjW-uzIf4Q', '127': 'UCUegZz1N_lW_5mKORkYykCw', '598': 'UCexHeD0RsxZFZoKLhhR_IUQ',
+  // Ligue 1 : Paris Saint-Germain, Marseille, Paris FC, AS Monaco, Lille, Lorient, Brest, Nice, Toulouse, Troyes, Strasbourg, Le Havre AC
+  '160': 'UCt9a_qP9CqHCNwilf-iULag', '176': 'UCoKweTwEeA-D9vuSVw_Z_DQ', '6851': 'UCYh5fX_dsAbmpoh5Ihee45A', '174': 'UCHy548EHHX9f-ETJlm18Jiw', '166': 'UCae9u1pNGzaklyZC8OKkeCQ',
+  '273': 'UC1LeTxFgKYwMeQjRjLyGRTQ', '6997': 'UC0IUjVIiL24hZx73DahzITA', '2502': 'UCAvm8jHWe-8K2kZK-7ynIHA', '179': 'UCYXs6c0q6Fdlltd5SyrQnjw', '170': 'UCAJoyOQBOoLikYtP75cwzqQ',
+  '180': 'UCfxu0LuxvMKtHjPX9faYVpg', '3236': 'UC-nrAHj3e6bywZ1SIr5UUOQ' };
+// autres sports : les chaînes des clubs du catalogue
+const YT_CL = { nyk: 'UC0hb8f0OXHEzDrJDUq-YVVw', lal: 'UC8CSt-oVqy8pUAoKSApTxQw', bos: 'UCMfT9dr6xC_RIWoA9hI0meQ', gsw: 'UCeYc_OjHs3QNxIjti2whKzg', sas: 'UCEZHE-0CoHqeL1LGFa2EmQw',
   okc: 'UCpXdQhy6kb5CTD8hKlmOL3w', phi: 'UCaogx6OHpsGg0zuGRKsjbtQ', dal: 'UCC0BPKJxAyxjQoRTYbpW0FQ', nyy: 'UCmAQ_4ELJodnKuNqviK86Dg', lad: 'UC05cNJvMKzDLRPo59X2Xx7g',
   bsx: 'UCoLrny_Oky6BE206kOfTmiw', chc: 'UCnU7B7B0U0t2vs-2HMLjgvg', mtl: 'UCy8mtXf-Lxkyl6I6HMAq6-g', tor: 'UCMrpTL3zZyNA5S1p9B3FhWg', edm: 'UCyfbxrAcT9w7pHvDeYCtc0Q',
   nyr: 'UCXlX2t7ziIJpZQWZcrHGnow' };
@@ -4412,16 +4439,22 @@ const YT_CL = { liv: 'UC9LQwHZoucFT94I2h6JOcjw', ars: 'UCpryVRk_VDudG8SHXgWcG0w'
 const YT_TV = { cps: { ch: 'UC8ggH3zU61XO0nMskSQwZdA', lk: ['pl', 'ucl', 'uel', 'uecl'] } };
 const YT_KEY = 'sifflet.yt';
 const ytFeedUrl = ch => 'https://www.youtube.com/feeds/videos.xml?playlist_id=UULF' + ch.slice(2);
-const ytSport = fk => { const [t, k] = fk.split(':'); if (t === 'T') return 'soccer'; const L = LEAGUES[t === 'L' ? k : TEAMS[k] && TEAMS[k].l]; return L ? L.sport : ''; };
+const ytSport = fk => { const [t, k] = fk.split(':'); if (t === 'T' || t === 'S') return 'soccer'; const L = LEAGUES[t === 'L' ? k : TEAMS[k] && TEAMS[k].l]; return L ? L.sport : ''; };
 // un résumé de match (pas une compilation, pas l'équipe féminine ni les jeunes, pas les réactions ni les coulisses)
-const ytIsRes = h => /highlights?|résumé|resume|resumen|sintesi|full game/i.test(h)
-  && !/\b(women|femmes?|féminin\w*|u-?1\d|u-?2\d|academy|next gen|reserves?|primavera|juvenil|castilla|season highlights|career|reacts?|reaction|press conference|bench cam|ref ?cam|inside|best of|every|top \d+|all highlights|all goals|todos los goles|matchday \d+\s*$|arkema|premi[eè]re ligue|retro)\b/i.test(h);
+const ytIsRes = (h, fk) => (/highlights?|résumé|resume|resumen|sintesi|full game|\bhl\b/i.test(h)
+    // la chaîne de la Ligue 1 titre ses résumés « STADE BRESTOIS 29 - ESTAC TROYES (0-1) | Week 14 »
+    || (fk === 'L:l1' && /\(\d{1,2}\s*-\s*\d{1,2}\)\s*\|\s*(week|\d+\s*(e|è|ème)\s*journ)/i.test(h)))
+  && !/\b(women|femmes?|féminin\w*|féminas|femenino|frauen|reina|wsl|u-?1\d|u-?2\d|under \d+|academy|next gen|reserves?|primavera|juvenil|castilla|cantera|filial|fabril|fortuna|madrileño|betis deportivo|sevilla atlético|bilbao athletic|futuro|hypermotion|federación|rfef|serie [cd]|pl2|premier league 2|gambardella|d3f|b|season highlights|career|reacts?|reaction|press conference|bench cam|ref ?cam|inside|best of|every|top \d+|all highlights|all goals|todos los goles|matchday \d+\s*$|arkema|premi[eè]re ligue|retro)\b/i.test(h);
 const ytNorm = s => ' ' + String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
 const YT_STOP = new Set(['manchester', 'real', 'city', 'united', 'club', 'athletic', 'atletico', 'sporting', 'saint', 'new', 'york', 'los', 'angeles', 'san', 'golden', 'state', 'west', 'north', 'south', 'east', 'county', 'town', 'rovers', 'olympique', 'stade', 'racing', 'deportivo', 'union', 'borussia', 'bayer', 'eintracht', 'calcio', 'hotspur', 'albion', 'wanderers', 'paris', 'football', 'soccer', 'the']);
 const YT_ALIAS = { tottenham: ['spurs'], 'manchester united': ['man utd', 'man united'], 'manchester city': ['man city'], wolverhampton: ['wolves'], 'paris saint germain': ['psg', 'paris sg'],
-  'bayern munich': ['bayern', 'fc bayern'], internazionale: ['inter'], 'inter milan': ['inter'], 'ac milan': ['milan'], 'olympique de marseille': ['om', 'marseille'], 'olympique lyonnais': ['ol', 'lyon'],
+  'bayern munich': ['bayern', 'fc bayern', 'bayern munchen'], internazionale: ['inter'], 'inter milan': ['inter'], 'ac milan': ['milan'], 'olympique de marseille': ['om', 'marseille'], 'olympique lyonnais': ['ol', 'lyon'],
   barcelona: ['barca', 'fc barcelona'], 'fc barcelone': ['barcelona', 'barca'], 'atletico madrid': ['atletico de madrid', 'atleti'], 'nottingham forest': ['forest', 'nottm forest'],
-  'brighton and hove albion': ['brighton'], 'west ham united': ['west ham'], 'newcastle united': ['newcastle'], 'aston villa': ['villa'], 'canadiens de montreal': ['canadiens', 'montreal canadiens'] };
+  'brighton and hove albion': ['brighton'], 'west ham united': ['west ham'], 'newcastle united': ['newcastle'], 'aston villa': ['villa'], 'canadiens de montreal': ['canadiens', 'montreal canadiens'],
+  // noms écrits par les chaînes des clubs et de la Ligue 1
+  lyon: ['ol', 'olympique lyonnais'], marseille: ['om', 'olympique de marseille'], brest: ['stade brestois'], lille: ['losc'], troyes: ['estac'], toulouse: ['tefece'],
+  strasbourg: ['racing', 'rc strasbourg'], 'le havre ac': ['hac', 'havre'], 'paris fc': ['pfc'], 'racing santander': ['real racing club'], 'fc cologne': ['koln', 'fc koln'],
+  'hamburg sv': ['hsv', 'hamburger sv'], 'celta vigo': ['celta', 'rc celta'] };
 function ytToks(t, sport) {
   const out = new Set(); const add = s => { const n = ytNorm(s).trim(); if (n.length >= 2) out.add(n); };
   [t.name, t.short].forEach(s => { add(s); const n = ytNorm(s).trim(); (YT_ALIAS[n] || []).forEach(add); n.split(' ').forEach(w => { if (w.length >= 4 && !YT_STOP.has(w)) out.add(w); }); });
@@ -4446,42 +4479,44 @@ function ytParse(xml, fk) {
   const doc = new DOMParser().parseFromString(xml, 'text/xml'); const ch = (doc.querySelector('feed > author > name') || doc.querySelector('author > name') || {}).textContent || '';
   return [...doc.getElementsByTagName('entry')].map(e => { const g = n => { const x = e.getElementsByTagName(n)[0]; return x ? x.textContent : ''; };
     const yt = g('yt:videoId'); return { yt, h: g('title'), t: Date.parse(g('published')) || 0, ch, fk, sp: ytSport(fk), ...(fk[0] === 'T' ? { ext: 1 } : {}) }; })
-    .filter(x => /^[\w-]{11}$/.test(x.yt) && x.h && x.t && ytIsRes(x.h));
+    .filter(x => /^[\w-]{11}$/.test(x.yt) && x.h && x.t && ytIsRes(x.h, fk));
 }
 // les flux utiles à ces matchs : la chaîne de la compétition et celles des clubs du catalogue qui jouent
 function ytFeeds(gs) {
   const fs = new Set();
   gs.forEach(g => { if (YT_LG[g.lk]) fs.add('L:' + g.lk); Object.entries(YT_TV).forEach(([k, v]) => { if (v.lk.includes(g.lk)) fs.add('T:' + k); });
+    if (g.sport === 'soccer') [g.home, g.away].forEach(t => { if (t && YT_SO[t.id]) fs.add('S:' + t.id); });
     Object.entries(TEAMS).forEach(([k, c]) => { if (YT_CL[k] && LEAGUES[c.l] && LEAGUES[c.l].sport === g.sport && (c.espn === g.home.id || c.espn === g.away.id)) fs.add('C:' + k); }); });
   return [...fs];
 }
 function ytLoad(gs, after) {
   const Y = ytStore(); const need = ytFeeds(gs.filter(g => g.state === 'post' && now() - g.date < 4 * DAY)).filter(fk => !Y.p[fk] && !(now() - (Y.at[fk] || 0) < 15 * MIN));
-  need.forEach(fk => { const [t, k] = fk.split(':'); const ch = t === 'L' ? YT_LG[k] : t === 'T' ? YT_TV[k].ch : YT_CL[k]; Y.at[fk] = now();
+  need.forEach(fk => { const [t, k] = fk.split(':'); const ch = t === 'L' ? YT_LG[k] : t === 'T' ? YT_TV[k].ch : t === 'S' ? YT_SO[k] : YT_CL[k]; Y.at[fk] = now();
     Y.p[fk] = getText(ytFeedUrl(ch), { direct: false, timeout: 9000 }).then(xml => {
       const seen = new Set(Y.e.map(x => x.yt)); const add = ytParse(xml, fk).filter(x => !seen.has(x.yt));
       if (add.length) { Y.e = Y.e.concat(add).sort((a, b) => a.t - b.t); ytSave(); if (after) after(); } })
       .catch(() => { Y.at[fk] = now() - 10 * MIN; }).finally(() => { delete Y.p[fk]; }); });
 }
 const ytExt = x => !!(x && (x.ext || (x.fk && x.fk[0] === 'T')));
-// les résumés officiels d'un match (trois au plus), dans l'ordre de parution
+// les résumés d'un match, le meilleur d'abord : un seul est montré
 function ytFor(g) {
   if (!g || g.state !== 'post' || masked(g)) return [];
   const Y = ytStore(); const a = ytToks(g.home, g.sport), b = ytToks(g.away, g.sport);
   const has = (n, ts) => ts.some(t => n.includes(' ' + t + ' '));
-  const xs = Y.e.filter(x => { if (x.sp !== g.sport || x.t < g.date || x.t > g.date + 4 * DAY || !ytIsRes(x.h)) return false;
+  const xs = Y.e.filter(x => { if (x.sp !== g.sport || x.t < g.date || x.t > g.date + 4 * DAY || !ytIsRes(x.h, x.fk)) return false;
     if (ytExt(x)) { const v = YT_TV[x.fk.slice(2)]; if (!v || !v.lk.includes(g.lk)) return false; }
     const n = ytNorm(x.h); if (!has(n, a) || !has(n, b)) return false;
     // un vieux match rediffusé (« Christmas 2008 ») : une année plus ancienne que la saison en cours
     const gy = new Date(g.date).getUTCFullYear(); if ((x.h.match(/\b(19|20)\d{2}\b/g) || []).some(y => +y < gy - 1)) return false;
     const d = ytTitleDay(x.h, g.date); if (!d) return true; const day = ms => new Date(ms).toISOString().slice(0, 10);
     return day(d) === day(g.date - 5 * HOUR) || day(d) === day(g.date); });
-  // ceux qui se lisent dans l'app d'abord, puis un résumé d'un diffuseur en complément
-  const own = xs.filter(x => !ytExt(x)), tv = xs.filter(ytExt).slice(0, 1);
-  return own.slice(0, 3 - tv.length).concat(tv)
+  // du meilleur au moins bon : CANAL+ (Premier League, coupes d'Europe), la chaîne de la compétition, le club qui reçoit, l'autre ; puis le premier paru
+  const rk = x => { const [t, k] = String(x.fk || '').split(':'); if (t === 'T') return 0; if (t === 'L') return 1;
+    const id = t === 'S' ? k : TEAMS[k] && TEAMS[k].espn; return id === g.home.id ? 2 : 3; };
+  return xs.sort((a, b) => rk(a) - rk(b) || a.t - b.t)
     .map(x => ({ id: 'yt:' + x.yt, yt: x.yt, h: x.h, th: `https://i.ytimg.com/vi/${x.yt}/hqdefault.jpg`, src: '', gid: g.id, t: x.t, c: 'res', ch: x.ch, d: 0, ...(ytExt(x) ? { ext: 1 } : {}) }));
 }
-// un résumé par match (le premier paru) hors de la fiche du match
+// un résumé par match (le meilleur)
 const ytItems = gs => { const seen = new Set(); return [].concat(...gs.map(g => ytFor(g).slice(0, 1))).filter(x => !seen.has(x.yt) && seen.add(x.yt)); };
 const ytChan = x => x.ch ? 'YouTube · ' + x.ch.replace(/\s*[\u{1F1E6}-\u{1F1FF}]+/gu, '').trim() : 'YouTube';
 function ytOpen(v) { const x = ytStore().e.find(e => e.yt === v); if (!x) return;
@@ -4501,7 +4536,7 @@ function ytList(xs, meta) {
 function ytMatch(g) {
   if (!g || g.state !== 'post' || masked(g)) return '';
   ytLoad([g], () => { if (UI.match === g.id) renderMatch(); });
-  const xs = ytFor(g); if (!xs.length) return '';
+  const xs = ytFor(g).slice(0, 1); if (!xs.length) return '';
   return `<div class="ytm">${bx('ytmh', 'Résumé vidéo', '', ytList(xs, ytChan), 'ptvid')}</div>`;
 }
 // Aperçu du club : les résumés de ses trois derniers matchs joués
