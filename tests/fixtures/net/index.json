@@ -47,6 +47,12 @@
   "type": "application/json",
   "cors": true
  },
+ "https://fansight-pwa.yancey15793.workers.dev/?url=https%3A%2F%2Fsite.api.espn.com%2Fapis%2Fsite%2Fv2%2Fsports%2Ffootball%2Fnfl%2Fteams%2F21": {
+  "f": "f332545530e51e4c.json",
+  "status": 200,
+  "type": "application/json",
+  "cors": true
+ },
  "https://fansight-pwa.yancey15793.workers.dev/?url=https%3A%2F%2Fsite.api.espn.com%2Fapis%2Fsite%2Fv2%2Fsports%2Fhockey%2Fnhl%2Fteams%3Flimit%3D200": {
   "f": "349cc137170bad08.json",
   "status": 200,
@@ -233,6 +239,12 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910111": {
+  "f": "c75889fbf519f41f.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910117": {
   "f": "e6b79ae1fa53a1dc.json",
   "status": 200,
@@ -247,6 +259,12 @@
  },
  "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910125": {
   "f": "2e20e5028d169b9a.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910126": {
+  "f": "b7977d19dd261cc9.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
@@ -409,6 +427,24 @@
  },
  "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873119": {
   "f": "2f36fcd385372ef8.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/21": {
+  "f": "12cc47798951f2ed.json",
+  "status": 200,
+  "type": "application/json",
+  "cors": false
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/21/roster": {
+  "f": "c28036334d763674.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/21/schedule": {
+  "f": "ede61b38bffa648c.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
@@ -743,6 +779,12 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879219": {
+  "f": "01d169fb68c4875b.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/364": {
   "f": "44d8a0331ae414ef.json",
   "status": 200,
@@ -763,6 +805,42 @@
  },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/364/schedule?fixture=true": {
   "f": "683f45c23bf66c98.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.charity/teams/364/schedule": {
+  "f": "78eb9126a579f81b.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.charity/teams/364/schedule?fixture=true": {
+  "f": "9ba579cc88c06b02.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.fa/teams/364/schedule": {
+  "f": "40c6ba3ba1d09f97.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.fa/teams/364/schedule?fixture=true": {
+  "f": "97e4640d86af749e.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.league_cup/teams/364/schedule": {
+  "f": "a713b9c0f4b76a92.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.league_cup/teams/364/schedule?fixture=true": {
+  "f": "1c2a36696b998104.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
@@ -937,6 +1015,18 @@
  },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.intercontinental_cup/summary?event=401931575": {
   "f": "36649f0f148d8726.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.intercontinental_cup/teams/364/schedule": {
+  "f": "eb86d86d9d22de1d.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.intercontinental_cup/teams/364/schedule?fixture=true": {
+  "f": "b8d448360756b41f.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
@@ -1355,6 +1445,30 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/teams/364/schedule": {
+  "f": "0e666ee7254903f8.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/teams/364/schedule?fixture=true": {
+  "f": "212d3a763d9bfe11.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa.conf/teams/364/schedule": {
+  "f": "4b1d3ba4765e3fd8.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa.conf/teams/364/schedule?fixture=true": {
+  "f": "546f73d301cf6a57.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/news?limit=25": {
   "f": "7cf1e1bbd2339b3f.json",
   "status": 200,
@@ -1445,6 +1559,18 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/364/schedule": {
+  "f": "67b7206fca171d7e.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/364/schedule?fixture=true": {
+  "f": "9017fcf13426d383.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.super_cup/scoreboard": {
   "f": "6c7b584d73ccd2b6.json",
   "status": 200,
@@ -1471,6 +1597,18 @@
  },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.super_cup/scoreboard?dates=20261218&limit=100": {
   "f": "1090de1fa4d38c8d.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.super_cup/teams/364/schedule": {
+  "f": "d3abd88d49632be0.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.super_cup/teams/364/schedule?fixture=true": {
+  "f": "a71e00a4e9296f8a.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
@@ -1517,6 +1655,30 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/v2/sports/football/nfl/standings": {
+  "f": "3bea73978f1ac3af.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/football/nfl/standings?season=2023": {
+  "f": "28b4bfd91f30d840.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/football/nfl/standings?season=2024": {
+  "f": "b91ed18ea663cd9b.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/football/nfl/standings?season=2025": {
+  "f": "ec90076be8ed0bed.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/v2/sports/hockey/nhl/standings": {
   "f": "7eff58ae3e69a558.json",
   "status": 200,
@@ -1543,6 +1705,12 @@
  },
  "https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings?season=2025": {
   "f": "82aa3edf3dd19ce9.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/soccer/esp.1/standings": {
+  "f": "7ef3a1b2f9be120f.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true

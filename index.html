@@ -624,25 +624,32 @@ body.cmp .vfix .sports .slens{top:4px;bottom:8px}
 .mdrow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:6px;width:100%;padding:16px 0 14px;text-align:left;position:relative}
 .mdrow+.mdrow::before{content:"";position:absolute;top:0;left:12%;right:12%;height:1px;background:var(--line)}
 /* calendrier du club (demande n° 33) : le mois en football, la grille du mois dans les sports US, la saison en NFL */
-.tmcal{padding:4px 18px 14px}
-.tmcal .tmd{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:18px 0 10px}
-.tmcal .tmd b{font-size:17px;font-weight:700;letter-spacing:-.01em;color:var(--tx)}
-.tmcal .tmd small{flex:none;font-size:11px;color:var(--mu)}
-.tmcal .mln{padding:6px 0 12px}
-.tmcal .mln+.tmd{margin-top:6px;box-shadow:inset 0 1px 0 var(--line)}
-.tmcal .mln+.mln{margin-top:6px;padding-top:14px;box-shadow:inset 0 1px 0 var(--line)}
-.tmgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding-top:16px}
+.tmcal{padding:6px 18px 22px}
+.tmcal .tmd{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:20px 0 18px}
+.tmcal .tmd b{font-size:15px;font-weight:700;letter-spacing:-.01em;color:var(--tx)}
+.tmcal .tmd small{flex:none;font-size:10.5px;color:var(--mu)}
+.tmcal .mln{padding:0 0 10px;row-gap:9px;column-gap:10px}
+.tmcal .mln+.tmd{margin-top:14px}
+.tmcal .mln+.mln{margin-top:22px}
+.tmcal .mln .tm{gap:8px}
+.tmcal .mln .lg{width:26px;height:26px}
+.tmcal .mln .nm{font-size:12px}
+.tmcal .mln .sc{font-size:17px}
+.tmcal .mln .sc svg{width:20px;height:20px}
+.tmcal .mln .st{font-size:10.5px}
+.tmcal .mln.stk .lg{width:34px;height:34px}.tmcal .mln.stk .sc{font-size:19px}
+.tmgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px 4px;padding-top:18px}
 .tmw{text-align:center;font-size:11px;font-weight:600;color:var(--mu);padding-bottom:4px}
-.tmc{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:70px;padding:7px 0 6px;border-radius:12px;min-width:0}
-.tmc i{font-style:normal;font-size:11px;font-weight:600;line-height:1;color:var(--tx2)}
+.tmc{display:flex;flex-direction:column;align-items:center;gap:5px;min-height:64px;padding:7px 0 6px;border-radius:12px;min-width:0}
+.tmc i{font-style:normal;font-size:10.5px;font-weight:600;line-height:1;color:var(--tx2)}
 .tmc.nog i{color:var(--mu)}
 .tmc.td i{color:var(--tx);text-decoration:underline;text-underline-offset:3px}
 .tmc.hm{background:var(--s1)}
-.tmc .lg{width:24px;height:24px;font-size:8px}
-.tmc small{font-size:10px;font-weight:700;line-height:1;color:var(--tx);font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.02em}
+.tmc .lg{width:22px;height:22px;font-size:7px}
+.tmc small{font-size:9.5px;font-weight:700;line-height:1;color:var(--tx);font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.02em}
 .tmc.lv small{color:var(--red)}
 .tmc.on{box-shadow:inset 0 0 0 2px var(--fg)}
-.tmkey{margin:12px 0 2px;font-size:11px;color:var(--mu);text-align:center}
+.tmkey{margin:18px 0 2px;font-size:10.5px;color:var(--mu);text-align:center}
 .mdrow .sd{display:flex;align-items:center;gap:7px;min-height:44px;min-width:0}
 .mdrow .sd.a{justify-content:flex-end;text-align:right}
 .mdrow .tx{display:flex;flex-direction:column;gap:5px;min-width:0}
