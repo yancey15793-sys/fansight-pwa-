@@ -769,8 +769,6 @@ body.cmp .gmain>.days{top:var(--fixc,var(--fixh,0px))}
 .hclubs{padding:20px 0 0}
 .hclubs .sechead{padding:0 20px}
 .hclubs .rail{padding-top:14px}
-.hmain>.days{top:var(--fixh,0px);transition:top .22s var(--ease)}
-body.cmp .hmain>.days{top:var(--fixc,var(--fixh,0px))}
 /* page d'une compétition, version 3 : un seul modèle de boîte, une seule police (Inter), la hiérarchie par la graisse */
 .lh{padding:0 12px}
 .lbx button{transition:opacity .18s}
@@ -952,7 +950,7 @@ body.cmp .hmain>.days{top:var(--fixc,var(--fixh,0px))}
 @media (max-width:359px){.fc .rs{min-width:0;width:100%;padding:0 2px;font-size:11px}}
 /* grand écran */
 @media (min-width:768px){.lh{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start;max-width:1200px;padding:0 20px}.lhside{position:sticky;top:calc(var(--fixh,120px) + 8px)}.lhhero .tt{font-size:22px}.lhh{grid-column:1/-1}.lhid h1{font-size:44px}}
-@media (prefers-reduced-motion:reduce){.lhvid{scroll-snap-type:none}.afx .chev,.hmain>.days{transition:none}.lbx button{transition:none}}
+@media (prefers-reduced-motion:reduce){.lhvid{scroll-snap-type:none}.afx .chev{transition:none}.lbx button{transition:none}}
 /* histoires de tes clubs (demande n° 27) : anneau sur la tuile du rail, plein écran à la manière des stories */
 .rail .ring.sn:not(.live){box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--fg)}
 .rail .ring.ss:not(.live){box-shadow:0 0 0 2px var(--bg),0 0 0 3px rgba(var(--fgr),.24)}
@@ -1547,7 +1545,7 @@ async function loadDay(key, force) {
 function dayRetry(key) {
   const n = D.dayTry[key] || 0; if (n >= 3 || D.dayT[key]) return;
   D.dayTry[key] = n + 1;
-  D.dayT[key] = setTimeout(() => { delete D.dayT[key]; loadDay(key, true).then(() => { if (UI.view === 'home' && ymd(dayOf(UI.day)) === key) renderHome(); }); }, 20000);
+  D.dayT[key] = setTimeout(() => { delete D.dayT[key]; loadDay(key, true).then(() => { if (UI.view === 'home' ? TODAY() === key : UI.view === 'games' && ymd(dayOf(UI.day)) === key) reDay(); }); }, 20000);
 }
 async function loadSummary(g) {
   const L = LEAGUES[g.lk];
@@ -1962,7 +1960,7 @@ function go(v) {
   window.scrollTo(0, 0); renderNav(); renderView(v);
 }
 function renderView(v) { ({ home: renderHome, games: renderGames, news: renderNews, me: renderMe })[v](); }
-// accueil et onglet Matchs partagent la journée choisie et se redessinent quand elle arrive
+// la journée choisie est celle de l'onglet Matchs (l'accueil montre toujours aujourd'hui) ; les deux se redessinent quand elle arrive
 const reDay = () => { if (UI.view === 'home') renderHome(); else if (UI.view === 'games') renderGames(); };
 function renderAll() { renderView(UI.view); if (UI.match) renderMatch(); if (PG.stack.length) renderPage(); }
 function renderSyncLines() { $$('[data-sync]').forEach(el => { el.innerHTML = syncLine(); }); }
@@ -2303,7 +2301,7 @@ function vidLoad() {
   D.hvP = Promise.all(need.map(async g => { const L = LEAGUES[g.lk]; if (!L) return;
     try { const j = await getJSON(`${espnBase(L)}/summary?event=${g.id}`, { timeout: 8000 }); D.hvs[g.id] = { at: now(), ok: true, v: espnVids(j, g) }; }
     catch (er) { D.hvs[g.id] = { at: now(), ok: false, v: [] }; } }))
-    .finally(() => { D.hvP = null; if (UI.view === 'home' && UI.comp === 'all' && UI.day === 0) renderHome(); });
+    .finally(() => { D.hvP = null; if (UI.view === 'home' && UI.comp === 'all') renderHome(); });
 }
 function vidSec() {
   const hv = D.hvs || {}; const seen = new Set();
@@ -2325,7 +2323,7 @@ function vidSec() {
 function statLoad() {
   if (D.stP) return;
   const need = [...new Set(S.clubs.map(k => TEAMS[k] && TEAMS[k].espn && TEAMS[k].l).filter(lk => lk && LEAGUES[lk] && !LEAGUES[lk].cup && (!D.stand[lk] || now() - D.stand[lk].at > 10 * MIN)))];
-  if (need.length) D.stP = Promise.all(need.map(lk => pgStand(lk))).finally(() => { D.stP = null; if (UI.view === 'home' && UI.comp === 'all' && UI.day === 0) renderHome(); });
+  if (need.length) D.stP = Promise.all(need.map(lk => pgStand(lk))).finally(() => { D.stP = null; if (UI.view === 'home' && UI.comp === 'all') renderHome(); });
 }
 const stNum = (e, ks) => { for (const s of (e && e.stats) || []) if (ks.includes(s.name)) { const v = parseFloat(String(s.displayValue).replace(',', '.')); return isNaN(v) ? +s.value || 0 : v; } return 0; };
 const stRaw = (e, k) => { for (const s of (e && e.stats) || []) if (s.name === k) return s.displayValue || ''; return ''; };
@@ -2437,7 +2435,8 @@ function renderHome() {
   const row0 = $('#v-home .sports'), ln0 = row0 && $('.slens', row0);
   const prevLens = row0 ? { sl: row0.scrollLeft, l: ln0 ? ln0.offsetLeft : 0, w: ln0 ? ln0.offsetWidth : 0 } : null;
   const swap = UI._swap; UI._swap = false;
-  const key = ymd(dayOf(UI.day)); const day = D.days[key]; const isToday = UI.day === 0;
+  // l'accueil montre toujours aujourd'hui : la barre des jours n'est plus que dans l'onglet Matchs (22 décembre 2026)
+  const key = TODAY(); const day = D.days[key]; const isToday = true;
   const today = D.days[TODAY()];
   const games = day ? day.games : [];
   const demo = day && day.demo;
@@ -2453,7 +2452,7 @@ function renderHome() {
   const mine = games.filter(g => followed(g) && passQ(g) && passF(g)).sort((a, b) => favRank(a) - favRank(b) || (a.date > b.date) - (a.date < b.date));
   const others = games.filter(g => !followed(g) && passQ(g) && passF(g) && !(f && f.kind === 'club'));
   const sports = others;
-  let h = homeTop(demo) + `<div class="hgrid"><div class="hmain${swap ? ' swap' : ''}">` + homeClubs(today ? today.games : []) + daysStrip();
+  let h = homeTop(demo) + `<div class="hgrid"><div class="hmain${swap ? ' swap' : ''}">` + homeClubs(today ? today.games : []);
   if (f) { const X = f.kind === 'club' ? TEAMS[f.k] : LEAGUES[f.k]; h += `<div class="fbar"><span>Filtré sur ${esc(X.name)}</span><button class="btn s" data-act="filter-clear">Tout voir</button></div>`; }
   if (demo) h += `<div class="note">${svg('info')}<span>ESPN ne répond pas pour le moment : ces scores sont des données de démonstration.</span></div>`;
   if (day && !demo && !day.off && day.ko && day.ko.length) h += staleLine(day);
@@ -2472,11 +2471,11 @@ function renderHome() {
     // « À suivre » passe avant les tendances : elles, les vidéos et les statistiques viennent après les tickets
     tail = trendSec() + vidSec() + statSec();
     statLoad(); vidLoad();
-    if (!D.nxP && S.clubs.some(k => TEAMS[k] && TEAMS[k].espn && (!D.nx[k] || now() - D.nx[k].at > 15 * MIN))) D.nxP = loadNext().finally(() => { D.nxP = null; if (UI.view === 'home' && UI.comp === 'all' && UI.day === 0) renderHome(); });
+    if (!D.nxP && S.clubs.some(k => TEAMS[k] && TEAMS[k].espn && (!D.nx[k] || now() - D.nx[k].at > 15 * MIN))) D.nxP = loadNext().finally(() => { D.nxP = null; if (UI.view === 'home' && UI.comp === 'all') renderHome(); });
   }
   // quelques matchs en tickets : directs, puis tes clubs, puis tes ligues ; la liste complète est dans l'onglet Matchs
   if (mine.length || others.length) {
-    const lab = isToday ? 'Aujourd’hui' : dayOf(UI.day).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+    const lab = 'Aujourd’hui';
     const st = g => ({ in: 0, pre: 1, post: 2 })[g.state] ?? 1, who = g => isMine(g) ? 0 : S.leagues.includes(g.lk) ? 1 : 2;
     const nh = new Set(isToday && !f && !q ? nightGames().filter(g => !S.flip[g.id]).map(g => g.id) : []);
     const all = mine.concat(others).filter(g => !nh.has(g.id)).sort((x, y) => st(x) - st(y) || who(x) - who(y) || x.date - y.date);
@@ -2484,7 +2483,7 @@ function renderHome() {
     h += `<section class="sec tix" aria-labelledby="tk"><div class="sechead"><div><span class="eyebrow">${esc(lab)}</span><h2 class="h2" id="tk">${q || f ? 'Les matchs' : 'À suivre'}</h2></div><button class="btn s line" data-act="go" data-v="games">Tous les matchs${n > tk.length ? ' · ' + n : ''}</button></div><div class="tkr hx">${tk.map(ticket).join('')}</div></section>`;
   }
   if (day && day.off) h += offEmpty(false);
-  else if (day && !mine.length && !sports.length) h += `<div class="empty"><b>Aucun match ${f || q ? 'pour ce filtre' : 'ce jour-là'}</b><span>${f || q ? 'Élargis la recherche ou retire le filtre.' : 'Ni tes suivis ni les compétitions suivies ne jouent. Choisis un autre jour.'}</span><button class="btn" data-act="reset-home">Revenir à aujourd’hui</button></div>`;
+  else if (day && !mine.length && !sports.length) h += `<div class="empty"><b>Aucun match ${f || q ? 'pour ce filtre' : 'aujourd’hui'}</b><span>${f || q ? 'Élargis la recherche ou retire le filtre.' : 'Ni tes suivis ni les compétitions suivies ne jouent aujourd’hui. Les autres jours sont dans l’onglet Matchs.'}</span>${f || q ? '<button class="btn" data-act="reset-home">Tout revoir</button>' : '<button class="btn" data-act="go" data-v="games">Voir les matchs</button>'}</div>`;
   h += tail + `<div style="height:28px"></div></div>${homeSide()}</div>`;
   $('#v-home').innerHTML = h; fixLayout($('#v-home')); placeSportLens(prevLens);
   const qi = $('#q'); if (qi && UI.searchOn && document.activeElement !== qi && UI._focusQ) { qi.focus(); UI._focusQ = false; qi.setSelectionRange(qi.value.length, qi.value.length); }
@@ -3975,7 +3974,7 @@ document.addEventListener('click', e => {
     case 'day': changeDay(+t.dataset.o); break;
     case 'g-league': openLeague(k, 'matchs'); break;
     case 'search': UI.searchOn = !UI.searchOn; if (!UI.searchOn) UI.query = ''; UI._focusQ = UI.searchOn; renderHome(); break;
-    case 'cal': { const p = $('#datepick'); p.value = dayOf(UI.day).toISOString().slice(0, 10); if (p.showPicker) { try { p.showPicker(); } catch (er) { p.click(); } } else p.click(); break; }
+    case 'cal': { const p = $('#datepick'); p.value = dayOf(UI.view === 'home' ? 0 : UI.day).toISOString().slice(0, 10); if (p.showPicker) { try { p.showPicker(); } catch (er) { p.click(); } } else p.click(); break; }
     case 'acc': UI.open[k] = !UI.open[k]; renderHome(); break;
     case 'acc-all': { const ks = $$('#v-home .acc [data-act="acc"]').map(b => b.dataset.k); const all = $$('#v-home .acc [data-act="acc"]').every(b => b.getAttribute('aria-expanded') === 'true'); ks.forEach(x => { UI.open[x] = !all; }); renderHome(); break; }
     case 'comp': closeCompMenu(); if (t.dataset.g) UI.grp[t.dataset.g] = k; pickComp(k); break;
@@ -4010,7 +4009,7 @@ document.addEventListener('click', e => {
     case 'sync': syncNews(true); break;
     case 'upd-later': hideUpdate(); break;
     case 'upd-go': applyUpdate(); break;
-    case 'off-retry': { const k = ymd(dayOf(UI.day)); delete D.days[k]; renderHome(); loadDay(k, true).then(() => { reDay(); }); break; }
+    case 'off-retry': { const k = UI.view === 'home' ? TODAY() : ymd(dayOf(UI.day)); delete D.days[k]; reDay(); loadDay(k, true).then(() => { reDay(); }); break; }
     case 'read': openReader(t.dataset.id); break;
     case 'r-close': closeReader(); break;
     case 'read-all': D.news.forEach(n => { S.read[n.id] = S.read[n.id] || now(); }); save(); renderNews(); toast('Tout est marqué comme lu'); break;
@@ -4042,11 +4041,12 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => { if (e.target.id === 'ctheme') { const v = e.target.value; S.theme = ['auto', 'dark', 'light'].includes(v) ? v : 'auto'; save(); if (window.fsTheme) window.fsTheme(S.theme); } if (e.target.id === 'copen') { const v = e.target.value; S.compOpen = v === 'all' || v === 'last' || LEAGUES[v] ? v : 'all'; save(); } });
 document.addEventListener('input', e => { if (e.target.id === 'obq') { OB.q = e.target.value; obUpdate(); return; } if (e.target.id === 'q') { UI.query = e.target.value; UI._focusQ = true; renderHome(); } });
-$('#datepick').addEventListener('change', e => { const v = e.target.value; if (!v) return; const d = new Date(v + 'T12:00:00'); const o = Math.round((d - dayOf(0)) / DAY); changeDay(o); });
+// sur l'accueil, le calendrier ouvre l'onglet Matchs au jour choisi
+$('#datepick').addEventListener('change', e => { const v = e.target.value; if (!v) return; const d = new Date(v + 'T12:00:00'); const o = Math.round((d - dayOf(0)) / DAY); if (UI.view === 'home') { UI.day = o; go('games'); loadDay(ymd(dayOf(o))).then(() => { if (UI.day === o) reDay(); }); } else changeDay(o); });
 window.addEventListener('popstate', () => { if (UI.skipPop) { UI.skipPop--; return; } const top = UI.layers[UI.layers.length - 1]; if (top === 'page') pgBack(true); else if (top === 'reader') closeReader(true); else if (top === 'match') closeMatch(true); else if (top === 'story') closeStory(true); });
 document.addEventListener('keydown', e => { if (UI.layers[UI.layers.length - 1] === 'story' && /^Arrow(Left|Right)$|^ $/.test(e.key)) { e.preventDefault(); if (e.key === 'ArrowRight') stNext(); else if (e.key === 'ArrowLeft') stPrev(); else { const b = $('#story [data-act="st-pause"]'); if (b) b.click(); } return; } if (e.key === 'Escape') { if ($('#cmenu')) { const f = $('#cmenu').dataset.g; closeCompMenu(); const b = $(`.comps .spt.mg[data-g="${f}"]`); if (b) b.focus(); } else if ($('#sheet').classList.contains('on')) closeSheet(); else { const top = UI.layers[UI.layers.length - 1]; if (top === 'page') pgBack(); else if (top === 'reader') closeReader(); else if (top === 'match') closeMatch(); else if (top === 'story') closeStory(); } } });
 /* Le réseau revient : on recharge tout de suite les scores et les actus */
-addEventListener('online', () => { loadDay(ymd(dayOf(UI.day)), true).then(() => { reDay(); }); if (D.newsOff || now() - D.newsAt > 5 * MIN) syncNews(); });
+addEventListener('online', () => { loadDay(UI.view === 'home' ? TODAY() : ymd(dayOf(UI.day)), true).then(() => { reDay(); }); if (D.newsOff || now() - D.newsAt > 5 * MIN) syncNews(); });
 /* ---------- nouvelle version : empreinte du code (CSS et JS en ligne) comparée à celle en ligne ---------- */
 const hashS = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
 const codeSig = d => hashS([...d.querySelectorAll('style')].map(e => e.textContent).join('') + [...d.querySelectorAll('script:not([src])')].map(e => e.textContent).join(''));
