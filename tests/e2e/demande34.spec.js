@@ -93,3 +93,95 @@ test('Aperçu du club : les Dernières actus portent l’image de l’article', 
   expect(await rows.count()).toBeGreaterThan(0);
   await expect(rows.first().locator('img.thumb')).toHaveAttribute('src', /espncdn\.com\/photo/);
 });
+
+/* Partie 2 : zones de qualification, joueurs clés de la saison, dernière composition, palmarès (Wikidata) */
+
+test('zones de qualification en couleurs : notes ESPN en football, rang de playoffs en NBA, légende', async ({ page }) => {
+  await openLeagueTable(page, 'pl');
+  const zk = page.locator('#page .strow.zk');
+  expect(await zk.count()).toBeGreaterThan(3);
+  const cls = await zk.evaluateAll(a => a.map(e => [...e.classList].find(c => c.startsWith('zc-'))));
+  expect(cls).toContain('zc-cl'); expect(cls).toContain('zc-rel');
+  // une couleur distincte par zone, lue sur la barre de la ligne
+  const col = z => page.locator(`#page .strow.${z}`).first().evaluate(e => getComputedStyle(e).getPropertyValue('--zc').trim());
+  // (lu par expect.poll : la page peut se redessiner pendant la lecture, et une ligne détachée n'a plus de style)
+  await expect.poll(() => col('zc-cl')).toBe('#3fbf7f'); await expect.poll(() => col('zc-rel')).toBe('#e9605f');
+  // la barre est bien dessinée devant le rang
+  await expect.poll(() => page.locator('#page .strow.zc-cl > span:first-child').first().evaluate(e => getComputedStyle(e, '::before').width)).toBe('3px');
+  await expect(page.locator('#page .lhleg span').first()).toHaveText('Ligue des champions');
+  await expect(page.locator('#page .lhleg span', { hasText: 'Relégation' })).toHaveCount(1);
+  await expect(page.locator('#page .zlnote')).toHaveText('D’après le classement actuel');
+  // NBA : 1 à 6 en playoffs, 7 à 10 en play-in, par conférence ; rien dans les vues Ligue et Division
+  await page.locator('#page [data-act="pg-back"]').click();
+  await page.evaluate(() => openLeague('nba', 'table'));
+  await expect(page.locator('#page .strow').first()).toBeVisible({ timeout: 15000 });
+  const z = await page.locator('#page .strow').evaluateAll(a => a.map(e => [e.firstElementChild.textContent, ([...e.classList].find(c => c.startsWith('zc-')) || '')]));
+  for (const [rk, c] of z) expect(c).toBe(+rk <= 6 ? 'zc-cl' : +rk <= 10 ? 'zc-el' : '');
+  await expect(page.locator('#page .lhleg span')).toHaveText(['Playoffs', 'Play-in']);
+  await page.locator('#page .stlv button', { hasText: 'Ligue' }).click();
+  await expect(page.locator('#page .strow')).toHaveCount(30, { timeout: 15000 });
+  await expect(page.locator('#page .strow.zk, #page .lhleg')).toHaveCount(0);
+});
+
+// un résumé ESPN construit sur Liverpool : les meilleurs de la saison (avant-match) et le onze du dernier match
+const ath = (id, displayName, lastName, pos, jersey) => ({ id, displayName, lastName, shortName: displayName, jersey, position: { abbreviation: pos } });
+const XI = [['1', 'Alisson Becker', 'Becker', 'G'], ['2', 'Milos Kerkez', 'Kerkez', 'LB'], ['3', 'Virgil van Dijk', 'van Dijk', 'CD-L'], ['4', 'Ibrahima Konaté', 'Konaté', 'CD-R'], ['5', 'Jeremie Frimpong', 'Frimpong', 'RB'],
+  ['6', 'Ryan Gravenberch', 'Gravenberch', 'CM-L'], ['7', 'Alexis Mac Allister', 'Mac Allister', 'DM'], ['8', 'Dominik Szoboszlai', 'Szoboszlai', 'CM-R'], ['9', 'Cody Gakpo', 'Gakpo', 'LW'], ['10', 'Alexander Isak', 'Isak', 'F'], ['11', 'Mohamed Salah', 'Salah', 'RW']];
+const LIVSUM = { leaders: [{ team: { id: '364', abbreviation: 'LIV' }, leaders: [
+  { name: 'goalsLeaders', leaders: [{ displayValue: 'Matches: 15, Goals: 7', athlete: ath('10', 'Alexander Isak', 'Isak', 'F', '9') }] },
+  { name: 'assistsLeaders', leaders: [{ displayValue: 'Matches: 16, Assists: 6', athlete: ath('12', 'Florian Wirtz', 'Wirtz', 'M', '7') }] },
+  { name: 'saves', leaders: [{ displayValue: '47', athlete: ath('1', 'Alisson Becker', 'Becker', 'G', '1') }] }] }],
+  rosters: [{ team: { id: '364' }, formation: '4-3-3', roster: XI.map(([id, n, l, p], i) => ({ starter: true, formationPlace: String(i + 1), position: { abbreviation: p }, athlete: ath(id, n, l, p, id),
+    stats: [{ name: 'totalGoals', value: id === '11' ? 2 : 0 }, { name: 'goalAssists', value: id === '9' ? 1 : 0 }] })) }] };
+const WD = page => page.route(/wikidata\.org/, r => { const u = new URL(r.request().url());
+  if (u.hostname === 'www.wikidata.org') return r.fulfill({ json: { search: [{ id: 'Q90', description: 'city in England' }, { id: 'Q1130849', description: 'association football club in Liverpool, England' }] } });
+  return r.fulfill({ json: { results: { bindings: [{ cLabel: { value: 'Ligue des champions de l’UEFA' }, n: { value: '6' }, last: { value: '2019' } }, { cLabel: { value: 'Premier League' }, n: { value: '2' }, last: { value: '2025' } }, { cLabel: { value: 'Coupe de la Ligue anglaise' }, n: { value: '10' } }] } } }); });
+
+for (const width of [320, 390]) test(`Aperçu du club à ${width} px : joueurs clés, dernier onze sur le terrain, palmarès`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 844 });
+  await page.route(/\/summary\?event=/, r => r.fulfill({ json: LIVSUM })); await WD(page);
+  await boot(page);
+  await page.evaluate(() => openTeam('pl', '364'));
+  const box = t => page.locator('#page .lbx', { has: page.locator('.bxh h2', { hasText: t }) });
+  await expect(box('Dernier onze')).toHaveCount(1, { timeout: 15000 });
+  await expect(box('Palmarès')).toHaveCount(1, { timeout: 15000 });
+  // ordre : Prochain match, Forme, Joueurs clés, Dernier onze, … et le Palmarès en dernière boîte, avant la fiche du club
+  const T = await page.locator('#page .lbx .bxh h2').allTextContents();
+  expect(T.slice(0, 4)).toEqual(['Prochain match', 'Forme', 'Joueurs clés de la saison', 'Dernier onze']);
+  expect(T.indexOf('Palmarès')).toBe(T.length - 1);
+  const kp = box('Joueurs clés de la saison');
+  await expect(kp.locator('.tkt small')).toHaveText(['Meilleur buteur', 'Meilleur passeur', 'Gardien']);
+  await expect(kp.locator('.tkr').first()).toContainText('Alexander Isak'); await expect(kp.locator('.tkr').first().locator('.tkv')).toHaveText('7buts');
+  await expect(kp.locator('.tkr').first()).toContainText('en 15 matchs');
+  // le onze : la formation, trois lignes et le gardien en bas, attaquants en haut, de gauche à droite
+  const xi = box('Dernier onze');
+  await expect(xi.locator('.xifm')).toHaveText('4-3-3');
+  expect(await xi.locator('.xil').evaluateAll(a => a.map(l => [...l.querySelectorAll('.xin')].map(e => e.textContent))))
+    .toEqual([['Gakpo', 'Isak', 'Salah'], ['Gravenberch', 'Mac Allister', 'Szoboszlai'], ['Kerkez', 'van Dijk', 'Konaté', 'Frimpong'], ['Becker']]);
+  await expect(xi.locator('.xip', { hasText: 'Salah' }).locator('.xib')).toHaveText('2');
+  await expect(xi.locator('.xip', { hasText: 'Gakpo' }).locator('.xib svg')).toHaveCount(1);
+  await expect(xi.locator('.bxsub')).toContainText('Premier League');
+  // palmarès : Wikidata, le club de football parmi les résultats de la recherche
+  const pm = box('Palmarès');
+  await expect(pm.locator('.pmr')).toHaveCount(3);
+  await expect(pm.locator('.pmr').first()).toContainText('Ligue des champions de l’UEFA'); await expect(pm.locator('.pmr').first()).toContainText('Dernier titre : 2019');
+  await expect(pm.locator('.xifm')).toHaveText('18 titres');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sifflet.palm'))['pl:364'].q)).toBe('Q1130849');
+  // rien ne déborde, aucun nom coupé
+  expect(await page.evaluate(() => ({ o: $('#page').scrollWidth - $('#page').clientWidth, c: $$('#page .xin, #page .tkt b, #page .pmr b').filter(e => e.scrollWidth > e.clientWidth + 1).length }))).toEqual({ o: 0, c: 0 });
+});
+
+test('sans résumé ni Wikidata, les boîtes disparaissent ; en mode sans spoiler, le onze sans buts', async ({ page }) => {
+  let sum = {};
+  await page.route(/\/summary\?event=/, r => r.fulfill({ json: sum })); await page.route(/wikidata\.org/, r => r.fulfill({ status: 429, body: '' }));
+  await boot(page);
+  await page.evaluate(() => openTeam('pl', '364'));
+  await expect(page.locator('#page .lbx .bxh h2').first()).toBeVisible({ timeout: 15000 });
+  await page.waitForTimeout(1500);
+  await expect(page.locator('#page .lbx', { has: page.locator('.bxh h2', { hasText: /Joueurs clés|Dernier onze|Palmarès/ }) })).toHaveCount(0);
+  sum = LIVSUM;
+  await page.evaluate(() => { S.spoiler.liv = true; Object.keys(D.summary).forEach(k => delete D.summary[k]); renderPage(); });
+  const xi = page.locator('#page .lbx', { has: page.locator('.bxh h2', { hasText: 'Dernier onze' }) });
+  await expect(xi).toHaveCount(1, { timeout: 15000 });
+  await expect(xi.locator('.xib')).toHaveCount(0); await expect(xi.locator('.bxs')).toHaveCount(0);
+});
