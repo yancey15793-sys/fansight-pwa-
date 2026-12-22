@@ -153,24 +153,35 @@ for (const width of [320, 390]) {
       await expect(adv).toContainText('Rang sur 12 équipes');
       // joueurs clés : une équipe à la fois, cinq stats de la saison régulière
       const kp = page.locator('#match .amb', { has: page.locator('.bxh h2', { hasText: 'Joueurs clés' }) });
-      await expect(kp.locator('.amkp')).toHaveCount(2);
+      // trois lignes, une par catégorie, même quand le même joueur en mène deux (demande n° 34)
+      await expect(kp.locator('.amkp')).toHaveCount(3);
+      await expect(kp.locator('.amkp .amkt em')).toHaveText(['Meilleur marqueur', 'Meilleur rebondeur', 'Meilleur passeur']);
+      await expect(kp.locator('.amkp').nth(2)).toContainText('Jalen Moreau');
+      await expect(kp.locator('.amkp').nth(2).locator('.amks .hi b')).toHaveText(['7,4']);
       // l'équipe à l'extérieur d'abord, comme partout dans les sports US
       await expect(kp.locator('[data-act="am-t"]')).toHaveText([nba.away.short, nba.home.short]);
       await expect(kp.locator('.amkp').first()).toContainText('Jalen Moreau');
       await expect(kp.locator('.amkp').first()).toContainText('n° 11 · Meneur');
       await expect(kp.locator('.amkp').first().locator('.amks span')).toHaveText(['27,9PTS', '4,4REB', '7,4AST', '1,6STL', '0,3BLK']);
-      await expect(kp.locator('.amkp').first().locator('.amks .hi b')).toHaveText(['27,9', '7,4']);
+      await expect(kp.locator('.amkp').first().locator('.amks .hi b')).toHaveText(['27,9']);
       await kp.locator('[data-act="am-t"][data-k="1"]').click();
       await expect(kp.locator('.amkp').first()).toContainText('Alex Durand');
       await expect(kp.locator('.amkp').first()).toContainText('n° 3 · Arrière');
       await expect(kp.locator('.amkp').first().locator('.amks span')).toHaveText(['20,0PTS', '5,0REB', '3,0AST', '1,0STL', '0,5BLK']);
       // blessures : poste, zone, retour, OUT ou GTD
       const inj = page.locator('#match .amb', { has: page.locator('.bxh h2', { hasText: 'Blessures' }) });
+      // en basket, une équipe à la fois avec la bascule de Joueurs clés ; d'office celle qui a des blessés (demande n° 34)
+      await expect(inj.locator('[data-act="am-i"]')).toHaveText([nba.away.short, nba.home.short]);
+      await expect(inj.locator('[data-act="am-i"][data-k="1"]')).toHaveClass(/\bon\b/);
       await expect(inj.locator('.amin')).toHaveCount(2);
       await expect(inj.locator('.amin').nth(0)).toContainText('Ailier · Genou gauche · retour estimé le 1er janvier');
       await expect(inj.locator('.amin').nth(0).locator('.amst')).toHaveText('OUT');
       await expect(inj.locator('.amin').nth(1)).toContainText('Meneur · Cheville droite');
       await expect(inj.locator('.amin').nth(1).locator('.amst')).toHaveText('GTD');
+      await inj.locator('[data-act="am-i"][data-k="0"]').click();
+      await expect(inj.locator('.amin')).toHaveCount(0); await expect(inj).toContainText('Aucune blessure annoncée pour cette équipe.');
+      await expect(kp.locator('[data-act="am-t"][data-k="1"]')).toHaveClass(/\bon\b/); // chaque boîte garde son choix
+      await inj.locator('[data-act="am-i"][data-k="1"]').click();
       // l'aréna : photo ESPN réduite, ville et pays ; jamais de météo en salle
       const ven = page.locator('#match .amb', { has: page.locator('.bxh h2', { hasText: 'L’aréna' }) });
       await expect(ven.locator('img.amph')).toHaveAttribute('src', /combiner\/i\?img=\/i\/venues\/nba\/day\/3417\.jpg/);
