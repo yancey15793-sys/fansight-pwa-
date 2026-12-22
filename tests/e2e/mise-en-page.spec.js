@@ -133,13 +133,19 @@ test('test de charge à 390 px : les noms ESPN les plus larges, deux à deux, ti
 
 test.describe('iPad', () => {
   test.use({ viewport: { width: 1024, height: 1366 } });
-  test('grand écran : navigation à gauche et actus des suivis à droite de l\'accueil', async ({ page }) => {
+  test('grand écran : navigation à gauche, Vidéos et Classement dans la colonne de droite de l\'accueil', async ({ page }) => {
     await boot(page);
     await homeReady(page);
     const nav = await page.locator('#nav').boundingBox();
     expect(nav.height).toBeGreaterThan(nav.width); // verticale
     expect(nav.x).toBeLessThan(20); // capsule de verre à 12 px du bord (depuis le 19 décembre 2026)
-    await expect(page.locator('#v-home .hside')).toBeVisible();
+    await page.waitForFunction(() => !D.ptStP && !D.nxP, null, { timeout: 15000 });
+    // la colonne de droite (demande n° 31) : le classement de tes clubs à droite de la colonne principale
+    const side = page.locator('#v-home .lh.pt .lhside');
+    await expect(side.locator('.pttab')).toBeVisible();
+    const [m, sd] = await Promise.all([page.locator('#v-home .lh.pt .lhmain').boundingBox(), side.boundingBox()]);
+    expect(sd.x).toBeGreaterThan(m.x + m.width - 1);
+    await expect(page.locator('#v-home .hside')).toHaveCount(0);
     expect(await page.evaluate(() => document.scrollingElement.scrollWidth)).toBeLessThanOrEqual(1024);
   });
 });

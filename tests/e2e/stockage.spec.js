@@ -45,12 +45,13 @@ test('stockage illisible : l\'app démarre avec les suivis par défaut', async (
 
 test('stockage aux types faux : l\'app démarre, chaque écran s\'ouvre, rien ne plante', async ({ page }) => {
   await boot(page);
-  const bad = { onboarded: true, spo0: 1, fav: 'C:liv', clubs: 'liv', leagues: null, spoiler: null, read: null, off: [], alerts: 'x', lastVisit: 'abc', briefRead: {}, xteams: [] };
+  const bad = { onboarded: true, spo0: 1, fav: 'C:liv', clubs: 'liv', leagues: null, spoiler: null, read: null, off: [], alerts: 'x', lastVisit: 'abc', briefRead: {}, stSeen: 3, flip: 'x', xteams: [] };
   await relaunch(page, { [STORE]: JSON.stringify(bad) });
-  const s = await page.evaluate(() => ({ fav: S.fav, types: ['spoiler', 'read', 'off', 'alerts', 'xteams'].map(k => S[k] && typeof S[k] === 'object' && !Array.isArray(S[k])), lv: typeof S.lastVisit, br: typeof S.briefRead }));
+  const s = await page.evaluate(() => ({ fav: S.fav, types: ['spoiler', 'read', 'off', 'alerts', 'xteams'].map(k => S[k] && typeof S[k] === 'object' && !Array.isArray(S[k])), lv: typeof S.lastVisit, old: ['briefRead', 'stSeen', 'flip'].filter(k => k in S) }));
   expect(s.fav).toEqual(['C:liv', 'C:nyk', 'C:rma', 'L:pl', 'L:nba', 'L:ll']);
   expect(s.types).toEqual([true, true, true, true, true]);
-  expect([s.lv, s.br]).toEqual(['number', 'number']);
+  expect(s.lv).toBe('number');
+  expect(s.old, 'briefing, histoires et cartes retirés (demande n° 31)').toEqual([]);
   for (const v of ['news', 'games', 'me', 'home']) {
     await page.locator(`#nav [data-v="${v}"]`).click();
     await expect(page.locator(`#v-${v}`)).toBeVisible();
