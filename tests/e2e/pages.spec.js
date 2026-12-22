@@ -1,11 +1,10 @@
 import { test, expect, boot, homeReady } from '../support/fixtures.js';
 
-test('une tuile du rail ouvre l\'histoire du club, puis « Page du club » sa page, avec ses onglets', async ({ page }) => {
+test('une tuile du rail ouvre la page du club, avec ses onglets', async ({ page }) => {
   await boot(page);
   await page.waitForFunction(() => D.days[TODAY()] && !D.nxP, null, { timeout: 15000 });
   await page.locator('#v-home [data-act="filter"][data-fi="C:liv"]').click();
-  // sans histoire (ni direct, ni résultat, ni actu du jour), la tuile ouvre directement la page
-  if (await page.evaluate(() => storySlides('liv').length)) await page.locator('#story [data-act="st-club"]').click();
+  // les histoires sont retirées (demande n° 31) : la tuile ouvre toujours la page du club
   await expect(page.locator('#page')).toHaveClass(/\bon\b/);
   await expect(page.locator('#page .pgbar')).toBeVisible();
   const tabs = await page.locator('#page .tabs [data-act="pg-tab"]').allTextContents();
@@ -49,7 +48,7 @@ test('un match ouvre le centre de match, et le retour le ferme', async ({ page }
 test('dans l\'en-tête du centre de match, le nom d\'une équipe ouvre la page du club', async ({ page }) => {
   await boot(page);
   await homeReady(page);
-  await page.locator('#v-home .tix .tk').first().click(); // un ticket : un match du tableau des scores
+  await page.locator('#v-home .ptday .mln').first().click(); // une ligne de la boîte Aujourd’hui : un match du tableau des scores
   await expect(page.locator('#match')).toHaveClass(/\bon\b/);
   const nm = page.locator('#match .score .nms .nm.b');
   const name = (await nm.evaluate(e => e.firstChild.textContent)).trim();

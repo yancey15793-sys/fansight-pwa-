@@ -49,13 +49,13 @@ test('la barre des jours n’est que dans l’onglet Matchs ; l’accueil montre
   await boot(page);
   await homeReady(page);
   await expect(page.locator('#v-home .days')).toHaveCount(0);
-  await expect(page.locator('#v-home .tix .eyebrow')).toHaveText('Aujourd’hui');
+  await expect(page.locator('#v-home .ptday .bxh h2')).toHaveText('Aujourd’hui');
   // un jour choisi dans l'onglet Matchs ne change pas l'accueil
   await page.locator('#nav [data-v="games"]').click();
   await expect(page.locator('#v-games .days [data-act="day"]')).toHaveCount(7);
   await page.locator('#v-games .days [data-act="day"]').first().click();
   await page.locator('#nav [data-v="home"]').click();
-  await expect(page.locator('#v-home .tix .eyebrow')).toHaveText('Aujourd’hui');
+  await expect(page.locator('#v-home .ptday .bxh h2')).toHaveText('Aujourd’hui');
   await expect(page.locator('#v-home .days')).toHaveCount(0);
   // le calendrier de l'accueil : un jour choisi ouvre l'onglet Matchs sur ce jour
   const d = await page.evaluate(() => { const x = dayOf(-1); return { iso: x.toISOString().slice(0, 10), o: -1 }; });
