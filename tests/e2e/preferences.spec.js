@@ -67,7 +67,7 @@ test('apparence : Automatique suit l\'appareil, Clair et Sombre le forcent, gard
   await boot(page);
   expect(await theme(page)).toEqual({ t: 'light', m: '#f4f4f5', bg: 'rgb(244, 244, 245)' });
   await page.emulateMedia({ colorScheme: 'dark' });
-  await expect.poll(() => theme(page)).toEqual({ t: null, m: '#090a0c', bg: 'rgb(9, 10, 12)' }); // le changement de l'appareil est suivi aussitôt
+  await expect.poll(() => theme(page)).toEqual({ t: null, m: '#121315', bg: 'rgb(18, 19, 21)' }); // le changement de l'appareil est suivi aussitôt
   await page.click('#nav [data-act="go"][data-v="me"]');
   const sel = meSection(page, 'Préférences').locator('#ctheme');
   await expect(sel).toHaveValue('auto');
@@ -79,5 +79,5 @@ test('apparence : Automatique suit l\'appareil, Clair et Sombre le forcent, gard
   await page.emulateMedia({ colorScheme: 'light' });
   await page.click('#nav [data-act="go"][data-v="me"]');
   await meSection(page, 'Préférences').locator('#ctheme').selectOption('dark');
-  await expect.poll(() => theme(page)).toMatchObject({ t: null, m: '#090a0c' });
+  await expect.poll(() => theme(page)).toMatchObject({ t: null, m: '#121315' });
 });

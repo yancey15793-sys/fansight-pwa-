@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#090a0c">
+<meta name="theme-color" content="#121315">
 <script>/* thème avant le premier affichage : Automatique suit le réglage de l'iPhone, Sombre ou Clair le forcent (préférence S.theme) */
 (function () { var t = 'auto'; try { t = (JSON.parse(localStorage.getItem('sifflet.v1')) || {}).theme || 'auto'; } catch (e) { }
   var mq = window.matchMedia ? matchMedia('(prefers-color-scheme: light)') : null;
   window.fsTheme = function (pref) { var l = pref === 'light' || (pref !== 'dark' && !!(mq && mq.matches)); var d = document.documentElement; if (l) d.setAttribute('data-theme', 'light'); else d.removeAttribute('data-theme');
-    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', l ? '#f4f4f5' : '#090a0c');
+    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', l ? '#f4f4f5' : '#121315');
     var b = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]'); if (b) b.setAttribute('content', l ? 'default' : 'black-translucent'); };
   window.fsTheme(t); if (mq) { var f = function () { var p = 'auto'; try { p = (JSON.parse(localStorage.getItem('sifflet.v1')) || {}).theme || 'auto'; } catch (e) { } if (p === 'auto') window.fsTheme(p); }; if (mq.addEventListener) mq.addEventListener('change', f); else if (mq.addListener) mq.addListener(f); }
 })();</script>
@@ -26,10 +26,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,600&display=swap">
 <style>
 :root{
-  --bg:#090a0c;--s1:#1b1c1e;--s2:#2a2b2e;--line:rgba(255,255,255,.14);--line2:rgba(255,255,255,.07);
+  --bg:#121315;--s1:#1b1c1e;--s2:#2a2b2e;--line:rgba(255,255,255,.14);--line2:rgba(255,255,255,.07);
   --tx:#fff;--tx2:#b8b9bc;--mu:#8e8e92;--ac:#d9ff63;--red:#ff5a52;--card:#f2c94c;
   /* thème : --fg/--fgi pour les éléments inversés (pastille blanche, texte noir), --fgr pour les voiles, --acx pour les traits d'accent fins */
-  --fg:#fff;--fgi:#111;--fgr:255,255,255;--acx:var(--ac);--bar:rgba(9,10,12,.99);--box:#121315;--boxl:rgba(255,255,255,.06);--rd:#e9e9ea;--ok:#8fd694;
+  --fg:#fff;--fgi:#111;--fgr:255,255,255;--acx:var(--ac);--bar:rgba(18,19,21,.99);--box:#000;--boxl:rgba(255,255,255,.06);--rd:#e9e9ea;--ok:#8fd694;
   color-scheme:dark;
   --an:Anton,'Bebas Neue',Impact,sans-serif;--sans:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
   --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);

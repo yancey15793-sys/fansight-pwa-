@@ -8,7 +8,7 @@ Ce design system reprend les principes de Nike en version sombre : la photo port
 
 | Rôle | Valeur | Usage |
 |---|---|---|
-| Fond | `#090a0c` | Fond de l'app, partout (splash en `#000`). C'est aussi la couleur de thème (balise `theme-color` et manifeste) |
+| Fond | `#121315` | Fond de l'app, partout (splash en `#000`). C'est aussi la couleur de thème (balise `theme-color` et manifeste). `#090a0c` jusqu'au 22 décembre 2026 : Yancey a demandé d'inverser le fond et les boîtes |
 | Surface | `#1b1c1e` | Champs, boutons secondaires, encarts, emplacements d'image |
 | Surface haute | `#2a2b2e` | Sigles d'équipe, interrupteurs éteints, barres vides |
 | Filet | `rgba(255,255,255,.14)` | Séparateurs de lignes, contours |
@@ -22,14 +22,14 @@ Ce design system reprend les principes de Nike en version sombre : la photo port
 
 Le vert `#8fd694` sert uniquement au point « source à jour » dans Mon espace.
 
-**Boîte (depuis le 21 décembre 2026) :** `#121315` avec un filet intérieur de 1 px blanc à 6 %. Elle sert aux boîtes de l'accueil d'une compétition et de la page club, aux cartes des jours, au profil, aux notes et à la barre de filtre. Elle est plus discrète que Surface, qui reste pour les pilules, segments et champs posés dedans.
+**Boîte (depuis le 21 décembre 2026) :** noir pur `#000` depuis le 22 décembre 2026 (« un noir profond et bien profond », Yancey ; `#121315` avant, qui est devenu le fond), avec un filet intérieur de 1 px blanc à 6 %. Elle sert aux boîtes de l'accueil d'une compétition et de la page club, aux cartes des jours, au profil, aux notes et à la barre de filtre. Elle est plus discrète que Surface, qui reste pour les pilules, segments et champs posés dedans.
 
 **Mode clair (depuis le 21 décembre 2026) :** toute l'app, au choix dans Mon espace (Automatique, qui suit l'appareil, Sombre ou Clair).
 
 | Rôle | Sombre | Clair |
 |---|---|---|
-| Fond (et `theme-color`) | `#090a0c` | `#f4f4f5` |
-| Boîte | `#121315`, filet blanc à 6 % | `#ffffff`, filet noir à 6 % |
+| Fond (et `theme-color`) | `#121315` | `#f4f4f5` |
+| Boîte | `#000`, filet blanc à 6 % | `#ffffff`, filet noir à 6 % |
 | Surface | `#1b1c1e` | `#ebebed` |
 | Surface haute | `#2a2b2e` | `#dedee1` |
 | Filet / filet doux | blanc à 14 % / 7 % | noir à 12 % / 6 % |
@@ -150,11 +150,11 @@ Un nom de club ou de ligue n'est jamais coupé par « … », ni au milieu d'un 
   - Actus (deuxième onglet depuis le 21 décembre 2026, demande n° 28, d'après l'app de la Premier League) : des cartes l'une sous l'autre, 20 px d'écart. Photo 16:9 à toute la largeur, rayon 16 (fond Surface haute en attendant), puis le titre en Inter 19 px 700 sur trois lignes au plus (gris `--tx2` si lu), puis en 11 px gris le point non lu, le type en 600, la source et l'heure. Les jours en titres de 15 px 700 avec le nombre d'actus à droite en 11 px gris et un filet dessous (« Aujourd’hui », « Hier », « Mardi », puis « Dimanche 6 décembre », l'année si elle diffère). En haut « N nouvelles depuis ta visite » (13 px 600, point blanc), puis un trait « Avant ta dernière visite » (11 px 600 capitales espacées entre deux filets). En bas « Remonter le temps » (pilule) et le compte des plus anciennes, ou « Tu es au début de l’archive : date. Les actus suivantes s’ajouteront ici, sans limite de durée. » Une pilule blanche fixe « Aujourd’hui » (40 px, rayon 20) ramène en haut dès qu'on a remonté le temps.
   - Aperçu du club : chiffres de la saison sur une grille de 3 colonnes (valeur en Anton 20 px, libellé en 11 px gris, filets entre les rangées). Historique et fiche en lignes `84px | 1fr | auto` (saison ou intitulé en gris, valeur en 600).
   - Calendrier de ligue : en-tête de journée collant sous les onglets, titre en 15 px 600, dates en 11 px gris, badge citron « PROCHAINE » (22 px de haut) sur la journée qui arrive. Sous-titres de jour en surtitre, puis les lignes de match complètes (buteurs, meilleurs marqueurs, bilans). Pendant un chargement, un petit indicateur rotatif s'affiche en haut ou en bas.
-- **En-têtes fixes :** plaque de Liquid Glass (fond `#090a0c` à 72 %, flou de 20 px), le contenu passe dessous, flouté. Avant le 19 décembre 2026 : fond plein, sans transparence ni flou. Un filet doux apparaît dessous au défilement. En mode compact : barre de titre de 52 px, titre de vue en Anton 19 px, boutons icône de 36 px, tuiles du rail de 36 px (rayon 11) sans nom, barre des jours de 48 px. Les transitions durent 0,22 s.
+- **En-têtes fixes :** plaque de Liquid Glass (couleur Fond à 72 %, flou de 20 px), le contenu passe dessous, flouté. Avant le 19 décembre 2026 : fond plein, sans transparence ni flou. Un filet doux apparaît dessous au défilement. En mode compact : barre de titre de 52 px, titre de vue en Anton 19 px, boutons icône de 36 px, tuiles du rail de 36 px (rayon 11) sans nom, barre des jours de 48 px. Les transitions durent 0,22 s.
 - **Barre de page (club, ligue) :** 56 px plus la zone de la barre d'état, sur la couleur de l'en-tête. Le nom en Anton 17 px apparaît en fondu au défilement.
 - **Journées d'une ligue :** chaque journée est un bloc Surface (rayon 24, marges internes de 16 px, 14 px entre deux blocs). L'en-tête du bloc reste collé sous les onglets. La prochaine journée a un contour blanc de 1 px à 45 % et le badge citron « PROCHAINE ».
 - **Accueil d'une compétition (version 3, validée le 21 décembre 2026, d'après l'app de la Premier League) :** fond noir, des boîtes toutes faites sur le même modèle, chacune ne fait qu'une chose.
-  - Boîte : couleur Boîte (`#121315` et son filet, depuis la version 4), rayon 24, 24 px de marge interne (20 px sous 360 px), 16 px entre deux boîtes, aucun reflet ni ombre. Titre en 19 px 600 à gauche (24 px 700 jusqu'à la version 3) ; à droite, une pilule Surface de 32 px (Surface haute jusqu'à la version 3) (rayon 16, 12 px 600 blanc, chevron) : « Tout voir », « Calendrier », ou un segment. Un sous-titre éventuel en 12 px gris sous le titre.
+  - Boîte : couleur Boîte (`#000` et son filet depuis le 22 décembre 2026, `#121315` de la version 4 à cette date), rayon 24, 24 px de marge interne (20 px sous 360 px), 16 px entre deux boîtes, aucun reflet ni ombre. Titre en 19 px 600 à gauche (24 px 700 jusqu'à la version 3) ; à droite, une pilule Surface de 32 px (Surface haute jusqu'à la version 3) (rayon 16, 12 px 600 blanc, chevron) : « Tout voir », « Calendrier », ou un segment. Un sous-titre éventuel en 12 px gris sous le titre.
   - En-tête : tuile blanche de 56 px (rayon 16), pays en surtitre, nom en Anton 34 px (29 px sous 360 px, 44 px sur grand écran ; un mot qui ne tient pas, « INTERCONTINENTALE » à 320 px, réduit le titre juste assez, depuis le 22 décembre 2026), saison en gris, pilule Suivie et lien « Page complète ». Plus de chiffres clés.
   - Match sur une ligne : nom, logo de 32 px, heure ou score en Inter 20 px 700 (chiffres tabulaires), logo, nom ; la date ou l'état dessous en 11 px gris (direct en rouge, avec le point). Si un nom ne tient pas, la ligne passe au format empilé (logo de 44 px au-dessus du nom, score en 24 px) ; s'il ne tient toujours pas, le score prend sa propre ligne. Le perdant est en gris. Sous le match, un filet puis « Toute la journée · 10 matchs » ouvre la liste de la journée ; les flèches rondes de 32 px (Surface haute) remplacent alors la pilule.
   - À la une : photo en 16:9 (rayon 16), titre, type, source et heure en 11 px gris ; puis trois lignes au plus, séparées par des filets, titre à gauche et vignette carrée de 88 px (rayon 12) à droite. Aucune grille.
