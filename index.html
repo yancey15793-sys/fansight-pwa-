@@ -3930,6 +3930,8 @@ function mline(g, o = {}) {
 function mlFit(root) {
   $$(root + ' .mln').forEach(r => { r.classList.remove('stk', 'stk2'); const over = () => $$('.nm', r).some(n => n.scrollWidth > n.clientWidth + 1);
     if (over()) { r.classList.add('stk'); if (over()) r.classList.add('stk2'); } });
+  // le titre d'une compétition : un mot qui ne tient pas (« INTERCONTINENTALE » à 320 px) réduit le titre juste assez, jamais coupé
+  $$(root + ' .lhid h1').forEach(h => { h.style.fontSize = ''; if (h.scrollWidth > h.clientWidth + 1) h.style.fontSize = Math.floor(parseFloat(getComputedStyle(h).fontSize) * h.clientWidth / h.scrollWidth * 10) / 10 + 'px'; });
 }
 // A. Matchs : la journée (ou le jour), le match à suivre sur une ligne, puis toute la journée en dépliant
 function lhAff(lk) {

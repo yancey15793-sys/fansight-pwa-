@@ -107,3 +107,91 @@ test('coupes nationales rattachées à leur ligue : une bulle à chevron, la bo�
   await page.locator('#v-home .comps .spt[data-g="l1"] .chv').click();
   await expect(menu.locator('[aria-checked="true"]')).toHaveAttribute('data-k', 'cdf');
 });
+
+// Demande n° 32 (22 décembre 2026) : les supercoupes, suivies à part, rejoignent la bulle de leur championnat
+// (la Supercoupe de l'UEFA et la Coupe intercontinentale, celle de la Ligue des champions). Un match par an
+// (trois en Espagne) : « Finale » en titre, « Vainqueur » une fois jouée, ni classement ni joueurs.
+// Données enregistrées le 22 décembre 2026 (horloge des tests : 17 décembre).
+const supStore = () => ({ onboarded: true, spo0: 1, fav: ['C:psg', 'L:l1', 'L:tdc', 'L:ll', 'L:sce', 'L:sa', 'L:sci', 'L:ucl', 'L:sue', 'L:fci'] });
+const openIn = async (page, g, k) => {
+  await page.locator(`#v-home .comps .spt[data-g="${g}"] .chv`).click();
+  await page.locator(`#cmenu [data-k="${k}"]`).click();
+  await expect(page.locator('#v-home .lhh h1')).toHaveText(await page.evaluate(k => LEAGUES[k].name, k));
+};
+
+test('supercoupes : dans la bulle de leur championnat ou de la Ligue des champions, avec leur nature', async ({ page }) => {
+  await boot(page, { store: supStore() }); await homeReady(page);
+  await expect(page.locator('#v-home .comps .spt[data-k="tdc"], #v-home .comps .spt[data-k="sce"], #v-home .comps .spt[data-k="sci"], #v-home .comps .spt[data-k="sue"], #v-home .comps .spt[data-k="fci"]')).toHaveCount(0);
+  const menu = page.locator('#cmenu');
+  await page.locator('#v-home .comps .spt[data-g="l1"] .chv').click();
+  await expect(menu.locator('button b')).toHaveText(['Ligue 1', 'Trophée des champions']);
+  await expect(menu.locator('button small')).toHaveText(['Championnat', 'Supercoupe']);
+  await page.keyboard.press('Escape');
+  await page.locator('#v-home .comps .spt[data-g="ucl"] .chv').click();
+  await expect(menu.locator('button b')).toHaveText(['Ligue des champions', 'Supercoupe de l’UEFA', 'Coupe intercontinentale']);
+  await expect(menu.locator('button small')).toHaveText(['Coupe d’Europe', 'Compétition internationale', 'Compétition internationale']);
+  await page.keyboard.press('Escape');
+  // la feuille : une section Supercoupes sous les Coupes, qui ne bougent pas
+  await page.locator('#v-home .comps .spt.add').click();
+  const sec = t => page.locator('#sheet .cpsp').filter({ has: page.locator('.eyebrow', { hasText: new RegExp(`^${t}$`) }) });
+  await expect(sec('Supercoupes').locator('.cprow b')).toHaveText(['Trophée des champions', 'Community Shield', 'Supercoupe d’Espagne', 'Supercoupe d’Allemagne', 'Supercoupe d’Italie', 'Supercoupe de l’UEFA', 'Coupe intercontinentale']);
+  await expect(sec('Coupes').locator('.cprow b')).toHaveCount(9);
+});
+
+test('Trophée des champions : la finale jouée et son vainqueur, ni classement ni actus en attente', async ({ page }) => {
+  await boot(page, { store: supStore() }); await homeReady(page);
+  await openIn(page, 'l1', 'tdc');
+  await expect(page.locator('#lhm')).toHaveText('Finale', { timeout: 15000 });
+  await expect(page.locator('section[aria-labelledby="lhm"] .bxsub')).toHaveText('Dimanche 16 août');
+  await expect(page.locator('#v-home .lbx.aff .mln')).toHaveCount(1);
+  await expect(page.locator('#v-home .lbx.aff .mln')).toContainText('PSG');
+  await expect(page.locator('#v-home .lbx.aff .mln')).toContainText('Lens');
+  const al = page.locator('section[aria-labelledby="lha2"]');
+  await expect(al.locator('h2')).toHaveText('Vainqueur', { timeout: 15000 });
+  await expect(al.locator('.lhcl .it')).toHaveCount(1);
+  await expect(al.locator('.lhcl .it')).toContainText('Lens'); // Lens 1-0 PSG, le 16 août
+  await expect(page.locator('#v-home .lhtab, #v-home .plr')).toHaveCount(0);
+  // le chargement fini, une boîte sans données disparaît au lieu de rester en squelette
+  await expect(page.locator('#v-home .lhhero.skel')).toHaveCount(0, { timeout: 15000 });
+  await page.locator('#v-home .lhh [data-act="page-league"]').click();
+  await expect(page.locator('#page nav.tabs [data-act="pg-tab"]')).toHaveText(['Matchs', 'Actus']);
+});
+
+test('Supercoupe d’Espagne : les demi-finales de février, quatre clubs encore en course', async ({ page }) => {
+  await boot(page, { store: supStore() }); await homeReady(page);
+  await openIn(page, 'll', 'sce');
+  await expect(page.locator('#lhm')).toHaveText('Demi-finales', { timeout: 20000 });
+  await expect(page.locator('section[aria-labelledby="lhm"] .bxsub')).toHaveText(/févr\. · Prochaine$/);
+  await expect(page.locator('#v-home .lbx.aff .mln')).toHaveCount(1);
+  const al = page.locator('section[aria-labelledby="lha2"]');
+  await expect(al.locator('h2')).toHaveText('Encore en course', { timeout: 15000 });
+  await expect(al.locator('.lhcl .it')).toHaveCount(4);
+});
+
+test('Supercoupe d’Italie : la finale à venir, l’avant-match sans pastille vide pour une compétition sans logo', async ({ page }) => {
+  await boot(page, { store: supStore() }); await homeReady(page);
+  await openIn(page, 'sa', 'sci');
+  await expect(page.locator('#lhm')).toHaveText('Finale', { timeout: 15000 });
+  await expect(page.locator('section[aria-labelledby="lhm"] .bxsub')).toHaveText('Mardi 22 décembre · Prochaine');
+  await expect(page.locator('section[aria-labelledby="lha2"] .lhcl .it')).toHaveCount(2, { timeout: 15000 });
+  await page.locator('#v-home .lbx.aff .mln').click();
+  await expect(page.locator('#match')).toHaveClass(/\bon\b/);
+  const row = page.locator('#match .amr').filter({ hasText: 'Compétition' });
+  await expect(row).toContainText('Supercoupe d’Italie', { timeout: 15000 });
+  await expect(row.locator('.amlg')).toHaveCount(0);
+  await expect(page.locator('#match .amr').filter({ hasText: /Journée/ })).toContainText('Finale');
+});
+
+for (const w of [320, 390]) {
+  test(`supercoupes à ${w} px : aucun nom coupé`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: 800 });
+    await boot(page, { store: supStore() }); await homeReady(page);
+    for (const [g, k] of [['l1', 'tdc'], ['ll', 'sce'], ['sa', 'sci'], ['ucl', 'sue'], ['ucl', 'fci']]) {
+      await openIn(page, g, k);
+      await expect(page.locator('#v-home .lbx.aff .mln')).toHaveCount(1, { timeout: 20000 });
+      await page.waitForTimeout(500);
+      expect(await notCut(page, '#v-home .mln .nm, #v-home .mln .st, #v-home .lhcl .nm, #v-home .bxh h2, #v-home .lhh h1'), k).toEqual([]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), k).toBeLessThanOrEqual(w);
+    }
+  });
+}
