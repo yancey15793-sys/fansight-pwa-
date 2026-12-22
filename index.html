@@ -3482,25 +3482,69 @@ function teamXI(p, gs, d) {
 }
 // palmarès : les saisons que le club a gagnées, d'après Wikidata (comme la capacité des stades : appels directs, jamais par les relais)
 const PALM_KEY = 'sifflet.palm';
+// v : format des entrées ; une entrée d'un autre format (celles de la première version, demande n° 34) est relue de zéro
+const PALM_V = 2;
 const PALM_RX = { soccer: /football|soccer/i, basketball: /basketball/i, hockey: /hockey/i, football: /american football|national football league/i, baseball: /baseball/i };
 function palStore() { try { const o = JSON.parse(localStorage.getItem(PALM_KEY) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
+// lecture des fiches Wikidata (wbgetentities, 50 par appel), comme pour la capacité des stades
+const WD_API = 'https://www.wikidata.org/w/api.php?format=json&origin=*&';
+const wdIds = (e, pr) => ((e && e.claims && e.claims[pr]) || []).filter(c => c && c.rank !== 'deprecated').map(c => { const v = c.mainsnak && c.mainsnak.datavalue && c.mainsnak.datavalue.value; return v && v.id; }).filter(x => /^Q\d+$/.test(x || ''));
+const wdYear = e => { for (const pr of ['P585', 'P582', 'P580']) { const c = ((e && e.claims && e.claims[pr]) || [])[0]; const v = c && c.mainsnak && c.mainsnak.datavalue && c.mainsnak.datavalue.value; const m = v && /^\+?(\d{4})-/.exec(String(v.time || '')); if (m) return +m[1]; } return 0; };
+const wdLabel = e => { const l = (e && e.labels) || {}; return String((l.fr && l.fr.value) || (l.en && l.en.value) || '').slice(0, 80); };
+async function wdGet(ids, props) {
+  const out = {};
+  for (let i = 0; i < ids.length; i += 50) {
+    const j = JSON.parse(await fetchT(WD_API + 'action=wbgetentities&languages=fr%7Cen&props=' + props + '&ids=' + ids.slice(i, i + 50).join('%7C'), 10000));
+    Object.assign(out, (j && j.entities) || {});
+  }
+  return out;
+}
+// le club : recherche sur son nom ESPN, gardée si la description dit club ou équipe du bon sport
+async function palFind(lk, name) {
+  const rx = PALM_RX[LEAGUES[lk].sport]; const tries = LEAGUES[lk].sport === 'soccer' ? [name, name + ' FC'] : [name];
+  for (const t of tries) {
+    const sr = JSON.parse(await fetchT(WD_API + 'action=wbsearchentities&type=item&language=en&limit=20&search=' + encodeURIComponent(t), 8000));
+    const hit = ((sr && sr.search) || []).find(x => x && rx.test(x.description || '') && /club|team|franchise/i.test(x.description || ''));
+    if (hit && /^Q\d+$/.test(hit.id)) return hit.id;
+  }
+  return '';
+}
 function palGet(p, name) {
-  const key = p.lk + ':' + p.id; D.palm = D.palm || {}; if (D.palm[key] && !D.palm[key].p) return D.palm[key];
-  const c = palStore()[key]; if (c && typeof c === 'object' && now() - (+c.at || 0) < (c.miss ? DAY : 30 * DAY)) { D.palm[key] = c; return c; }
-  if (D.palm[key] || !name) return null; D.palm[key] = { p: 1 };
+  const key = p.lk + ':' + p.id; D.palm = D.palm || {}; const fresh = c => c && typeof c === 'object' && c.v === PALM_V && now() - (+c.at || 0) < (c.miss ? 10 * MIN : 30 * DAY);
+  const m = D.palm[key]; if (m && m.p) return null; if (fresh(m)) return m;
+  const c = palStore()[key]; if (fresh(c)) { D.palm[key] = c; return c; }
+  if (!name) return null; D.palm[key] = { p: 1 };
   (async () => {
-    let out = { at: now(), miss: 1 };
+    let out = { v: PALM_V, at: now(), miss: 1 };
     try {
-      const W = 'https://www.wikidata.org/w/api.php?format=json&origin=*&';
-      const sr = JSON.parse(await fetchT(W + 'action=wbsearchentities&type=item&language=en&limit=7&search=' + encodeURIComponent(name), 8000));
-      const rx = PALM_RX[LEAGUES[p.lk].sport]; const hit = (sr.search || []).find(x => rx.test(x.description || '') && /club|team|franchise/i.test(x.description || ''));
-      if (hit && /^Q\d+$/.test(hit.id)) {
-        const q = `SELECT ?c ?cLabel (COUNT(DISTINCT ?s) AS ?n) (MAX(?y) AS ?last) WHERE { ?s wdt:P1346 wd:${hit.id}; wdt:P3450 ?c. OPTIONAL { ?s wdt:P582 ?e } OPTIONAL { ?s wdt:P585 ?t } OPTIONAL { ?s wdt:P580 ?b } BIND(YEAR(COALESCE(?e, ?t, ?b)) AS ?y) SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,en". } } GROUP BY ?c ?cLabel ORDER BY DESC(?n) LIMIT 20`;
-        const r = JSON.parse(await fetchT('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q), 12000));
-        const rows = ((r.results || {}).bindings || []).map(b => ({ c: String((b.cLabel || {}).value || '').slice(0, 80), n: +((b.n || {}).value) || 0, y: +((b.last || {}).value) || 0 })).filter(x => x.c && x.n > 0 && !/^Q\d+$/.test(x.c));
-        out = rows.length ? { at: now(), q: hit.id, rows } : { at: now(), miss: 1 };
+      const q = await palFind(p.lk, name);
+      if (q) {
+        // les saisons gagnées, clé : la saison ; valeur : la compétition (P3450) et l'année
+        const won = new Map();
+        // 1. la fiche du club : ses victoires (P2522), saisons ou finales (une finale compte pour sa saison, P361)
+        try {
+          const vic = [...new Set(wdIds((await wdGet([q], 'claims'))[q], 'P2522'))].slice(0, 300);
+          if (vic.length) {
+            const ve = await wdGet(vic, 'claims'); const par = new Map();
+            vic.forEach(id => { const e = ve[id]; const cp = wdIds(e, 'P3450')[0]; if (cp) won.set(id, { c: cp, y: wdYear(e) }); else { const pp = wdIds(e, 'P361')[0]; if (pp) par.set(id, { pp, y: wdYear(e) }); } });
+            if (par.size) { const pe = await wdGet([...new Set([...par.values()].map(x => x.pp))], 'claims'); par.forEach(x => { const e = pe[x.pp]; const cp = wdIds(e, 'P3450')[0]; if (cp && !won.has(x.pp)) won.set(x.pp, { c: cp, y: wdYear(e) || x.y }); }); }
+          }
+        } catch (er) { }
+        // 2. les saisons dont il est le vainqueur (P1346), par le service SPARQL, en complément
+        try {
+          const sq = `SELECT ?s ?c (MAX(?yy) AS ?y) WHERE { ?s wdt:P1346 wd:${q}; wdt:P3450 ?c. OPTIONAL { ?s wdt:P582 ?e } OPTIONAL { ?s wdt:P585 ?t } OPTIONAL { ?s wdt:P580 ?b } BIND(YEAR(COALESCE(?e, ?t, ?b)) AS ?yy) } GROUP BY ?s ?c LIMIT 500`;
+          const r = JSON.parse(await fetchT('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(sq), 12000));
+          const qid = u => (/(Q\d+)$/.exec(String(u || '')) || [])[1] || '';
+          ((r && r.results && r.results.bindings) || []).forEach(b => { const s = qid(b.s && b.s.value), cp = qid(b.c && b.c.value); if (s && cp && !won.has(s)) won.set(s, { c: cp, y: +((b.y || {}).value) || 0 }); });
+        } catch (er) { }
+        if (won.size) {
+          const by = new Map(); won.forEach(x => { const g = by.get(x.c) || { n: 0, y: 0 }; g.n++; g.y = Math.max(g.y, x.y || 0); by.set(x.c, g); });
+          const le = await wdGet([...by.keys()].slice(0, 100), 'labels');
+          const rows = [...by].map(([cp, g]) => ({ c: wdLabel(le[cp]), n: g.n, y: g.y })).filter(x => x.c && x.n > 0).sort((a, b) => b.n - a.n || b.y - a.y).slice(0, 20);
+          if (rows.length) out = { v: PALM_V, at: now(), q, rows };
+        }
       }
-    } catch (er) { out = { at: now() - DAY + 10 * MIN, miss: 1 }; }
+    } catch (er) { }
     D.palm[key] = out; const s2 = palStore(); s2[key] = out; const ks = Object.keys(s2);
     if (ks.length > 100) ks.sort((a, b) => (s2[a].at || 0) - (s2[b].at || 0)).slice(0, ks.length - 100).forEach(k => delete s2[k]);
     try { localStorage.setItem(PALM_KEY, JSON.stringify(s2)); } catch (er) { }
