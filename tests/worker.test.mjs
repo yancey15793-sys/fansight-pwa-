@@ -95,6 +95,10 @@ await t('article BBC (cache 1 h)', req('https://www.bbc.com/sport/football/artic
   last().init.cf?.cacheTtlByStatus?.['200-299'] !== 3600 ? 'cache de 1 h non demandé' : '');
 await t('flux Basket Session accepté', req('https://www.basketsession.com/feed/'), 200, async r =>
   !(await r.text()).includes('<rss') ? 'flux non transmis' : '');
+await t('flux YouTube d\'une chaîne officielle (cache 5 min)', req('https://www.youtube.com/feeds/videos.xml?playlist_id=UULFWJ2lWNubArHWmf3FIHbfcQ'), 200, () =>
+  last().init.cf?.cacheTtlByStatus?.['200-299'] !== 300 ? 'cache de 5 min non demandé' : '');
+await t('page YouTube autre que les flux refusée', req('https://www.youtube.com/watch?v=UDqRsJTSwss'), 403);
+await t('faux domaine YouTube refusé (youtube.com.evil.io)', req('https://youtube.com.evil.io/feeds/videos.xml'), 403);
 await t('flux Foot Mercato accepté', req('https://www.footmercato.net/flux-rss'), 200);
 await t('flux The Athletic accepté', req('https://www.nytimes.com/athletic/rss/nba/'), 200);
 await t('faux domaine refusé (nytimes.com.evil.io)', req('https://nytimes.com.evil.io/athletic/rss/nba/'), 403);
