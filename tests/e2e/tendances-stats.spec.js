@@ -1,10 +1,11 @@
 import { test, expect, boot, homeReady } from '../support/fixtures.js';
 
 // « Tendance actuelle » et « Statistiques » sur « Pour toi » (22 décembre 2026). Heure figée : 17 décembre 2026, 22:18 UTC.
-// Les tendances sont posées dans le cache des actus (sifflet.news) : trois médias sur un même sujet (dont deux dans les
-// 6 dernières heures : « En hausse »), deux médias sur un autre, un article seul (jamais une tendance) et un sujet vieux de 30 h.
+// Les tendances sont posées dans le cache des actus (sifflet.news) : trois médias sur un même sujet de Liverpool (dont deux dans
+// les 6 dernières heures : « En hausse »), deux médias sur les Knicks, un article seul (jamais une tendance), un sujet vieux de
+// 30 h, et un sujet repris par deux médias mais sans photo (gardé hors du carrousel : une tendance a toujours sa photo).
 const T0 = Date.parse('2026-12-17T22:18:00Z');
-const it = (id, title, src, hAgo, extra = {}) => ({ id, title, link: 'https://www.lequipe.fr/' + id, date: T0 - hAgo * 3600e3, desc: title, img: '', src, sid: 'x-' + src, sport: 'soccer', lgKey: null, teamKey: null, ...extra });
+const it = (id, title, src, hAgo, extra = {}) => ({ id, title, link: 'https://www.lequipe.fr/' + id, date: T0 - hAgo * 3600e3, desc: title, img: `https://a.espncdn.com/photo/2026/1217/${id}.jpg`, src, sid: 'x-' + src, sport: 'soccer', lgKey: null, teamKey: null, ...extra });
 const NEWS = { 'sifflet.news': { at: T0 - 600e3, src: {}, items: [
   it('a1', 'Liverpool : Mohamed Salah prolonge son contrat jusqu’en 2028', 'L’Équipe', 1),
   it('a2', 'Mohamed Salah prolonge son contrat avec Liverpool jusqu’en 2028', 'RMC Sport', 2),
@@ -13,7 +14,9 @@ const NEWS = { 'sifflet.news': { at: T0 - 600e3, src: {}, items: [
   it('b2', 'Cinquième victoire de suite pour les Knicks contre Boston', 'Basket Session', 10, { sport: 'basketball' }),
   it('c1', 'Un article isolé sur le Real Madrid et son nouveau stade', 'L’Équipe', 3),
   it('d1', 'Le Barça renverse le Betis dans un match fou au Camp Nou', 'L’Équipe', 30),
-  it('d2', 'Match fou au Camp Nou : le Barça renverse le Betis', 'RMC Sport', 31)] } };
+  it('d2', 'Match fou au Camp Nou : le Barça renverse le Betis', 'RMC Sport', 31),
+  it('e1', 'Les Knicks recrutent un nouvel entraîneur adjoint venu de Miami', 'Basket USA', 4, { sport: 'basketball', img: '' }),
+  it('e2', 'Un nouvel entraîneur adjoint venu de Miami chez les Knicks', 'Basket Session', 5, { sport: 'basketball', img: '' })] } };
 // seules ces actus comptent : les flux (par le Worker) et ESPN News des données figées sont coupés
 const onlyCache = page => page.route(u => /[?&]url=|\/news(\?|$)|\.rss|\/feed|\/rss/.test(u.href), r => r.abort());
 const ready = async page => { await homeReady(page); await page.waitForFunction(() => !D.nxP && !D.stP, null, { timeout: 15000 }); await page.waitForTimeout(200); };
@@ -22,29 +25,39 @@ for (const width of [320, 390]) {
   test.describe(`iPhone ${width} px`, () => {
     test.use({ viewport: { width, height: 844 } });
 
-    test('Tendance actuelle : les sujets repris par plusieurs médias depuis 24 h, le premier en grand, titres en Anton', async ({ page }) => {
+    test('Tendance actuelle : les articles qui font du bruit en carrousel numéroté, avec leur photo et leur club, titres en Anton', async ({ page }) => {
       await onlyCache(page); await boot(page, { ls: NEWS });
       await ready(page);
       const sec = page.locator('#v-home .trd');
       await expect(sec.locator('.h2')).toHaveText('Tendance actuelle');
-      // deux sujets : Salah (3 médias) puis les Knicks (2) ; ni l'article seul ni le sujet de plus de 24 h
-      await expect(sec.locator('.trtop')).toHaveCount(1);
-      await expect(sec.locator('.trr')).toHaveCount(1);
-      await expect(sec.locator('.trtop .tt')).toContainText('Salah');
-      await expect(sec.locator('.trtop .trm')).toHaveText(/^3 articles · /);
-      await expect(sec.locator('.trtop .trup')).toHaveText('En hausse');
-      await expect(sec.locator('.trtop .trw')).toContainText('Liverpool');
-      await expect(sec.locator('.trr .tt')).toContainText('Knicks');
-      await expect(sec.locator('.trr .trk')).toHaveText('2');
+      // deux sujets : Liverpool (3 médias) puis les Knicks (2) ; ni l'article seul, ni le sujet de plus de 24 h, ni celui sans photo
+      const cards = sec.locator('.trl .trc');
+      await expect(cards).toHaveCount(2);
+      await expect(sec.locator('.count')).toHaveText('2 sujets');
+      const one = cards.nth(0), two = cards.nth(1);
+      await expect(one).toHaveClass(/\bone\b/);
+      await expect(one.locator('.trcn')).toHaveText('01');
+      await expect(two.locator('.trcn')).toHaveText('02');
+      await expect(one.locator('.tt')).toContainText('Salah');
+      await expect(one.locator('.trw')).toHaveText('Liverpool');
+      await expect(one.locator('.trm')).toHaveText(/^3 médias · /);
+      await expect(one.locator('.trup')).toHaveText('En hausse');
+      await expect(two.locator('.tt')).toContainText('Knicks');
+      await expect(two.locator('.trw')).toContainText('Knicks');
+      await expect(two.locator('.tt')).not.toContainText('entraîneur');
+      await expect(cards.locator('img.im')).toHaveCount(2);
       await expect(sec).not.toContainText('Real Madrid');
       await expect(sec).not.toContainText('Betis');
-      // la jauge : le premier est plein, le second moins
-      await expect(sec.locator('.trtop .trg i.on')).toHaveCount(5);
-      expect(await sec.locator('.trr .trg i.on').count()).toBeLessThan(5);
-      expect(await sec.locator('.trtop .tt').evaluate(e => getComputedStyle(e).fontFamily)).toMatch(/^Anton/);
+      // la première carte est inversée, les chiffres et les titres en Anton
+      const [b1, b2] = await Promise.all([one, two].map(c => c.evaluate(e => getComputedStyle(e).backgroundColor)));
+      expect(b1).not.toBe(b2);
+      expect(await one.locator('.trcn').evaluate(e => getComputedStyle(e).fontFamily)).toMatch(/^Anton/);
+      expect(await one.locator('.tt').evaluate(e => getComputedStyle(e).fontFamily)).toMatch(/^Anton/);
+      // le carrousel défile seul : la page ne déborde pas
+      expect(await sec.locator('.trl').evaluate(e => getComputedStyle(e).overflowX)).toBe('auto');
       expect(await page.evaluate(() => document.scrollingElement.scrollWidth)).toBeLessThanOrEqual(width);
-      // toucher un sujet ouvre son article
-      await sec.locator('.trtop').click();
+      // toucher une carte ouvre son article
+      await one.click();
       await expect(page.locator('#reader')).toHaveClass(/\bon\b/);
     });
 

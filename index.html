@@ -996,37 +996,26 @@ body.cmp .hmain>.days{top:var(--fixc,var(--fixh,0px))}
 @media (min-width:768px){#story .sti{left:calc(50% - 220px);right:auto;width:440px}#story{background:rgba(0,0,0,.9)}}
 @media (prefers-reduced-motion:reduce){#story .sti{transition:none}}
 
-/* Tendance actuelle : le premier sujet en grand, les quatre suivants en lignes numérotées, une jauge de cinq barres */
-.trtop{position:relative;display:block;width:100%;margin-top:16px;text-align:left;border-radius:20px;overflow:hidden;background:var(--box);border:1px solid var(--boxl)}
-.trtop .im{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--s2)}
-.trtop .in{display:flex;flex-direction:column;gap:8px;padding:14px 16px 16px}
-.trtop .tt{font-family:var(--an);font-size:27px;font-weight:400;line-height:1.08;letter-spacing:.005em;text-wrap:pretty;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
-.trtop>.trk{position:absolute;left:12px;top:12px;min-width:40px;height:40px;padding:0 8px;display:grid;place-items:center;border-radius:12px;background:var(--fg);color:var(--fgi);font-size:24px}
-.trtop.noim{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start}
-.trtop.noim>.trk{position:static;margin:16px 0 0 16px}
-.trtop.noim .in{padding-left:14px}
-.trk{font-family:var(--an);font-weight:400;line-height:1;font-variant-numeric:tabular-nums}
-.trl{list-style:none;margin:4px 0 0;padding:0}
-.trr{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start;width:100%;padding:16px 0;border-bottom:1px solid var(--line2);text-align:left}
-.trl li:last-child .trr{border-bottom:0;padding-bottom:0}
-.trr .trk{font-size:32px;color:var(--mu);padding-top:2px}
-.trr .tx{display:flex;flex-direction:column;gap:6px;min-width:0}
-.trr .tt{font-family:var(--an);font-size:20px;font-weight:400;line-height:1.12;letter-spacing:.005em;text-wrap:pretty;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-.trtop.read .tt,.trr.read .tt{color:var(--tx2)}
-.trh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;font-size:11px}
-.trw{display:flex;align-items:center;gap:6px;min-width:0;font-weight:600}
-.trw b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.trw .lg{width:18px;height:18px;flex:none;background:transparent}
-.trup{display:flex;align-items:center;gap:3px;flex:none;font-weight:700;color:var(--red)}
+/* Tendance actuelle : carrousel de cartes numérotées, le chiffre en Anton en haut, le titre, un trait, le club ou la ligue,
+   la photo en bas ; la première carte est inversée (d'après la référence fournie par Yancey le 22 décembre 2026) */
+.trl{display:flex;gap:12px;margin:16px -20px 0;padding:0 20px 4px;scroll-snap-type:x mandatory;scroll-padding:0 20px}
+.trc{flex:none;width:200px;display:flex;flex-direction:column;scroll-snap-align:start;border-radius:20px;overflow:hidden;background:var(--box);border:1px solid var(--boxl);text-align:center}
+.trc.one{background:var(--fg);color:var(--fgi);border-color:transparent}
+.trci{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 14px 16px}
+.trcn{font-family:var(--an);font-weight:400;font-size:61px;line-height:.9;font-variant-numeric:tabular-nums}
+.trc .tt{font-family:var(--an);font-weight:400;font-size:18px;line-height:1.12;letter-spacing:.005em;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.trc.read .tt{opacity:.6}
+.trcd{width:14px;height:2px;margin-top:auto;background:currentColor}
+.trw{display:flex;align-items:center;justify-content:center;gap:6px;max-width:100%;font-size:11px;font-weight:600}
+.trw .lg{width:16px;height:16px;flex:none;background:transparent}
+/* le logo d'une ligue sur une petite tuile blanche, comme dans le sélecteur (celui de la Premier League est violet sur transparent) */
+.trw .lg.tl{width:18px;height:18px;padding:2px;border-radius:5px;background:#fff}
+.trw b{font-weight:600}
+.trm{font-size:11px;opacity:.65}
+.trup{display:flex;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--red)}
 .trup svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.trag{flex:none;color:var(--mu)}
-.trf{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
-.trm{min-width:0;font-size:11px;line-height:1.4;color:var(--mu)}
-.trg{display:flex;align-items:flex-end;gap:2px;flex:none;height:14px}
-.trg i{width:4px;border-radius:1px;background:var(--line)}
-.trg i:nth-child(1){height:5px}.trg i:nth-child(2){height:7px}.trg i:nth-child(3){height:9px}.trg i:nth-child(4){height:11px}.trg i:nth-child(5){height:14px}
-.trg i.on{background:var(--tx)}
-@media (min-width:768px){.trtop{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}.trtop .im{height:100%;aspect-ratio:auto;min-height:200px}.trtop .in{justify-content:center;padding:20px}.trtop.noim{grid-template-columns:auto minmax(0,1fr)}}
+.trc .im{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--s2)}
+@media (max-width:359px){.trc{width:176px}.trcn{font-size:52px}}
 
 /* Statistiques : l'échelle des clubs dans une boîte, puis les records en tuiles de deux colonnes, chiffres en Anton */
 .scbx{margin-top:16px;padding:16px;border-radius:20px;background:var(--box);border:1px solid var(--boxl)}
@@ -2252,35 +2241,30 @@ function stRun(s) {
   document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
 })();
 
-/* Tendance actuelle : les sujets dont parlent le plus de médias depuis 24 h, parmi les actus de tes suivis. Un sujet, ce sont
-   au moins deux articles au titre proche (le regroupement de `stories`). Rang : médias différents, nombre d'articles, articles
-   des 6 dernières heures (le sujet monte), fraîcheur du dernier. La jauge compare chaque sujet au premier. */
-function trends() {
+/* Tendance actuelle : les articles qui font du bruit depuis 24 h, parmi les actus de tes suivis, en carrousel de cartes
+   numérotées comme un classement (01, 02…), toutes compétitions mêlées. Un sujet, ce sont au moins deux articles au titre proche
+   (le regroupement de `stories`) ; il n'est gardé que s'il a une vraie photo (`lhImg`) et qu'il touche un de tes clubs ou une de
+   tes ligues. Rang : médias différents, nombre d'articles, articles des 6 dernières heures (le sujet monte), fraîcheur du dernier. */
+function trWho(n) {
+  const k = clubOfNews(n); if (k) return { k, X: TEAMS[k], nm: TEAMS[k].short || TEAMS[k].name };
+  const lk = n.lgKey || (n.teamKey && TEAMS[n.teamKey] && TEAMS[n.teamKey].l) || S.leagues.find(x => newsFor('league', x, [n]).length);
+  const L = LEAGUES[lk]; return L ? { k: lk, X: L, nm: L.name } : null;
+}
+function trends(max = 8) {
   return stories(D.news.filter(n => n.date && now() - n.date < DAY)).filter(st => st.items.length > 1).map(st => {
     const ds = st.items.map(n => n.date), last = Math.max(...ds), hot = ds.filter(d => now() - d < 6 * HOUR).length;
-    return Object.assign(st, { last, hot, up: hot >= 2 && hot * 2 >= st.items.length, heat: st.srcs * 3 + st.items.length + hot * 1.5 - (now() - last) / (4 * HOUR) });
-  }).sort((a, b) => b.heat - a.heat).slice(0, 5);
-}
-function trWho(n) {
-  const k = clubOfNews(n); if (k) return { X: TEAMS[k], nm: TEAMS[k].short || TEAMS[k].name };
-  const L = LEAGUES[n.lgKey] || (n.teamKey && TEAMS[n.teamKey] && LEAGUES[TEAMS[n.teamKey].l]); return L ? { X: L, nm: L.name } : null;
+    const im = st.items.find(lhImg), who = im && (trWho(im) || st.items.map(trWho).find(Boolean));
+    return Object.assign(st, { last, hot, im, who, up: hot >= 2 && hot * 2 >= st.items.length, heat: st.srcs * 3 + st.items.length + hot * 1.5 - (now() - last) / (4 * HOUR) });
+  }).filter(t => t.im && t.who).sort((a, b) => b.heat - a.heat).slice(0, max);
 }
 function trendSec() {
   const T = trends(); if (T.length < 2) return '';
-  const max = T[0].heat;
-  const lvl = t => Math.max(1, Math.min(5, Math.round(5 * t.heat / max)));
-  const gauge = t => `<span class="trg" aria-hidden="true">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= lvl(t) ? 'on' : ''}"></i>`).join('')}</span>`;
-  const meds = t => { const m = [...new Set(t.items.map(n => n.src).filter(Boolean))]; return m.length > 2 ? `${m.slice(0, 2).join(', ')} et ${m.length - 2} autre${m.length > 3 ? 's' : ''}` : m.join(' et '); };
-  const who = n => { const w = trWho(n); return w ? `<span class="trw">${logo(w.X.logo, w.X.abbr, '')}<b>${esc(w.nm)}</b></span>` : ''; };
-  const meta = t => `<span class="trm">${t.items.length} articles · ${esc(meds(t))}</span>`;
-  const up = t => t.up ? `<span class="trup">${svg('trend')}En hausse</span>` : `<span class="trag">${esc(ago(t.last))}</span>`;
-  const lead = t => t.items.find(lhImg) || t.items[0], a = T[0], n0 = lead(a), im0 = lhImg(n0);
-  let h = `<section class="sec trd" aria-labelledby="trh"><div class="sechead"><div><span class="eyebrow">Ce dont on parle · ${fmtT(now())}</span><h2 class="h2" id="trh">Tendance actuelle</h2></div></div>`;
-  h += `<button class="trtop ${im0 ? '' : 'noim'} ${S.read[n0.id] ? 'read' : ''}" data-act="read" data-id="${esc(n0.id)}" aria-label="Tendance numéro 1 : ${esc(n0.title)}. ${a.items.length} articles.">`
-    + (im0 ? `<img class="im" src="${esc(n0.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-nid="${esc(n0.id)}" onerror="nImgErr(this);this.closest('.trtop').classList.add('noim');this.remove()">` : '')
-    + `<span class="trk">1</span><span class="in"><span class="trh">${who(n0)}${up(a)}</span><span class="tt">${esc(n0.title)}</span><span class="trf">${meta(a)}${gauge(a)}</span></span></button>`;
-  h += `<ol class="trl">${T.slice(1).map((t, i) => { const n = lead(t); return `<li><button class="trr ${S.read[n.id] ? 'read' : ''}" data-act="read" data-id="${esc(n.id)}" aria-label="Tendance numéro ${i + 2} : ${esc(n.title)}. ${t.items.length} articles."><span class="trk">${i + 2}</span><span class="tx"><span class="trh">${who(n)}${up(t)}</span><span class="tt">${esc(n.title)}</span><span class="trf">${meta(t)}${gauge(t)}</span></span></button></li>`; }).join('')}</ol></section>`;
-  return h;
+  const card = (t, i) => { const n = t.im, w = t.who, rk = String(i + 1).padStart(2, '0');
+    return `<button class="trc ${i ? '' : 'one'} ${S.read[n.id] ? 'read' : ''}" data-act="read" data-id="${esc(n.id)}" aria-label="Tendance numéro ${i + 1} : ${esc(n.title)}. ${esc(w.nm)}, ${t.items.length} articles.">
+      <span class="trci"><span class="trcn">${rk}</span>${t.up ? `<span class="trup">${svg('trend')}En hausse</span>` : ''}<span class="tt">${esc(n.title)}</span><span class="trcd" aria-hidden="true"></span><span class="trw">${logo(w.X.logo, w.X.abbr, LEAGUES[w.k] === w.X ? 'tl' : '')}<b>${esc(w.nm)}</b></span><span class="trm">${t.srcs} média${t.srcs > 1 ? 's' : ''} · ${esc(ago(t.last))}</span></span>
+      <img class="im" src="${esc(n.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-nid="${esc(n.id)}" onerror="nImgErr(this)"></button>`; };
+  return `<section class="sec trd" aria-labelledby="trh"><div class="sechead"><div><span class="eyebrow">Ce dont on parle · ${fmtT(now())}</span><h2 class="h2" id="trh">Tendance actuelle</h2></div><span class="count">${T.length} sujets</span></div>
+    <div class="trl hx" role="list">${T.map(card).join('')}</div></section>`;
 }
 
 /* Statistiques : tes clubs en chiffres, lus dans le classement ESPN de leur ligue (rien d'inventé : sans classement, rien).
