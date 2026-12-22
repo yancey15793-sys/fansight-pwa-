@@ -43,10 +43,55 @@ test('titres : seuls les résumés qui nomment les deux équipes, aux bonnes dat
   expect(r.parse).toEqual([['UDqRsJTSwss', 'NBA', 'basketball']]);
 });
 
+test('CANAL+ Sport : en complément pour la Premier League et les coupes d\'Europe, ouvert dans YouTube', async ({ page }) => {
+  await boot(page);
+  const r = await page.evaluate(() => {
+    const T = Date.UTC(2026, 11, 13, 15);
+    const g = { id: 't2', lk: 'pl', sport: 'soccer', state: 'post', date: T, home: { id: '363', name: 'Chelsea', short: 'Chelsea' }, away: { id: '362', name: 'Aston Villa', short: 'Aston Villa' } };
+    const tv = (yt, h, dt) => ({ yt, h, t: T + dt * 3600e3, ch: 'CANAL+ Sport', fk: 'T:cps', sp: 'soccer', ext: 1 });
+    const own = (yt, h, dt) => ({ yt, h, t: T + dt * 3600e3, ch: 'Premier League', fk: 'L:pl', sp: 'soccer' });
+    const xs = [
+      tv('dddddddddd1', 'Le résumé de Chelsea / Aston Villa - Premier League 2026-27 (J16)', 2),
+      own('dddddddddd2', 'Chelsea v Aston Villa | Highlights | Premier League', 4),
+      own('dddddddddd3', 'Chelsea 2-2 Aston Villa | Extended Highlights', 20),
+      own('dddddddddd4', 'Chelsea vs Aston Villa | Every Angle Highlights', 26),
+      tv('dddddddddd5', 'Le résumé de Chelsea / Aston Villa - Arkema Première Ligue', 3),            // championnat féminin
+      tv('dddddddddd6', 'Retro Premier League 2011-12 : le résumé de Chelsea / Aston Villa', 5)     // vieux match
+    ];
+    ytStore().e = xs;
+    const out = { all: ytFor(g).map(x => [x.yt, !!x.ext]), one: ytItems([g]).map(x => x.yt) };
+    // sans résumé officiel, celui du diffuseur suffit
+    ytStore().e = xs.filter(x => x.fk === 'T:cps');
+    out.alone = ytItems([g]).map(x => x.yt);
+    // pas en Ligue 1 (autre diffuseur), ni dans un autre sport
+    out.l1 = ytFor({ ...g, lk: 'l1' }).length;
+    out.feeds = [ytFeeds([g]), ytFeeds([{ ...g, lk: 'l1' }]), ytFeeds([{ ...g, lk: 'ucl' }]).includes('T:cps')];
+    out.parse = ytParse(`<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns="http://www.w3.org/2005/Atom"><author><name>CANAL+ Sport</name></author>
+      <entry><yt:videoId>dddddddddd1</yt:videoId><title>Le résumé de Chelsea / Aston Villa - Premier League 2026-27 (J16)</title><published>2026-12-13T17:00:00+00:00</published></entry>
+      <entry><yt:videoId>dddddddddd7</yt:videoId><title>TOUS LES BUTS de la 16e journée</title><published>2026-12-14T09:00:00+00:00</published></entry></feed>`, 'T:cps')
+      .map(x => [x.yt, x.ch, x.sp, x.ext]);
+    // ouvert dans YouTube, pas dans le lecteur de l'app
+    const opened = []; window.open = (u, t, f) => { opened.push([u, t, f]); return null; };
+    ytOpen('dddddddddd1'); out.opened = opened; out.player = !!document.querySelector('#lhplay iframe');
+    return out;
+  });
+  expect(r.all).toEqual([['dddddddddd2', false], ['dddddddddd3', false], ['dddddddddd1', true]]);
+  expect(r.one).toEqual(['dddddddddd2']);
+  expect(r.alone).toEqual(['dddddddddd1']);
+  expect(r.l1).toBe(0);
+  expect(r.feeds[0]).toEqual(expect.arrayContaining(['L:pl', 'T:cps']));
+  expect(r.feeds[1]).not.toContain('T:cps');
+  expect(r.feeds[2]).toBe(true);
+  expect(r.parse).toEqual([['dddddddddd1', 'CANAL+ Sport', 'soccer', 1]]);
+  expect(r.opened).toEqual([['https://www.youtube.com/watch?v=dddddddddd1', '_blank', 'noopener']]);
+  expect(r.player).toBe(false);
+});
+
 test('fiche d\'un match joué : résumé vidéo sous le score, lecteur YouTube, rien en mode sans spoiler', async ({ page }) => {
   let calls = 0; let g = null;
   await page.route(YT_ROUTE, route => { calls++;
-    const xml = g ? feed('Officiel', [entry('cccccccccc1', `${g.home} vs ${g.away} | Highlights`, g.date + 3 * 3600e3), entry('cccccccccc2', 'Inside training | Highlights of the week', g.date + 3600e3)]) : feed('Officiel', []);
+    // la chaîne de CANAL+ Sport (diffuseur) ne donne rien dans ce test
+    const xml = /UULF8ggH3zU61XO0nMskSQwZdA/.test(route.request().url()) ? feed('CANAL+ Sport', []) : g ? feed('Officiel', [entry('cccccccccc1', `${g.home} vs ${g.away} | Highlights`, g.date + 3 * 3600e3), entry('cccccccccc2', 'Inside training | Highlights of the week', g.date + 3600e3)]) : feed('Officiel', []);
     route.fulfill({ status: 200, contentType: 'application/atom+xml', body: xml, headers: { 'access-control-allow-origin': '*' } }); });
   // le lecteur YouTube n'est pas joignable dans les tests : une page vide à sa place
   await page.route(/youtube-nocookie\.com/, route => route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>lecteur</title>' }));

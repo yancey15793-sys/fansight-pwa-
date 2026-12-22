@@ -4408,12 +4408,14 @@ const YT_CL = { liv: 'UC9LQwHZoucFT94I2h6JOcjw', ars: 'UCpryVRk_VDudG8SHXgWcG0w'
   okc: 'UCpXdQhy6kb5CTD8hKlmOL3w', phi: 'UCaogx6OHpsGg0zuGRKsjbtQ', dal: 'UCC0BPKJxAyxjQoRTYbpW0FQ', nyy: 'UCmAQ_4ELJodnKuNqviK86Dg', lad: 'UC05cNJvMKzDLRPo59X2Xx7g',
   bsx: 'UCoLrny_Oky6BE206kOfTmiw', chc: 'UCnU7B7B0U0t2vs-2HMLjgvg', mtl: 'UCy8mtXf-Lxkyl6I6HMAq6-g', tor: 'UCMrpTL3zZyNA5S1p9B3FhWg', edm: 'UCyfbxrAcT9w7pHvDeYCtc0Q',
   nyr: 'UCXlX2t7ziIJpZQWZcrHGnow' };
+// chaînes des diffuseurs : leurs résumés ne se lisent que dans YouTube (lecture hors de YouTube refusée)
+const YT_TV = { cps: { ch: 'UC8ggH3zU61XO0nMskSQwZdA', lk: ['pl', 'ucl', 'uel', 'uecl'] } };
 const YT_KEY = 'sifflet.yt';
 const ytFeedUrl = ch => 'https://www.youtube.com/feeds/videos.xml?playlist_id=UULF' + ch.slice(2);
-const ytSport = fk => { const [t, k] = fk.split(':'); const L = LEAGUES[t === 'L' ? k : TEAMS[k] && TEAMS[k].l]; return L ? L.sport : ''; };
+const ytSport = fk => { const [t, k] = fk.split(':'); if (t === 'T') return 'soccer'; const L = LEAGUES[t === 'L' ? k : TEAMS[k] && TEAMS[k].l]; return L ? L.sport : ''; };
 // un résumé de match (pas une compilation, pas l'équipe féminine ni les jeunes, pas les réactions ni les coulisses)
 const ytIsRes = h => /highlights?|résumé|resume|resumen|sintesi|full game/i.test(h)
-  && !/\b(women|femmes?|féminin\w*|u-?1\d|u-?2\d|academy|next gen|reserves?|primavera|juvenil|castilla|season highlights|career|reacts?|reaction|press conference|bench cam|ref ?cam|inside|best of|every|top \d+|all highlights|all goals|todos los goles|matchday \d+\s*$)\b/i.test(h);
+  && !/\b(women|femmes?|féminin\w*|u-?1\d|u-?2\d|academy|next gen|reserves?|primavera|juvenil|castilla|season highlights|career|reacts?|reaction|press conference|bench cam|ref ?cam|inside|best of|every|top \d+|all highlights|all goals|todos los goles|matchday \d+\s*$|arkema|premi[eè]re ligue|retro)\b/i.test(h);
 const ytNorm = s => ' ' + String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
 const YT_STOP = new Set(['manchester', 'real', 'city', 'united', 'club', 'athletic', 'atletico', 'sporting', 'saint', 'new', 'york', 'los', 'angeles', 'san', 'golden', 'state', 'west', 'north', 'south', 'east', 'county', 'town', 'rovers', 'olympique', 'stade', 'racing', 'deportivo', 'union', 'borussia', 'bayer', 'eintracht', 'calcio', 'hotspur', 'albion', 'wanderers', 'paris', 'football', 'soccer', 'the']);
 const YT_ALIAS = { tottenham: ['spurs'], 'manchester united': ['man utd', 'man united'], 'manchester city': ['man city'], wolverhampton: ['wolves'], 'paris saint germain': ['psg', 'paris sg'],
@@ -4443,41 +4445,49 @@ function ytSave() { const Y = ytStore(); try { localStorage.setItem(YT_KEY, JSON
 function ytParse(xml, fk) {
   const doc = new DOMParser().parseFromString(xml, 'text/xml'); const ch = (doc.querySelector('feed > author > name') || doc.querySelector('author > name') || {}).textContent || '';
   return [...doc.getElementsByTagName('entry')].map(e => { const g = n => { const x = e.getElementsByTagName(n)[0]; return x ? x.textContent : ''; };
-    const yt = g('yt:videoId'); return { yt, h: g('title'), t: Date.parse(g('published')) || 0, ch, fk, sp: ytSport(fk) }; })
+    const yt = g('yt:videoId'); return { yt, h: g('title'), t: Date.parse(g('published')) || 0, ch, fk, sp: ytSport(fk), ...(fk[0] === 'T' ? { ext: 1 } : {}) }; })
     .filter(x => /^[\w-]{11}$/.test(x.yt) && x.h && x.t && ytIsRes(x.h));
 }
 // les flux utiles à ces matchs : la chaîne de la compétition et celles des clubs du catalogue qui jouent
 function ytFeeds(gs) {
   const fs = new Set();
-  gs.forEach(g => { if (YT_LG[g.lk]) fs.add('L:' + g.lk);
+  gs.forEach(g => { if (YT_LG[g.lk]) fs.add('L:' + g.lk); Object.entries(YT_TV).forEach(([k, v]) => { if (v.lk.includes(g.lk)) fs.add('T:' + k); });
     Object.entries(TEAMS).forEach(([k, c]) => { if (YT_CL[k] && LEAGUES[c.l] && LEAGUES[c.l].sport === g.sport && (c.espn === g.home.id || c.espn === g.away.id)) fs.add('C:' + k); }); });
   return [...fs];
 }
 function ytLoad(gs, after) {
   const Y = ytStore(); const need = ytFeeds(gs.filter(g => g.state === 'post' && now() - g.date < 4 * DAY)).filter(fk => !Y.p[fk] && !(now() - (Y.at[fk] || 0) < 15 * MIN));
-  need.forEach(fk => { const [t, k] = fk.split(':'); const ch = t === 'L' ? YT_LG[k] : YT_CL[k]; Y.at[fk] = now();
+  need.forEach(fk => { const [t, k] = fk.split(':'); const ch = t === 'L' ? YT_LG[k] : t === 'T' ? YT_TV[k].ch : YT_CL[k]; Y.at[fk] = now();
     Y.p[fk] = getText(ytFeedUrl(ch), { direct: false, timeout: 9000 }).then(xml => {
       const seen = new Set(Y.e.map(x => x.yt)); const add = ytParse(xml, fk).filter(x => !seen.has(x.yt));
       if (add.length) { Y.e = Y.e.concat(add).sort((a, b) => a.t - b.t); ytSave(); if (after) after(); } })
       .catch(() => { Y.at[fk] = now() - 10 * MIN; }).finally(() => { delete Y.p[fk]; }); });
 }
+const ytExt = x => !!(x && (x.ext || (x.fk && x.fk[0] === 'T')));
 // les résumés officiels d'un match (trois au plus), dans l'ordre de parution
 function ytFor(g) {
   if (!g || g.state !== 'post' || masked(g)) return [];
   const Y = ytStore(); const a = ytToks(g.home, g.sport), b = ytToks(g.away, g.sport);
   const has = (n, ts) => ts.some(t => n.includes(' ' + t + ' '));
-  return Y.e.filter(x => { if (x.sp !== g.sport || x.t < g.date || x.t > g.date + 4 * DAY || !ytIsRes(x.h)) return false;
+  const xs = Y.e.filter(x => { if (x.sp !== g.sport || x.t < g.date || x.t > g.date + 4 * DAY || !ytIsRes(x.h)) return false;
+    if (ytExt(x)) { const v = YT_TV[x.fk.slice(2)]; if (!v || !v.lk.includes(g.lk)) return false; }
     const n = ytNorm(x.h); if (!has(n, a) || !has(n, b)) return false;
     // un vieux match rediffusé (« Christmas 2008 ») : une année plus ancienne que la saison en cours
     const gy = new Date(g.date).getUTCFullYear(); if ((x.h.match(/\b(19|20)\d{2}\b/g) || []).some(y => +y < gy - 1)) return false;
     const d = ytTitleDay(x.h, g.date); if (!d) return true; const day = ms => new Date(ms).toISOString().slice(0, 10);
-    return day(d) === day(g.date - 5 * HOUR) || day(d) === day(g.date); })
-    .slice(0, 3).map(x => ({ id: 'yt:' + x.yt, yt: x.yt, h: x.h, th: `https://i.ytimg.com/vi/${x.yt}/hqdefault.jpg`, src: '', gid: g.id, t: x.t, c: 'res', ch: x.ch, d: 0 }));
+    return day(d) === day(g.date - 5 * HOUR) || day(d) === day(g.date); });
+  // ceux qui se lisent dans l'app d'abord, puis un résumé d'un diffuseur en complément
+  const own = xs.filter(x => !ytExt(x)), tv = xs.filter(ytExt).slice(0, 1);
+  return own.slice(0, 3 - tv.length).concat(tv)
+    .map(x => ({ id: 'yt:' + x.yt, yt: x.yt, h: x.h, th: `https://i.ytimg.com/vi/${x.yt}/hqdefault.jpg`, src: '', gid: g.id, t: x.t, c: 'res', ch: x.ch, d: 0, ...(ytExt(x) ? { ext: 1 } : {}) }));
 }
 // un résumé par match (le premier paru) hors de la fiche du match
 const ytItems = gs => { const seen = new Set(); return [].concat(...gs.map(g => ytFor(g).slice(0, 1))).filter(x => !seen.has(x.yt) && seen.add(x.yt)); };
 const ytChan = x => x.ch ? 'YouTube · ' + x.ch.replace(/\s*[\u{1F1E6}-\u{1F1FF}]+/gu, '').trim() : 'YouTube';
-function ytOpen(v) { const x = ytStore().e.find(e => e.yt === v); if (x) vidOpen({ yt: x.yt, h: x.h, th: `https://i.ytimg.com/vi/${x.yt}/hqdefault.jpg`, ch: x.ch }); }
+function ytOpen(v) { const x = ytStore().e.find(e => e.yt === v); if (!x) return;
+  // un diffuseur refuse la lecture hors de YouTube : la vidéo s'ouvre dans YouTube
+  if (ytExt(x)) { window.open('https://www.youtube.com/watch?v=' + encodeURIComponent(x.yt), '_blank', 'noopener'); return; }
+  vidOpen({ yt: x.yt, h: x.h, th: `https://i.ytimg.com/vi/${x.yt}/hqdefault.jpg`, ch: x.ch }); }
 const ytPlay = () => `<span class="pl">${svg('<path d="M8.5 5.8v12.4L19 12z"/>', '')}</span>`;
 const ytThumb = x => `<span class="th"><img src="${esc(x.th)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">${ytPlay()}</span>`;
 // une grande vignette puis des lignes, comme la boîte Vidéos de Pour toi
