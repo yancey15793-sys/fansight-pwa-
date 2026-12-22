@@ -44,3 +44,22 @@ test('onglet Matchs : la barre des jours change le jour affiché', async ({ page
   await expect(page.locator('#v-games section[aria-labelledby="gf"] .eyebrow, #v-games .empty')).not.toHaveText(before, { timeout: 10000 });
   expect(await page.evaluate(() => UI.view)).toBe('games');
 });
+
+test('la barre des jours n’est que dans l’onglet Matchs ; l’accueil montre toujours aujourd’hui, son calendrier ouvre Matchs au jour choisi', async ({ page }) => {
+  await boot(page);
+  await homeReady(page);
+  await expect(page.locator('#v-home .days')).toHaveCount(0);
+  await expect(page.locator('#v-home .tix .eyebrow')).toHaveText('Aujourd’hui');
+  // un jour choisi dans l'onglet Matchs ne change pas l'accueil
+  await page.locator('#nav [data-v="games"]').click();
+  await expect(page.locator('#v-games .days [data-act="day"]')).toHaveCount(7);
+  await page.locator('#v-games .days [data-act="day"]').first().click();
+  await page.locator('#nav [data-v="home"]').click();
+  await expect(page.locator('#v-home .tix .eyebrow')).toHaveText('Aujourd’hui');
+  await expect(page.locator('#v-home .days')).toHaveCount(0);
+  // le calendrier de l'accueil : un jour choisi ouvre l'onglet Matchs sur ce jour
+  const d = await page.evaluate(() => { const x = dayOf(-1); return { iso: x.toISOString().slice(0, 10), o: -1 }; });
+  await page.evaluate(v => { const p = $('#datepick'); p.value = v; p.dispatchEvent(new Event('change')); }, d.iso);
+  await expect.poll(() => page.evaluate(() => [UI.view, UI.day])).toEqual(['games', -1]);
+  await expect(page.locator('#v-games .days .on')).toHaveCount(1);
+});
