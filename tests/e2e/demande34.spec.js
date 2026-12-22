@@ -133,9 +133,24 @@ const LIVSUM = { leaders: [{ team: { id: '364', abbreviation: 'LIV' }, leaders: 
   { name: 'saves', leaders: [{ displayValue: '47', athlete: ath('1', 'Alisson Becker', 'Becker', 'G', '1') }] }] }],
   rosters: [{ team: { id: '364' }, formation: '4-3-3', roster: XI.map(([id, n, l, p], i) => ({ starter: true, formationPlace: String(i + 1), position: { abbreviation: p }, athlete: ath(id, n, l, p, id),
     stats: [{ name: 'totalGoals', value: id === '11' ? 2 : 0 }, { name: 'goalAssists', value: id === '9' ? 1 : 0 }] })) }] };
-const WD = page => page.route(/wikidata\.org/, r => { const u = new URL(r.request().url());
-  if (u.hostname === 'www.wikidata.org') return r.fulfill({ json: { search: [{ id: 'Q90', description: 'city in England' }, { id: 'Q1130849', description: 'association football club in Liverpool, England' }] } });
-  return r.fulfill({ json: { results: { bindings: [{ cLabel: { value: 'Ligue des champions de l’UEFA' }, n: { value: '6' }, last: { value: '2019' } }, { cLabel: { value: 'Premier League' }, n: { value: '2' }, last: { value: '2025' } }, { cLabel: { value: 'Coupe de la Ligue anglaise' }, n: { value: '10' } }] } } }); });
+// Wikidata servi par le test : la recherche, les fiches (victoires du club, saisons, finale, compétitions) et le service SPARQL
+const tm = y => ({ mainsnak: { datavalue: { value: { time: `+${y}-05-20T00:00:00Z` } } } });
+const it = q => ({ mainsnak: { datavalue: { value: { id: q } } } });
+const WDE = {
+  Q1130849: { claims: { P2522: [it('Q501'), it('Q502'), it('Q18756'), { rank: 'deprecated', ...it('Q509') }] } },
+  Q501: { claims: { P3450: [it('Q9448')], P582: [tm(2020)] } }, // saison 2019-2020 de Premier League
+  Q502: { claims: { P361: [it('Q503')], P585: [tm(2019)] } }, // finale 2019 de la Ligue des champions, partie de sa saison
+  Q503: { claims: { P3450: [it('Q18756')], P582: [tm(2019)] } },
+  Q18756: { labels: { fr: { value: 'Ligue des champions de l’UEFA' }, en: { value: 'UEFA Champions League' } }, claims: {} },
+  Q9448: { labels: { fr: { value: 'Premier League' } } }, Q213: { labels: { en: { value: 'EFL Cup' } } } };
+const WD = (page, { sparql = true, calls = [] } = {}) => page.route(/wikidata\.org/, r => { const u = new URL(r.request().url()); const a = u.searchParams.get('action');
+  if (u.hostname === 'query.wikidata.org') { calls.push('sparql'); if (!sparql) return r.fulfill({ status: 500, body: '' });
+    const b = (s, c, y) => ({ s: { value: 'http://www.wikidata.org/entity/' + s }, c: { value: 'http://www.wikidata.org/entity/' + c }, y: { value: String(y) } });
+    return r.fulfill({ json: { results: { bindings: [b('Q501', 'Q9448', 2020), b('Q504', 'Q18756', 2005), b('Q505', 'Q213', 2024)] } } }); }
+  calls.push(a);
+  if (a === 'wbsearchentities') return r.fulfill({ json: { search: [{ id: 'Q24826', description: 'city in Merseyside, England' }, { id: 'Q1130849', description: 'association football club in Liverpool, England' }] } });
+  const ids = (u.searchParams.get('ids') || '').split('|'); const entities = {}; ids.forEach(q => { entities[q] = WDE[q] || { claims: {} }; });
+  return r.fulfill({ json: { entities } }); });
 
 for (const width of [320, 390]) test(`Aperçu du club à ${width} px : joueurs clés, dernier onze sur le terrain, palmarès`, async ({ page }) => {
   await page.setViewportSize({ width, height: 844 });
@@ -162,10 +177,12 @@ for (const width of [320, 390]) test(`Aperçu du club à ${width} px : joueurs c
   await expect(xi.locator('.xip', { hasText: 'Gakpo' }).locator('.xib svg')).toHaveCount(1);
   await expect(xi.locator('.bxsub')).toContainText('Premier League');
   // palmarès : Wikidata, le club de football parmi les résultats de la recherche
+  // (la fiche du club et le SPARQL réunis, chaque saison comptée une fois ; la finale compte pour sa saison ; nom en français, sinon en anglais)
   const pm = box('Palmarès');
-  await expect(pm.locator('.pmr')).toHaveCount(3);
-  await expect(pm.locator('.pmr').first()).toContainText('Ligue des champions de l’UEFA'); await expect(pm.locator('.pmr').first()).toContainText('Dernier titre : 2019');
-  await expect(pm.locator('.xifm')).toHaveText('18 titres');
+  await expect(pm.locator('.pmr b')).toHaveText(['Ligue des champions de l’UEFA', 'EFL Cup', 'Premier League']);
+  await expect(pm.locator('.pmn')).toHaveText(['2', '1', '1']);
+  await expect(pm.locator('.pmr').first()).toContainText('Dernier titre : 2019');
+  await expect(pm.locator('.xifm')).toHaveText('4 titres');
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sifflet.palm'))['pl:364'].q)).toBe('Q1130849');
   // rien ne déborde, aucun nom coupé
   expect(await page.evaluate(() => ({ o: $('#page').scrollWidth - $('#page').clientWidth, c: $$('#page .xin, #page .tkt b, #page .pmr b').filter(e => e.scrollWidth > e.clientWidth + 1).length }))).toEqual({ o: 0, c: 0 });
@@ -184,4 +201,32 @@ test('sans résumé ni Wikidata, les boîtes disparaissent ; en mode sans spoile
   const xi = page.locator('#page .lbx', { has: page.locator('.bxh h2', { hasText: 'Dernier onze' }) });
   await expect(xi).toHaveCount(1, { timeout: 15000 });
   await expect(xi.locator('.xib')).toHaveCount(0); await expect(xi.locator('.bxs')).toHaveCount(0);
+});
+
+test('palmarès : la fiche Wikidata du club suffit sans le service SPARQL, et une ancienne entrée est relue', async ({ page }) => {
+  const calls = [];
+  await page.route(/\/summary\?event=/, r => r.fulfill({ json: {} })); await WD(page, { sparql: false, calls });
+  // l'entrée « rien trouvé » de la première version, gardée un jour : relue de zéro
+  await boot(page, { ls: { 'sifflet.palm': { 'pl:364': { at: Date.now(), miss: 1 } } } });
+  await page.evaluate(() => openTeam('pl', '364'));
+  const pm = page.locator('#page .lbx', { has: page.locator('.bxh h2', { hasText: 'Palmarès' }) });
+  await expect(pm).toHaveCount(1, { timeout: 15000 });
+  await expect(pm.locator('.pmr b')).toHaveText(['Premier League', 'Ligue des champions de l’UEFA']);
+  await expect(pm.locator('.xifm')).toHaveText('2 titres');
+  expect(calls).toContain('sparql'); expect(calls.filter(c => c === 'wbgetentities').length).toBeGreaterThanOrEqual(3);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sifflet.palm'))['pl:364'].v)).toBe(2);
+});
+
+test('palmarès : rien trouvé, la boîte disparaît et Wikidata est redemandé au bout de 10 minutes', async ({ page }) => {
+  const calls = [];
+  await page.route(/\/summary\?event=/, r => r.fulfill({ json: {} }));
+  await page.route(/wikidata\.org/, r => { calls.push(r.request().url()); return r.fulfill({ json: { search: [] } }); });
+  await boot(page);
+  await page.evaluate(() => openTeam('pl', '364'));
+  await expect.poll(() => page.evaluate(() => (JSON.parse(localStorage.getItem('sifflet.palm') || '{}')['pl:364'] || {}).miss), { timeout: 15000 }).toBe(1);
+  await expect(page.locator('#page .lbx', { has: page.locator('.bxh h2', { hasText: 'Palmarès' }) })).toHaveCount(0);
+  const n = calls.length; expect(n).toBe(2); // le nom, puis le nom suivi de FC
+  await page.evaluate(() => renderPage()); await page.waitForTimeout(300); expect(calls.length).toBe(n);
+  await page.evaluate(() => { const o = JSON.parse(localStorage.getItem('sifflet.palm')); o['pl:364'].at -= 11 * 60000; localStorage.setItem('sifflet.palm', JSON.stringify(o)); D.palm['pl:364'].at -= 11 * 60000; renderPage(); });
+  await expect.poll(() => calls.length).toBeGreaterThan(n);
 });
