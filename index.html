@@ -623,6 +623,26 @@ body.cmp .vfix .sports .slens{top:4px;bottom:8px}
 .mdday .mdh small.lv .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
 .mdrow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:6px;width:100%;padding:16px 0 14px;text-align:left;position:relative}
 .mdrow+.mdrow::before{content:"";position:absolute;top:0;left:12%;right:12%;height:1px;background:var(--line)}
+/* calendrier du club (demande n° 33) : le mois en football, la grille du mois dans les sports US, la saison en NFL */
+.tmcal{padding:4px 18px 14px}
+.tmcal .tmd{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:18px 0 10px}
+.tmcal .tmd b{font-size:17px;font-weight:700;letter-spacing:-.01em;color:var(--tx)}
+.tmcal .tmd small{flex:none;font-size:11px;color:var(--mu)}
+.tmcal .mln{padding:6px 0 12px}
+.tmcal .mln+.tmd{margin-top:6px;box-shadow:inset 0 1px 0 var(--line)}
+.tmcal .mln+.mln{margin-top:6px;padding-top:14px;box-shadow:inset 0 1px 0 var(--line)}
+.tmgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding-top:16px}
+.tmw{text-align:center;font-size:11px;font-weight:600;color:var(--mu);padding-bottom:4px}
+.tmc{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:70px;padding:7px 0 6px;border-radius:12px;min-width:0}
+.tmc i{font-style:normal;font-size:11px;font-weight:600;line-height:1;color:var(--tx2)}
+.tmc.nog i{color:var(--mu)}
+.tmc.td i{color:var(--tx);text-decoration:underline;text-underline-offset:3px}
+.tmc.hm{background:var(--s1)}
+.tmc .lg{width:24px;height:24px;font-size:8px}
+.tmc small{font-size:10px;font-weight:700;line-height:1;color:var(--tx);font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.02em}
+.tmc.lv small{color:var(--red)}
+.tmc.on{box-shadow:inset 0 0 0 2px var(--fg)}
+.tmkey{margin:12px 0 2px;font-size:11px;color:var(--mu);text-align:center}
 .mdrow .sd{display:flex;align-items:center;gap:7px;min-height:44px;min-width:0}
 .mdrow .sd.a{justify-content:flex-end;text-align:right}
 .mdrow .tx{display:flex;flex-direction:column;gap:5px;min-width:0}
@@ -1414,7 +1434,7 @@ function logo(src, abbr, cls = '') {
 /* =========================================================
    DONNÉES
    ========================================================= */
-const D = { nx: {}, days: {}, loading: {}, news: [], src: {}, newsAt: 0, syncing: false, newsDemo: false, summary: {}, extra: {}, team: {}, stand: {}, standY: {}, cal: {}, sea: {}, lteams: {}, lteamsP: {}, lteamsR: {}, ltRichAt: {}, dayTry: {}, dayT: {}, lteamsErr: {} };
+const D = { nx: {}, days: {}, loading: {}, news: [], src: {}, newsAt: 0, syncing: false, newsDemo: false, summary: {}, extra: {}, team: {}, tcup: {}, stand: {}, standY: {}, cal: {}, sea: {}, lteams: {}, lteamsP: {}, lteamsR: {}, ltRichAt: {}, dayTry: {}, dayT: {}, lteamsErr: {} };
 
 /* ---------- ESPN : tableau des matchs ---------- */
 const espnBase = L => `https://site.api.espn.com/apis/site/v2/sports/${L.sport}/${L.lg}`;
@@ -1422,7 +1442,7 @@ function normTeam(c) {
   const t = c.team || {};
   const rec = (c.records && c.records[0] && c.records[0].summary) || '';
   const lead = {};
-  (c.leaders || []).forEach(x => { const l = x.leaders && x.leaders[0]; if (l && l.athlete) lead[x.name] = { n: l.athlete.shortName || l.athlete.displayName, v: l.value != null ? l.value : l.displayValue, h: l.athlete.headshot }; });
+  (Array.isArray(c.leaders) ? c.leaders : []).forEach(x => { const l = x.leaders && x.leaders[0]; if (l && l.athlete) lead[x.name] = { n: l.athlete.shortName || l.athlete.displayName, v: l.value != null ? l.value : l.displayValue, h: l.athlete.headshot }; });
   return {
     id: String(t.id || ''), name: t.displayName || t.name || '', short: t.shortDisplayName || t.name || t.displayName || '',
     abbr: t.abbreviation || (t.name || '').slice(0, 3).toUpperCase(), logo: t.logo || (t.logos && t.logos[0] && t.logos[0].href) || '',
@@ -3257,7 +3277,7 @@ async function pgLoad(p) {
       const res = await Promise.allSettled(urls.map(u => u ? getJSON(u, { timeout: 8000 }) : Promise.resolve(null)));
       const v = r => r.status === 'fulfilled' ? r.value : null;
       const games = [];
-      [v(res[1]), v(res[2])].forEach(j => ((j && j.events) || []).forEach(ev => { try { const g = normGame(ev, p.lk); if (!games.some(x => x.id === g.id)) games.push(g); } catch (er) { } }));
+      [v(res[1]), v(res[2])].forEach(j => ((j && j.events) || []).forEach(ev => { try { const g = normGame(ev, p.lk); if (ev.week && ev.week.number) g.wk = ev.week.number; if (!games.some(x => x.id === g.id)) games.push(g); } catch (er) { } }));
       games.sort((a, b) => a.date - b.date); games.forEach(g => { D.extra[g.id] = g; });
       const sch = [v(res[1]), v(res[2])].map(j => j && j.team).find(Boolean);
       const info = (v(res[0]) && v(res[0]).team) || (sch && Object.assign({}, sch, { logos: sch.logo ? [{ href: sch.logo }] : [], record: sch.recordSummary ? { items: [{ summary: sch.recordSummary }] } : undefined }));
@@ -3310,12 +3330,79 @@ function teamForm(p, gs) {
   const body = list.length ? `<div class="fg">${list.map(col).join('')}</div><p class="bxs">${up ? 'Du plus proche au plus lointain' : 'Du plus ancien au plus récent'} · (D) domicile, (E) extérieur</p>` : `<div class="lhempty"><span>${up ? 'Aucun match prévu pour l’instant.' : 'Aucun match joué cette saison.'}</span></div>`;
   return bx('tfm', 'Forme', seg, body, 'tfm');
 }
-function teamMatchRow(p, g) {
-  const hide = masked(g); const me = g.home.id === p.id ? g.home : g.away; const op = me === g.home ? g.away : g.home;
-  const [a, b] = awayFirst(g) ? [g.away, g.home] : [g.home, g.away]; let r, cls = '';
-  if (g.state === 'pre') r = fmtT(g.date); else if (hide || a.score === '') r = '–'; else { r = `${a.score}-${b.score}`; cls = g.state === 'in' ? 'lv' : +me.score < +op.score ? 'lose' : ''; }
-  const dt = new Date(g.date).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
-  return `<button class="srow" data-act="match" data-id="${g.id}"><span class="d">${esc(dt)}</span><span class="v">${esc((a.short || a.name) + ' – ' + (b.short || b.name))}</span><b class="${cls}">${esc(r)}</b></button>`;
+// Calendrier du club (demande n° 33). Football : un mois à la fois, toutes compétitions (le calendrier ESPN d'un club
+// n'a que son championnat : ceux de ses coupes sont lus à part, tcupLoad). NBA, NHL, MLB : la grille du mois, jour par jour.
+// NFL : un match par semaine, toute la saison d'un coup.
+const tmKind = lk => LEAGUES[lk].sport === 'soccer' ? 'month' : LEAGUES[lk].sport === 'football' ? 'season' : 'grid';
+// le jour d'un match : la date locale en football, la date américaine ailleurs (un match de la côte Ouest à 1 h 30 en Guadeloupe reste dans sa soirée)
+const tmKey = (lk, g) => tmKind(lk) === 'month' ? ymd(new Date(g.date)) : new Date(g.date).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }).replace(/-/g, '');
+const tmMon = (lk, g) => { const k = tmKey(lk, g); return k.slice(0, 4) + '-' + k.slice(4, 6); };
+// les compétitions où le club peut jouer : coupes de son pays, supercoupes, coupes d'Europe et compétitions internationales
+const tcupKeys = lk => Object.keys(LEAGUES).filter(k => { const C = LEAGUES[k]; return C.sport === 'soccer' && C.cup && (C.cup === 'eu' || C.par === lk || C.sup === 'int'); });
+function tcupLoad(p) {
+  const key = p.lk + ':' + p.id; const c = D.tcup[key];
+  if (c && (c.p || now() - c.at < 30 * MIN)) return;
+  const e = D.tcup[key] = { at: 0, games: (c && c.games) || [], p: null };
+  e.p = Promise.allSettled(tcupKeys(p.lk).flatMap(k => ['', '?fixture=true'].map(q => getJSON(`${espnBase(LEAGUES[k])}/teams/${p.id}/schedule${q}`, { timeout: 8000 }).then(j => ({ k, j }))))).then(rs => {
+    const out = [];
+    rs.forEach(r => { if (r.status !== 'fulfilled' || !r.value.j) return; (r.value.j.events || []).forEach(ev => { try { const g = normGame(ev, r.value.k); if (!out.some(x => x.id === g.id)) { out.push(g); D.extra[g.id] = g; } } catch (er) { } }); });
+    e.games = out; e.at = now(); e.p = null; if (pgTop() === p && p.tab === 'matchs') mdPaint(p);
+  });
+}
+function tmGames(p, d) {
+  const all = d.games.slice(); if (tmKind(p.lk) === 'month') { const c = D.tcup[p.lk + ':' + p.id]; if (c) c.games.forEach(g => { if (!all.some(x => x.id === g.id)) all.push(g); }); }
+  return all.sort((a, b) => a.date - b.date);
+}
+// le mois d'ouverture : celui du prochain match (ou du match en direct), sinon celui du dernier joué
+const tmHome = (lk, gs) => { const n = gs.find(g => g.state !== 'post'); return n ? tmMon(lk, n) : gs.length ? tmMon(lk, gs[gs.length - 1]) : ''; };
+function tmNav(p, months, cur, title, sub) {
+  const i = months.indexOf(p.tmM);
+  const back = cur && p.tmM !== cur ? `<div class="mdnow"><button data-act="tm-go" data-k="${cur}" data-dir="${months.indexOf(cur) > i ? 'r' : 'l'}"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Mois en cours</button></div>` : '';
+  return `<div class="mdnav"><div class="row"><button class="mdar" data-act="tm-step" data-dir="l" ${i > 0 ? '' : 'disabled'} aria-label="Mois précédent"><svg viewBox="0 0 24 24">${I.back}</svg></button><div class="mdt" aria-live="polite"><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div><button class="mdar" data-act="tm-step" data-dir="r" ${i < months.length - 1 ? '' : 'disabled'} aria-label="Mois suivant"><svg viewBox="0 0 24 24">${I.chev}</svg></button></div>${back}</div>`;
+}
+// la ligne grise sous un match : la compétition (avec l'état du match quand il est joué)
+function tmSt(g) {
+  const C = LEAGUES[g.lk]; const cn = C ? C.name : ''; const s = gStatus(g);
+  if (g.state === 'in') return `<span class="st lv"><span class="dot"></span>${esc(s.top)}${cn ? ' · ' + esc(cn) : ''}</span>`;
+  return `<span class="st">${esc(g.state === 'post' ? [s.top, cn].filter(Boolean).join(' · ') : cn)}</span>`;
+}
+function teamCal(p, d) {
+  const k = tmKind(p.lk); if (k === 'month') tcupLoad(p);
+  const gs = tmGames(p, d); if (!gs.length) return '';
+  const anim = p.tmAnim ? 'go-' + p.tmAnim : ''; p.tmAnim = '';
+  if (k === 'season') { // NFL : la saison, un match par semaine
+    const nx = gs.find(g => g.state !== 'post');
+    return `<div class="mdbody"><section class="mdday tmcal">${gs.map(g => `<div class="tmd${g === nx ? ' tmnext' : ''}"><b>${esc(g.wk ? 'Semaine ' + g.wk : cap1(frDay(g.date, { weekday: 'long' })))}</b><small>${esc(cap1(frDay(g.date, { weekday: 'short', day: 'numeric', month: 'short' })))}</small></div>${mline(g, { st: tmSt(g) })}`).join('')}</section></div>`;
+  }
+  const months = [...new Set(gs.map(g => tmMon(p.lk, g)))]; const cur = tmHome(p.lk, gs);
+  if (!p.tmM || !months.includes(p.tmM)) p.tmM = cur;
+  const [y, m] = p.tmM.split('-').map(Number); const first = new Date(y, m - 1, 1, 12);
+  const title = cap1(first.toLocaleDateString('fr-FR', { month: 'long' })) + (y !== new Date(now()).getFullYear() ? ' ' + y : '');
+  const mg = gs.filter(g => tmMon(p.lk, g) === p.tmM);
+  const sub = `${mg.length} match${mg.length > 1 ? 's' : ''}`;
+  let body = '';
+  if (k === 'month') { // football : chaque jour de match en titre, le match sur une ligne, la compétition dessous
+    const days = new Map(); mg.forEach(g => { const kd = tmKey(p.lk, g); if (!days.has(kd)) days.set(kd, []); days.get(kd).push(g); });
+    body = `<section class="mdday tmcal">${[...days.values()].map(dg => `<div class="tmd"><b>${esc(cap1(relDay(dg[0].date) || frDay(dg[0].date, { weekday: 'short', day: 'numeric', month: 'short' })))}</b></div>${dg.map(g => mline(g, { st: tmSt(g) })).join('')}`).join('')}</section>`;
+  } else { // NBA, NHL, MLB : la grille du mois, du lundi au dimanche ; toucher un jour montre son match
+    const byDay = new Map(); mg.forEach(g => byDay.set(tmKey(p.lk, g), g));
+    if (!p.tmD || !byDay.has(p.tmD)) { const n = mg.find(g => g.state !== 'post'); p.tmD = tmKey(p.lk, n || mg[mg.length - 1]); }
+    const lead = (first.getDay() + 6) % 7; const nd = new Date(y, m, 0).getDate(); let cells = '';
+    ['L', 'M', 'M', 'J', 'V', 'S', 'D'].forEach(x => { cells += `<span class="tmw" aria-hidden="true">${x}</span>`; });
+    for (let i = 0; i < lead; i++) cells += '<span></span>';
+    for (let dd = 1; dd <= nd; dd++) {
+      const dt = new Date(y, m - 1, dd, 12); const kd = ymd(dt); const g = byDay.get(kd); const td = sameDay(+dt, now());
+      if (!g) { cells += `<span class="tmc nog${td ? ' td' : ''}"><i>${dd}</i></span>`; continue; }
+      const home = String(g.home.id) === String(p.id); const op = home ? g.away : g.home; const me = home ? g.home : g.away; const hide = masked(g);
+      const res = g.state === 'pre' ? fmtT(g.date) : g.state === 'in' ? 'Direct' : hide || me.score === '' ? '–' : +me.score > +op.score ? 'V' : 'D';
+      const lab = `${cap1(frDay(+dt, { weekday: 'long', day: 'numeric', month: 'long' }))}, ${home ? 'contre' : 'chez'} ${op.short || op.name}${g.state === 'post' && !hide ? (res === 'V' ? ', victoire' : ', défaite') : ''}`;
+      cells += `<button class="tmc${home ? ' hm' : ''}${kd === p.tmD ? ' on' : ''}${td ? ' td' : ''}${g.state === 'in' ? ' lv' : ''}" data-act="tm-day" data-k="${kd}" aria-pressed="${kd === p.tmD}" aria-label="${esc(lab)}"><i>${dd}</i>${logo(op.logo, op.abbr)}<small>${esc(res)}</small></button>`;
+    }
+    const sel = byDay.get(p.tmD);
+    body = `<section class="mdday tmcal"><div class="tmgrid">${cells}</div><p class="tmkey">Fond gris : à domicile · V victoire, D défaite</p></section>`
+      + (sel ? `<section class="mdday tmcal"><div class="tmd"><b>${esc(cap1(relDay(sel.date) || frDay(sel.date, { weekday: 'long', day: 'numeric', month: 'long' })))}</b></div>${mline(sel, { st: tmSt(sel) })}</section>` : '');
+  }
+  return tmNav(p, months, cur, title, sub) + `<div class="mdbody ${anim}">${body}</div>`;
 }
 const POS_FR = {
   soccer: { Goalkeeper: 'Gardiens', Defender: 'Défenseurs', Midfielder: 'Milieux', Forward: 'Attaquants' },
@@ -3370,10 +3457,7 @@ function teamPage(p) {
   let b = '';
   if (!d) b = pgSkel();
   else if (p.tab === 'res') b = teamOverview(p, d, T, info);
-  else if (p.tab === 'matchs') {
-    const up = d.games.filter(g => g.state !== 'post'), res = d.games.filter(g => g.state === 'post').reverse();
-    b = (up.length ? `<div class="pgsec eyebrow">À venir</div>${up.map(g => teamMatchRow(p, g)).join('')}` : '') + (res.length ? `<div class="pgsec eyebrow">Résultats</div>${res.map(g => teamMatchRow(p, g)).join('')}` : '');
-  } else if (p.tab === 'table') b = standHTML(p.lk, p.id);
+  else if (p.tab === 'matchs') b = teamCal(p, d); else if (p.tab === 'table') b = standHTML(p.lk, p.id);
   else if (p.tab === 'squad') b = teamSquad(p, d, hc);
   else b = newsFeed(p, d);
   return h + `<div class="pgbody">${b || pgEmpty()}</div>`;
@@ -3708,6 +3792,12 @@ function mdPaint(p) {
   renderPage();
   // la navigation reste à sa place : on remonte au début de la journée seulement si on l'avait dépassé
   const n2 = $('#page .mdnav'); if (stuck && n2) pg.scrollTop = n2.offsetTop - 104;
+}
+// NFL : la saison s'ouvre sur le prochain match, juste sous les onglets (après mlFit, qui change la hauteur des lignes)
+function tmPlace(p) {
+  if (!p || p.kind !== 'team' || p.tab !== 'matchs' || p.placed) return; const el = $('#page .tmnext'); if (!el) return; p.placed = true;
+  const pg = $('#page'); const bar = $('#page .pgbar'), tabs = $('#page nav.tabs');
+  const top = (bar ? bar.getBoundingClientRect().bottom : 0) + (tabs ? tabs.offsetHeight : 0) + 12; pg.scrollTop += el.getBoundingClientRect().top - top;
 }
 function seaAfterRender(p) {
   if (!p || p.kind !== 'league' || p.tab !== 'matchs') return; mdFit();
@@ -4108,7 +4198,7 @@ setInterval(async () => { if (document.hidden || UI.view !== 'home' || UI.comp =
   const ks = U.G.keys.filter(k => (s.got[k] || []).some(hot)); if (!ks.length) return;
   await Promise.all(ks.map(async k => { const x = s.slots.find(y => y.k === k); try { s.got[k] = (await slotEvents(lk, x, 8000, true)).map(ev => normGame(ev, lk)); s.got[k].forEach(g => { D.extra[g.id] = g; }); } catch (er) { } }));
   if (UI.view === 'home' && UI.comp === lk) renderHome(); }, 30000);
-function renderPage() { const p = pgTop(); if (!p) return; $('#page-in').innerHTML = p.kind === 'team' ? teamPage(p) : leaguePage(p); seaAfterRender(p); mlFit('#page'); }
+function renderPage() { const p = pgTop(); if (!p) return; $('#page-in').innerHTML = p.kind === 'team' ? teamPage(p) : leaguePage(p); seaAfterRender(p); mlFit('#page'); tmPlace(p); }
 
 /* =========================================================
    RANGEMENT AU DOIGT (rail, Mon espace, premiers pas)
@@ -4186,6 +4276,11 @@ document.addEventListener('click', e => {
     case 'pg-nmore': { const p = pgTop(); if (!p) break; p.nn = (p.nn || NPAGE) + NPAGE; renderPage(); break; }
     case 'pg-ntop': { const pg = $('#page'); pg.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); break; }
     case 'arc-clear': if (confirm('Vider l’archive des actus ? Les actus des quatre derniers jours restent affichées.')) arcClear().then(() => { toast('Archive vidée'); renderMe(); }); break;
+    case 'tm-step': case 'tm-go': { const p = pgTop(); if (!p || t.disabled) break; const d = D.team[p.lk + ':' + p.id]; if (!d) break;
+      const months = [...new Set(tmGames(p, d).map(g => tmMon(p.lk, g)))]; const i = months.indexOf(p.tmM);
+      const nk = a === 'tm-go' ? k : months[i + (t.dataset.dir === 'l' ? -1 : 1)]; if (!nk || nk === p.tmM) break;
+      p.tmAnim = t.dataset.dir || (months.indexOf(nk) > i ? 'r' : 'l'); p.tmM = nk; p.tmD = ''; mdPaint(p); break; }
+    case 'tm-day': { const p = pgTop(); if (!p || !k) break; p.tmD = k; mdPaint(p); break; }
     case 'pg-tab': { const p = pgTop(); if (!p) break; p.tab = k; p.placed = false; renderPage(); if (k !== 'matchs') $('#page').scrollTop = 0; break; }
     case 'pg-day': { const p = pgTop(); if (!p) break; p.day = +t.dataset.o; renderPage(); loadDay(ymd(dayOf(p.day))).then(() => { if (pgTop() === p) renderPage(); }); break; }
     case 'pg-retry': { const p = pgTop(); if (!p) break; delete D.team[p.lk + ':' + p.id]; delete D.stand[p.lk]; delete D.sea[p.lk]; delete D.lteamsErr[p.lk]; if (p.kind === 'league' && !(D.lteams[p.lk] || []).length) delete D.lteams[p.lk]; p.placed = false; renderPage(); pgLoad(p).then(() => { if (pgTop() === p) renderPage(); }); break; }
