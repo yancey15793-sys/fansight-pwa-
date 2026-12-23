@@ -1,6 +1,6 @@
 # FANSIGHT — Design system v2 (DESIGN.md)
 
-Ce design system reprend les principes de Nike en version sombre : la photo porte l'écran, le blanc porte l'information, et une surface grise sert de scène. Il n'y a ni ombre ni décor, à une exception près : le Liquid Glass des surfaces fixes (voir plus bas). Toute la couleur vient des photos ; le rouge et le citron sont des signaux, jamais un décor.
+Ce design system reprend les principes de Nike en version sombre : la photo porte l'écran, le blanc porte l'information, et une surface grise sert de scène. Il n'y a ni ombre ni décor, à une exception près : le Liquid Glass des surfaces fixes (voir plus bas). Toute la couleur vient des photos ; le rouge et l'accent (Golden Rose en sombre, Rose Red en clair) sont des signaux, jamais un décor.
 
 **Exceptions :** la couleur des clubs et des ligues est permise à deux endroits seulement : en fond des tuiles (rail de l'accueil, grille Équipes) et dans l'en-tête des pages club et ligue (champs `col` et `pc` du catalogue). Partout ailleurs, la règle reste la même.
 
@@ -17,7 +17,7 @@ Ce design system reprend les principes de Nike en version sombre : la photo port
 | Pierre | `#b8b9bc` | Texte secondaire |
 | Gris | `#8e8e92` | Métadonnées, légendes, équipe perdante |
 | Direct | `#ff5a52` | Le direct, et rien d'autre |
-| Citron | `#d9ff63` | Rare : jour d'aujourd'hui, onglet actif (soulignement), icône de navigation active, trait du splash, barre de progression des premiers pas, badge « PROCHAINE » du calendrier de ligue |
+| Accent, Golden Rose (sombre) | `#ffcc32` | Rare (depuis le 23 décembre 2026, à la place du citron `#d9ff63`) : jour d'aujourd'hui, onglet actif (soulignement), icône de navigation active, trait du splash, barre de progression des premiers pas, badge « PROCHAINE » du calendrier de ligue |
 | Carton | `#f2c94c` | Carton jaune |
 
 Le vert `#8fd694` sert uniquement au point « source à jour » dans Mon espace.
@@ -37,9 +37,9 @@ Le vert `#8fd694` sert uniquement au point « source à jour » dans Mon espace.
 | Pierre | `#b8b9bc` | `#3d3d42` |
 | Gris | `#8e8e92` | `#6b6b70` |
 | Élément inversé (pastille active, bouton principal, victoire dans la forme) | blanc, texte `#111` | `#0d0d0f`, texte blanc |
-| Trait d'accent fin (jour, onglet, icône active) | Citron | `#0d0d0f` |
+| Accent, Rose Red (trait fin du jour, de l'onglet et de l'icône active, aplats) | Golden Rose `#ffcc32` | `#d8213f` |
 
-Inchangés en clair : le rouge du direct, le citron en aplat, les couleurs des clubs (tuiles, en-têtes) et tout ce qui est posé sur une photo ou un fond noir (lecteur vidéo, splash), qui garde les couleurs du mode sombre. Les affiches de l'accueil sont sur papier clair dans les deux thèmes. Le Liquid Glass devient un voile clair (reflet blanc, ombre légère). Interrupteur éteint en clair : bouton blanc avec une ombre.
+Inchangés en clair : le rouge du direct, les couleurs des clubs (tuiles, en-têtes) et tout ce qui est posé sur une photo ou un fond noir (lecteur vidéo, splash), qui garde les couleurs du mode sombre. Les affiches de l'accueil sont sur papier clair dans les deux thèmes. Le Liquid Glass devient un voile clair (reflet blanc, ombre légère). Interrupteur éteint en clair : bouton blanc avec une ombre.
 
 ## Typographie
 
@@ -95,7 +95,7 @@ Un nom de club ou de ligue n'est jamais coupé par « … », ni au milieu d'un 
   - Ordre libre : clubs et ligues sont mélangés dans l'ordre choisi par l'utilisateur.
   - Mode rangement : un appui long sur une tuile fait légèrement osciller les tuiles (±2°, coupé si l'utilisateur a réduit les animations). La tuile prise grossit un peu (×1,1) et suit le doigt, et les autres s'écartent. « Suivre » devient une tuile blanche avec une coche, « Terminé », et une ligne d'aide en 11 px gris apparaît sous le rail.
 - **Pilules de suivis (Actus) :** une rangée qui défile, avec une pilule « Tout » (icône grille), un séparateur de 1 × 24 px, puis une pilule par suivi. Chaque pilule fait 40 px de haut et a un rayon de 30 ; elle contient un logo rond de 24 px et le nom en 12 px 600, sur Surface. La pilule active est inversée en blanc. Aucune couleur de club dans les pilules.
-- **Barre des jours :** collante, 7 jours. Le jour actif est en blanc avec son libellé en citron et un trait citron de 2 px. Un point signale un jour avec un match suivi.
+- **Barre des jours :** collante, 7 jours. Le jour actif est en blanc avec son libellé et un trait de 2 px dans l'accent. Un point signale un jour avec un match suivi.
 - **Ligne de match :** grille `1fr | 88px | 16px`.
   - Métadonnées (direct ou compétition), puis deux lignes d'équipe (logo de 30 px, nom, score), puis une ligne « enjeu » en 11 px Pierre (buteurs, meilleurs marqueurs, bilans).
   - Colonne de statut séparée par un filet : heure, minute en rouge, « Fin » ou « Final ».
@@ -106,7 +106,7 @@ Un nom de club ou de ligue n'est jamais coupé par « … », ni au milieu d'un 
 - **Meilleurs joueurs (centre de match) :** libellé gris en 12 px dans une colonne de 72 px (il passe à la ligne entre deux mots), logo, nom du joueur, valeur à droite. Une valeur longue (NFL) passe sous le nom, en 11 px gris.
 - **Accordéon des compétitions :** une seule ouverte à la fois. Chaque compétition affiche son logo, son nom et son nombre de matchs, en précisant combien sont en direct.
 - **Mode sans spoiler :** le score est remplacé par « Score masqué » et une pilule « Révéler ». La ligne de métadonnées affiche « SANS SPOILER » avec un œil barré.
-- **Onglets texte (Actus) :** 15 px en 600, gris ; actif en blanc avec un soulignement citron de 2 px. Un point blanc signale les non-lues.
+- **Onglets texte (Actus) :** 15 px en 600, gris ; actif en blanc avec un soulignement de 2 px dans l'accent. Un point blanc signale les non-lues.
 - **Actu en grand :** photo en 16:9 (rayon 14), puis métadonnées (point non lu, type en capitales avec icône, heure), titre 18 px, source. C'est la première carte de chaque section (le plus récent), dans Actus comme dans Découvrir.
 - **Actu en ligne :** comme la vue Liste de Carnet. Titre 14 px (en 600 si non lue, 500 en Pierre si lue), avec en option un logo de 30 px et une vignette carrée de 120 px (rayon 10) à droite (104 px dans Carnet). Sous 360 px de large, une carte avec logo et vignette masque le logo. La colonne « Dernières actus » de l'accueil sur grand écran garde des vignettes de 84 px.
 - **Titres d'actus :** trois lignes au plus partout (grande carte et ligne), puis « … », avec des retours à la ligne équilibrés (`text-wrap: pretty`). Cette règle ne vaut que pour les titres d'articles : un nom de club ou de ligue n'est jamais coupé.
@@ -130,11 +130,11 @@ Un nom de club ou de ligue n'est jamais coupé par « … », ni au milieu d'un 
 - **Calendrier du club (22 décembre 2026, demande n° 33) :** onglet Matchs de la page club. Navigation de l'onglet Matchs des ligues (flèches rondes, mois en titre, nombre de matchs dessous, « Mois en cours »). Football et NFL : une boîte `.mdday.tmcal` (18 px sur les côtés), le jour ou la semaine en titre (15 px 700, la date à droite en 10,5 px gris en NFL), 20 px au-dessus et 18 px dessous ; la ligne de match en plus petit qu'ailleurs (noms 12 px, logos 26 px, score 17 px, compétition 10,5 px gris ; empilée : logos 34 px, score 19 px) ; aucun filet, 22 px d'espace blanc entre deux matchs d'un même jour, 14 px de plus avant le jour suivant. NBA, NHL et MLB : grille de sept colonnes (L à D en 11 px gris), écart de 8 px entre les semaines, cases de 64 px (rayon 12) : le jour en 10,5 px, le logo de l'adversaire en 22 px, dessous l'heure ou V/D en 9,5 px 700. À domicile sur Surface, jour choisi entouré de 2 px (`--fg`), aujourd'hui souligné, direct en rouge. Légende en 10,5 px gris, puis la boîte du jour choisi.
 - **Boîte de choix des coupes (depuis le 21 décembre 2026) :** sous la bulle du championnat, en Liquid Glass, rayon 20 ; une ligne par compétition (logo, nom, « Championnat » ou « Coupe nationale », coche sur la compétition affichée). Depuis le 22 décembre 2026 (demande n° 32) : « Supercoupe » pour une supercoupe nationale, « Compétition internationale » pour la Supercoupe de l'UEFA et la Coupe intercontinentale, « Coupe d’Europe » pour la Ligue des champions. Sans logo ESPN, le sigle (TDC, CS, SCA, SCI, CI) dans le rond gris.
 - **Interrupteur :** 48 × 28 px. Éteint : fond Surface haute, bouton gris. Allumé : fond blanc, bouton `#111`.
-- **Navigation :** 4 entrées (Accueil, Matchs, Actus, Mon espace ; Découvrir jusqu'au 21 décembre 2026) avec des icônes au trait de 1,8. Active : texte blanc et icône citron, sur une lentille de verre (blanc à 12 %) qui glisse d'un onglet à l'autre avec un léger rebond. La barre est une capsule de verre flottante : rayon 28, à 12 px des bords, 440 px de large au plus. Sur grand écran, capsule verticale de 72 px à gauche, à la hauteur de ses quatre entrées.
+- **Navigation :** 4 entrées (Accueil, Matchs, Actus, Mon espace ; Découvrir jusqu'au 21 décembre 2026) avec des icônes au trait de 1,8. Active : texte blanc et icône dans l'accent, sur une lentille de verre (blanc à 12 %) qui glisse d'un onglet à l'autre avec un léger rebond. La barre est une capsule de verre flottante : rayon 28, à 12 px des bords, 440 px de large au plus. Sur grand écran, capsule verticale de 72 px à gauche, à la hauteur de ses quatre entrées.
 - **Liquid Glass (depuis le 19 décembre 2026, repris de Carnet) :** voile sombre, flou (14 à 24 px) avec saturation, reflet en dégradé sur le pourtour et ombres internes. Voile : fond à 60 % pour la capsule, à 72 % pour les en-têtes, Surface à 78 % pour les feuilles et la barre « Nouvelle version ». Surfaces : en-têtes fixes, barre du bas, barre « Nouvelle version », feuilles, barre et boutons ronds du lecteur, boutons ronds des pages club et ligue. Jamais sur les cartes d'articles ni sur les lignes. Pas de halo coloré. Sur iPhone et iPad, flou et reflets seulement (Safari n'accepte pas la réfraction des bords). Avec « Réduire la transparence », les voiles redeviennent pleins.
 - **Premiers pas :**
   - Intro : mosaïque de logos de 64 px (rayon 18) dans un encart Surface (rayon 24), titre Anton de 32 px centré, pilule blanche « Commencer » et lien gris « Plus tard ».
-  - En-tête des étapes : bouton retour rond, barre de progression en deux segments de 44 × 3 px (citron quand l'étape est atteinte, Surface haute sinon), « Passer » à droite. Titre Anton de 29 px en capitales.
+  - En-tête des étapes : bouton retour rond, barre de progression en deux segments de 44 × 3 px (accent quand l'étape est atteinte, Surface haute sinon), « Passer » à droite. Titre Anton de 29 px en capitales.
   - Ligne de sélection : logo carré de 52 px (rayon 18), surtitre de 11 px en capitales (ville, ou ligue en football), nom en 15 px 600, bouton rond de 44 px. Le + sur Surface devient une coche sur fond blanc.
   - Bac des choix : logos de 48 px (rayon 16) avec une pastille blanche numérotée de 20 px, puis la pilule « Continuer ». Sans choix, la pilule passe en Surface et dit « Choisis au moins un suivi ».
   - Rangement : mêmes lignes que Mon espace, avec un bouton œil barré pour le mode sans spoiler (inversé en blanc quand il est actif).
@@ -149,10 +149,10 @@ Un nom de club ou de ligue n'est jamais coupé par « … », ni au milieu d'un 
   - Effectif (depuis le 21 décembre 2026, demande n° 28, d'après l'app de la Premier League) : une boîte `.lbx` par poste (titre « Gardiens », « Défenseurs »…), les joueurs dessous espacés de 12 px. Vignette carrée de 60 px, rayon 14, sur la couleur principale du club ; la photo ESPN cadrée en haut, sinon une silhouette grise (`#c9cacd`, noir à 20 % sur une couleur claire). À droite, le nom en 15 px 700, puis en 13 px gris le numéro en 700, un point, et le drapeau (20 × 14 px, rayon 2) avec le pays en français en football, l'âge (« 24 ans ») dans les autres sports. Avant : numéro en Anton 15 px gris, rond de 40 px, nom en 13 px 600, âge en légende.
   - Actus (deuxième onglet depuis le 21 décembre 2026, demande n° 28, d'après l'app de la Premier League) : des cartes l'une sous l'autre, 20 px d'écart. Photo 16:9 à toute la largeur, rayon 16 (fond Surface haute en attendant), puis le titre en Inter 19 px 700 sur trois lignes au plus (gris `--tx2` si lu), puis en 11 px gris le point non lu, le type en 600, la source et l'heure. Les jours en titres de 15 px 700 avec le nombre d'actus à droite en 11 px gris et un filet dessous (« Aujourd’hui », « Hier », « Mardi », puis « Dimanche 6 décembre », l'année si elle diffère). En haut « N nouvelles depuis ta visite » (13 px 600, point blanc), puis un trait « Avant ta dernière visite » (11 px 600 capitales espacées entre deux filets). En bas « Remonter le temps » (pilule) et le compte des plus anciennes, ou « Tu es au début de l’archive : date. Les actus suivantes s’ajouteront ici, sans limite de durée. » Une pilule blanche fixe « Aujourd’hui » (40 px, rayon 20) ramène en haut dès qu'on a remonté le temps.
   - Aperçu du club : chiffres de la saison sur une grille de 3 colonnes (valeur en Anton 20 px, libellé en 11 px gris, filets entre les rangées). Historique et fiche en lignes `84px | 1fr | auto` (saison ou intitulé en gris, valeur en 600).
-  - Calendrier de ligue : en-tête de journée collant sous les onglets, titre en 15 px 600, dates en 11 px gris, badge citron « PROCHAINE » (22 px de haut) sur la journée qui arrive. Sous-titres de jour en surtitre, puis les lignes de match complètes (buteurs, meilleurs marqueurs, bilans). Pendant un chargement, un petit indicateur rotatif s'affiche en haut ou en bas.
+  - Calendrier de ligue : en-tête de journée collant sous les onglets, titre en 15 px 600, dates en 11 px gris, badge « PROCHAINE » dans l'accent (22 px de haut) sur la journée qui arrive. Sous-titres de jour en surtitre, puis les lignes de match complètes (buteurs, meilleurs marqueurs, bilans). Pendant un chargement, un petit indicateur rotatif s'affiche en haut ou en bas.
 - **En-têtes fixes :** plaque de Liquid Glass (couleur Fond à 72 %, flou de 20 px), le contenu passe dessous, flouté. Avant le 19 décembre 2026 : fond plein, sans transparence ni flou. Un filet doux apparaît dessous au défilement. En mode compact : barre de titre de 52 px, titre de vue en Anton 19 px, boutons icône de 36 px, tuiles du rail de 36 px (rayon 11) sans nom, barre des jours de 48 px. Les transitions durent 0,22 s.
 - **Barre de page (club, ligue) :** 56 px plus la zone de la barre d'état, sur la couleur de l'en-tête. Le nom en Anton 17 px apparaît en fondu au défilement.
-- **Journées d'une ligue :** chaque journée est un bloc Surface (rayon 24, marges internes de 16 px, 14 px entre deux blocs). L'en-tête du bloc reste collé sous les onglets. La prochaine journée a un contour blanc de 1 px à 45 % et le badge citron « PROCHAINE ».
+- **Journées d'une ligue :** chaque journée est un bloc Surface (rayon 24, marges internes de 16 px, 14 px entre deux blocs). L'en-tête du bloc reste collé sous les onglets. La prochaine journée a un contour blanc de 1 px à 45 % et le badge « PROCHAINE » dans l'accent.
 - **Accueil d'une compétition (version 3, validée le 21 décembre 2026, d'après l'app de la Premier League) :** fond noir, des boîtes toutes faites sur le même modèle, chacune ne fait qu'une chose.
   - Boîte : couleur Boîte (`#000` et son filet depuis le 22 décembre 2026, `#121315` de la version 4 à cette date), rayon 24, 24 px de marge interne (20 px sous 360 px), 16 px entre deux boîtes, aucun reflet ni ombre. Titre en 19 px 600 à gauche (24 px 700 jusqu'à la version 3) ; à droite, une pilule Surface de 32 px (Surface haute jusqu'à la version 3) (rayon 16, 12 px 600 blanc, chevron) : « Tout voir », « Calendrier », ou un segment. Un sous-titre éventuel en 12 px gris sous le titre.
   - En-tête : tuile blanche de 56 px (rayon 16), pays en surtitre, nom en Anton 34 px (29 px sous 360 px, 44 px sur grand écran ; un mot qui ne tient pas, « INTERCONTINENTALE » à 320 px, réduit le titre juste assez, depuis le 22 décembre 2026), saison en gris, pilule Suivie et lien « Page complète ». Plus de chiffres clés.
@@ -181,13 +181,13 @@ Uniquement en SVG au trait (épaisseur 1,8, extrémités arrondies). Aucun emoji
 - **Décor :** fond noir.
 - **Monogramme :** un F en Anton 82 px, blanc, qui monte en fondu (0,55 s, départ à 50 ms). Il remplace le sifflet dessiné au trait de l'ancienne identité SIFFLET.
 - **Mot FANSIGHT :** en Anton 46 px (espacement 0,06em), les huit lettres montent l'une après l'autre (décalage de 60 ms, de 0,30 s à 0,72 s).
-- **Trait citron :** 72 × 3 px, il s'allonge à 1 s.
+- **Trait Golden Rose :** 72 × 3 px (Golden Rose dans les deux thèmes, sur le noir du splash), il s'allonge à 1 s.
 - **Signature :** « Scores · Actus · Direct » en capitales grises.
 - **Sortie :** fondu avec un léger zoom.
 - **Timing :** 1,7 s au minimum. Un toucher le passe. Version courte si l'utilisateur a réduit les animations.
 
 ## Icône d'app
 
-- **Dessin :** le F en Anton, blanc, centré sur fond noir `#000`, avec un trait citron dessous. C'est l'option B, validée le 17 décembre 2026.
-- **Proportions, pour une icône de côté T :** F haut de 0,56 T, remonté de 0,03 T ; trait citron de 0,18 T de large et de 0,028 T d'épaisseur (2 px au minimum), à 0,07 T sous le F.
+- **Dessin :** le F en Anton, blanc, centré sur fond noir `#000`, avec un trait Golden Rose `#ffcc32` dessous (citron jusqu'au 23 décembre 2026). C'est l'option B, validée le 17 décembre 2026.
+- **Proportions, pour une icône de côté T :** F haut de 0,56 T, remonté de 0,03 T ; trait de 0,18 T de large et de 0,028 T d'épaisseur (2 px au minimum), à 0,07 T sous le F.
 - **Formats :** à la racine du dépôt : 180 px pour Apple (`apple-touch-icon.png`, iOS arrondit lui-même les coins), 192 et 512 px pour le manifeste, plus deux versions « maskable » (192 et 512 px) où tout est réduit à 80 % pour tenir dans le cercle de sécurité d'Android. Elles sont dessinées avec la vraie police Anton, sans transparence.
