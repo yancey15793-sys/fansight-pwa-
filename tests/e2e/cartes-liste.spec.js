@@ -44,11 +44,15 @@ for (const width of [320, 390]) {
       const g = await page.evaluate(() => {
         const n = document.querySelector('nav.main'), r = n.getBoundingClientRect(), cs = getComputedStyle(n), f = getComputedStyle(document.querySelector('.view.on .vfix'));
         const bf = x => x.backdropFilter || x.webkitBackdropFilter || '';
-        return { left: r.left, right: innerWidth - r.right, bottom: innerHeight - r.bottom, radius: cs.borderRadius, navBlur: bf(cs), fixBlur: bf(f), fixBg: f.backgroundColor };
+        const lgx = document.documentElement.classList.contains('lgx'), h = document.getElementById('lgxc'), hr = h && h.getBoundingClientRect();
+        return { left: r.left, right: innerWidth - r.right, bottom: innerHeight - r.bottom, radius: cs.borderRadius, navBlur: bf(cs), fixBlur: bf(f), fixBg: f.backgroundColor,
+          lgx, glassAt: !!hr && Math.abs(hr.left - r.left) < 1 && Math.abs(hr.width - r.width) < 1 && getComputedStyle(h).display !== 'none' };
       });
       expect(g.left).toBeGreaterThanOrEqual(12); expect(g.right).toBeGreaterThanOrEqual(12); expect(g.bottom).toBeGreaterThanOrEqual(8);
       expect(g.radius).toBe('28px');
-      expect(g.navBlur).toContain('blur'); expect(g.fixBlur).toContain('blur');
+      // la capsule : le verre animé (WebGL, verre.spec.js) posé dessous, ou le verre CSS quand il n'est pas encore dessiné
+      if (g.lgx) expect(g.glassAt, 'verre animé sous la capsule').toBe(true); else expect(g.navBlur).toContain('blur');
+      expect(g.fixBlur).toContain('blur');
       expect(g.fixBg, 'en-tête translucide').not.toBe('rgb(9, 10, 12)');
     });
   });
