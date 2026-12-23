@@ -161,6 +161,18 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/common/v3/sports/tennis/atp/athletes/2375": {
+  "f": "f6c9baa3ddbf8628.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/common/v3/sports/tennis/atp/athletes/3623": {
+  "f": "bb0dbd8f5c62e218.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/scoreboard?dates=20261213&limit=100": {
   "f": "3c3e9081ea75647e.json",
   "status": 200,
@@ -3025,6 +3037,72 @@
  },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.super_cup/teams/364/schedule?fixture=true": {
   "f": "a71e00a4e9296f8a.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/tennis/atp/news?limit=25": {
+  "f": "f22a31bf7477bb87.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/tennis/atp/news?limit=40": {
+  "f": "f5fa90ab420b300a.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/tennis/atp/rankings": {
+  "f": "c10f7d88cd8e0e9d.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/tennis/atp/scoreboard?dates=20261018-20261205": {
+  "f": "564f45f70718aae7.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/tennis/atp/scoreboard?dates=20261205-20261217": {
+  "f": "fc80c79fc007f1ce.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/tennis/atp/scoreboard?dates=20261217-20270516": {
+  "f": "909a197daa642332.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/tennis/wta/news?limit=25": {
+  "f": "31fdc445c4627434.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/tennis/wta/news?limit=40": {
+  "f": "e626898aec290582.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/tennis/wta/rankings": {
+  "f": "521f2611221d5772.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/tennis/wta/scoreboard?dates=20261205-20261217": {
+  "f": "23d94ccd0bf7e5b7.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/tennis/wta/scoreboard?dates=20261217-20270516": {
+  "f": "8e3d03cfc3bd8bba.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
