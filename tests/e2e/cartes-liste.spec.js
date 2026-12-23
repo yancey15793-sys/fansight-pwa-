@@ -1,8 +1,8 @@
 import { test, expect, boot } from '../support/fixtures.js';
 
-// Depuis le 19 décembre 2026 (prototype validé) : dans chaque section d'Actus, le plus récent
-// en grande carte, les suivants en liste comme la vue Liste de Carnet, avec une vignette carrée de 120 px.
-// Titres sur trois lignes au plus (Découvrir est retiré depuis le 21 décembre 2026). Sous 360 px, Récents masque le logo
+// Depuis le 19 décembre 2026 (prototype validé) : les actus en liste comme la vue Liste de Carnet, avec une vignette
+// carrée de 120 px. Titres sur trois lignes au plus. Depuis le 23 décembre 2026, Pour toi et Ligues sont remplacés par
+// L'édition et Mercato (actus-edition.spec.js) : seul Le fil (l'ancien Récents) garde ces lignes. Sous 360 px, Le fil masque le logo
 // d'une carte qui a une vignette. Liquid Glass : en-têtes fixes en verre, barre du bas en capsule flottante.
 const lines = (page, v) => page.$$eval(`${v} .tt`, ts => ts.filter(t => t.offsetParent).map(t => ({
   t: t.textContent.slice(0, 50), n: t.getBoundingClientRect().height / parseFloat(getComputedStyle(t).lineHeight) })));
@@ -20,7 +20,7 @@ for (const width of [320, 390]) {
       await page.waitForFunction(() => !D.syncing && D.news.length > 0, null, { timeout: 20000 });
       await page.locator('#nav [data-v="news"]').click();
       let th = [];
-      for (const tab of ['pt', 'rc', 'lg']) {
+      for (const tab of ['rc']) {
         await page.locator(`#v-news .tabs [data-k="${tab}"]`).click();
         await eager(page); await settle(page);
         const ls = await lines(page, '#v-news');
@@ -29,7 +29,7 @@ for (const width of [320, 390]) {
         th = th.concat(await thumbs(page, '#v-news'));
         if (tab === 'rc') {
           const r = await page.$$eval('#v-news .nrow.wl.th', rs => rs.map(r => ({ logo: getComputedStyle(r.querySelector('.lg')).display !== 'none', tw: r.querySelector('.tt').getBoundingClientRect().width })));
-          expect(r.length, 'cartes de Récents avec vignette').toBeGreaterThan(0);
+          expect(r.length, 'cartes du fil avec vignette').toBeGreaterThan(0);
           r.forEach(x => { expect(x.logo, 'logo du club').toBe(width >= 360); expect(x.tw, 'largeur du titre').toBeGreaterThanOrEqual(140); });
         }
         expect(await page.evaluate(() => document.scrollingElement.scrollWidth)).toBeLessThanOrEqual(width);
