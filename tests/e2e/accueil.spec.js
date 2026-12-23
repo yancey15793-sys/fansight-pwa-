@@ -208,3 +208,25 @@ test('une recherche montre les matchs qui correspondent, en lignes', async ({ pa
   await expect(box.locator('.mln').first()).toContainText(await page.evaluate(() => D.days[TODAY()].games[0].home.short));
   await expect(page.locator('#v-home .lbx.news')).toHaveCount(0);
 });
+
+// Depuis le 23 décembre 2026 (demande de Yancey) : le rail des clubs est dans l'en-tête fixe de « Pour toi » et ne disparaît
+// jamais au défilement ; il se resserre (tuiles de 36 px, noms masqués). La boîte « Tes clubs » n'existe plus.
+test('le rail des clubs reste visible en haut de Pour toi au défilement, et pas sur une page de compétition', async ({ page }) => {
+  await onlyCache(page); await VIDS(page); await boot(page, { ls: NEWS });
+  await ready(page);
+  await expect(page.locator('#v-home .hclubs')).toHaveCount(0);
+  const rail = page.locator('#v-home .vfix .rail');
+  await expect(rail).toHaveCount(1);
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(page.locator('body')).toHaveClass(/\bcmp\b/);
+  await page.waitForTimeout(400);
+  const r = await rail.evaluate(e => { const b = e.getBoundingClientRect(); const t = e.querySelector('.ring, .lg.rt'); return { top: b.top, bottom: b.bottom, tile: t && t.getBoundingClientRect().width, lb: getComputedStyle(e.querySelector('.lb')).opacity }; });
+  expect(r.top).toBeGreaterThanOrEqual(0); expect(r.bottom).toBeLessThan(260);
+  expect(r.tile).toBe(36); expect(r.lb).toBe('0');
+  // toucher une tuile ouvre toujours la page du club
+  await rail.locator('[data-act="filter"]').first().click();
+  await expect(page.locator('#page.on')).toHaveCount(1);
+  await page.evaluate(() => pgBack());
+  await page.evaluate(() => pickComp('nba')); await page.waitForTimeout(300);
+  await expect(page.locator('#v-home .rail')).toHaveCount(0);
+});

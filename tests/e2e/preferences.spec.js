@@ -81,3 +81,16 @@ test('apparence : Automatique suit l\'appareil, Clair et Sombre le forcent, gard
   await meSection(page, 'Préférences').locator('#ctheme').selectOption('dark');
   await expect.poll(() => theme(page)).toMatchObject({ t: null, m: '#121315' });
 });
+
+// Depuis le 23 décembre 2026 : l'accent est Golden Rose en sombre (à la place du citron) et Rose Red en clair ;
+// le splash et le lecteur, sur fond noir, gardent Golden Rose dans les deux thèmes
+const accents = page => page.evaluate(() => { const v = (el, k) => getComputedStyle(el).getPropertyValue(k).trim();
+  return { root: v(document.documentElement, '--acx'), nav: getComputedStyle(document.querySelector('nav.main button.on svg')).stroke, play: v(document.getElementById('lhplay') || document.documentElement, '--acx') }; });
+test('accent : Golden Rose en sombre, Rose Red en clair, Golden Rose sur le noir du lecteur', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await boot(page);
+  expect(await accents(page)).toMatchObject({ root: '#ffcc32', nav: 'rgb(255, 204, 50)' });
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect.poll(() => accents(page)).toMatchObject({ root: '#d8213f', nav: 'rgb(216, 33, 63)' });
+  if (await page.locator('#lhplay').count()) expect((await accents(page)).play).toBe('#ffcc32');
+});
