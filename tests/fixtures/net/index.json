@@ -71,6 +71,12 @@
   "type": "application/json",
   "cors": true
  },
+ "https://fansight-pwa.yancey15793.workers.dev/?url=https%3A%2F%2Fsite.api.espn.com%2Fapis%2Fsite%2Fv2%2Fsports%2Fracing%2Ff1%2Fteams": {
+  "f": "9b5e263b87573d4e.json",
+  "status": 200,
+  "type": "application/json",
+  "cors": true
+ },
  "https://fansight-pwa.yancey15793.workers.dev/?url=https%3A%2F%2Fsite.api.espn.com%2Fapis%2Fsite%2Fv2%2Fsports%2Fsoccer%2Feng.1%2Fteams%2F364": {
   "f": "c3ef4a6ee4db2468.json",
   "status": 200,
@@ -147,6 +153,12 @@
   "f": "97c9a2c1e64c1244.woff2",
   "status": 200,
   "type": "font/woff2",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/common/v3/sports/racing/f1/athletes/868": {
+  "f": "a0291f09161fcb3a.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
   "cors": true
  },
  "https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/scoreboard?dates=20261213&limit=100": {
@@ -811,6 +823,24 @@
  },
  "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/teams?limit=200": {
   "f": "e7ffda563e75c164.json",
+  "status": 200,
+  "type": "application/json",
+  "cors": false
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/racing/f1/scoreboard?dates=2026": {
+  "f": "0a372af575b71f00.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/racing/f1/scoreboard?dates=2027": {
+  "f": "48bb07cebef2fad0.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/racing/f1/teams": {
+  "f": "bfc11df1bcf0affe.json",
   "status": 200,
   "type": "application/json",
   "cors": false
@@ -3103,6 +3133,12 @@
  },
  "https://site.api.espn.com/apis/v2/sports/hockey/nhl/standings?level=3": {
   "f": "5a8d47f8f231099d.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/racing/f1/standings": {
+  "f": "1e7e60f99b1eca07.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
