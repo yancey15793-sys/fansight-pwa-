@@ -827,6 +827,96 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/conmebol.america/scoreboard": {
+  "f": "fc4696055d7ad69b.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/conmebol.america/scoreboard?dates=202407&limit=300": {
+  "f": "1a2999da427044e3.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/conmebol.america/scoreboard?dates=202408&limit=300": {
+  "f": "5a8ff16e374d06b9.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/conmebol.america/scoreboard?dates=202409&limit=300": {
+  "f": "5985dee1b3ba9800.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/conmebol.america/scoreboard?dates=202410&limit=300": {
+  "f": "66afdcf3380afd00.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/conmebol.america/scoreboard?dates=202411&limit=300": {
+  "f": "145558f08dbb998a.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/conmebol.america/scoreboard?dates=202412&limit=300": {
+  "f": "7f344fab91cc103d.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/conmebol.america/scoreboard?dates=202501&limit=300": {
+  "f": "4add99b0254ca946.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/conmebol.america/scoreboard?dates=20261216&limit=100": {
+  "f": "db69743e7d3813e7.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/conmebol.america/scoreboard?dates=20261217&limit=100": {
+  "f": "e26c3e3c62ebea86.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/conmebol.america/scoreboard?dates=20261218&limit=100": {
+  "f": "70bc9d78adec9a74.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/conmebol.america/statistics": {
+  "f": "c45879c9fc9dacd6.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/conmebol.america/teams/202/schedule?fixture=true": {
+  "f": "497abdee85378853.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/conmebol.america/teams/478/schedule": {
+  "f": "8ae311c7b39491eb.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/conmebol.america/teams/478/schedule?fixture=true": {
+  "f": "579cc79a0ce699f0.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/news?limit=25": {
   "f": "96a81b6b01e03fc5.json",
   "status": 200,
@@ -1229,6 +1319,78 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.friendly/scoreboard": {
+  "f": "961d289d9d49fc71.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.friendly/scoreboard?dates=202609&limit=300": {
+  "f": "f4b34653b576ab89.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.friendly/scoreboard?dates=202610&limit=300": {
+  "f": "c2fb0cba2a7e1ae2.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.friendly/scoreboard?dates=202611&limit=300": {
+  "f": "93e84f68fe562549.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.friendly/scoreboard?dates=202612&limit=300": {
+  "f": "fbba88abe2592646.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.friendly/scoreboard?dates=20261216&limit=100": {
+  "f": "581c2f22d6900d45.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.friendly/scoreboard?dates=20261217&limit=100": {
+  "f": "edd2088cdfdc7214.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.friendly/scoreboard?dates=20261218&limit=100": {
+  "f": "6fd22367354db310.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.friendly/summary?event=401930977": {
+  "f": "9b02cf6f8058fdab.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.friendly/summary?event=401931475": {
+  "f": "63ab711715ed2070.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.friendly/teams/478/schedule": {
+  "f": "10adcd094d22fd12.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.friendly/teams/478/schedule?fixture=true": {
+  "f": "1a98ea93f95ad7f9.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.intercontinental_cup/scoreboard": {
   "f": "f0ed1f0e38d98bc0.json",
   "status": 200,
@@ -1345,6 +1507,324 @@
  },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.world/teams/478/schedule?fixture=true": {
   "f": "e32f1723dce3f74a.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.afc/scoreboard?dates=20261216&limit=100": {
+  "f": "fb562338a881c76c.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.afc/scoreboard?dates=20261217&limit=100": {
+  "f": "55ccc525c5247858.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.afc/scoreboard?dates=20261218&limit=100": {
+  "f": "75390fbeb9746b1a.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.afc/teams/478/schedule": {
+  "f": "1be36896e9832713.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.afc/teams/478/schedule?fixture=true": {
+  "f": "5e11ccfbde02d6ee.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.caf/scoreboard": {
+  "f": "8841f19c0f701159.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.caf/scoreboard?dates=202510&limit=300": {
+  "f": "5e34cac290083a05.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.caf/scoreboard?dates=202511&limit=300": {
+  "f": "8c877250c306e5ee.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.caf/scoreboard?dates=202512&limit=300": {
+  "f": "8fcb8e7be2e0d1d6.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.caf/scoreboard?dates=20261216&limit=100": {
+  "f": "7021cd7d53ecf346.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.caf/scoreboard?dates=20261217&limit=100": {
+  "f": "41b2e6dd13e65f87.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.caf/scoreboard?dates=20261218&limit=100": {
+  "f": "1c29732f8ec60554.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.caf/statistics": {
+  "f": "7b193ced093baa5f.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.caf/teams/478/schedule": {
+  "f": "f60c516fd25bcdd6.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.caf/teams/478/schedule?fixture=true": {
+  "f": "c7b73afdf1714e81.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.concacaf/scoreboard?dates=20261216&limit=100": {
+  "f": "3a92bf27ccfd0127.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.concacaf/scoreboard?dates=20261217&limit=100": {
+  "f": "27eeba2292ba47f9.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.concacaf/scoreboard?dates=20261218&limit=100": {
+  "f": "8681a13a2b6a2f3f.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.concacaf/teams/478/schedule": {
+  "f": "8e493915d755c7bc.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.concacaf/teams/478/schedule?fixture=true": {
+  "f": "be2eaeaa54ba871a.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.conmebol/scoreboard": {
+  "f": "38892c1078c3d89b.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.conmebol/scoreboard?dates=202306&limit=300": {
+  "f": "dea9a68e235929dd.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.conmebol/scoreboard?dates=202307&limit=300": {
+  "f": "52c9bdbb087610b9.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.conmebol/scoreboard?dates=202308&limit=300": {
+  "f": "2fef20ebd7f95ec7.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.conmebol/scoreboard?dates=202309&limit=300": {
+  "f": "e497915e720520f5.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.conmebol/scoreboard?dates=202310&limit=300": {
+  "f": "7106de99776249af.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.conmebol/scoreboard?dates=202311&limit=300": {
+  "f": "eae6675e8ae8dce5.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.conmebol/scoreboard?dates=202312&limit=300": {
+  "f": "09200e7f6fd66ac5.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.conmebol/scoreboard?dates=202401&limit=300": {
+  "f": "6ddf69c46f61b531.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.conmebol/scoreboard?dates=20261216&limit=100": {
+  "f": "224d890e3a28e0e5.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.conmebol/scoreboard?dates=20261217&limit=100": {
+  "f": "73e947277d7e18f6.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.conmebol/scoreboard?dates=20261218&limit=100": {
+  "f": "054db2eefc6c60a1.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.conmebol/statistics": {
+  "f": "e839c06b0b3ea48f.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.conmebol/teams/478/schedule": {
+  "f": "3f7f95a93d3f2cd3.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.conmebol/teams/478/schedule?fixture=true": {
+  "f": "d3a2c6e9847fe084.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.ofc/scoreboard?dates=20261216&limit=100": {
+  "f": "672c01bea9cceecd.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.ofc/scoreboard?dates=20261217&limit=100": {
+  "f": "a8ed7b930bc2bc69.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.ofc/scoreboard?dates=20261218&limit=100": {
+  "f": "f7bf7bade7f5ec09.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.ofc/teams/478/schedule": {
+  "f": "f2b50c3a7b090639.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.ofc/teams/478/schedule?fixture=true": {
+  "f": "1405ce52951cfd4d.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.uefa/scoreboard": {
+  "f": "74352c1946d12c31.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.uefa/scoreboard?dates=202511&limit=300": {
+  "f": "b9b3e780ed2e04d3.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.uefa/scoreboard?dates=202512&limit=300": {
+  "f": "2de9667698d000c4.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.uefa/scoreboard?dates=202601&limit=300": {
+  "f": "62444833605e6e0c.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.uefa/scoreboard?dates=202602&limit=300": {
+  "f": "6ee80588fd5c8440.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.uefa/scoreboard?dates=202603&limit=300": {
+  "f": "c5f1baac4e628e69.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.uefa/scoreboard?dates=202604&limit=300": {
+  "f": "c92020ef22f4c091.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.uefa/scoreboard?dates=20261216&limit=100": {
+  "f": "62e9d7a5a4b3b38f.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.uefa/scoreboard?dates=20261217&limit=100": {
+  "f": "51a66cd61f27b12e.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.uefa/scoreboard?dates=20261218&limit=100": {
+  "f": "88cada2a037d2c2c.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.uefa/statistics": {
+  "f": "22ab4f0dc055f28b.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.uefa/teams/478/schedule": {
+  "f": "23b8f1109c530c50.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.uefa/teams/478/schedule?fixture=true": {
+  "f": "dec886d7e4129c0e.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
@@ -2075,6 +2555,18 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.euro/teams/478/schedule": {
+  "f": "4d375f93260413e1.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.euro/teams/478/schedule?fixture=true": {
+  "f": "7c19bec1d885c002.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa.conf/teams/364/schedule": {
   "f": "4b1d3ba4765e3fd8.json",
   "status": 200,
@@ -2185,6 +2677,282 @@
  },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/364/schedule?fixture=true": {
   "f": "9017fcf13426d383.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.euroq/scoreboard": {
+  "f": "25ff59841ce2f13b.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.euroq/scoreboard?dates=20261216&limit=100": {
+  "f": "c0d258dfbd07f4e2.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.euroq/scoreboard?dates=20261217&limit=100": {
+  "f": "c1a9a1d7069af6fe.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.euroq/scoreboard?dates=20261218&limit=100": {
+  "f": "4fa8162115708bb1.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.euroq/scoreboard?dates=202703&limit=300": {
+  "f": "f347c0c560fce3b1.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.euroq/scoreboard?dates=202704&limit=300": {
+  "f": "e29f80c92af98c7a.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.euroq/scoreboard?dates=202705&limit=300": {
+  "f": "95ae1e01170712ef.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.euroq/scoreboard?dates=202706&limit=300": {
+  "f": "cfb300356413e47e.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.euroq/scoreboard?dates=202707&limit=300": {
+  "f": "3d273d3f8bf5c657.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.euroq/scoreboard?dates=202708&limit=300": {
+  "f": "009f3bfca43b322b.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.euroq/scoreboard?dates=202709&limit=300": {
+  "f": "69ce8d212540606d.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.euroq/scoreboard?dates=202710&limit=300": {
+  "f": "b654e467fe88f958.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.euroq/scoreboard?dates=202711&limit=300": {
+  "f": "b1241452d40ba53f.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.euroq/scoreboard?dates=202712&limit=300": {
+  "f": "e793e37778b9d76f.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.euroq/scoreboard?dates=202801&limit=300": {
+  "f": "1ed419f71ad14481.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.euroq/scoreboard?dates=202802&limit=300": {
+  "f": "91a008015fe75880.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.euroq/scoreboard?dates=202803&limit=300": {
+  "f": "3568ae1a5aedfe12.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.euroq/scoreboard?dates=202804&limit=300": {
+  "f": "563bd873a5e35f26.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.euroq/statistics": {
+  "f": "70486e31d614fec3.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.euroq/teams/478/schedule": {
+  "f": "1378baa01e9481d9.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.euroq/teams/478/schedule?fixture=true": {
+  "f": "a4bb15d71f9b41fc.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.nations/scoreboard": {
+  "f": "3729221a9b1bd644.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.nations/scoreboard?dates=202603&limit=300": {
+  "f": "cc7655c1871b146c.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.nations/scoreboard?dates=202604&limit=300": {
+  "f": "5cc31296cf998493.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.nations/scoreboard?dates=202605&limit=300": {
+  "f": "18c90020e1bdcc8a.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.nations/scoreboard?dates=202606&limit=300": {
+  "f": "0caf3bd6b9d2c661.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.nations/scoreboard?dates=202607&limit=300": {
+  "f": "a1e29cfe0442ccea.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.nations/scoreboard?dates=202608&limit=300": {
+  "f": "6733de763d9b4eb1.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.nations/scoreboard?dates=202609&limit=300": {
+  "f": "dc90337bcc2b0ca4.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.nations/scoreboard?dates=202610&limit=300": {
+  "f": "87e8571069f57ea0.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.nations/scoreboard?dates=202611&limit=300": {
+  "f": "d1f5fa867b384382.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.nations/scoreboard?dates=202612&limit=300": {
+  "f": "04f61f52a8aef779.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.nations/scoreboard?dates=20261216&limit=100": {
+  "f": "8bafbb6e121b5d20.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.nations/scoreboard?dates=20261217&limit=100": {
+  "f": "277050b3e24a752b.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.nations/scoreboard?dates=20261218&limit=100": {
+  "f": "9c68006094337b82.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.nations/scoreboard?dates=202701&limit=300": {
+  "f": "1568bd14f924dbc9.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.nations/scoreboard?dates=202702&limit=300": {
+  "f": "a84664b5b90c3b3f.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.nations/scoreboard?dates=202703&limit=300": {
+  "f": "3152efa0de024a73.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.nations/scoreboard?dates=202704&limit=300": {
+  "f": "2391078d55200fc2.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.nations/scoreboard?dates=202705&limit=300": {
+  "f": "9cd97b9aff31cc46.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.nations/scoreboard?dates=202706&limit=300": {
+  "f": "2a52640b8022fd38.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.nations/statistics": {
+  "f": "fb0151a89763e302.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.nations/summary?event=401861177": {
+  "f": "92e6e06e7dc8c03f.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.nations/summary?event=401936104": {
+  "f": "cd64705db976d611.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.nations/teams/478/schedule": {
+  "f": "92d7861d1d9317cf.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.nations/teams/478/schedule?fixture=true": {
+  "f": "4008920741f852e4.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
@@ -2339,6 +3107,12 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/v2/sports/soccer/conmebol.america/standings": {
+  "f": "d0709e61567907d2.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings": {
   "f": "894d9fe89cf04404.json",
   "status": 200,
@@ -2369,6 +3143,12 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/v2/sports/soccer/fifa.friendly/standings": {
+  "f": "65ec8101d82ca814.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/v2/sports/soccer/fifa.world/standings": {
   "f": "9a110337cde799dd.json",
   "status": 200,
@@ -2389,6 +3169,24 @@
  },
  "https://site.api.espn.com/apis/v2/sports/soccer/fifa.world/standings?season=2025": {
   "f": "f6c39aa8e269ab06.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/soccer/fifa.worldq.caf/standings": {
+  "f": "6ffd6e8a0fbb92d1.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/soccer/fifa.worldq.conmebol/standings": {
+  "f": "fcde036330c513e7.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/soccer/fifa.worldq.uefa/standings": {
+  "f": "4f3c394fd37eb478.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
@@ -2431,6 +3229,18 @@
  },
  "https://site.api.espn.com/apis/v2/sports/soccer/uefa.europa/standings": {
   "f": "50699255e1ec71ea.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/soccer/uefa.euroq/standings": {
+  "f": "902bafe5b1e7a573.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/soccer/uefa.nations/standings": {
+  "f": "6081e59332c7ab79.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true

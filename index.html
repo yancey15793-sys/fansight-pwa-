@@ -888,7 +888,7 @@ body.cmp .gmain>.days{top:var(--fixc,var(--fixh,0px))}
 .lhtab.generic .lhr{grid-template-columns:3px 20px minmax(0,1fr) 28px 28px 44px}
 .lhtab.ncaa .lhr{grid-template-columns:3px 20px minmax(0,1fr) 38px 46px 36px}.lhtab.ncaa.nx .lhr{grid-template-columns:3px 20px minmax(0,1fr) 38px 46px}
 .lhtab.t25 .lhr{grid-template-columns:3px 20px 12px minmax(0,1fr) 46px 40px}
-.lhseg.ncs{display:flex;scrollbar-width:none}.lhseg.ncs::-webkit-scrollbar{display:none}
+.lhseg.ncs{display:flex;scrollbar-width:none}.lhseg.ncs::-webkit-scrollbar{display:none}.lhseg.unl2{margin-top:8px}
 .tline .rk{font-style:normal;font-size:11px;font-weight:700;color:var(--mu);margin-right:5px}
 .lhr.hd{min-height:28px;font-size:11px;font-weight:600;color:var(--mu)}
 .lhr .p{text-align:center;font-weight:600;color:var(--tx2)}
@@ -1381,6 +1381,18 @@ const LEAGUES = {
   // sélections nationales (23 décembre 2026) : phase de groupes puis élimination directe (cup 'int' : ni coupe d'Europe des clubs, ni coupe nationale) ;
   // grp : un groupe à la fois dans le classement ; nat : noms des pays traduits à la réception (NAT_FR)
   wc: { name: 'Coupe du monde', col: '#ffffff', abbr: 'CM', sport: 'soccer', lg: 'fifa.world', cup: 'int', nat: 1, grp: 1, od: 1, sub: 'Football · Sélections · FIFA', kw: ['coupe du monde', 'mondial 2030', 'world cup'], logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/4.png' },
+  // 23 décembre 2026 : Ligue des nations (groupes en deux niveaux, grp2), Copa América, matchs amicaux (win : une fenêtre
+  // internationale par unité, ni classement ni joueurs) et éliminatoires (qual), rattachés à la bulle de leur compétition (par)
+  unl: { name: 'Ligue des nations', col: '#ffffff', abbr: 'LDN', sport: 'soccer', lg: 'uefa.nations', cup: 'int', nat: 1, grp: 1, grp2: 1, od: 1, sub: 'Football · Sélections · UEFA', kw: [], logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/2395.png' },
+  copa: { name: 'Copa América', col: '#ffffff', abbr: 'COPA', sport: 'soccer', lg: 'conmebol.america', cup: 'int', nat: 1, grp: 1, od: 1, sub: 'Football · Sélections · CONMEBOL', kw: [], logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/83.png' },
+  amis: { name: 'Matchs amicaux', col: '#ffffff', abbr: 'AMI', sport: 'soccer', lg: 'fifa.friendly', cup: 'int', nat: 1, win: 1, od: 1, sub: 'Football · Sélections', kw: [], logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/53.png' },
+  wcqe: { par: 'wc', name: 'Éliminatoires de la Coupe du monde, Europe', col: '#ffffff', abbr: 'QCM', sport: 'soccer', lg: 'fifa.worldq.uefa', cup: 'int', nat: 1, qual: 1, grp: 1, od: 1, sub: 'Football · Sélections · UEFA', kw: [], logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/67.png' },
+  wcqs: { par: 'wc', name: 'Éliminatoires de la Coupe du monde, Amérique du Sud', col: '#ffffff', abbr: 'QCM', sport: 'soccer', lg: 'fifa.worldq.conmebol', cup: 'int', nat: 1, qual: 1, grp: 1, od: 1, sub: 'Football · Sélections · CONMEBOL', kw: [], logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/65.png' },
+  wcqn: { par: 'wc', name: 'Éliminatoires de la Coupe du monde, Amérique du Nord et centrale', col: '#ffffff', abbr: 'QCM', sport: 'soccer', lg: 'fifa.worldq.concacaf', cup: 'int', nat: 1, qual: 1, grp: 1, od: 1, sub: 'Football · Sélections · Concacaf', kw: [], logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/64.png' },
+  wcqa: { par: 'wc', name: 'Éliminatoires de la Coupe du monde, Afrique', col: '#ffffff', abbr: 'QCM', sport: 'soccer', lg: 'fifa.worldq.caf', cup: 'int', nat: 1, qual: 1, grp: 1, od: 1, sub: 'Football · Sélections · CAF', kw: [], logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/63.png' },
+  wcqx: { par: 'wc', name: 'Éliminatoires de la Coupe du monde, Asie', col: '#ffffff', abbr: 'QCM', sport: 'soccer', lg: 'fifa.worldq.afc', cup: 'int', nat: 1, qual: 1, grp: 1, od: 1, sub: 'Football · Sélections · AFC', kw: [], logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/62.png' },
+  wcqo: { par: 'wc', name: 'Éliminatoires de la Coupe du monde, Océanie', col: '#ffffff', abbr: 'QCM', sport: 'soccer', lg: 'fifa.worldq.ofc', cup: 'int', nat: 1, qual: 1, grp: 1, od: 1, sub: 'Football · Sélections · OFC', kw: [], logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/66.png' },
+  euroq: { par: 'euro', name: 'Éliminatoires de l’EURO', col: '#ffffff', abbr: 'QEU', sport: 'soccer', lg: 'uefa.euroq', cup: 'int', nat: 1, qual: 1, grp: 1, od: 1, sub: 'Football · Sélections · UEFA', kw: [], logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/56.png' },
   euro: { name: 'EURO', col: '#ffffff', abbr: 'EURO', sport: 'soccer', lg: 'uefa.euro', cup: 'int', nat: 1, grp: 1, od: 1, sub: 'Football · Sélections · UEFA', kw: ['euro 2028', 'euro 2024', 'championnat d’europe', "championnat d'europe"], logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/74.png' },
   cdf: { par: 'l1', name: 'Coupe de France', col: '#ffffff', abbr: 'CDF', sport: 'soccer', lg: 'fra.coupe_de_france', cup: 'nat', od: 1, sub: 'Football · France', kw: ['coupe de france'], logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/182.png' },
   fac: { par: 'pl', name: 'FA Cup', col: '#ffffff', abbr: 'FAC', sport: 'soccer', lg: 'eng.fa', cup: 'nat', od: 1, sub: 'Football · Angleterre', kw: ['fa cup'], logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/40.png' },
@@ -1431,12 +1443,15 @@ const TEAMS = {
   edm: { name: 'Edmonton Oilers', fd: 1972, col: '#00205b', abbr: 'EDM', l: 'nhl', espn: '6', m: ['oilers'], kw: ['oilers'], logo: CDN + 'nhl/500/edm.png' },
   nyr: { name: 'New York Rangers', fd: 1926, col: '#0056ae', abbr: 'NYR', l: 'nhl', espn: '13', m: ['new york rangers', 'ny rangers'], kw: ['new york rangers', 'ny rangers'], logo: CDN + 'nhl/500/nyr.png' }
 };
-const LEAGUE_ORDER = ['pl', 'll', 'l1', 'ucl', 'sa', 'bl', 'ere', 'lpt', 'uel', 'uecl', 'wc', 'euro', 'cdf', 'fac', 'efl', 'cdr', 'dfb', 'cit', 'tdc', 'ccs', 'sce', 'sca', 'sci', 'sue', 'fci', 'nba', 'wnba', 'ncaa', 'nfl', 'mlb', 'nhl'];
+const LEAGUE_ORDER = ['pl', 'll', 'l1', 'ucl', 'sa', 'bl', 'ere', 'lpt', 'uel', 'uecl', 'wc', 'wcqe', 'wcqs', 'wcqn', 'wcqa', 'wcqx', 'wcqo', 'euro', 'euroq', 'unl', 'copa', 'amis', 'cdf', 'fac', 'efl', 'cdr', 'dfb', 'cit', 'tdc', 'ccs', 'sce', 'sca', 'sci', 'sue', 'fci', 'nba', 'wnba', 'ncaa', 'nfl', 'mlb', 'nhl'];
 // les ligues chargées dans une journée de l'accueil : toutes, sauf celles « à la demande » (od) qui ne sont pas suivies
 // famille d'équipes : le sport, sauf pour une ligue dont les numéros ESPN recoupent ceux d'une autre (NCAA)
 const famOf = lk => LEAGUES[lk] ? LEAGUES[lk].fam || LEAGUES[lk].sport : '';
 // une ligue « od » est aussi chargée quand on suit un de ses clubs (Eredivisie, Liga Portugal, NCAA, WNBA)
-const dayLeagues = () => LEAGUE_ORDER.filter(k => !LEAGUES[k].od || S.leagues.includes(k) || S.clubs.some(c => TEAMS[c] && TEAMS[c].l === k));
+// une sélection suivie : ses tournois, la Ligue des nations et les amicaux sont chargés aussi (pas les éliminatoires
+// des autres continents : six zones de plus à chaque jour pour rien)
+const dayLeagues = () => { const nat = S.clubs.some(c => TEAMS[c] && LEAGUES[TEAMS[c].l] && LEAGUES[TEAMS[c].l].nat);
+  return LEAGUE_ORDER.filter(k => !LEAGUES[k].od || S.leagues.includes(k) || (nat && LEAGUES[k].nat && !LEAGUES[k].qual) || S.clubs.some(c => TEAMS[c] && TEAMS[c].l === k)); };
 // championnat de football à journées (une coupe se joue par tours)
 const jrn = lk => LEAGUES[lk].sport === 'soccer' && !LEAGUES[lk].cup;
 const SPORT_FR = { soccer: 'Football', basketball: 'Basket', football: 'Foot US', baseball: 'Baseball', hockey: 'Hockey' };
@@ -1596,14 +1611,39 @@ const NAT_FR = { Mexico: 'Mexique', Czechia: 'Tchéquie', 'Czech Republic': 'Tch
   Poland: 'Pologne', Slovakia: 'Slovaquie', Romania: 'Roumanie', Georgia: 'Géorgie', Wales: 'pays de Galles', 'Northern Ireland': 'Irlande du Nord', 'Republic of Ireland': 'Irlande', Ireland: 'Irlande', Iceland: 'Islande', Greece: 'Grèce',
   Finland: 'Finlande', Israel: 'Israël', Cameroon: 'Cameroun', Nigeria: 'Nigeria', Chile: 'Chili', Peru: 'Pérou', Bolivia: 'Bolivie', Jamaica: 'Jamaïque', China: 'Chine', 'China PR': 'Chine', Russia: 'Russie', Belarus: 'Biélorussie',
   Bulgaria: 'Bulgarie', Montenegro: 'Monténégro', 'North Macedonia': 'Macédoine du Nord', Lithuania: 'Lituanie', Latvia: 'Lettonie', Estonia: 'Estonie', Cyprus: 'Chypre', Moldova: 'Moldavie', Armenia: 'Arménie', Azerbaijan: 'Azerbaïdjan',
-  Kazakhstan: 'Kazakhstan', Luxembourg: 'Luxembourg', 'Faroe Islands': 'Îles Féroé', Malta: 'Malte', Kosovo: 'Kosovo', 'United Arab Emirates': 'Émirats arabes unis', 'Costa Rica': 'Costa Rica', Honduras: 'Honduras', Venezuela: 'Venezuela' };
-const NAT_RE = /\/soccer\/(fifa\.world|uefa\.euro)(\/|\?|$)/;
+  Kazakhstan: 'Kazakhstan', Luxembourg: 'Luxembourg', 'Faroe Islands': 'Îles Féroé', Malta: 'Malte', Kosovo: 'Kosovo', 'United Arab Emirates': 'Émirats arabes unis', UAE: 'Émirats arabes unis', 'Costa Rica': 'Costa Rica', Honduras: 'Honduras', Venezuela: 'Venezuela' };
+const NAT_RE = /\/soccer\/(fifa\.world|fifa\.worldq\.\w+|uefa\.euroq?|uefa\.nations|conmebol\.america|fifa\.friendly)(\/|\?|$)/;
+Object.assign(NAT_FR, { 'San Marino': 'Saint-Marin', Andorra: 'Andorre', 'Chinese Taipei': 'Taïwan', Vietnam: 'Viêt Nam', India: 'Inde', Thailand: 'Thaïlande', Indonesia: 'Indonésie', Malaysia: 'Malaisie', Singapore: 'Singapour',
+  Bahrain: 'Bahreïn', Kuwait: 'Koweït', Lebanon: 'Liban', Syria: 'Syrie', Yemen: 'Yémen', 'North Korea': 'Corée du Nord', 'Korea DPR': 'Corée du Nord', Kyrgyzstan: 'Kirghizistan', Tajikistan: 'Tadjikistan', Turkmenistan: 'Turkménistan',
+  Mongolia: 'Mongolie', Cambodia: 'Cambodge', Myanmar: 'Birmanie', Nepal: 'Népal', 'El Salvador': 'Salvador', 'Trinidad and Tobago': 'Trinité-et-Tobago', 'Dominican Republic': 'République dominicaine', 'French Guiana': 'Guyane',
+  Bermuda: 'Bermudes', Barbados: 'Barbade', Grenada: 'Grenade', 'Saint Lucia': 'Sainte-Lucie', 'St. Lucia': 'Sainte-Lucie', 'Antigua and Barbuda': 'Antigua-et-Barbuda', 'Saint Kitts and Nevis': 'Saint-Christophe-et-Niévès', 'St. Kitts and Nevis': 'Saint-Christophe-et-Niévès',
+  'Saint Vincent and the Grenadines': 'Saint-Vincent-et-les-Grenadines', 'Puerto Rico': 'Porto Rico', 'Cayman Islands': 'Îles Caïmans', 'Turks and Caicos Islands': 'Îles Turques-et-Caïques', 'British Virgin Islands': 'Îles Vierges britanniques', 'US Virgin Islands': 'Îles Vierges des États-Unis',
+  Guinea: 'Guinée', 'Guinea-Bissau': 'Guinée-Bissau', 'Equatorial Guinea': 'Guinée équatoriale', Benin: 'Bénin', Mauritania: 'Mauritanie', Gambia: 'Gambie', 'The Gambia': 'Gambie', Libya: 'Libye', Sudan: 'Soudan', 'South Sudan': 'Soudan du Sud',
+  Ethiopia: 'Éthiopie', Uganda: 'Ouganda', Tanzania: 'Tanzanie', Zambia: 'Zambie', Namibia: 'Namibie', Comoros: 'Comores', Mauritius: 'Maurice', 'Central African Republic': 'Centrafrique', Chad: 'Tchad', Somalia: 'Somalie', Eritrea: 'Érythrée',
+  'Sao Tome and Principe': 'Sao Tomé-et-Principe', 'N Ireland': 'Irlande du Nord', 'Rep Ireland': 'Irlande', 'Trin & Tob': 'Trinité-et-Tobago', 'Antigua Barbuda': 'Antigua-et-Barbuda', 'St. Vincent': 'Saint-Vincent', 'St. Vincent and the Grenadines': 'Saint-Vincent-et-les-Grenadines',
+  Dominica: 'Dominique', 'Dominican Rep': 'Rép. dominicaine', 'St Lucia': 'Sainte-Lucie', 'St Kitts & Nevis': 'Saint-Christophe-et-Niévès', 'Br Virgin Isl': 'Îles Vierges britanniques', 'US Virgin Isl': 'Îles Vierges des États-Unis', 'Cayman Isl': 'Îles Caïmans', 'Cook Isl': 'Îles Cook',
+  Bahamas: 'Bahamas', Guyana: 'Guyana', Djibouti: 'Djibouti', Lesotho: 'Lesotho', Burundi: 'Burundi', Botswana: 'Botswana', Malawi: 'Malawi', 'Eq. Guinea': 'Guinée équatoriale', 'Sao Tome & P': 'Sao Tomé-et-Principe', 'Cent Afr Rep': 'Centrafrique',
+  Oman: 'Oman', 'Kyrgyz Republic': 'Kirghizistan', 'Kyrgyz Rep.': 'Kirghizistan', Taipei: 'Taïwan', Maldives: 'Maldives', 'Sri Lanka': 'Sri Lanka', Philippines: 'Philippines', Pakistan: 'Pakistan', Bhutan: 'Bhoutan', 'Hong Kong': 'Hong Kong', Bangladesh: 'Bangladesh', Afghanistan: 'Afghanistan',
+  'St. Martin': 'Saint-Martin', 'Sint Maarten': 'Saint-Martin (Pays-Bas)', Macau: 'Macao', 'TBD Away': 'À déterminer', 'TBD Home': 'À déterminer', Seychelles: 'Seychelles', Niger: 'Niger', Rwanda: 'Rwanda', Eswatini: 'Eswatini', Vanuatu: 'Vanuatu', Tahiti: 'Tahiti', Palestine: 'Palestine', Congo: 'Congo', Fiji: 'Fidji', 'Papua New Guinea': 'Papouasie-Nouvelle-Guinée', 'Solomon Islands': 'Îles Salomon', 'New Caledonia': 'Nouvelle-Calédonie', 'American Samoa': 'Samoa américaines', 'Cook Islands': 'Îles Cook' });
+// Ligue des nations : ESPN écrit une note pour les quatre ligues (« A: Qualifies for QFs; B-D: Promotion playoffs ») ; on garde la part de la ligue du groupe
+function unlNote(d, L) { if (!/^[A-D](?:[-,]|:)/.test(d)) return d;
+  for (const seg of d.split(';')) { const m = /^\s*([A-D](?:\s*[-,]\s*[A-D])*)\s*:\s*(.+)$/.exec(seg); if (!m) continue;
+    const ls = m[1].replace(/\s/g, ''); const hit = ls.split(',').some(x => x.includes('-') ? L >= x[0] && L <= x[2] : x === L); if (hit) return m[2].trim(); }
+  return ''; }
 const NAT_K = ['displayName', 'shortDisplayName', 'name', 'location', 'nickname', 'shortName'];
 function natFr(o) {
   if (Array.isArray(o)) { o.forEach(natFr); return o; }
   if (!o || typeof o !== 'object') return o;
+  // Ligue des nations : ESPN ne met les notes que sur un groupe, une par rang, valable pour les quatre ligues ;
+  // chaque groupe reçoit celle de son rang, réduite à la part de sa ligue
+  const unl = Array.isArray(o.children) && o.children.filter(c => c && typeof c.name === 'string' && /^Group [A-D]\d$/.test(c.name) && c.standings && Array.isArray(c.standings.entries));
+  if (unl && unl.length) { const rk = e => { const r = (e.stats || []).find(x => x && x.name === 'rank'); return r ? +r.value : 0; }; const tpl = {};
+    unl.forEach(c => c.standings.entries.forEach(e => { if (e && e.note && typeof e.note.description === 'string' && rk(e)) tpl[rk(e)] = e.note.description; }));
+    unl.forEach(c => { const L = c.name[6]; c.standings.entries.forEach(e => { if (!e) return; const d = e.note && typeof e.note.description === 'string' ? e.note.description : tpl[rk(e)];
+      const v = d ? unlNote(d, L) : ''; if (v) e.note = { description: v }; else delete e.note; }); }); }
   for (const k of Object.keys(o)) { const v = o[k];
-    if (typeof v === 'string' && NAT_K.includes(k)) { if (NAT_FR[v]) o[k] = NAT_FR[v]; else if (/^Group [A-L]$/.test(v)) o[k] = 'Groupe ' + v.slice(6); }
+    if (typeof v === 'string' && NAT_K.includes(k)) { const gm = /(?:^|- )Group ([A-L]\d?)$/.exec(v);
+      if (NAT_FR[v]) o[k] = NAT_FR[v]; else if (gm) o[k] = 'Groupe ' + gm[1]; else if (k === 'name' && o.standings && /^\d{4}$/.test(v)) o[k] = 'Classement'; }
     else if (v && typeof v === 'object') natFr(v); }
   return o;
 }
@@ -2118,8 +2158,13 @@ function newsFor(kind, k, list = D.news) {
    Les autres « Coupes du monde » (clubs, féminine, jeunes, autres sports) sont écartées. */
 const NAT_NEWS = {
   wc: / (coupe du monde|mondial|world cup|copa del mundo|copa mundial|weltmeisterschaft|wm)( 20\d\d)? /,
-  euro: /( |l')(euro|eurocopa|championnat d'europe|european championship)( 20\d\d)? | the euros /  // « 50 millions d'euros » n'est pas l'EURO
+  euro: /( |l')(euro|eurocopa|championnat d'europe|european championship)( 20\d\d)? | the euros /,  // « 50 millions d'euros » n'est pas l'EURO
+  unl: / (ligue des nations|nations league|liga de naciones|nations-league|final four) /,
+  copa: / (copa america|copa americana) /,
+  amis: / (match amical|matchs amicaux|amical|amicaux|friendly|friendlies) /
 };
+const NAT_Q = / (eliminatoires?|qualifs?|qualification|qualifications|qualifying|qualifiers?|barrages?|playoffs?) /; // éliminatoires : la compétition et un mot des qualifications
+['wcqe', 'wcqs', 'wcqn', 'wcqa', 'wcqx', 'wcqo'].forEach(k => { NAT_NEWS[k] = NAT_NEWS.wc; }); NAT_NEWS.euroq = NAT_NEWS.euro;
 const NAT_NO = / (des clubs|club world cup|clubs world cup|feminin|feminine|women|women's|womens|femmes|u ?1\d|u ?2\d|moins de \d\d|espoirs|juniors?|rugby|handball|ski|biathlon|cricket|basket|basketball|volley|volleyball|futsal|beach|esport|athletisme|natation|cyclisme|hockey|tennis|judo|escrime|petanque|e ?sport)\b/;
 function natOn(k) { const s = D.sea[k]; if (!s || !s.slots || !s.slots.length) return false; const t = now();
   return t > s.slots[0].t - 30 * DAY && t < s.slots[s.slots.length - 1].te + 7 * DAY; }
@@ -2128,10 +2173,10 @@ function natTeams(k) { const st = D.stand[k]; const out = new Set(['bleus']);
   return out; }
 function natNews(k, n) {
   if (n.sport && n.sport !== 'soccer') return false;
-  const ti = norm(n.title), de = norm(n.desc), re = NAT_NEWS[k];
+  const ti = norm(n.title), de = norm(n.desc), re = NAT_NEWS[k], q = LEAGUES[k].qual;
   if (NAT_NO.test(ti) || NAT_NO.test(de.slice(0, 160))) return false;
-  if (re.test(ti)) return true;
-  if (!natOn(k) || !re.test(de)) return false;
+  if (re.test(ti) && (!q || NAT_Q.test(ti) || NAT_Q.test(de))) return true;
+  if (!natOn(k) || !re.test(de) || (q && !NAT_Q.test(ti + de))) return false;
   const ts = natTeams(k); for (const t of ts) if (ti.includes(' ' + t + ' ')) return true;
   return false;
 }
@@ -3446,7 +3491,7 @@ function renderMatch() {
   h += ytMatch(g); // résumé vidéo officiel d'un match joué
   // avant le match : l'avant-match à la place du Résumé (demande n° 30), Compos dès que les compositions sont publiées
   if (g.state === 'pre' && UI.mtab === 'res') UI.mtab = 'pre'; else if (g.state !== 'pre' && UI.mtab === 'pre') UI.mtab = 'res';
-  const noTable = LEAGUES[g.lk] && LEAGUES[g.lk].cup === 'nat'; const hasLu = !!(j && (j.rosters || []).some(r => (r.roster || []).length));
+  const noTable = LEAGUES[g.lk] && (LEAGUES[g.lk].cup === 'nat' || LEAGUES[g.lk].win); const hasLu = !!(j && (j.rosters || []).some(r => (r.roster || []).length));
   const tabs = g.state === 'pre' ? [['pre', 'Avant-match']].concat(g.sport === 'soccer' && hasLu ? [['lineup', 'Compos']] : [], noTable ? [] : [['table', 'Classement']]) : g.sport === 'soccer' ? [['res', 'Résumé'], ['stats', 'Stats'], ['lineup', 'Compos']].concat(LEAGUES[g.lk] && LEAGUES[g.lk].cup === 'nat' ? [] : [['table', 'Classement']]) : g.sport === 'basketball' ? [['res', 'Résumé'], ['stats', 'Équipes'], ['players', 'Joueurs'], ['table', 'Classement']] : [['res', 'Résumé'], ['stats', 'Équipes'], ['table', 'Classement']];
   h += `<div class="chips hx mtabs">${tabs.map(([k, l]) => `<button class="chip ${UI.mtab === k ? 'on' : ''}" data-act="mtab" data-k="${k}" aria-pressed="${UI.mtab === k}">${l}</button>`).join('')}</div><div style="padding:8px 20px 0">`;
   let body = '';
@@ -3716,7 +3761,7 @@ function teamNews(p, d, list = D.news) {
 // page club : le prochain match sur une ligne, comme dans l'app de la Premier League
 function teamNext(p, gs) {
   const g = gs.find(x => x.state === 'in') || gs.find(x => x.state === 'pre'); if (!g) return ''; const L = LEAGUES[g.lk] || LEAGUES[p.lk];
-  const j = L.sport === 'soccer' ? gs.indexOf(g) + 1 : 0;
+  const j = L.sport === 'soccer' && !LEAGUES[p.lk].nat ? gs.indexOf(g) + 1 : 0; // une sélection mêle ses compétitions : pas de numéro de journée
   const vn = g.venue ? `<p class="vn">${esc(g.venue)}</p>` : '';
   return bx('tnx', g.state === 'in' ? 'En direct' : 'Prochain match', '', `<p class="bxsub">${esc(L.name)}${j ? ' · ' + j + 'e journée' : ''}</p>${mline(g)}${vn}`, 'tnx');
 }
@@ -3726,8 +3771,9 @@ function teamForm(p, gs) {
   const past = gs.filter(g => g.state === 'post' && g.home.score !== '').slice(-5), next = gs.filter(g => g.state !== 'post').slice(0, 5);
   const list = up ? next : past; if (!past.length && !next.length) return '';
   const dm = t => frDay(t, { day: 'numeric', month: 'numeric' }).replace(/\//g, '/');
+    // une sélection : la date plutôt que la journée, ses compétitions se mêlent
   const col = g => { const me = g.home.id === p.id ? g.home : g.away; const op = me === g.home ? g.away : g.home; const dom = me === g.home;
-    const lb = soc ? 'J' + (gs.indexOf(g) + 1) : dm(g.date); const hide = masked(g); const [a, b] = awayFirst(g) ? [g.away, g.home] : [g.home, g.away];
+    const lb = soc && !LEAGUES[p.lk].nat ? 'J' + (gs.indexOf(g) + 1) : dm(g.date); const hide = masked(g); const [a, b] = awayFirst(g) ? [g.away, g.home] : [g.home, g.away];
     let rs, cls;
     if (g.state === 'pre') { rs = soc ? dm(g.date) : fmtT(g.date); cls = 'U'; }
     else if (hide || a.score === '') { rs = '–'; cls = 'H'; }
@@ -3886,7 +3932,8 @@ const tmKind = lk => LEAGUES[lk].sport === 'soccer' ? 'month' : LEAGUES[lk].spor
 const tmKey = (lk, g) => tmKind(lk) === 'month' ? ymd(new Date(g.date)) : new Date(g.date).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }).replace(/-/g, '');
 const tmMon = (lk, g) => { const k = tmKey(lk, g); return k.slice(0, 4) + '-' + k.slice(4, 6); };
 // les compétitions où le club peut jouer : coupes de son pays, supercoupes, coupes d'Europe et compétitions internationales
-const tcupKeys = lk => Object.keys(LEAGUES).filter(k => { const C = LEAGUES[k]; return C.sport === 'soccer' && C.cup && (C.cup === 'eu' || C.par === lk || C.sup === 'int'); });
+const tcupKeys = lk => Object.keys(LEAGUES).filter(k => { const C = LEAGUES[k]; if (LEAGUES[lk].nat) return k !== lk && C.nat; // une sélection : toutes les compétitions de sélections
+  return C.sport === 'soccer' && C.cup && !C.nat && (C.cup === 'eu' || C.par === lk || C.sup === 'int'); });
 function tcupLoad(p) {
   const key = p.lk + ':' + p.id; const c = D.tcup[key];
   if (c && (c.p || now() - c.at < 30 * MIN)) return;
@@ -3894,7 +3941,7 @@ function tcupLoad(p) {
   e.p = Promise.allSettled(tcupKeys(p.lk).flatMap(k => ['', '?fixture=true'].map(q => getJSON(`${espnBase(LEAGUES[k])}/teams/${p.id}/schedule${q}`, { timeout: 8000 }).then(j => ({ k, j }))))).then(rs => {
     const out = [];
     rs.forEach(r => { if (r.status !== 'fulfilled' || !r.value.j) return; (r.value.j.events || []).forEach(ev => { try { const g = normGame(ev, r.value.k); if (!out.some(x => x.id === g.id)) { out.push(g); D.extra[g.id] = g; } } catch (er) { } }); });
-    e.games = out; e.at = now(); e.p = null; if (pgTop() === p && p.tab === 'matchs') mdPaint(p);
+    e.games = out; e.at = now(); e.p = null; if (pgTop() === p && p.tab === 'matchs') mdPaint(p); else if (pgTop() === p && LEAGUES[p.lk].nat) renderPage();
   });
 }
 function tmGames(p, d) {
@@ -3923,7 +3970,7 @@ function teamCal(p, d) {
     return `<div class="mdbody"><section class="mdday tmcal">${gs.map(g => `<div class="tmd${g === nx ? ' tmnext' : ''}"><b>${esc(g.wk ? 'Semaine ' + g.wk : cap1(frDay(g.date, { weekday: 'long' })))}</b><small>${esc(cap1(frDay(g.date, { weekday: 'short', day: 'numeric', month: 'short' })))}</small></div>${mline(g, { st: tmSt(g) })}`).join('')}</section></div>`;
   }
   const months = [...new Set(gs.map(g => tmMon(p.lk, g)))]; const cur = tmHome(p.lk, gs);
-  if (!p.tmM || !months.includes(p.tmM)) p.tmM = cur;
+  if (!p.tmM || !months.includes(p.tmM) || p.tmM === p.tmMa) p.tmM = p.tmMa = cur; // le mois choisi d'office suit l'arrivée des autres compétitions
   const [y, m] = p.tmM.split('-').map(Number); const first = new Date(y, m - 1, 1, 12);
   const title = cap1(first.toLocaleDateString('fr-FR', { month: 'long' })) + (y !== new Date(now()).getFullYear() ? ' ' + y : '');
   const mg = gs.filter(g => tmMon(p.lk, g) === p.tmM);
@@ -4053,7 +4100,7 @@ function leaguePage(p) {
   const L = LEAGUES[p.lk]; const hc = L.col || '#1b1c1e'; const light = isLight(hc);
   let h = pgHeader(p, { hc, tile: light ? 'rgba(0,0,0,.08)' : 'rgba(255,255,255,.14)', logo: L.logo, abbr: L.abbr, name: L.name, sub: esc(L.sub), stats: [],
     followable: true, fol: S.fav.includes('L:' + p.lk), folLab: 'Suivie', spo: S.spoiler[p.lk],
-    tabs: L.cup === 'nat' ? [['matchs', 'Matchs'], ['news', 'Actus']] : [['matchs', 'Matchs'], ['news', 'Actus'], ['table', 'Classement'], ['teams', 'Équipes']] });
+    tabs: L.cup === 'nat' || L.win ? [['matchs', 'Matchs'], ['news', 'Actus']] : [['matchs', 'Matchs'], ['news', 'Actus'], ['table', 'Classement'], ['teams', 'Équipes']] });
   let b = '';
   if (p.tab === 'matchs') b = seaHTML(p);
   else if (p.tab === 'table') b = standTab(p, '');
@@ -4070,7 +4117,8 @@ function leaguePage(p) {
 function teamOverview(p, d, T, info) {
   const L = LEAGUES[p.lk]; const se = standEntry(p.lk, p.id); const cs = D.stand[p.lk];
   const soc = L.sport === 'soccer', pts = soc || L.sport === 'hockey';
-  const gs = d.games; let b = teamNext(p, gs) + teamForm(p, gs);
+  if (LEAGUES[p.lk].nat) tcupLoad(p); // une sélection : prochain match et forme sur toutes ses compétitions
+  const gs = LEAGUES[p.lk].nat ? tmGames(p, d) : d.games; let b = teamNext(p, gs) + teamForm(p, gs);
   b += teamYt(p, tmGames(p, d)); // résumés vidéo officiels des derniers matchs
   // demande n° 34 : les joueurs clés de la saison, puis la dernière composition (avec les matchs de coupe déjà chargés)
   const ag = tmGames(p, d); b += teamKeys(p, ag) + teamXI(p, ag, d);
@@ -4120,6 +4168,12 @@ async function seaInit(lk) {
       if (L.sup && slots.length === 1) slots[0].label = 'Finale'; }
     // supercoupe au calendrier en dates (une par édition) : chaque date devient un tour « Finale », lu sur sa journée
     else if (L.sup && cal.length && typeof cal[0] === 'string') { slots = cal.map((d, i) => { const t = Date.parse(d); return { k: 'r' + (i + 1), t, te: t + DAY, slug: '', tw: true, label: 'Finale', en: 'Final', months: [ymOf(t)] }; }).filter(x => x.t); meta = { season: j.leagues[0].season || null, curEn: '' }; }
+    // matchs amicaux : les dates du calendrier regroupées en fenêtres internationales (moins de 8 jours entre deux dates)
+    else if (L.win && cal.length && typeof cal[0] === 'string') { const ts = cal.map(d => Date.parse(d)).filter(Boolean).sort((a, b) => a - b);
+      ts.forEach(t => { const d = new Date(t); d.setUTCHours(0, 0, 0, 0); const a = +d; const w = slots[slots.length - 1];
+        if (w && a - (w.te - DAY) < 8 * DAY) { w.te = a + 2 * DAY; return; } slots.push({ k: 'f' + ymOf(a) + pad(d.getUTCDate()), t: a, te: a + 2 * DAY, slug: '', tw: true, en: '' }); });
+      slots.forEach(w => { w.months = monthsIn(w.t, w.te - 1); const m = new Date(w.t + DAY); w.label = cap1(m.toLocaleDateString('fr-FR', { month: 'long', timeZone: 'UTC' })) + (m.getUTCFullYear() !== new Date().getFullYear() ? ' ' + m.getUTCFullYear() : ''); });
+      meta = { season: j.leagues[0].season || null, curEn: '' }; }
     else if (cal.length && typeof cal[0] === 'string') slots = cal.map(s => { const k = s.slice(0, 10).replace(/-/g, ''); return { k, t: Date.parse(s.slice(0, 10) + 'T12:00:00'), url: `${espnBase(L)}/scoreboard?dates=${k}&limit=100` }; });
     else cal.forEach(st => (st.entries || []).forEach(en => slots.push({ k: st.value + '-' + en.value, t: Date.parse(en.startDate), te: Date.parse(en.endDate), label: (en.label || '').replace(/^Week /, 'Semaine ').replace(/^Wild Card$/, 'Tour préliminaire').replace(/^Divisional Round$/, 'Demi-finales de division').replace(/^Conference Championship$/, 'Finales de conférence').replace(/^Super Bowl$/, 'Super Bowl'), url: `${espnBase(L)}/scoreboard?seasontype=${st.value}&week=${en.value}&limit=100` })));
   } catch (er) { }
@@ -4128,7 +4182,7 @@ async function seaInit(lk) {
   const t0 = new Date(); t0.setHours(0, 0, 0, 0);
   let nx = slots.findIndex(s => (s.te || s.t + DAY) >= +t0); if (nx < 0) nx = slots.length - 1;
   // coupe : le tour en cours d'après ESPN (pendant la phase de ligue, la semaine du jour ou la suivante)
-  if (meta) { const c = slots.findIndex(x => !x.lp && x.slug === cupSlug(meta.curEn)); if (c >= 0) nx = c; }
+  if (meta && !L.win) { const c = slots.findIndex(x => !x.lp && slugEq(x.slug, cupSlug(meta.curEn))); if (c >= 0) nx = c; }
   D.sea[lk] = Object.assign({ slots, nx, lo: Math.max(0, nx - SEA_STEP), hi: Math.min(slots.length - 1, nx + SEA_STEP), got: {}, busy: false }, meta || {});
   if (meta) { const [lo, hi] = cupWin(D.sea[lk], nx); D.sea[lk].lo = lo; D.sea[lk].hi = hi; }
   await seaLoad(lk);
@@ -4149,12 +4203,14 @@ async function slotEvents(lk, x, timeout, fresh) {
     return s.mon[ym] || (s.mon[ym] = getJSON(`${espnBase(L)}/scoreboard?dates=${ym}&limit=300`, { timeout }).then(j => j.events || []).catch(er => { delete s.mon[ym]; throw er; })); }));
   const seen = new Set();
   return [].concat(...all).filter(ev => { if (seen.has(ev.id)) return false; seen.add(ev.id); const sl = (ev.season && ev.season.slug) || ''; const t = Date.parse(ev.date);
-    return x.lp ? sl === 'league-phase' && t >= x.t && t < x.te : sl && !x.tw ? sl === x.slug : t >= x.t && t < x.te; });
+    return x.lp ? sl === 'league-phase' && t >= x.t && t < x.te : sl && !x.tw ? slugEq(sl, x.slug) : t >= x.t && t < x.te; });
 }
 /* ---------- coupes : un créneau par tour ; la phase de ligue des coupes d'Europe, une semaine par créneau (une journée par semaine).
    ESPN ne sert pas un tour d'un coup : on lit les mois du tour (« dates=AAAAMM »), puis on garde les matchs du tour (slug ESPN). ---------- */
-const CUP_FR = { Group: 'Phase de groupes', '3rd-Place Match': 'Match pour la 3e place', 'Preliminary Round': 'Tour préliminaire', 'Qualifying Round': 'Tour de qualification', 'First Round': '1er tour', 'Second Round': '2e tour', 'Third Round': '3e tour', 'Fourth Round': '4e tour', 'Fifth Round': '5e tour', 'Sixth Round': '6e tour', 'Seventh Round': '7e tour', 'Eighth Round': '8e tour', 'Round of 128': '64es de finale', 'Round of 64': '32es de finale', 'Round of 32': '16es de finale', 'Round of 16': '8es de finale', 'Rd of 16': '8es de finale', 'Quarterfinals': 'Quarts de finale', 'Semifinals': 'Demi-finales', 'Final': 'Finale', 'Knockout Round Playoffs': 'Barrages', 'League Phase': 'Phase de ligue' };
+const CUP_FR = { Group: 'Phase de groupes', 'Playoff Semifinals': 'Demi-finales des barrages', 'Playoff - Semifinals': 'Demi-finales des barrages', 'Playoff Finals': 'Finales des barrages', 'Playoff Final': 'Finale des barrages', 'Playoff - Final': 'Finale des barrages', 'Promotion/Relegation Playoffs': 'Barrages de montée et de relégation', '3rd-Place Match': 'Match pour la 3e place', 'Preliminary Round': 'Tour préliminaire', 'Qualifying Round': 'Tour de qualification', 'First Round': '1er tour', 'Second Round': '2e tour', 'Third Round': '3e tour', 'Fourth Round': '4e tour', 'Fifth Round': '5e tour', 'Sixth Round': '6e tour', 'Seventh Round': '7e tour', 'Eighth Round': '8e tour', 'Round of 128': '64es de finale', 'Round of 64': '32es de finale', 'Round of 32': '16es de finale', 'Round of 16': '8es de finale', 'Rd of 16': '8es de finale', 'Quarterfinals': 'Quarts de finale', 'Semifinals': 'Demi-finales', 'Final': 'Finale', 'Knockout Round Playoffs': 'Barrages', 'League Phase': 'Phase de ligue' };
 const cupSlug = l => String(l || '').toLowerCase().replace(/^rd /, 'round ').replace(/\s+/g, '-');
+// ESPN : « group » au calendrier, « group-stage » sur les matchs ; « promotion/relegation-playoffs » et « promotionrelegation-playoffs »
+const slugK = x => String(x || '').replace(/[^a-z0-9]/g, '').replace(/stage$/, ''); const slugEq = (a, b) => a === b || slugK(a) === slugK(b);
 const ymOf = t => { const d = new Date(t); return d.getUTCFullYear() + pad(d.getUTCMonth() + 1); };
 function monthsIn(a, b) { const out = []; const d = new Date(a); d.setUTCDate(1); while (+d <= b && out.length < 13) { out.push(ymOf(+d)); d.setUTCMonth(d.getUTCMonth() + 1); } return out; }
 function cupSlots(entries, sup) {
@@ -4163,7 +4219,7 @@ function cupSlots(entries, sup) {
     if (slug === 'league-phase') { // semaines du lundi au dimanche (heure UTC)
       const d = new Date(t); d.setUTCHours(0, 0, 0, 0); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
       for (; +d < te; d.setUTCDate(d.getUTCDate() + 7)) { const a = +d, z = a + 7 * DAY; slots.push({ k: 'w' + ymOf(a) + pad(new Date(a).getUTCDate()), t: a, te: z, lp: true, slug, label: 'Phase de ligue', en: en.label, months: [...new Set([ymOf(a), ymOf(z - 1)])] }); } }
-    else slots.push({ k: 'r' + (en.value || slots.length), t, te, slug, label: CUP_FR[en.label] || en.label, en: en.label, months: sup ? monthsIn(t - 10 * DAY, te - 1).slice(-8) : monthsIn(t - 10 * DAY, te - 1).slice(0, 8) }); // une supercoupe se joue au bout de sa fenêtre (Espagne : juillet à février)
+    else slots.push({ k: 'r' + (en.value || slots.length), t, te, slug, label: CUP_FR[en.label] || (/qualifying/i.test(en.label) ? 'Éliminatoires' : en.label), en: en.label, months: sup ? monthsIn(t - 10 * DAY, te - 1).slice(-8) : monthsIn(t - 10 * DAY, te - 1).slice(0, 8) }); // une supercoupe se joue au bout de sa fenêtre (Espagne : juillet à février)
   });
   return slots;
 }
@@ -4415,11 +4471,12 @@ const LH_SPORT = {
 };
 // coupe nationale : pas de classement ni de joueurs ; « Encore en course » à la place du classement
 const LH_CUP = { mods: ['head', 'aff', 'news', 'alive', 'video', 'dossier'], table: 'soccer' };
+const LH_WIN = { mods: ['head', 'aff', 'news', 'video', 'dossier'], table: 'soccer' }; // matchs amicaux : ni classement, ni joueurs, ni « Encore en course »
 // NCAA : le Top 25 AP en plus, et le classement par conférence (bilan de conférence, bilan de la saison, série)
 const LH_NCAA = { mods: ['head', 'aff', 'news', 'top25', 'table', 'video', 'dossier', 'players', 'clubs'], table: 'ncaa', pl: LH_SPORT.basketball.pl };
 const NC_COLS = [['Conf.', ['vsconf'], 'b'], ['Bilan', ['total']], ['Série', ['streak'], 'x']];
 const LH_SIDE = ['top25', 'table', 'alive', 'video', 'players', 'clubs']; // colonne de droite sur grand écran
-const lhCfg = lk => LEAGUES[lk].cup === 'nat' ? LH_CUP : LEAGUES[lk].conf ? LH_NCAA : LH_SPORT[LEAGUES[lk].sport] || LH_SPORT._;
+const lhCfg = lk => LEAGUES[lk].win ? LH_WIN : LEAGUES[lk].cup === 'nat' ? LH_CUP : LEAGUES[lk].conf ? LH_NCAA : LH_SPORT[LEAGUES[lk].sport] || LH_SPORT._;
 // intersaison : tout le calendrier ESPN est à venir (la WNBA en décembre, par exemple)
 const lhOff = lk => { const s = D.sea[lk]; return !!(s && !LEAGUES[lk].cup && s.slots.length && s.slots[0].t > now()); };
 // la compétition à l'ouverture : Pour toi (par défaut), la dernière visitée ou une compétition fixe (S.compOpen)
@@ -4433,7 +4490,8 @@ function compList() { const l = S.leagues.slice(); if (UI.comp !== 'all' && !l.i
 UI.grp = {};
 function compGroups() {
   const G = [];
-  compList().forEach(k => { const f = LEAGUES[k].par || k; let g = G.find(x => x.f === f); if (!g) G.push(g = { f, ks: [] }); g.ks.push(k); });
+  // les compétitions des sélections suivies (tournois, Ligue des nations, amicaux, éliminatoires) partagent une seule bulle, « sel »
+  compList().forEach(k => { const f = LEAGUES[k].nat ? 'sel' : LEAGUES[k].par || k; let g = G.find(x => x.f === f); if (!g) G.push(g = { f, ks: [] }); g.ks.push(k); });
   G.forEach(g => g.ks.sort((a, b) => (b === g.f) - (a === g.f) || LEAGUE_ORDER.indexOf(a) - LEAGUE_ORDER.indexOf(b)));
   return G;
 }
@@ -4463,9 +4521,9 @@ function openCompMenu(f, btn) {
   const was = $('#cmenu'); closeCompMenu(); if (was && was.dataset.g === f) return;
   const g = compGroups().find(x => x.f === f); if (!g || !btn) return;
   const row = btn.closest('.spt') || btn;
-  const m = document.createElement('div'); m.id = 'cmenu'; m.className = 'cmenu'; m.dataset.g = f; m.dataset.at = String(performance.now()); m.setAttribute('role', 'menu'); m.setAttribute('aria-label', LEAGUES[g.f].name + ' et ses coupes');
+  const m = document.createElement('div'); m.id = 'cmenu'; m.className = 'cmenu'; m.dataset.g = f; m.dataset.at = String(performance.now()); m.setAttribute('role', 'menu'); m.setAttribute('aria-label', g.f === 'sel' ? 'Sélections nationales' : LEAGUES[g.f].name + ' et ses coupes');
   m.innerHTML = g.ks.map(k => { const L = LEAGUES[k];
-    return `<button role="menuitemradio" aria-checked="${k === UI.comp}" data-act="comp-go" data-k="${k}" data-g="${f}">${logo(L.logo, L.abbr, 'cpl')}<span><b>${esc(L.name)}</b><small>${L.sup === 'int' ? 'Compétition internationale' : L.sup ? 'Supercoupe' : L.cup === 'nat' ? 'Coupe nationale' : L.cup ? 'Coupe d’Europe' : 'Championnat'}</small></span>${k === UI.comp ? svg('Officiel') : '<span></span>'}</button>`; }).join('');
+    return `<button role="menuitemradio" aria-checked="${k === UI.comp}" data-act="comp-go" data-k="${k}" data-g="${f}">${logo(L.logo, L.abbr, 'cpl')}<span><b>${esc(L.name)}</b><small>${L.nat ? L.sub.replace(/^Football · /, '').replace(/^Sélections/, L.qual ? 'Éliminatoires' : 'Sélections') : L.sup === 'int' ? 'Compétition internationale' : L.sup ? 'Supercoupe' : L.cup === 'nat' ? 'Coupe nationale' : L.cup ? 'Coupe d’Europe' : 'Championnat'}</small></span>${k === UI.comp ? svg('Officiel') : '<span></span>'}</button>`; }).join('');
   document.body.appendChild(m); row.setAttribute('aria-expanded', 'true');
   const r = row.getBoundingClientRect(), w = m.offsetWidth;
   m.style.top = Math.round(r.bottom + 8) + 'px'; m.style.left = Math.round(Math.max(12, Math.min(r.left, innerWidth - w - 12))) + 'px';
@@ -4499,7 +4557,7 @@ async function lhLoad(lk, force) {
   d.p = (async () => {
     await Promise.all([
       seaInit(lk).then(rr).then(() => mdEnsure(lk, UI.lhK[lk] || mdCurrent(lk))).then(rr),
-      L.cup === 'nat' ? null : pgStand(lk).then(rr),
+      L.cup === 'nat' || L.win ? null : pgStand(lk).then(rr),
       L.sport === 'soccer' ? null : getJSON(`${espnBase(L)}/news?limit=40`, { timeout: 8000 }).then(j => { d.news = (j.articles || []).map(a => { const link = (a.links && a.links.web && a.links.web.href) || '';
         return { id: hash(link || a.headline), title: a.headline || '', link: https(link), date: Date.parse(a.published) || 0, desc: (a.description || '').slice(0, 280), img: https((a.images && a.images[0] && a.images[0].url) || ''), src: 'ESPN', sport: L.sport, lgKey: lk, teamKey: null, cat: ESPN_TY[a.type] || '', ety: a.type || '' }; }).filter(n => n.title && n.link); arcPut(d.news); })
         .catch(() => { }).then(rr),
@@ -4606,7 +4664,7 @@ const lhMeta = n => { const ty = typeOf(n) || n.cat; return `<span class="mt">${
 // carte d'identité de la ligue, sans couleur : logo sur tuile neutre, nom, saison, suivre
 function lhHead(lk) {
   const L = LEAGUES[lk]; const st = D.stand[lk]; const fol = S.leagues.includes(lk);
-  const se = (st && st.season) || (D.sea[lk] && D.sea[lk].season); const sea = se ? (LEAGUES[lk].nat ? 'Édition ' : 'Saison ') + seasonLab(se) : '';
+  const se = (st && st.season) || (D.sea[lk] && D.sea[lk].season); const sea = se ? (LEAGUES[lk].nat ? 'Édition ' + ((/^(\d{4}(?:-\d{2})?)\b/.exec(se.displayName || '') || [])[1] || seasonLab(se)) : 'Saison ' + seasonLab(se)) : '';
   return `<header class="lhh"><div class="id"><span class="lht">${logo(L.logo, L.abbr, 'pt')}</span><div class="lhid"><span class="eyebrow">${esc(L.sub)}</span><h1>${esc(L.name)}</h1>${sea ? `<p>${esc(sea)}</p>` : ''}</div></div>
   <div class="lha"><button class="pgfollow ${fol ? '' : 'off'}" data-act="comp-fol" data-k="${lk}" aria-pressed="${fol}">${svg(fol ? 'Officiel' : 'plus')}${fol ? 'Suivie' : 'Suivre'}</button><button class="lhpg" data-act="page-league" data-k="${lk}">Page complète${svg('chev')}</button></div></header>`;
 }
@@ -4648,9 +4706,10 @@ function lhAff(lk) {
     else { body = '<div class="afsk skel"></div>'; if (!UI['lhP' + lk]) { UI['lhP' + lk] = mdEnsure(lk, U.k).then(() => { UI['lhP' + lk] = null; UI.lhTry[lk + U.k] = tries + 1; if (UI.view === 'home' && UI.comp === lk) renderHome(); }); } } }
   else if (!U.games.length) body = cup && !lp ? `<div class="lhempty"><b>Pas encore de match</b><span>Les affiches de ce tour ne sont pas encore connues.</span></div>` : `<div class="lhempty"><b>Pas de match</b><span>Rien n’est prévu ${soc || lp ? 'pour cette journée' : 'ce jour-là'}.</span></div>`;
   else {
-    const n = U.games.length; const unit = soc || lp ? 'Toute la journée' : cup ? 'Tout le tour' : mdKind(lk) === 'week' ? 'Toute la semaine' : 'Tous les matchs du jour';
-    if (open) { const days = new Map(); U.games.forEach(x => { const k = ymd(new Date(x.date)); if (!days.has(k)) days.set(k, []); days.get(k).push(x); });
-      body = `<div class="afl">${mdKind(lk) === 'day' ? mdDayCard('', '', U.games, 0) : [...days.values()].map(dg => { const t = dg[0].date; const r = relDay(t);
+    const n = U.games.length; const unit = soc || lp ? 'Toute la journée' : LEAGUES[lk].win ? 'Toute la fenêtre' : cup ? 'Tout le tour' : mdKind(lk) === 'week' ? 'Toute la semaine' : 'Tous les matchs du jour';
+    if (open) { const days = new Map(); const mine = LEAGUES[lk].win ? U.games.filter(x => isMine(x)) : []; // amicaux : tes sélections d'abord
+      U.games.forEach(x => { if (mine.includes(x)) return; const k = ymd(new Date(x.date)); if (!days.has(k)) days.set(k, []); days.get(k).push(x); });
+      body = `<div class="afl">${mine.length ? mdDayCard('Tes sélections', `${mine.length} match${mine.length > 1 ? 's' : ''}`, mine, mine.filter(x => x.state === 'in').length) : ''}${mdKind(lk) === 'day' ? mdDayCard('', '', U.games, 0) : [...days.values()].map(dg => { const t = dg[0].date; const r = relDay(t);
         return mdDayCard(r || cap1(frDay(t, { weekday: 'long', day: 'numeric', month: 'long' })), r ? frDay(t, { weekday: 'long', day: 'numeric', month: 'long' }) : `${dg.length} match${dg.length > 1 ? 's' : ''}`, dg, dg.filter(x => x.state === 'in').length); }).join('')}</div>`
         + `<button class="more lhmo" data-act="lh-cal" data-k="${lk}"><span>${soc || cup ? 'Tout le calendrier' : 'Calendrier complet'}</span>${chevSvg()}</button>`; }
     else body = mline(lhFeat(U.games));
@@ -4672,12 +4731,12 @@ function lhNews(lk) {
   return bx('lhn', 'À la une', bxPill('lh-news', lk, 'Tout voir', `aria-label="Toutes les actus : ${esc(L.name)}"`), h, 'news');
 }
 // D. Classement : six clubs et les clubs suivis, quatre colonnes
-const NOTE_FR = { 'Champions League': 'Ligue des champions', 'Europa League': 'Ligue Europa', 'Conference League': 'Ligue Conférence', 'Europa Conference League': 'Ligue Conférence', Relegation: 'Relégation', 'Relegation Playoff': 'Barrage de relégation', 'Champions League Qualifiers': 'Qualif. Ligue des champions', 'Champions League qualifying': 'Qualif. Ligue des champions', 'Europa League qualifying': 'Qualif. Ligue Europa', 'Conference League qualifying': 'Qualif. Ligue Conférence', 'Relegation playoff': 'Barrage de relégation', 'Relegation playoffs': 'Barrage de relégation', 'Advance to Round of 32': 'Seizièmes de finale', 'Best 8 advance': 'Meilleurs troisièmes (huit qualifiés)', 'Four best 3rd placed nations qualify for round of 16': 'Meilleurs troisièmes (quatre qualifiés)' };
+const NOTE_FR = { 'Champions League': 'Ligue des champions', 'Europa League': 'Ligue Europa', 'Conference League': 'Ligue Conférence', 'Europa Conference League': 'Ligue Conférence', Relegation: 'Relégation', 'Relegation Playoff': 'Barrage de relégation', 'Champions League Qualifiers': 'Qualif. Ligue des champions', 'Champions League qualifying': 'Qualif. Ligue des champions', 'Europa League qualifying': 'Qualif. Ligue Europa', 'Conference League qualifying': 'Qualif. Ligue Conférence', 'Relegation playoff': 'Barrage de relégation', 'Relegation playoffs': 'Barrage de relégation', 'Qualifies for QFs': 'Quarts de finale', 'Qualifies for quarterfinals': 'Quarts de finale', Promotion: 'Montée', 'Promotion playoffs': 'Barrage de montée', 'Relegation or playoffs': 'Relégation ou barrage', 'Qualifies for World Cup': 'Qualifié pour la Coupe du monde', 'Qualifies for World Cup playoffs': 'Barrages de la Coupe du monde', 'Qualifies for round of 16': 'Huitièmes de finale', 'Inter-confederation playoffs': 'Barrage intercontinental', 'Possible inter-confederation playoffs': 'Barrage intercontinental possible', 'Four best runners-up to playoffs': 'Quatre meilleurs deuxièmes en barrages', 'AFC playoff': 'Barrage de l’AFC', 'Advance to Round of 32': 'Seizièmes de finale', 'Best 8 advance': 'Meilleurs troisièmes (huit qualifiés)', 'Four best 3rd placed nations qualify for round of 16': 'Meilleurs troisièmes (quatre qualifiés)' };
 const noteZone = d => /relegation/i.test(d) ? 'rel' : /champions/i.test(d) ? 'q1' : d ? 'q2' : '';
 // demande n° 34 : zones de qualification en couleurs distinctes (adoucies, à la manière de FotMob), d'après le classement actuel.
 // Football : les notes d'ESPN. Ligues américaines : le rang de playoffs d'ESPN dans sa conférence, selon la règle de la ligue.
 Object.assign(NOTE_FR, { Relegated: 'Relégation', Eliminated: 'Éliminé', 'Qualifies for round of 16': 'Huitièmes de finale', 'Knockout phase playoffs - seeded': 'Barrages, tête de série', 'Knockout phase playoffs - unseeded': 'Barrages, non tête de série' });
-const noteZ = d => !d ? '' : /^advance to|^qualifies for round/i.test(d) ? 'cl' : /best 8|best 3rd/i.test(d) ? 'el' : /relegation play/i.test(d) ? 'rp' : /relegat|eliminated/i.test(d) ? 'rel' : /champions league (qualif|qualifying)/i.test(d) ? 'clq' : /champions league|round of 16/i.test(d) ? 'cl' : /unseeded|conference/i.test(d) ? 'ecl' : 'el';
+const noteZ = d => !d ? '' : /^(advance to|qualifies for round|qualifies for (qfs|quarterfinals|world cup|euro|the euro)$|promotion$)/i.test(d) ? 'cl' : /relegation or playoffs/i.test(d) ? 'rp' : /best 8|best 3rd/i.test(d) ? 'el' : /relegation play/i.test(d) ? 'rp' : /relegat|eliminated/i.test(d) ? 'rel' : /champions league (qualif|qualifying)/i.test(d) ? 'clq' : /champions league|round of 16/i.test(d) ? 'cl' : /unseeded|conference/i.test(d) ? 'ecl' : 'el';
 const US_Z = { nba: [[6, 'cl', 'Playoffs'], [10, 'el', 'Play-in']], nfl: [[7, 'cl', 'Playoffs']], mlb: [[6, 'cl', 'Playoffs']], nhl: [[8, 'cl', 'Playoffs']] };
 function zoneOf(lk, e) {
   const L = LEAGUES[lk]; if (!L || !e) return null;
@@ -4686,6 +4745,13 @@ function zoneOf(lk, e) {
   const sd = +stv(e, ['playoffSeed']) || 0; const r = sd && (US_Z[lk] || []).find(x => sd <= x[0]); return r ? { z: 'zc-' + r[1], l: r[2] } : null;
 }
 const zoneLeg = zs => zs.size ? `<div class="lhleg">${[...zs].map(([z, l]) => `<span><i class="z ${z}"></i>${esc(l)}</span>`).join('')}</div><p class="zlnote">D’après le classement actuel</p>` : '';
+// Ligue des nations : la ligue (A à D) puis le groupe (1 à 4) ; une ligue touchée ouvre son premier groupe
+function unlChips(lk, groups, gr) {
+  const lt = g => (/([A-D])\d$/.exec(g.name) || [])[1] || ''; const cur = lt(gr); const ls = [...new Set(groups.map(lt).filter(Boolean))];
+  const row1 = ls.map(x => { const i = groups.findIndex(g => lt(g) === x); return `<button data-act="lh-conf" data-k="${lk}" data-i="${i}" class="${x === cur ? 'on' : ''}" aria-pressed="${x === cur}" aria-label="Ligue ${x}">Ligue ${x}</button>`; }).join('');
+  const row2 = groups.map((g, i) => lt(g) !== cur ? '' : `<button data-act="lh-conf" data-k="${lk}" data-i="${i}" class="${g === gr ? 'on' : ''}" aria-pressed="${g === gr}" aria-label="${esc(g.name)}">${esc(g.name.replace(/^Groupe /, ''))}</button>`).join('');
+  return `<div class="lhseg ncs" role="group" aria-label="Ligue">${row1}</div><div class="lhseg ncs unl2" role="group" aria-label="Groupe">${row2}</div><p class="bxsub">${esc(gr.name)}</p>`;
+}
 function lhTable(lk) {
   const st = D.stand[lk]; const L = LEAGUES[lk]; const cfg = lhCfg(lk);
   const sk = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
@@ -4698,7 +4764,7 @@ function lhTable(lk) {
   if (L.conf) { gr = ncSel(lk); tabs = ncChips(lk); }
   else if ((cfg.table === 'conf' || L.grp) && st.groups.length > 1) {
     const def = st.groups.findIndex(g => g.entries.some(e => e.team && mine.has(String(e.team.id)))); const ci = UI.lhConf[lk] != null ? UI.lhConf[lk] : Math.max(0, def);
-    gr = st.groups[ci] || gr; tabs = `<div class="lhseg${L.grp ? ' ncs' : ''}" role="group" aria-label="${L.grp ? 'Groupe' : 'Conférence'}">${st.groups.map((g, i) => `<button data-act="lh-conf" data-k="${lk}" data-i="${i}" class="${g === gr ? 'on' : ''}" aria-pressed="${g === gr}"${L.grp ? ` aria-label="${esc(g.name)}"` : ''}>${esc((GROUP_FR[g.name] || g.name).replace(/^Conférence /, '').replace(/^Groupe /, ''))}</button>`).join('')}</div>${L.grp ? `<p class="bxsub">${esc(gr.name)}</p>` : ''}`;
+    gr = st.groups[ci] || gr; tabs = L.grp2 ? unlChips(lk, st.groups, gr) : `<div class="lhseg${L.grp ? ' ncs' : ''}" role="group" aria-label="${L.grp ? 'Groupe' : 'Conférence'}">${st.groups.map((g, i) => `<button data-act="lh-conf" data-k="${lk}" data-i="${i}" class="${g === gr ? 'on' : ''}" aria-pressed="${g === gr}"${L.grp ? ` aria-label="${esc(g.name)}"` : ''}>${esc((GROUP_FR[g.name] || g.name).replace(/^Conférence /, '').replace(/^Groupe /, ''))}</button>`).join('')}</div>${L.grp ? `<p class="bxsub">${esc(gr.name)}</p>` : ''}`;
   }
   const en = sortEntries(gr.entries); const N = 6;
   const show = en.map((e, i) => ({ e, i })).filter(x => x.i < N || (x.e.team && mine.has(String(x.e.team.id))));
