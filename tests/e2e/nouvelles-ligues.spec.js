@@ -7,7 +7,9 @@ import { test, expect, boot, homeReady } from '../support/fixtures.js';
 const IND = { name: 'Indiana Hoosiers', abbr: 'IU', l: 'ncaa', espn: '84', m: ['indiana'], kw: ['indiana hoosiers'], logo: 'https://a.espncdn.com/i/teamlogos/ncaa/500/84.png', col: '#ffffff', pc: '#970310', x: true };
 const FRA = { name: 'France', abbr: 'FRA', l: 'wc', espn: '478', m: ['france'], kw: [], logo: 'https://a.espncdn.com/i/teamlogos/countries/500/fra.png', col: '#1e3c96', x: true };
 const store = (x = {}) => ({ onboarded: true, spo0: 1, fav: ['C:liv', 'L:pl', 'L:ere', 'L:lpt', 'L:ncaa', 'C:xnc84', 'L:wc', 'L:euro', 'C:xso478'], xteams: { xnc84: IND, xso478: FRA }, ...x });
-const pick = async (page, k) => { await page.locator(`#v-home .comps .spt[data-k="${k}"]`).click(); await expect(page.locator('#v-home .lhh h1')).toBeVisible(); };
+// les compétitions des sélections partagent une bulle : celle qui n'est pas affichée s'ouvre par la boîte de choix
+const pick = async (page, k) => { if (await page.locator(`#v-home .comps .spt[data-k="${k}"]`).count()) await page.locator(`#v-home .comps .spt[data-k="${k}"]`).click();
+  else { const b = page.locator('#v-home .comps .spt.mg[data-g="sel"]'); if (!(await b.getAttribute('class')).includes(' on')) await b.click(); await page.locator('#v-home .comps .spt.mg.on .chv').click(); await page.locator(`#cmenu [data-k="${k}"]`).click(); } await expect(page.locator('#v-home .lhh h1')).toBeVisible(); };
 const notCut = (page, sel) => page.evaluate(sel => [...document.querySelectorAll(sel)].filter(e => e.offsetParent && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.trim()), sel);
 const table = page => page.locator('section[aria-labelledby="lht"]');
 
@@ -17,7 +19,7 @@ test('feuille des compétitions : Eredivisie et Liga Portugal après la Bundesli
   const blk = t => page.locator('#sheet .cpsp').filter({ has: page.locator('.eyebrow', { hasText: new RegExp('^' + t + '$') }) }).locator('.cprow b');
   const foot = await blk('Football').allTextContents();
   expect(foot.slice(foot.indexOf('Bundesliga'), foot.indexOf('Bundesliga') + 3)).toEqual(['Bundesliga', 'Eredivisie', 'Liga Portugal']);
-  await expect(blk('Sélections nationales')).toHaveText(['Coupe du monde', 'EURO']);
+  await expect(blk('Sélections nationales')).toHaveText(['Coupe du monde', 'Éliminatoires de la Coupe du monde, Europe', 'Éliminatoires de la Coupe du monde, Amérique du Sud', 'Éliminatoires de la Coupe du monde, Amérique du Nord et centrale', 'Éliminatoires de la Coupe du monde, Afrique', 'Éliminatoires de la Coupe du monde, Asie', 'Éliminatoires de la Coupe du monde, Océanie', 'EURO', 'Éliminatoires de l’EURO', 'Ligue des nations', 'Copa América', 'Matchs amicaux']);
   await expect(blk('Basket')).toHaveText(['NBA', 'WNBA', 'NCAA']);
 });
 
