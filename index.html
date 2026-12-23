@@ -2109,7 +2109,31 @@ const sameSport = (n, T) => !n.sport || n.sport === LEAGUES[T.l].sport;
 function newsFor(kind, k, list = D.news) {
   if (kind === 'club') { const T = TEAMS[k]; return list.filter(n => n.teamKey === k || (sameSport(n, T) && kwHit(norm(n.title + ' ' + n.desc), T.kw))); }
   const L = LEAGUES[k];
+  if (L.nat) return list.filter(n => natNews(k, n));
   return list.filter(n => n.lgKey === k || kwHit(norm(n.title + ' ' + n.desc), L.kw) || S.clubs.some(c => TEAMS[c].l === k && n.teamKey === c));
+}
+/* Coupe du monde et EURO : seulement l'actualité de la compétition. Une mention en passant (« l'échec de la qualification
+   pour la Coupe du monde » dans un article sur la Lazio) ne suffit pas : il faut la compétition dans le titre. Pendant le
+   tournoi (d'un mois avant à une semaine après), un titre qui nomme une sélection engagée suffit si le résumé cite la compétition.
+   Les autres « Coupes du monde » (clubs, féminine, jeunes, autres sports) sont écartées. */
+const NAT_NEWS = {
+  wc: / (coupe du monde|mondial|world cup|copa del mundo|copa mundial|weltmeisterschaft|wm)( 20\d\d)? /,
+  euro: /( |l')(euro|eurocopa|championnat d'europe|european championship)( 20\d\d)? | the euros /  // « 50 millions d'euros » n'est pas l'EURO
+};
+const NAT_NO = / (des clubs|club world cup|clubs world cup|feminin|feminine|women|women's|womens|femmes|u ?1\d|u ?2\d|moins de \d\d|espoirs|juniors?|rugby|handball|ski|biathlon|cricket|basket|basketball|volley|volleyball|futsal|beach|esport|athletisme|natation|cyclisme|hockey|tennis|judo|escrime|petanque|e ?sport)\b/;
+function natOn(k) { const s = D.sea[k]; if (!s || !s.slots || !s.slots.length) return false; const t = now();
+  return t > s.slots[0].t - 30 * DAY && t < s.slots[s.slots.length - 1].te + 7 * DAY; }
+function natTeams(k) { const st = D.stand[k]; const out = new Set(['bleus']);
+  (st && st.groups || []).forEach(g => g.entries.forEach(e => e.team && [e.team.displayName, e.team.shortDisplayName].forEach(x => { const v = x && norm(x).trim(); if (v && v.length > 3) out.add(v); })));
+  return out; }
+function natNews(k, n) {
+  if (n.sport && n.sport !== 'soccer') return false;
+  const ti = norm(n.title), de = norm(n.desc), re = NAT_NEWS[k];
+  if (NAT_NO.test(ti) || NAT_NO.test(de.slice(0, 160))) return false;
+  if (re.test(ti)) return true;
+  if (!natOn(k) || !re.test(de)) return false;
+  const ts = natTeams(k); for (const t of ts) if (ti.includes(' ' + t + ' ')) return true;
+  return false;
 }
 function clubOfNews(n) { const t = norm(n.title + ' ' + n.desc); return S.clubs.find(k => n.teamKey === k || (sameSport(n, TEAMS[k]) && kwHit(t, TEAMS[k].kw))) || null; }
 const TYPES = [

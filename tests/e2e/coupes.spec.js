@@ -51,7 +51,7 @@ test('feuille des compétitions : les coupes rangées sous le football', async (
   await page.locator('#v-home .comps .spt.add').click();
   const cups = page.locator('#sheet .cpsp').filter({ has: page.locator('.eyebrow', { hasText: /^Coupes$/ }) });
   await expect(cups.locator('.cprow b')).toHaveText(['Ligue des champions', 'Ligue Europa', 'Ligue Conférence', 'Coupe de France', 'FA Cup', 'Coupe de la Ligue anglaise', 'Copa del Rey', 'Coupe d’Allemagne', 'Coupe d’Italie']);
-  await expect(page.locator('#sheet .cpsp').filter({ has: page.locator('.eyebrow', { hasText: /^Basket$/ }) }).locator('.cprow b')).toHaveText(['NBA', 'WNBA']);
+  await expect(page.locator('#sheet .cpsp').filter({ has: page.locator('.eyebrow', { hasText: /^Basket$/ }) }).locator('.cprow b')).toHaveText(['NBA', 'WNBA', 'NCAA']);
 });
 
 test('WNBA hors saison : la reprise annoncée, le classement final de la saison passée', async ({ page }) => {
