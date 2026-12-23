@@ -1239,6 +1239,62 @@ body.cmp .gmain>.days{top:var(--fixc,var(--fixh,0px))}
 .clubh{margin:22px 0 12px}
 .rb .ca+.nrow{margin-top:6px}
 @media (max-width:359px){.ncov .tt{font-size:29px}.nov .tt{font-size:21px}.cgr{gap:16px 10px}.ca .tt{font-size:16px}}
+/* Formule 1 (23 décembre 2026) : programme d'un Grand Prix en lignes (.f1sr), podium en trois photos, classements des pilotes avec le filet de l'écurie, constructeurs en tuiles de couleur */
+.f1nm{margin:-8px 0 4px;font-size:19px;font-weight:700;line-height:1.25;color:var(--tx)}
+.f1pl{margin:0 0 14px;font-size:13px;line-height:1.4;color:var(--tx2)}
+.f1cd{display:inline-flex;align-items:center;min-height:30px;margin:0 0 14px;padding:0 12px;border-radius:15px;background:var(--s1);font-size:12px;font-weight:700;color:var(--tx)}
+.f1cd.lv{background:transparent;box-shadow:inset 0 0 0 1.5px var(--red);color:var(--red)}
+.f1prog,.f1cal{display:flex;flex-direction:column}
+.f1sr{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 0;border-bottom:1px solid var(--line2);text-align:left}
+.f1prog>.f1sr:last-child,.f1cal>.f1sr:last-child{border-bottom:0}
+.f1sr .tx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.f1sr .tx b{font-size:13px;font-weight:600;line-height:1.3;color:var(--tx)}
+.f1sr .tx small{font-size:11px;line-height:1.35;color:var(--mu)}
+.f1sr.dn .tx b{color:var(--tx2)}
+.f1sr .rd{flex:none;width:24px;font-size:12px;font-weight:700;text-align:center;color:var(--mu);font-variant-numeric:tabular-nums}
+.f1st{flex:none;max-width:46%;font-size:12px;font-weight:600;text-align:right;color:var(--tx2);font-variant-numeric:tabular-nums}
+.f1st.w{color:var(--tx);font-weight:700}
+.f1st.lv{display:inline-flex;align-items:center;gap:6px;color:var(--red)}
+.f1st .dot{width:6px;height:6px;border-radius:50%;background:currentColor;animation:pulse 1.2s ease-in-out infinite}
+.f1tv{margin:14px 0 0;padding-top:14px;border-top:1px solid var(--line2);font-size:11px;color:var(--mu);text-align:center}
+.f1pds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:8px}
+.f1pd{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;text-align:center}
+.f1pd .ph0{position:relative;display:block;padding-bottom:6px}
+.f1pd .ph0::after{content:"";position:absolute;left:18%;right:18%;bottom:0;height:3px;border-radius:2px;background:var(--tc,var(--line))}
+.f1pd .ph.f1ph{width:72px;height:72px;border-radius:50%;background:var(--s1);font-size:16px}
+.f1pd.p1 .ph.f1ph{width:92px;height:92px}
+.f1pd .ph.f1ph img{width:100%;height:100%;object-fit:cover;object-position:top}
+.f1pd .ps{font-size:11px;font-weight:700;color:var(--mu)}
+.f1pd.p1 .ps{color:var(--tx)}
+.f1pd b{font-size:13px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.f1pd small{font-size:11px;line-height:1.3;color:var(--mu)}
+.f1pole{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line2);font-size:12px;color:var(--tx2);text-align:center}
+.f1pole b{color:var(--tx)}
+.f1hd{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:12px;color:var(--mu)}
+.f1hd svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
+.lbx .f1hd+.ptrv{margin:0 auto;display:flex;width:max-content}
+.lhtab.f1 .lhr{grid-template-columns:3px 20px minmax(0,1fr) 40px}
+.lhr.f1r .z{align-self:stretch;margin:6px 0;border-radius:2px;background:var(--line2)}
+.lhr.f1r.hd .z{background:transparent}
+.lhr.f1r .n small{display:block;font-size:11px;font-weight:500;color:var(--mu)}
+.lhr .n .ph.f1ps{flex:none;width:32px;height:32px;border-radius:50%;background:var(--s1);font-size:10px}
+.lhr .n .ph.f1ps img{width:100%;height:100%;object-fit:cover;object-position:top}
+.f1cts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.f1ct{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:92px;padding:12px 14px;border-radius:16px;text-align:left}
+.f1ct .rk{font-size:11px;font-weight:700;opacity:.75}
+.f1ct b{flex:1;font-size:14px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.f1ct .pt{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;opacity:.85}
+.f1ct.me{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--tx)}
+.f1ci{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--tx2)}.f1ci b{font-size:15px;color:var(--tx)}
+.f1wx{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--tx2)}.f1wx svg{width:32px;height:32px;flex:none}.f1wx b{font-size:22px;font-weight:700;color:var(--tx)}
+.f1fg .fc .lb{white-space:normal}
+.f1sts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}
+.f1sts span{display:flex;flex-direction:column;gap:4px}.f1sts b{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}.f1sts small{font-size:11px;color:var(--mu)}
+.f1fi{display:flex;flex-direction:column}
+.f1fi span{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line2);font-size:13px}
+.f1fi span:last-child{border-bottom:0}.f1fi small{color:var(--mu);font-size:12px}.f1fi b{text-align:right;font-weight:600}
+.ptr>.f1sr{border-bottom:0;padding:0}
+.gbl.f1prog .f1sr{padding:8px 16px}
 /* Liquid Glass (repris de Carnet) : voile sombre, flou, reflet sur le pourtour, ombres internes. Barre du bas en capsule flottante, en-têtes fixes, barre « Nouvelle version », feuilles, barre et boutons du lecteur, boutons ronds des pages club et ligue. Les cartes d'articles restent sans verre. */
 :root{--lg-fill:color-mix(in srgb,var(--bg) 60%,transparent);--lg-bar:color-mix(in srgb,var(--bg) 72%,transparent);--lg-pop:color-mix(in srgb,var(--s1) 78%,transparent);--lg-hi:rgba(255,255,255,.42);--lg-lo:rgba(255,255,255,.06);--lg-in:rgba(255,255,255,.16);--lg-lens:rgba(255,255,255,.12);--lg-sh:0 14px 36px -10px rgba(0,0,0,.7),0 0 0 .5px rgba(0,0,0,.5);--lg-blur:blur(14px) saturate(1.9);--lg-edge:inset 0 1px 1px var(--lg-in),inset 0 -1px 1px color-mix(in srgb,var(--lg-in) 40%,transparent)}
 nav.main::after,.upd::after,.pgbar .gb::after,#reader .bar .ib::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(135deg,var(--lg-hi),var(--lg-lo) 28%,var(--lg-lo) 72%,var(--lg-hi));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
@@ -1322,6 +1378,7 @@ const I = {
   sp_basketball: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5v17M5.9 6.1a10.5 10.5 0 0 1 0 11.8M18.1 6.1a10.5 10.5 0 0 0 0 11.8"/>',
   sp_football: '<path d="M5.4 18.6C3.3 16.5 3.9 11 7.4 7.4s9.1-4.1 11.2-2 1.5 7.6-2 11.2-9.1 4.1-11.2 2z"/><path d="m9 15 6-6M10.6 11.4l2 2M12.1 9.9l2 2M8 7.8l-1-1M17 16.8l-1-1"/>',
   sp_baseball: '<circle cx="12" cy="12" r="8.5"/><path d="M7.2 5a10 10 0 0 1 0 14M16.8 5a10 10 0 0 0 0 14M6.2 8.5h1.9M6.2 15.5h1.9M15.9 8.5h1.9M15.9 15.5h1.9"/>',
+  sp_racing: '<path d="M5.5 21V4M5.5 4.6c2.6-1.4 4.6.6 7 0s4.4-1.4 6.5-.6v8.6c-2.1-.8-4.1 0-6.5.6s-4.4-1.4-7 0"/>',
   sp_hockey: '<path d="M8.5 3.5l5.4 12.6c.3.7.9 1.1 1.6 1.1h4"/><rect x="3.5" y="16.6" width="6.2" height="3.2" rx="1.6"/>',
   cal: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
   home: '<path d="M4 10.5 12 4l8 6.5V20h-5v-6H9v6H4z"/>',
@@ -1410,7 +1467,10 @@ const LEAGUES = {
   fci: { par: 'ucl', sup: 'int', name: 'Coupe intercontinentale', col: '#ffffff', abbr: 'CI', sport: 'soccer', lg: 'fifa.intercontinental_cup', cup: 'nat', od: 1, sub: 'Football · Monde · FIFA', kw: ['coupe intercontinentale', 'intercontinental cup'], logo: '' },
   nfl: { name: 'NFL', col: '#ffffff', abbr: 'NFL', sport: 'football', lg: 'nfl', sub: 'Foot US · États-Unis', kw: ['nfl', 'super bowl'], logo: CDN + 'leagues/500/nfl.png' },
   mlb: { name: 'MLB', col: '#ffffff', abbr: 'MLB', sport: 'baseball', lg: 'mlb', sub: 'Baseball · États-Unis', kw: ['mlb', 'world series'], logo: CDN + 'leagues/500/mlb.png' },
-  nhl: { name: 'NHL', col: '#ffffff', abbr: 'NHL', sport: 'hockey', lg: 'nhl', sub: 'Hockey · Amérique du Nord', kw: ['nhl', 'stanley cup', 'coupe stanley'], logo: CDN + 'leagues/500/nhl.png' }
+  nhl: { name: 'NHL', col: '#ffffff', abbr: 'NHL', sport: 'hockey', lg: 'nhl', sub: 'Hockey · Amérique du Nord', kw: ['nhl', 'stanley cup', 'coupe stanley'], logo: CDN + 'leagues/500/nhl.png' },
+  // Formule 1 (23 décembre 2026) : une course n'a ni domicile ni extérieur (race) ; ses données passent par F1 (calendrier, séances, classements),
+  // jamais par les journées de l'accueil ; pilotes et écuries se suivent comme des clubs (clés xrc… et xrt…)
+  f1: { name: 'Formule 1', col: '#ffffff', abbr: 'F1', sport: 'racing', lg: 'f1', race: 1, od: 1, sub: 'Sport auto · Championnat du monde', kw: ['formule 1', 'formula 1', 'formula one', 'grand prix de f1'], logo: CDN + 'leagues/500/f1.png' }
 };
 const TEAMS = {
   liv: { name: 'Liverpool', fd: 1892, col: '#ffffff', pc: '#d11317', abbr: 'LIV', l: 'pl', espn: '364', m: ['liverpool'], kw: ['liverpool', 'anfield'], logo: CDN + 'soccer/500/364.png' },
@@ -1443,7 +1503,7 @@ const TEAMS = {
   edm: { name: 'Edmonton Oilers', fd: 1972, col: '#00205b', abbr: 'EDM', l: 'nhl', espn: '6', m: ['oilers'], kw: ['oilers'], logo: CDN + 'nhl/500/edm.png' },
   nyr: { name: 'New York Rangers', fd: 1926, col: '#0056ae', abbr: 'NYR', l: 'nhl', espn: '13', m: ['new york rangers', 'ny rangers'], kw: ['new york rangers', 'ny rangers'], logo: CDN + 'nhl/500/nyr.png' }
 };
-const LEAGUE_ORDER = ['pl', 'll', 'l1', 'ucl', 'sa', 'bl', 'ere', 'lpt', 'uel', 'uecl', 'wc', 'wcqe', 'wcqs', 'wcqn', 'wcqa', 'wcqx', 'wcqo', 'euro', 'euroq', 'unl', 'copa', 'amis', 'cdf', 'fac', 'efl', 'cdr', 'dfb', 'cit', 'tdc', 'ccs', 'sce', 'sca', 'sci', 'sue', 'fci', 'nba', 'wnba', 'ncaa', 'nfl', 'mlb', 'nhl'];
+const LEAGUE_ORDER = ['pl', 'll', 'l1', 'ucl', 'sa', 'bl', 'ere', 'lpt', 'uel', 'uecl', 'wc', 'wcqe', 'wcqs', 'wcqn', 'wcqa', 'wcqx', 'wcqo', 'euro', 'euroq', 'unl', 'copa', 'amis', 'cdf', 'fac', 'efl', 'cdr', 'dfb', 'cit', 'tdc', 'ccs', 'sce', 'sca', 'sci', 'sue', 'fci', 'nba', 'wnba', 'ncaa', 'nfl', 'mlb', 'nhl', 'f1'];
 // les ligues chargées dans une journée de l'accueil : toutes, sauf celles « à la demande » (od) qui ne sont pas suivies
 // famille d'équipes : le sport, sauf pour une ligue dont les numéros ESPN recoupent ceux d'une autre (NCAA)
 const famOf = lk => LEAGUES[lk] ? LEAGUES[lk].fam || LEAGUES[lk].sport : '';
@@ -1451,11 +1511,11 @@ const famOf = lk => LEAGUES[lk] ? LEAGUES[lk].fam || LEAGUES[lk].sport : '';
 // une sélection suivie : ses tournois, la Ligue des nations et les amicaux sont chargés aussi (pas les éliminatoires
 // des autres continents : six zones de plus à chaque jour pour rien)
 const dayLeagues = () => { const nat = S.clubs.some(c => TEAMS[c] && LEAGUES[TEAMS[c].l] && LEAGUES[TEAMS[c].l].nat);
-  return LEAGUE_ORDER.filter(k => !LEAGUES[k].od || S.leagues.includes(k) || (nat && LEAGUES[k].nat && !LEAGUES[k].qual) || S.clubs.some(c => TEAMS[c] && TEAMS[c].l === k)); };
+  return LEAGUE_ORDER.filter(k => !LEAGUES[k].race).filter(k => !LEAGUES[k].od || S.leagues.includes(k) || (nat && LEAGUES[k].nat && !LEAGUES[k].qual) || S.clubs.some(c => TEAMS[c] && TEAMS[c].l === k)); };
 // championnat de football à journées (une coupe se joue par tours)
 const jrn = lk => LEAGUES[lk].sport === 'soccer' && !LEAGUES[lk].cup;
-const SPORT_FR = { soccer: 'Football', basketball: 'Basket', football: 'Foot US', baseball: 'Baseball', hockey: 'Hockey' };
-const SPORT_ORDER = ['soccer', 'basketball', 'football', 'baseball', 'hockey'];
+const SPORT_FR = { soccer: 'Football', basketball: 'Basket', football: 'Foot US', baseball: 'Baseball', hockey: 'Hockey', racing: 'Sport auto' };
+const SPORT_ORDER = ['soccer', 'basketball', 'football', 'baseball', 'hockey', 'racing'];
 const awayFirst = g => g.sport !== 'soccer';
 
 /* ---------- sources de lecture ---------- */
@@ -2360,7 +2420,7 @@ function daysStrip() {
 /* calendrier de chaque club suivi (ESPN, toutes compétitions) : dernier résultat et prochain match des histoires,
    et le direct plus frais que les matchs du jour */
 async function loadNext() {
-  await Promise.all(S.clubs.filter(k => TEAMS[k] && TEAMS[k].espn).map(async k => {
+  await Promise.all(S.clubs.filter(k => TEAMS[k] && TEAMS[k].espn && !isRaceK(k)).map(async k => {
     const c = D.nx[k]; if (c && now() - c.at < 15 * MIN) return;
     const T = TEAMS[k], L = LEAGUES[T.l];
     try {
@@ -2386,7 +2446,7 @@ const vCat = h => /highlight|résumé|resume|recap|all goals|extended/i.test(h) 
   : /goal|\bbut\b|scores?\b|strike|header|penalty|free kick|save|stops|winner|equali[sz]er|dunk|jam\b|slams?\b|alley|trey|triple|3-point|three|and-1|bucket|basket|layup|lay-in|buries|drills|nails|hits|knocks down|denies|rejects|stuff|swats|block|steal|dime|assist|finish|rim|buzzer|stuns|poster/i.test(h) ? 'act' : 'aut';
 function vidGames() {
   const seen = new Set(), out = [];
-  S.clubs.forEach(k => clubGames(k).forEach(g => { if (g.state === 'post' && now() - g.date < 72 * HOUR && !seen.has(g.id) && !masked(g)) { seen.add(g.id); out.push(g); } }));
+  S.clubs.filter(k => !isRaceK(k)).forEach(k => clubGames(k).forEach(g => { if (g.state === 'post' && now() - g.date < 72 * HOUR && !seen.has(g.id) && !masked(g)) { seen.add(g.id); out.push(g); } }));
   return out.sort((a, b) => b.date - a.date).slice(0, 6);
 }
 function vidLoad() {
@@ -2403,7 +2463,7 @@ const ordFrF = n => n === 1 ? '1re' : n + 'e';
 /* Depuis ta visite : les résultats de tes clubs depuis ta dernière visite (36 h au plus) */
 function nightGames() {
   const from = Math.max(PREV_VISIT - 3 * HOUR, now() - 36 * HOUR), seen = new Set(), out = [];
-  S.clubs.forEach(k => clubGames(k).forEach(g => { if (g.state === 'post' && g.date >= from && !seen.has(g.id)) { seen.add(g.id); out.push(g); } }));
+  S.clubs.filter(k => !isRaceK(k)).forEach(k => clubGames(k).forEach(g => { if (g.state === 'post' && g.date >= from && !seen.has(g.id)) { seen.add(g.id); out.push(g); } }));
   return out.sort((a, b) => a.date - b.date).slice(-6);
 }
 const nightWord = gs => gs.some(g => { const h = new Date(g.date).getHours(); return h >= 18 || h < 5; });
@@ -2432,20 +2492,19 @@ function ptToday(mine, skip) {
 // Prochainement : sans match aujourd'hui, le prochain match de chaque club suivi (14 jours au plus)
 function ptNext() {
   const seen = new Set(), out = [];
-  S.clubs.forEach(k => { const g = clubGames(k).find(x => x.state === 'pre' && x.date > now() && x.date - now() < 14 * DAY); if (g && !seen.has(g.id)) { seen.add(g.id); out.push(g); } });
+  S.clubs.filter(k => !isRaceK(k)).forEach(k => { const g = clubGames(k).find(x => x.state === 'pre' && x.date > now() && x.date - now() < 14 * DAY); if (g && !seen.has(g.id)) { seen.add(g.id); out.push(g); } });
   if (!out.length) return '';
   out.sort((a, b) => a.date - b.date);
   return bx('ptd', 'Prochainement', ptGo('games', 'Tous les matchs'), ptLines(out.slice(0, 5), true), 'ptday');
 }
 // Depuis ta visite : les résultats de tes clubs (nightGames). En mode sans spoiler, le score reste caché derrière « Révéler ».
-function ptNight(gs) {
-  if (!gs.length) return '';
-  const rows = gs.slice().reverse().map(g => {
-    const hide = masked(g);
-    return `<div class="ptr">${mline(g, { st: ptSt(g, true) })}${hide ? `<button class="ptrv" data-act="reveal" data-id="${g.id}">${svg('eye')}Révéler</button>` : ''}</div>`;
-  }).join('');
-  const n = gs.length;
-  return bx('ptv', nightWord(gs) ? 'Pendant ta nuit' : 'Depuis ta visite', '', `<p class="bxsub">${n} résultat${n > 1 ? 's' : ''} de tes clubs</p><div class="ptl">${rows}</div>`, 'ptnight');
+// xs : les lignes de la Formule 1 (f1Night), rangées avec les matchs, le plus récent d'abord
+function ptNight(gs, xs = []) {
+  if (!gs.length && !xs.length) return '';
+  const rows = gs.map(g => ({ date: g.date, h: `<div class="ptr">${mline(g, { st: ptSt(g, true) })}${masked(g) ? `<button class="ptrv" data-act="reveal" data-id="${g.id}">${svg('eye')}Révéler</button>` : ''}</div>` }))
+    .concat(xs).sort((a, b) => b.date - a.date).map(x => x.h).join('');
+  const n = gs.length + xs.length;
+  return bx('ptv', nightWord(gs.concat(xs)) ? 'Pendant ta nuit' : 'Depuis ta visite', '', `<p class="bxsub">${n} résultat${n > 1 ? 's' : ''} de tes ${xs.length ? 'suivis' : 'clubs'}</p><div class="ptl">${rows}</div>`, 'ptnight');
 }
 // les actus de tes suivis, dédoublonnées par id et par titre, sur 4 jours
 function ptPool() {
@@ -2526,7 +2585,7 @@ function ptVids() {
   return bx('ptw', 'Vidéos', '', h, 'ptvid');
 }
 // Classement : pour chaque ligue de tes clubs (pas les coupes), tes clubs et leurs deux voisins ; un segment par ligue
-function ptLeagues() { return [...new Set(S.clubs.map(k => TEAMS[k] && TEAMS[k].espn && TEAMS[k].l).filter(lk => lk && LEAGUES[lk] && !LEAGUES[lk].cup))]; }
+function ptLeagues() { return [...new Set(S.clubs.map(k => TEAMS[k] && TEAMS[k].espn && TEAMS[k].l).filter(lk => lk && LEAGUES[lk] && !LEAGUES[lk].cup && !LEAGUES[lk].race))]; }
 function ptStandLoad() {
   if (D.ptStP) return;
   const need = ptLeagues().filter(lk => !D.stand[lk] || now() - D.stand[lk].at > 10 * MIN);
@@ -2567,17 +2626,21 @@ function renderGames() {
   const byLg = {}; games.forEach(g => { (byLg[g.lk] = byLg[g.lk] || []).push(g); });
   const mineL = S.leagues.filter(k => byLg[k]);
   const rest = LEAGUE_ORDER.filter(k => byLg[k] && !mineL.includes(k)).sort((x, y) => SPORT_ORDER.indexOf(LEAGUES[x].sport) - SPORT_ORDER.indexOf(LEAGUES[y].sport));
+  // Formule 1 : les séances du jour (chargées quand on la suit, ou déjà là)
+  if (f1Followed()) f1Load(); const f1b = f1GamesBox(key);
   const box = k => { const L = LEAGUES[k]; const gs = byLg[k].slice().sort(byT); const lv = gs.filter(g => g.state === 'in').length;
     return `<section class="gbx" aria-labelledby="gl-${k}"><button class="gbh" data-act="g-league" data-k="${k}">${logo(L.logo, L.abbr, 'cpl')}<span><b id="gl-${k}">${esc(L.name)}</b><small>${lv ? `<span class="dot"></span>${lv} en direct · ` : ''}${gs.length} match${gs.length > 1 ? 's' : ''}</small></span><svg class="chev" viewBox="0 0 24 24">${I.chev}</svg></button><div class="gbl">${gs.map(g => mrow(g, { meta: '' })).join('')}</div></section>`; };
   let h = `<div class="vfix"><div class="vin"><header class="top"><div class="brand"><h1>Matchs</h1>${day && day.demo ? '<span class="pill">Démo</span>' : ''}</div></header></div></div><div class="vspace"></div><div class="gmain">` + daysStrip();
   if (day && !day.demo && !day.off && day.ko && day.ko.length) h += staleLine(day);
   if (!day) h += `<div class="sec">${'<div class="skel"></div>'.repeat(6)}</div>`;
   else if (day.off) h += offEmpty(false);
-  else if (!games.length) h += `<div class="empty"><b>Aucun match ce jour-là</b><span>Choisis un autre jour dans la barre au-dessus.</span></div>`;
+  else if (!games.length && !f1b) h += `<div class="empty"><b>Aucun match ce jour-là</b><span>Choisis un autre jour dans la barre au-dessus.</span></div>`;
+  else if (!games.length) h += `<div class="gsec"><span class="eyebrow">${esc(lab)}</span></div>${f1b}`;
   else {
     h += `<section class="sec" aria-labelledby="gf"><div class="sechead"><div><span class="eyebrow">${esc(lab)}</span><h2 class="h2" id="gf">Tes favoris</h2></div><span class="count">${fav.length} match${fav.length > 1 ? 's' : ''}</span></div>${fav.length ? `<div class="tmlist">${fav.map(g => mrow(g)).join('')}</div>` : '<p class="gnone">Aucun match de tes clubs ce jour-là.</p>'}</section>`;
-    if (mineL.length) h += `<div class="gsec"><span class="eyebrow">Tes compétitions</span></div>${mineL.map(box).join('')}`;
-    if (rest.length) h += `<div class="gsec"><span class="eyebrow">Toutes les compétitions</span></div>${rest.map(box).join('')}`;
+    const f1m = f1b && f1Followed();
+    if (mineL.length || f1m) h += `<div class="gsec"><span class="eyebrow">Tes compétitions</span></div>${mineL.map(box).join('')}${f1m ? f1b : ''}`;
+    if (rest.length || (f1b && !f1m)) h += `<div class="gsec"><span class="eyebrow">Toutes les compétitions</span></div>${rest.map(box).join('')}${f1b && !f1m ? f1b : ''}`;
   }
   h += `<div style="height:28px"></div></div>`;
   $('#v-games').innerHTML = h; fixLayout($('#v-games'));
@@ -2611,7 +2674,7 @@ function renderHome() {
   // Pour toi en boîtes (demande n° 31) : Aujourd'hui, Depuis ta visite, À la une, tes clubs, Vidéos et Classement
   const home = day && !day.off && !f && !q;
   if (home) { vidLoad(); ptStandLoad();
-    if (!D.nxP && S.clubs.some(k => TEAMS[k] && TEAMS[k].espn && (!D.nx[k] || now() - D.nx[k].at > 15 * MIN))) D.nxP = loadNext().finally(() => { D.nxP = null; if (UI.view === 'home' && UI.comp === 'all') renderHome(); }); }
+    if (!D.nxP && S.clubs.some(k => TEAMS[k] && TEAMS[k].espn && !isRaceK(k) && (!D.nx[k] || now() - D.nx[k].at > 15 * MIN))) D.nxP = loadNext().finally(() => { D.nxP = null; if (UI.view === 'home' && UI.comp === 'all') renderHome(); }); }
   let main = '', side = '';
   if (day && day.off) main += offEmpty(false);
   else if (day && (f || q)) {
@@ -2620,7 +2683,7 @@ function renderHome() {
     main += all.length ? bx('ptd', 'Les matchs', ptGo('games', 'Tous les matchs'), ptLines(all), 'ptday') : `<div class="empty"><b>Aucun match pour ce filtre</b><span>Élargis la recherche ou retire le filtre.</span>${f ? '<button class="btn s" data-act="filter-clear">Retirer le filtre</button>' : ''}</div>`;
   } else if (day) {
     const ng = nightGames(); const P = ptPlan();
-    main += ptToday(mine, new Set(ng.map(g => g.id))) + ptNight(ng) + ptNews(P) + ptCar(P.clubs);
+    main += ptToday(mine, new Set(ng.map(g => g.id))) + f1Pt() + ptNight(ng, f1Followed() ? f1Night() : []) + ptNews(P) + ptCar(P.clubs);
     side = ptVids() + ptTable();
   }
   // sur grand écran, Vidéos et Classement passent dans la colonne de droite (comme les pages de compétition)
@@ -2631,7 +2694,7 @@ function renderHome() {
 
 /* ---------- tous les clubs d'une ligue ---------- */
 const XT = {};
-const SPC = { soccer: 'so', basketball: 'ba', football: 'fo', baseball: 'bs', hockey: 'ho', ncaab: 'nc', wnba: 'wn' };
+const SPC = { soccer: 'so', basketball: 'ba', football: 'fo', baseball: 'bs', hockey: 'ho', ncaab: 'nc', wnba: 'wn', racing: 'rc' };
 const lkOfSlug = slug => Object.keys(LEAGUES).find(k => LEAGUES[k].lg === slug) || null;
 function teamEntry(lk, t, thin) {
   const ck = catClub(lk, t.id); if (ck && (thin || !TEAMS[ck].thin)) return { key: ck, e: TEAMS[ck] };
@@ -2699,6 +2762,7 @@ function ltRichFetch(lk, force) {
   return D.lteamsR[lk];
 }
 function loadLeagueTeams(lk, force) {
+  if (isRace(lk)) return f1Load(force).then(() => { const b = f1Lteams(); if (b) { D.lteams[lk] = b; delete D.lteamsErr[lk]; } else D.lteamsErr[lk] = now(); return D.lteams[lk]; });
   if (D.lteams[lk] && !force) { ltRichFetch(lk); return Promise.resolve(D.lteams[lk]); }
   if (D.lteamsP[lk]) return D.lteamsP[lk];
   D.lteamsP[lk] = (async () => {
@@ -2901,7 +2965,7 @@ function renderNews() {
 /* ---------- MON ESPACE ---------- */
 function favRows() {
   return `<div class="favlist">${S.fav.map((id, i) => { const club = id[0] === 'C'; const k = id.slice(2); const X = club ? TEAMS[k] : LEAGUES[k];
-    const sub = club ? 'Club · ' + LEAGUES[X.l].name : 'Ligue · ' + SPORT_FR[X.sport];
+    const sub = club ? (X.f1 ? (X.f1 === 'd' ? 'Pilote · ' : 'Écurie · ') : 'Club · ') + LEAGUES[X.l].name : 'Ligue · ' + SPORT_FR[X.sport];
     return `<div class="orow frow" data-fi="${id}">${logo(X.logo, X.abbr)}<button data-act="filter" data-kind="${club ? 'club' : 'league'}" data-k="${k}" style="min-width:0;text-align:left"><b>${esc(X.name)}</b><small>${esc(sub)}</small></button><div class="mv"><button class="mvb" data-act="mv" data-i="${i}" data-d="-1" aria-label="Monter ${esc(X.name)}" ${i === 0 ? 'disabled' : ''}>${svg('up', '')}</button><button class="mvb" data-act="mv" data-i="${i}" data-d="1" aria-label="Descendre ${esc(X.name)}" ${i === S.fav.length - 1 ? 'disabled' : ''}>${svg('down', '')}</button><button class="mvb" data-act="rm" data-kind="${club ? 'club' : 'league'}" data-k="${k}" aria-label="Ne plus suivre ${esc(X.name)}">${svg('x', '')}</button></div><span class="dh" data-drag="me" title="Glisser pour ranger">${svg('grip', '')}</span></div>`; }).join('')}</div>`;
 }
 const sw = (key, on, label, sub, act = 'sw', dis = false) => `<button class="sw" role="switch" aria-checked="${!!on}" data-act="${act}" data-k="${key}"${dis ? ' disabled' : ''}><span><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span><span class="tg" aria-hidden="true"></span></button>`;
@@ -3039,7 +3103,7 @@ const scoreW = s => +[...String(s)].reduce((n, c) => n + (c === '1' ? .67 : /\d/
    ========================================================= */
 const AM = { sch: {}, h2h: {}, adv: {}, pl: {}, wx: {}, ven: {}, busy: {} };
 // diffuseur habituel en France (tenu à la main, saison 2026-2027 : à vérifier à chaque saison ; une ligue absente n'affiche rien)
-const TV_FR = { pl: 'Canal+', ll: 'beIN Sports', l1: 'Ligue 1+ et beIN Sports', ucl: 'Canal+', uel: 'Canal+', uecl: 'Canal+', nba: 'beIN Sports et NBA League Pass', nfl: 'beIN Sports et NFL Game Pass (DAZN)', nhl: 'NHL.tv' };
+const TV_FR = { pl: 'Canal+', ll: 'beIN Sports', l1: 'Ligue 1+ et beIN Sports', ucl: 'Canal+', uel: 'Canal+', uecl: 'Canal+', nba: 'beIN Sports et NBA League Pass', nfl: 'beIN Sports et NFL Game Pass (DAZN)', nhl: 'NHL.tv', f1: 'Canal+' };
 const AM_POS = {
   soccer: { G: 'Gardien', D: 'Défenseur', M: 'Milieu', F: 'Attaquant' },
   basketball: { G: 'Arrière', F: 'Ailier', C: 'Pivot', PG: 'Meneur', SG: 'Arrière', SF: 'Ailier', PF: 'Ailier fort', 'G-F': 'Arrière-ailier', 'F-G': 'Ailier-arrière', 'F-C': 'Ailier-pivot', 'C-F': 'Pivot-ailier' },
@@ -3610,6 +3674,10 @@ function obList() {
     if (LEAGUES[lg.k].conf && !lt && !OB.nc) { more += `<div class="ob-sec eyebrow">Toutes les équipes · ${esc(lg.name)}</div><button class="more" data-act="ob-nc"><span>Afficher les équipes de Division I</span>${svg('chev', 'chev')}</button>`; return; }
     if (!lt && ltFailed(lg.k)) { more += `<div class="ob-sec eyebrow">Tous les clubs · ${esc(lg.name)}</div><button class="more" data-act="lt-retry" data-k="${lg.k}"><span>Liste indisponible pour l’instant. Réessayer</span>${svg('sync', 'chev')}</button>`; return; }
     if (!lt) { loadLeagueTeams(lg.k).then(() => { if (OB.step === 1 && OB.tab === lg.sport) obUpdate(); }); more += `<div class="ob-sec eyebrow">Tous les clubs · ${esc(lg.name)}</div><div class="skel"></div><div class="skel"></div>`; return; }
+    // Formule 1 : les pilotes (avec leur écurie quand elle est connue), puis les écuries
+    if (LEAGUES[lg.k].race) { const row = r0 => { const d = r0.e.f1 === 'd' ? f1Dr(r0.e.espn) : null; const t = d && f1Team(d.id);
+        return obRow({ id: 'C:' + r0.key, k: r0.key, X: r0.e, sport: lg.sport, top: d ? (t ? t.name : f1Cty(d.cty) || lg.name) : 'Écurie', name: r0.e.name }); };
+      more += obSec('Pilotes · ' + lg.name, lt.filter(r0 => r0.e.f1 === 'd').map(row)) + obSec('Écuries · ' + lg.name, lt.filter(r0 => r0.e.f1 === 'c').map(row)); return; }
     const rows = lt.filter(r0 => !(TEAMS[r0.key] && !TEAMS[r0.key].x)).map(r0 => { const sp = LEAGUES[r0.e.l].sport; const nick = nickOf(r0.e); const us = sp !== 'soccer' && nick !== r0.e.name;
       return obRow({ id: 'C:' + r0.key, k: r0.key, X: r0.e, sport: sp, top: us ? r0.e.name.replace(nick, '').trim().replace(/^de\s+/, '') : lg.name, name: us ? nick : r0.e.name }); });
     more += obSec('Tous les clubs · ' + lg.name, rows); });
@@ -3634,14 +3702,14 @@ function obOrder() {
   const { all } = obItems();
   return `<div class="shead" style="padding-top:26px"><span class="eyebrow">Dans cet ordre partout</span><h2 class="h2">Mes favoris</h2><p>Glisse la poignée pour mélanger clubs et ligues comme tu veux.</p></div><div class="favlist">` + OB.sel.map((id, i) => {
     const it = all.find(x => x.id === id); const k = id.slice(2); const on = !!OB.spo[k];
-    return `<div class="orow frow" data-fi="${id}">${logo(it.X.logo, it.X.abbr)}<div style="min-width:0"><b>${esc(it.X.name)}</b><small>${esc(id[0] === 'C' ? 'Club · ' + LEAGUES[it.X.l].name : 'Ligue · ' + SPORT_FR[it.X.sport])}</small></div><div class="mv"><button class="mvb ${on ? 'on' : ''}" data-act="ob-spo" data-k="${k}" aria-pressed="${on}" aria-label="${on ? 'Afficher les scores de ' : 'Masquer les scores de '}${esc(it.X.name)}">${svg('eye', '')}</button><button class="mvb" data-act="ob-mv" data-i="${i}" data-d="-1" aria-label="Monter ${esc(it.X.name)}" ${i === 0 ? 'disabled' : ''}>${svg('up', '')}</button><button class="mvb" data-act="ob-mv" data-i="${i}" data-d="1" aria-label="Descendre ${esc(it.X.name)}" ${i === OB.sel.length - 1 ? 'disabled' : ''}>${svg('down', '')}</button></div><span class="dh" data-drag="ob" title="Glisser pour ranger">${svg('grip', '')}</span></div>`;
+    return `<div class="orow frow" data-fi="${id}">${logo(it.X.logo, it.X.abbr)}<div style="min-width:0"><b>${esc(it.X.name)}</b><small>${esc(id[0] === 'C' ? (it.X.f1 ? (it.X.f1 === 'd' ? 'Pilote · ' : 'Écurie · ') : 'Club · ') + LEAGUES[it.X.l].name : 'Ligue · ' + SPORT_FR[it.X.sport])}</small></div><div class="mv"><button class="mvb ${on ? 'on' : ''}" data-act="ob-spo" data-k="${k}" aria-pressed="${on}" aria-label="${on ? 'Afficher les scores de ' : 'Masquer les scores de '}${esc(it.X.name)}">${svg('eye', '')}</button><button class="mvb" data-act="ob-mv" data-i="${i}" data-d="-1" aria-label="Monter ${esc(it.X.name)}" ${i === 0 ? 'disabled' : ''}>${svg('up', '')}</button><button class="mvb" data-act="ob-mv" data-i="${i}" data-d="1" aria-label="Descendre ${esc(it.X.name)}" ${i === OB.sel.length - 1 ? 'disabled' : ''}>${svg('down', '')}</button></div><span class="dh" data-drag="ob" title="Glisser pour ranger">${svg('grip', '')}</span></div>`;
   }).join('') + `</div><p class="ob-note">${svg('eye')}<span>L’œil barré active le mode sans spoiler : les scores restent masqués jusqu’à ce que tu les révèles.</span></p>`;
 }
 function obRender() {
   let h;
   if (OB.step === 0) {
     const rows = [['nba', 'nfl', 'mlb', 'nhl'], ['pl', 'll', 'sa', 'bl'], ['l1', 'ucl']];
-    h = `<div class="ob-intro"><div class="ob-tiles" aria-hidden="true">${rows.map(r => `<div>${r.map(k => logo(LEAGUES[k].logo, LEAGUES[k].abbr, 'ob-t')).join('')}</div>`).join('')}</div><div class="ob-sp"></div><h1 class="ob-h">Choisis tes terrains</h1><p class="ob-p">Foot, basket, foot US, baseball, hockey… Suis les compétitions qui comptent pour toi, puis tes équipes.</p><div class="ob-sp"></div><div class="ob-cta"><button class="btn" data-act="ob-start">Commencer</button><button class="ob-later" data-act="ob-later">Plus tard</button></div></div>`;
+    h = `<div class="ob-intro"><div class="ob-tiles" aria-hidden="true">${rows.map(r => `<div>${r.map(k => logo(LEAGUES[k].logo, LEAGUES[k].abbr, 'ob-t')).join('')}</div>`).join('')}</div><div class="ob-sp"></div><h1 class="ob-h">Choisis tes terrains</h1><p class="ob-p">Foot, basket, foot US, baseball, hockey, Formule 1… Suis les compétitions qui comptent pour toi, puis tes équipes.</p><div class="ob-sp"></div><div class="ob-cta"><button class="btn" data-act="ob-start">Commencer</button><button class="ob-later" data-act="ob-later">Plus tard</button></div></div>`;
   } else if (OB.step === 1) {
     h = obTop(1) + `<h1 class="ob-title">Suis tes clubs et tes ligues</h1><label class="search">${svg('search')}<span class="sr">Rechercher un club ou une compétition</span><input id="obq" type="search" placeholder="Club ou compétition" value="${esc(OB.q)}" autocomplete="off"></label><nav class="tabs scroll" id="ob-tabs" aria-label="Sports"></nav><div class="ob-list" id="ob-list"></div><div class="ob-tray" id="ob-tray"></div>`;
   } else {
@@ -3659,7 +3727,10 @@ const pgTop = () => PG.stack[PG.stack.length - 1] || null;
 function layerOpen(name, el) { UI.layers.push(name); UI.z = Math.min((UI.z || 40) + 1, 58); if (el) el.style.zIndex = String(UI.z); }
 function layerClose(name) { const i = UI.layers.lastIndexOf(name); if (i >= 0) UI.layers.splice(i, 1); if (!UI.layers.length) UI.z = 40; }
 const catClub = (lk, id) => { const sp = famOf(lk); return Object.keys(TEAMS).find(k => TEAMS[k].espn === String(id) && famOf(TEAMS[k].l) === sp) || null; };
-function openTeam(lk, id, seed) { if (!LEAGUES[lk]) return; const ck = catClub(lk, id); pgPush({ kind: 'team', lk: ck ? TEAMS[ck].l : lk, id: String(id), ck, tab: 'res', seed: seed || {} }); }
+function openTeam(lk, id, seed) { if (!LEAGUES[lk]) return;
+  // Formule 1 : un pilote (numéro ESPN) ou une écurie (« t » + numéro) ; ck seulement s'il est déjà suivi
+  if (isRace(lk)) { const k0 = f1Key(id, seed); pgPush({ kind: 'team', lk, id: String(id), ck: TEAMS[k0] ? k0 : null, f1k: k0, tab: 'res', seed: seed || {} }); return; }
+  const ck = catClub(lk, id); pgPush({ kind: 'team', lk: ck ? TEAMS[ck].l : lk, id: String(id), ck, tab: 'res', seed: seed || {} }); }
 function openLeague(lk, tab) { if (LEAGUES[lk]) pgPush({ kind: 'league', lk, tab: tab || 'matchs', day: 0 }); }
 // demande n° 34 : chaque page garde sa position (et celle de chacun de ses onglets) pour le retour arrière
 const pgKeep = () => { const p = pgTop(); const el = $('#page'); if (p && el) { p.ys = p.ys || {}; p.ys[p.tab] = el.scrollTop; } };
@@ -3721,6 +3792,7 @@ async function pgHist(lk) {
     try { const j = await getJSON(standUrl(LEAGUES[lk]) + '?season=' + (y - i), { timeout: 8000 }); D.standY[k] = { groups: standGroups(j), season: j.season || { year: y - i } }; } catch (er) { D.standY[k] = { groups: [], season: { year: y - i } }; } }));
 }
 async function pgLoad(p) {
+  if (isRace(p.lk)) return Promise.all([f1Load(), lhLoad(p.lk)]); // Formule 1 : un seul chargement pour toutes ses pages (et ses actus ESPN)
   const L = LEAGUES[p.lk];
   if (p.kind === 'team') {
     const key = p.lk + ':' + p.id; const cur = D.team[key];
@@ -4497,7 +4569,7 @@ function compGroups() {
 }
 const grpCur = g => g.ks.includes(UI.comp) ? UI.comp : g.ks.includes(UI.grp[g.f]) ? UI.grp[g.f] : g.ks[0];
 function compRow() {
-  const td = D.days[TODAY()]; const live = lk => !!(td && td.games.some(g => g.lk === lk && g.state === 'in'));
+  const td = D.days[TODAY()]; const live = lk => isRace(lk) ? f1Live() : !!(td && td.games.some(g => g.lk === lk && g.state === 'in'));
   const chip = (k, label, ic) => { const on = UI.comp === k;
     return `<button class="spt ${k === 'all' ? 'all' : 'cp'} ${on ? 'on' : ''}" data-act="comp" data-k="${k}" aria-pressed="${on}">${ic}<span>${esc(label)}</span>${k !== 'all' && live(k) ? '<span class="n"><span class="dot"></span></span>' : ''}</button>`; };
   const grp = g => { const k = grpCur(g); const L = LEAGUES[k]; const on = UI.comp === k; if (g.ks.length < 2) return chip(k, L.name, logo(L.logo, L.abbr, 'cpl'));
@@ -4556,13 +4628,13 @@ async function lhLoad(lk, force) {
   const L = LEAGUES[lk]; const rr = () => { if (UI.view === 'home' && UI.comp === lk) renderHome(); };
   d.p = (async () => {
     await Promise.all([
-      seaInit(lk).then(rr).then(() => mdEnsure(lk, UI.lhK[lk] || mdCurrent(lk))).then(rr),
-      L.cup === 'nat' || L.win ? null : pgStand(lk).then(rr),
+      L.race ? f1Load() : seaInit(lk).then(rr).then(() => mdEnsure(lk, UI.lhK[lk] || mdCurrent(lk))).then(rr),
+      L.cup === 'nat' || L.win || L.race ? null : pgStand(lk).then(rr),
       L.sport === 'soccer' ? null : getJSON(`${espnBase(L)}/news?limit=40`, { timeout: 8000 }).then(j => { d.news = (j.articles || []).map(a => { const link = (a.links && a.links.web && a.links.web.href) || '';
         return { id: hash(link || a.headline), title: a.headline || '', link: https(link), date: Date.parse(a.published) || 0, desc: (a.description || '').slice(0, 280), img: https((a.images && a.images[0] && a.images[0].url) || ''), src: 'ESPN', sport: L.sport, lgKey: lk, teamKey: null, cat: ESPN_TY[a.type] || '', ety: a.type || '' }; }).filter(n => n.title && n.link); arcPut(d.news); })
         .catch(() => { }).then(rr),
       L.conf ? getJSON(`${espnBase(L)}/rankings`, { timeout: 8000 }).then(j => { d.rk = rkParse(j); }).catch(() => { }).then(rr) : null,
-      plUrl(L) && lhCfg(lk).mods.includes('players') ? getJSON(plUrl(L), { timeout: 8000 }).then(j => { d.pl = plParse(L, j); }).catch(() => { }).then(rr) : null
+      !L.race && plUrl(L) && lhCfg(lk).mods.includes('players') ? getJSON(plUrl(L), { timeout: 8000 }).then(j => { d.pl = plParse(L, j); }).catch(() => { }).then(rr) : null
     ]);
     await lhVideos(lk, d); d.at = now();
   })().finally(() => { d.p = null; rr(); }); // redessiné une fois le chargement fini : une boîte sans données (À la une) disparaît au lieu de rester en squelette
@@ -5011,6 +5083,420 @@ function lhAlive(lk) {
 }
 
 /* ---------- la page d'une compétition dans l'accueil ---------- */
+/* =========================================================
+   FORMULE 1 (23 décembre 2026)
+   Une course n'a ni domicile ni extérieur : la Formule 1 ne passe pas par les matchs (normGame, journées de l'accueil).
+   Tout vient d'ESPN, en direct (CORS ouvert) : le calendrier de la saison avec chaque séance et son ordre d'arrivée
+   (scoreboard?dates=AAAA), les classements des pilotes et des constructeurs avec les points de chaque Grand Prix
+   (standings), les couleurs des écuries (teams). ESPN ne dit pas l'écurie d'un pilote : elle est déduite des points
+   (f1Own : à chaque Grand Prix, les points d'une écurie sont la somme de ceux de ses pilotes) ; un doute, et le pilote
+   n'a pas d'écurie. Ni temps, ni écarts, ni grille : ESPN ne les donne pas, rien d'inventé.
+   ========================================================= */
+const F1_SES = { FP1: ['Essais libres 1', 'EL1'], FP2: ['Essais libres 2', 'EL2'], FP3: ['Essais libres 3', 'EL3'], SS: ['Qualifications du sprint', 'Qualif. sprint'], SR: ['Sprint', 'Sprint'], Qual: ['Qualifications', 'Qualif.'], Race: ['Course', 'Course'] };
+const F1_TAB = ['Race', 'SR', 'Qual', 'SS', 'FP3', 'FP2', 'FP1']; // les onglets d'un Grand Prix, la course d'abord
+// le nom d'un Grand Prix sans son sponsor (« Gulf Air Bahrain Grand Prix » : Grand Prix de Bahreïn) ; sinon le nom d'ESPN tel quel
+const F1_GPN = [[/Bahrain Grand Prix in Malaysia/, 'de Bahreïn, en Malaisie'], [/Abu Dhabi/, 'd’Abou Dhabi'], [/Las Vegas/, 'de Las Vegas'], [/S[ãa]o Paulo/, 'de São Paulo'], [/Mexico City/, 'de Mexico'],
+  [/United States/, 'des États-Unis'], [/Barcelona/, 'de Barcelone-Catalogne'], [/Emilia/, 'd’Émilie-Romagne'], [/Australian/, 'd’Australie'], [/Chinese/, 'de Chine'], [/Japanese/, 'du Japon'],
+  [/Saudi Arabian/, 'd’Arabie saoudite'], [/Bahrain/, 'de Bahreïn'], [/Miami/, 'de Miami'], [/Canadian/, 'du Canada'], [/Monaco/, 'de Monaco'], [/Spanish/, 'd’Espagne'], [/Austrian/, 'd’Autriche'],
+  [/British/, 'de Grande-Bretagne'], [/Belgian/, 'de Belgique'], [/Hungarian/, 'de Hongrie'], [/Dutch/, 'des Pays-Bas'], [/Italian/, 'd’Italie'], [/Azerbaijan/, 'd’Azerbaïdjan'], [/Singapore/, 'de Singapour'],
+  [/Portuguese/, 'du Portugal'], [/Turkish/, 'de Turquie'], [/Malaysian/, 'de Malaisie'], [/French/, 'de France'], [/German/, 'd’Allemagne'], [/Qatar Grand Prix$/, 'du Qatar']];
+const f1Name = en => { for (const [re, fr] of F1_GPN) if (re.test(en || '')) return 'Grand Prix ' + fr; return en || ''; };
+const F1_CC = { Australia: 'Australie', China: 'Chine', Japan: 'Japon', Bahrain: 'Bahreïn', 'Saudi Arabia': 'Arabie saoudite', USA: 'États-Unis', Canada: 'Canada', Monaco: 'Monaco', Spain: 'Espagne', Austria: 'Autriche',
+  Britain: 'Grande-Bretagne', 'United Kingdom': 'Royaume-Uni', Belgium: 'Belgique', Hungary: 'Hongrie', Netherlands: 'Pays-Bas', Italy: 'Italie', Azerbaijan: 'Azerbaïdjan', Malaysia: 'Malaisie', Singapore: 'Singapour',
+  Mexico: 'Mexique', Brazil: 'Brésil', Qatar: 'Qatar', 'United Arab Emirates': 'Émirats arabes unis', Portugal: 'Portugal', Turkey: 'Turquie', France: 'France', Germany: 'Allemagne', Thailand: 'Thaïlande',
+  Argentina: 'Argentine', 'New Zealand': 'Nouvelle-Zélande', Finland: 'Finlande', Denmark: 'Danemark', Switzerland: 'Suisse', Poland: 'Pologne', Russia: 'Russie', Sweden: 'Suède', Estonia: 'Estonie', India: 'Inde', Israel: 'Israël' };
+const f1Cty = c => F1_CC[c] || COUNTRY_FR[c] || c || '';
+// la ville d'un circuit pour la météo (ESPN donne l'État pour Miami et Las Vegas) et le code du pays
+const F1_CITY = { Florida: 'Miami', Nevada: 'Las Vegas', Stavelot: 'Spa' };
+const F1_ISO = { Australia: 'AU', China: 'CN', Japan: 'JP', Bahrain: 'BH', Malaysia: 'MY', Singapore: 'SG', Qatar: 'QA', 'United Arab Emirates': 'AE', Britain: 'GB', Brazil: 'BR' };
+// sigle d'une écurie (ESPN donne des codes internes : « LP » pour Mercedes)
+const F1_AB = { 'Red Bull': 'RBR', 'Racing Bulls': 'RB', 'Aston Martin': 'AMR', McLaren: 'MCL', Mercedes: 'MER', Ferrari: 'FER', Williams: 'WIL', Alpine: 'ALP', Haas: 'HAA', Audi: 'AUD', Cadillac: 'CAD' };
+const F1 = { at: 0, p: null, gp: [], dr: [], ct: [], tm: {}, own: {}, sy: 0, ok: false, bio: {}, wx: {}, gab: {} };
+const isRace = lk => !!(LEAGUES[lk] && LEAGUES[lk].race);
+const isRaceK = k => !!(TEAMS[k] && isRace(TEAMS[k].l));
+// une séance d'ESPN, son ordre d'arrivée (order) et son état
+function f1Ses(c) {
+  const st = (c.status && c.status.type) || {}; const t = (c.type && c.type.abbreviation) || '';
+  return { id: safe.id(c.id), t, lab: (F1_SES[t] || [t])[0], sh: (F1_SES[t] || [t, t])[1], date: Date.parse(c.date || c.startDate) || 0, state: st.state || 'pre', done: !!st.completed, cx: /CANCEL|POSTPON/.test(st.name || ''),
+    tv: c.broadcast || '', res: (c.competitors || []).map(x => { const a = x.athlete || {}; const fl = a.flag || {};
+      return { id: String(x.id || ''), pos: +x.order || 0, w: !!x.winner, name: a.displayName || a.fullName || '', short: a.shortName || '', flag: safe.url(fl.href || ''), cty: fl.alt || '' }; })
+      .filter(x => x.id && x.pos).sort((a, b) => a.pos - b.pos) };
+}
+function f1GP(ev) {
+  const ci = ev.circuit || {}; const ad = ci.address || {}; const ses = (ev.competitions || []).map(f1Ses).sort((a, b) => a.date - b.date);
+  const race = ses.find(s => s.t === 'Race');
+  return { id: safe.id(ev.id), en: ev.name || '', name: f1Name(ev.name), date: Date.parse(ev.date) || 0, end: Date.parse(ev.endDate) || 0, year: (ev.season && ev.season.year) || new Date(Date.parse(ev.date) || 0).getFullYear(),
+    circuit: ci.fullName || '', city: ad.city || '', country: ad.country || '', ses, race, sprint: ses.some(s => s.t === 'SR'), cx: !!(race && race.cx) };
+}
+// les années à lire : la saison en cours, la précédente en janvier et février (ses derniers résultats), la suivante à partir d'octobre
+function f1Years() { const d = new Date(now()); const y = d.getFullYear(); return d.getMonth() < 2 ? [y - 1, y] : d.getMonth() >= 9 ? [y, y + 1] : [y]; }
+const f1Live = () => F1.gp.some(g => g.ses.some(s => s.state === 'in' || (s.state === 'pre' && !s.cx && s.date < now() && now() - s.date < 4 * HOUR)));
+async function f1Load(force) {
+  if (F1.p) return F1.p;
+  if (!force && F1.at && now() - F1.at < (f1Live() ? 30 * 1000 : 10 * MIN)) return;
+  const L = LEAGUES.f1; const B = espnBase(L);
+  const rr = () => { f1Paint(); };
+  F1.p = (async () => {
+    const cal = Promise.all(f1Years().map(y => getJSON(`${B}/scoreboard?dates=${y}`, { timeout: 12000 }).then(j => (j.events || []).map(f1GP)).catch(() => null)))
+      .then(rs => { const ok = rs.filter(Boolean); if (!ok.length) return; const m = new Map(); F1.gp.forEach(g => m.set(g.id, g)); ok.flat().forEach(g => m.set(g.id, g)); F1.gp = [...m.values()].filter(g => g.date).sort((a, b) => a.date - b.date); F1.ok = true; });
+    const st = getJSON(standUrl(L), { timeout: 12000 }).then(j => {
+      const [Dr, Ct] = (j.children || []).map(c => (c.standings && c.standings.entries) || []);
+      const pg = e => { const o = {}; (e.stats || []).forEach(s => { if (s.id && s.displayValue !== '' && s.displayValue !== '-' && isFinite(+s.displayValue)) o[String(s.id)] = +s.displayValue; }); return o; };
+      const v = (e, n) => { const s = (e.stats || []).find(x => x.name === n || x.type === n); return s ? +s.value || 0 : 0; };
+      (Dr && Dr[0] ? Dr[0].stats || [] : []).forEach(x => { if (x.id && x.abbreviation) F1.gab[String(x.id)] = x.abbreviation; });
+      F1.dr = (Dr || []).map(e => { const a = e.athlete || {}; const fl = a.flag || {}; return { id: String(a.id || ''), name: a.displayName || '', short: a.shortName || '', abbr: a.abbreviation || '', flag: safe.url(fl.href || ''), cty: fl.alt || '', rk: v(e, 'rank'), pts: v(e, 'championshipPts') || v(e, 'points'), pg: pg(e) }; }).filter(x => x.id).sort((a, b) => (a.rk || 99) - (b.rk || 99));
+      F1.ct = (Ct || []).map(e => { const t = e.team || {}; return { id: String(t.id || ''), name: t.displayName || t.name || '', col: safe.color('#' + String(t.color || '').toLowerCase()) || '', rk: v(e, 'rank'), pts: v(e, 'points') || v(e, 'championshipPts'), pg: pg(e) }; }).filter(x => x.id).sort((a, b) => (a.rk || 99) - (b.rk || 99));
+      const se = (j.seasons && j.seasons[0]) || (j.children && j.children[0] && j.children[0].standings && j.children[0].standings.season) || null;
+      F1.sy = (se && +se.year) || +((j.children && j.children[0] && j.children[0].standings && j.children[0].standings.seasonDisplayName) || 0) || F1.sy;
+      F1.own = f1Own(); f1Sync();
+    }).catch(() => { });
+    const tm = getJSON(`${B}/teams`, { timeout: 12000 }).then(j => { (((((j.sports || [])[0] || {}).leagues || [])[0] || {}).teams || []).forEach(x => { const t = x.team || {}; if (t.id) F1.tm[String(t.id)] = { name: t.displayName || '', col: safe.color('#' + String(t.color || '').toLowerCase()) || '' }; }); f1Sync(); }).catch(() => { });
+    await Promise.all([cal.then(rr), st.then(rr), tm]);
+    if (!F1.sy && F1.gp.length) { const done = F1.gp.filter(g => g.race && g.race.done); F1.sy = done.length ? done[done.length - 1].year : 0; }
+    F1.at = now();
+  })().finally(() => { F1.p = null; rr(); });
+  return F1.p;
+}
+/* l'écurie de chaque pilote, d'après les points : pour chaque Grand Prix où il a marqué, l'écurie dont les points moins les siens
+   sont ceux d'un autre pilote. Il faut au moins trois Grands Prix concordants (deux s'il n'en a marqué que deux, sans autre écurie
+   possible), les trois quarts de ses Grands Prix à points, et deux fois moins d'indices pour l'écurie suivante. Sinon, pas d'écurie. */
+function f1Own() {
+  const own = {}; const P = (o, e) => o.pg[e] || 0;
+  F1.dr.forEach(d => { const sc = Object.keys(d.pg).filter(e => d.pg[e] > 0); if (!sc.length) return;
+    const r = F1.ct.map(t => ({ t, n: sc.filter(e => { const x = P(t, e) - d.pg[e]; return x >= 0 && F1.dr.some(o => o !== d && P(o, e) === x); }).length })).sort((a, b) => b.n - a.n);
+    const a = r[0], b = r[1] ? r[1].n : 0; if (!a || !a.n) return;
+    if ((a.n >= 3 && a.n >= 0.75 * sc.length && b * 2 <= a.n) || (a.n >= 2 && a.n === sc.length && !b)) own[d.id] = a.t.id; });
+  return own;
+}
+const f1Dr = id => F1.dr.find(d => d.id === String(id)) || null;
+const f1Ct = id => F1.ct.find(t => t.id === String(id).replace(/^t/, '')) || null;
+const f1Col = tid => (F1.tm[tid] && F1.tm[tid].col) || ((f1Ct(tid) || {}).col) || '';
+const f1Team = did => { const t = F1.own[String(did)]; return t ? f1Ct(t) : null; };
+// texte noir sur une couleur claire (Alpine, Williams, Cadillac)
+const f1Ink = c => { const n = parseInt(String(c).slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) > 150 ? '#111' : '#fff'; };
+const f1Ab = n => F1_AB[n] || String(n || '').replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase();
+const f1Hs = id => `https://a.espncdn.com/i/headshots/f1/players/full/${encodeURIComponent(id)}.png`;
+// la photo en 200 px (podium, en-tête de la page, tuile du rail) : la photo d'origine pèse 275 Ko
+const f1Hs2 = id => `https://a.espncdn.com/combiner/i?img=/i/headshots/f1/players/full/${encodeURIComponent(id)}.png&w=200&h=200&scale=crop&cquality=60`;
+const f1Last = n => String(n || '').split(/\s+/).slice(1).join(' ') || String(n || '');
+// un pilote ou une écurie à suivre, comme un club (clé xrc… pour un pilote, xrt… pour une écurie)
+function f1Key(id, seed) {
+  const ct = /^t/.test(String(id)); const raw = String(id).replace(/[^0-9a-z]/gi, ''); const key = (ct ? 'xrt' : 'xrc') + raw.replace(/^t/, '');
+  if (TEAMS[key] || XT[key]) return key;
+  const d = ct ? null : f1Dr(id), t = ct ? f1Ct(id) : null; const sd = seed || {};
+  const name = (d && d.name) || (t && t.name) || sd.name || ''; if (!name) return key;
+  XT[key] = f1Entry(key, ct, name, d, t, sd); return key;
+}
+function f1Entry(key, ct, name, d, t, sd) {
+  const tid = ct ? (t ? t.id : String(sd.id || '').replace(/^t/, '')) : (F1.own[d ? d.id : ''] || '');
+  const col = f1Col(tid);
+  const e = ct ? { name, abbr: f1Ab(name), l: 'f1', espn: 't' + tid, m: [], kw: [name + ' f1', name + ' formula'].concat(name.length > 5 ? [name] : []), logo: '', col: col || '#2a2b2e', x: true, f1: 'c' }
+    : { name, abbr: (d && d.abbr) || f1Ab(f1Last(name)), short: f1Last(name), l: 'f1', espn: String(d ? d.id : sd.id || key.slice(3)), m: [], kw: [name, f1Last(name)].filter(x => x.length > 3), logo: f1Hs2(d ? d.id : key.slice(3)), col: col || '#2a2b2e', x: true, f1: 'd' };
+  return e;
+}
+// les couleurs et les écuries arrivent après les suivis : on met à jour les pilotes et écuries suivis
+function f1Sync() {
+  let dirty = false;
+  Object.keys(TEAMS).concat(Object.keys(XT)).forEach(k => { const e = TEAMS[k] || XT[k]; if (!e || !e.f1) return;
+    const tid = e.f1 === 'c' ? e.espn.slice(1) : F1.own[e.espn]; const c = tid && f1Col(tid); if (c && e.col !== c) { e.col = c; if (S.xteams[k]) dirty = true; } });
+  if (dirty) save();
+}
+function f1Paint() {
+  if (UI.view === 'home') { if (UI.comp === 'f1' || UI.comp === 'all') renderHome(); }
+  else if (UI.view === 'games') renderGames();
+  const p = pgTop(); if (p && (isRace(p.lk) || p.kind === 'gp')) renderPage();
+  if (OB.step === 1 && OB.tab === 'racing') obUpdate();
+}
+// le Grand Prix à montrer : celui du week-end en cours, sinon le prochain ; et le dernier couru
+const f1Cur = () => F1.gp.find(g => !g.cx && g.ses.length && g.ses[g.ses.length - 1].date + 4 * HOUR > now() && g.ses[0].date - 4 * DAY < now()) || F1.gp.find(g => !g.cx && g.ses.some(s => s.state !== 'post' && !s.cx && s.date > now())) || null;
+const f1LastGP = () => F1.gp.filter(g => g.race && g.race.done && g.race.res.length).pop() || null;
+const f1Round = g => { const ys = F1.gp.filter(x => x.year === g.year && !x.cx); const i = ys.indexOf(g); return i >= 0 ? i + 1 : 0; };
+// mode sans spoiler : la Formule 1 masquée, ou un pilote suivi masqué
+const f1Masked = s => !!(s && s.state === 'post' && !UI.revealed['f1:' + s.id] && (S.spoiler.f1 || S.clubs.some(k => isRaceK(k) && S.spoiler[k])));
+const f1Followed = () => S.leagues.includes('f1') || S.clubs.some(isRaceK);
+const f1My = () => new Set(S.clubs.filter(k => isRaceK(k) && TEAMS[k].f1 === 'd').map(k => TEAMS[k].espn));
+const f1MyT = () => new Set(S.clubs.filter(k => isRaceK(k) && TEAMS[k].f1 === 'c').map(k => TEAMS[k].espn.slice(1)));
+// « 1er », « 2e »
+const f1Pos = n => n ? (n === 1 ? '1er' : n + 'e') : '–';
+const f1When = s => `${cap1(relDay(s.date) || frDay(s.date, { weekday: 'short', day: 'numeric', month: 'short' }))} · ${fmtT(s.date)}`;
+const f1Span = g => { const a = g.ses[0] ? g.ses[0].date : g.date, b = g.race ? g.race.date : g.end || g.date; const da = new Date(a), db = new Date(b);
+  return da.getMonth() === db.getMonth() ? `${da.getDate()}${da.getDate() !== db.getDate() ? '–' + db.getDate() : ''} ${frDay(b, { month: 'short' })}` : `${frDay(a, { day: 'numeric', month: 'short' })} – ${frDay(b, { day: 'numeric', month: 'short' })}`; };
+const f1Place = g => [g.circuit, [F1_CITY[g.city] || g.city, f1Cty(g.country)].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
+function f1Count(g) { const s = g.ses.find(x => x.state === 'in'); if (s) return { lv: 1, t: s.lab + ' en direct' };
+  const n = g.ses.find(x => x.state === 'pre' && !x.cx && x.date > now()); if (!n) return null; const dt = n.date - now();
+  return { t: dt < 12 * HOUR ? `${n.lab} dans ${Math.floor(dt / HOUR) ? Math.floor(dt / HOUR) + ' h ' : ''}${pad(Math.floor(dt % HOUR / MIN))} min` : dt < 7 * DAY ? `${n.lab} ${relDay(n.date) ? relDay(n.date).toLowerCase() : frDay(n.date, { weekday: 'long' })} à ${fmtT(n.date)}` : `Dans ${Math.ceil(dt / DAY)} jours` }; }
+// une séance sur une ligne : nom, jour et heure ; le vainqueur une fois terminée (sauf en mode sans spoiler)
+function f1SesRow(g, s, o = {}) {
+  const hide = f1Masked(s); const w = s.res[0];
+  const st = s.cx ? '<span class="f1st">Annulée</span>' : s.state === 'in' ? '<span class="f1st lv"><span class="dot"></span>En direct</span>'
+    : s.state === 'post' ? (hide ? '<span class="f1st">Terminée</span>' : w ? `<span class="f1st w">${esc(w.short || w.name)}</span>` : '<span class="f1st">Terminée</span>') : `<span class="f1st">${esc(fmtT(s.date))}</span>`;
+  const tag = o.gp ? `<small>${esc(o.gp)}</small>` : `<small>${esc(cap1(relDay(s.date) || frDay(s.date, { weekday: 'long', day: 'numeric', month: 'long' })))}</small>`;
+  return `<button class="f1sr${s.state === 'post' && !s.cx ? ' dn' : ''}" data-act="f1-gp" data-id="${g.id}" data-t="${esc(s.t)}"><span class="tx"><b>${esc(s.lab)}</b>${tag}</span>${st}</button>`;
+}
+// le podium d'une séance : trois photos, le vainqueur au centre
+function f1Podium(s) {
+  const p = s.res.slice(0, 3); if (p.length < 3) return '';
+  const col = x => { const t = f1Team(x.id); const c = t ? f1Col(t.id) : '';
+    return `<button class="f1pd p${x.pos}" data-act="page-team" data-lk="f1" data-id="${esc(x.id)}" data-n="${esc(x.name)}"><span class="ph0" style="${c ? `--tc:${c}` : ''}">${face(f1Hs2(x.id), x.name, 'f1ph')}</span><span class="ps">${f1Pos(x.pos)}</span><b>${esc(f1Last(x.name))}</b><small>${esc(t ? t.name : f1Cty(x.cty))}</small></button>`; };
+  return `<div class="f1pds">${col(p[1])}${col(p[0])}${col(p[2])}</div>`;
+}
+const f1Rev = s => `<button class="ptrv" data-act="f1-rev" data-id="${esc(s.id)}">${svg('eye')}Révéler</button>`;
+
+/* ---------- page de la compétition (accueil) ---------- */
+function f1Comp(lk) {
+  if (!F1.ok && !F1.p) f1Load();
+  const M = { head: f1Head, gp: f1Box, last: f1LastBox, drivers: f1Drivers, ctors: f1Ctors, next: f1Next, news: lhNews, video: f1Video };
+  const side = WIDE.matches ? ['drivers', 'ctors', 'video'] : [];
+  const mods = ['head', 'gp', 'last', 'news', 'drivers', 'ctors', 'next', 'video'];
+  return `<div class="lhmain">${mods.filter(m => !side.includes(m)).map(m => M[m](lk)).join('')}</div>${side.length ? `<aside class="lhside">${side.map(m => M[m](lk)).join('')}</aside>` : ''}`;
+}
+function f1Head(lk) {
+  const L = LEAGUES[lk]; const fol = S.leagues.includes(lk); const g = f1Cur() || f1LastGP(); const y = g ? g.year : F1.sy;
+  return `<header class="lhh"><div class="id"><span class="lht">${logo(L.logo, L.abbr, 'pt')}</span><div class="lhid"><span class="eyebrow">${esc(L.sub)}</span><h1>${esc(L.name)}</h1>${y ? `<p>Saison ${y}</p>` : ''}</div></div>
+  <div class="lha"><button class="pgfollow ${fol ? '' : 'off'}" data-act="comp-fol" data-k="${lk}" aria-pressed="${fol}">${svg(fol ? 'Officiel' : 'plus')}${fol ? 'Suivie' : 'Suivre'}</button><button class="lhpg" data-act="page-league" data-k="${lk}">Page complète${svg('chev')}</button></div></header>`;
+}
+// le Grand Prix du week-end ou le prochain : le compte à rebours, le circuit, le programme à l'heure de l'appareil, le diffuseur
+function f1Box(lk) {
+  if (!F1.ok) return F1.p || !F1.at ? bx('f1g', 'Grand Prix', '', '<div class="skel"></div><div class="skel"></div><div class="skel"></div>') : '';
+  const g = f1Cur(); if (!g) return '';
+  const c = f1Count(g); const live = c && c.lv; const r = f1Round(g); const wk = g.ses[0] && g.ses[0].date - 4 * DAY < now();
+  const sub = `<p class="bxsub">${live ? '<span class="tag lv"><span class="dot"></span>En direct</span> · ' : ''}${[r ? 'Manche ' + r : '', f1Span(g)].filter(Boolean).join(' · ')}</p><p class="f1nm">${esc(g.name)}</p>`;
+  const cd = c ? `<div class="f1cd${live ? ' lv' : ''}">${esc(c.t)}</div>` : '';
+  const tv = TV_FR[lk] ? `<p class="f1tv">Diffuseur habituel en France : ${esc(TV_FR[lk])}</p>` : '';
+  return bx('f1g', wk ? 'Ce week-end' : 'Prochain Grand Prix', bxPill('f1-gp', g.id, 'Programme', `data-id="${g.id}"`), `${sub}<p class="f1pl">${esc(f1Place(g))}</p>${cd}<div class="f1prog">${g.ses.map(s => f1SesRow(g, s)).join('')}</div>${tv}`, 'f1box');
+}
+// le dernier Grand Prix couru : le podium, la pole, le classement complet dans sa page
+function f1LastBox(lk) {
+  const g = f1LastGP(); if (!g) return ''; const cur = f1Cur(); if (cur === g && cur.race.state !== 'post') return '';
+  const s = g.race; const q = g.ses.find(x => x.t === 'Qual' && x.done && x.res.length);
+  const title = cur && cur.id === g.id ? 'Résultat de la course' : 'Dernier Grand Prix';
+  const sub = `<p class="bxsub">${esc(g.name)} · ${esc(frDay(s.date, { day: 'numeric', month: 'long', year: 'numeric' }))}</p>`;
+  if (f1Masked(s)) return bx('f1l', title, '', sub + `<p class="f1hd">${svg('eye')}<span>Résultat masqué : mode sans spoiler.</span></p>${f1Rev(s)}`, 'f1box');
+  const pole = q && !f1Masked(q) ? `<p class="f1pole">Pole position : <b>${esc(q.res[0].name)}</b></p>` : '';
+  return bx('f1l', title, bxPill('f1-gp', g.id, 'Classement', `data-id="${g.id}" data-t="Race"`), sub + f1Podium(s) + pole, 'f1box');
+}
+// classement des pilotes : les six premiers et tes pilotes, un filet à la couleur de l'écurie
+function f1DrRows(list, all) {
+  const my = f1My(); let prev = -1, rows = '';
+  list.forEach((d, i) => { if (!(all || i < 6 || my.has(d.id))) return; if (prev >= 0 && i > prev + 1) rows += `<div class="lhgap" aria-hidden="true">···</div>`; prev = i;
+    const t = f1Team(d.id); const c = t ? f1Col(t.id) : '';
+    rows += `<button class="lhr f1r ${my.has(d.id) ? 'me' : ''} ${d.rk === 1 ? 'ld' : ''}" data-act="page-team" data-lk="f1" data-id="${esc(d.id)}" data-n="${esc(d.name)}"><span class="z" style="${c ? 'background:' + c : ''}"></span><span class="p">${d.rk || i + 1}</span><span class="n">${face(f1Hs(d.id), d.name, 'f1ps')}<span><b>${esc(d.name)}</b><small>${esc(t ? t.name : f1Cty(d.cty))}</small></span></span><span class="c b">${d.pts}</span></button>`; });
+  return rows;
+}
+const f1Fin = () => { const c = f1Cur(); return F1.sy && (!c || c.year > F1.sy) ? `<p class="bxsub">Saison ${F1.sy}, classement final</p>` : ''; };
+function f1Drivers(lk) {
+  if (!F1.dr.length) return F1.p || !F1.at ? bx('f1d', 'Pilotes', '', '<div class="skel"></div><div class="skel"></div>') : '';
+  const head = `<div class="lhr f1r hd"><span class="z"></span><span class="p">#</span><span class="n">Pilote</span><span class="c">Pts</span></div>`;
+  return bx('f1d', 'Pilotes', bxPill('f1-tab', 'drivers', 'Tout voir', 'aria-label="Tout le classement des pilotes"'), `${f1Fin()}<div class="lhtab f1">${head}${f1DrRows(F1.dr)}</div>`, 'tab');
+}
+// classement des constructeurs, en tuiles à la couleur de l'écurie
+function f1Ctors(lk) {
+  if (!F1.ct.length) return '';
+  const my = f1MyT();
+  const tile = t => { const c = f1Col(t.id) || '#2a2b2e';
+    return `<button class="f1ct${my.has(t.id) ? ' me' : ''}" data-act="page-team" data-lk="f1" data-id="t${esc(t.id)}" data-n="${esc(t.name)}" style="background:${c};color:${f1Ink(c)}"><span class="rk">${t.rk}</span><b>${esc(t.name)}</b><span class="pt">${t.pts} pts</span></button>`; };
+  return bx('f1c', 'Constructeurs', '', `${f1Fin()}<div class="f1cts">${F1.ct.map(tile).join('')}</div>`, 'f1box');
+}
+// les trois prochains Grands Prix
+function f1Next(lk) {
+  const cur = f1Cur(); const up = F1.gp.filter(g => g !== cur && !g.cx && g.date > now()).slice(0, 3); if (!up.length) return '';
+  return bx('f1n', 'Prochains Grands Prix', bxPill('f1-tab', 'cal', 'Tout le calendrier'), `<div class="f1cal">${up.map(f1CalRow).join('')}</div>`, 'f1box');
+}
+function f1CalRow(g) {
+  const r = f1Round(g); const w = g.race && g.race.done && g.race.res[0]; const hide = g.race && f1Masked(g.race);
+  const right = g.cx ? '<span class="f1st">Annulé</span>' : w && !hide ? `<span class="f1st w">${esc(w.short || w.name)}</span>` : w ? '<span class="f1st">Terminé</span>' : `<span class="f1st">${esc(f1Span(g))}</span>`;
+  return `<button class="f1sr f1gr${g.race && g.race.done ? ' dn' : ''}" data-act="f1-gp" data-id="${g.id}"><span class="rd">${r || '–'}</span><span class="tx"><b>${esc(g.name)}</b><small>${esc(f1Place(g))}${g.sprint ? ' · Sprint' : ''}</small></span>${right}</button>`;
+}
+// temps forts : la chaîne officielle de la Formule 1 (« Highlights » d'une séance d'un Grand Prix couru il y a moins de 5 jours)
+const YT_F1 = 'UCB_qr75-ydFVKSF9Dmo6izg';
+function f1YtLoad() {
+  const Y = ytStore(); const fk = 'L:f1'; if (Y.p[fk] || now() - (Y.at[fk] || 0) < 15 * MIN) return; Y.at[fk] = now();
+  Y.p[fk] = getText(ytFeedUrl(YT_F1), { direct: false, timeout: 9000 }).then(xml => { const seen = new Set(Y.e.map(x => x.yt)); const add = ytParse(xml, fk).filter(x => !seen.has(x.yt));
+    if (add.length) { Y.e = Y.e.concat(add).sort((a, b) => a.t - b.t); ytSave(); f1Paint(); } }).catch(() => { Y.at[fk] = now() - 10 * MIN; }).finally(() => { delete Y.p[fk]; });
+}
+// mots du nom anglais d'un Grand Prix (« Abu Dhabi », « Belgian ») pour le reconnaître dans un titre
+const f1Toks = g => { const m = /([A-Z][\w'ãéèçíóú.-]*(?: [A-Z][\w'ãéèçíóú.-]*)*) Grand Prix/.exec(g.en || ''); const w = m ? m[1].split(' ') : []; return [w.slice(-2).join(' '), w.slice(-1)[0], g.city].filter(x => x && x.length > 3); };
+function f1Vids(gs) {
+  const Y = ytStore(); const out = [];
+  gs.forEach(g => { const last = g.ses.filter(s => s.done).pop(); if (!last || now() - last.date > 5 * DAY) return; f1YtLoad(); if (g.ses.some(f1Masked)) return; const tk = f1Toks(g).map(x => x.toLowerCase());
+    Y.e.filter(x => x.fk === 'L:f1' && x.t > g.ses[0].date && x.t < last.date + 5 * DAY && /highlights/i.test(x.h) && !/\bF[23]\b|formula [23]/i.test(x.h) && tk.some(t => x.h.toLowerCase().includes(t)))
+      .forEach(x => out.push({ yt: x.yt, h: x.h, th: `https://i.ytimg.com/vi/${x.yt}/hqdefault.jpg`, t: x.t, ch: x.ch })); });
+  const seen = new Set(); return out.filter(x => !seen.has(x.yt) && seen.add(x.yt)).sort((a, b) => b.t - a.t);
+}
+function f1Video(lk) {
+  const xs = f1Vids([f1Cur(), f1LastGP()].filter(Boolean)).slice(0, 4); if (!xs.length) return '';
+  return bx('f1v', 'Temps forts', '', ytList(xs, x => [frDay(x.t, { day: 'numeric', month: 'short' }), ytChan(x)].join(' · ')), 'ptvid');
+}
+
+/* ---------- page complète : calendrier, pilotes, écuries, actus ---------- */
+function f1League(p) {
+  const L = LEAGUES[p.lk];
+  let h = pgHeader(p, { hc: L.col, tile: '#ffffff', logo: L.logo, abbr: L.abbr, name: L.name, sub: esc(L.sub), stats: [],
+    followable: true, spoOk: S.leagues.includes(p.lk), fol: S.leagues.includes(p.lk), folLab: 'Suivie', spo: S.spoiler[p.lk],
+    tabs: [['cal', 'Calendrier'], ['news', 'Actus'], ['drivers', 'Pilotes'], ['teams', 'Écuries']] });
+  if (!['cal', 'news', 'drivers', 'teams'].includes(p.tab)) p.tab = 'cal';
+  let b = '';
+  if (p.tab === 'news') b = newsFeed(p, null);
+  else if (!F1.ok && !F1.dr.length) b = F1.p || !F1.at ? pgSkel() : '';
+  else if (p.tab === 'cal') { const cy = (f1Cur() || {}).year; const ys = [...new Set(F1.gp.map(g => g.year))].sort((a, b) => (b === cy) - (a === cy) || a - b); b = ys.map(y => bx('f1y' + y, 'Saison ' + y, '', `<div class="f1cal">${F1.gp.filter(g => g.year === y).map(f1CalRow).join('')}</div>`, 'f1box')).join(''); }
+  else if (p.tab === 'drivers') b = F1.dr.length ? bx('f1da', 'Pilotes', '', `${f1Fin()}<div class="lhtab f1"><div class="lhr f1r hd"><span class="z"></span><span class="p">#</span><span class="n">Pilote</span><span class="c">Pts</span></div>${f1DrRows(F1.dr, true)}</div><p class="zlnote">L’écurie de chaque pilote est déduite des points de chaque Grand Prix ; un pilote dont l’écurie reste incertaine n’en a pas.</p>`, 'tab') : '';
+  else b = F1.ct.length ? bx('f1ca', 'Écuries', '', `${f1Fin()}<div class="f1cts">${F1.ct.map(t => { const c = f1Col(t.id) || '#2a2b2e'; return `<button class="f1ct" data-act="page-team" data-lk="f1" data-id="t${esc(t.id)}" data-n="${esc(t.name)}" style="background:${c};color:${f1Ink(c)}"><span class="rk">${t.rk}</span><b>${esc(t.name)}</b><span class="pt">${t.pts} pts</span></button>`; }).join('')}</div>`, 'f1box') : '';
+  return h + `<div class="pgbody">${b || pgEmpty()}</div>`;
+}
+
+/* ---------- un Grand Prix : le programme, puis un onglet par séance jouée ---------- */
+function openGP(id, t) { const g = F1.gp.find(x => x.id === String(id)); pgPush({ kind: 'gp', lk: 'f1', id: String(id), tab: t && g && g.ses.some(s => s.t === t && s.done) ? t : 'prog' }); }
+function f1GpPage(p) {
+  const L = LEAGUES.f1; const g = F1.gp.find(x => x.id === p.id);
+  if (!g) return pgHeader(p, { hc: L.col, tile: '#ffffff', logo: L.logo, abbr: L.abbr, name: 'Grand Prix', sub: esc(L.name), stats: [], tabs: [['prog', 'Programme']] }) + `<div class="pgbody">${F1.p || !F1.at ? pgSkel() : pgEmpty()}</div>`;
+  const tabs = [['prog', 'Programme']].concat(F1_TAB.filter(t => g.ses.some(s => s.t === t && s.done && s.res.length)).map(t => [t, F1_SES[t][1] === 'Qualif.' ? 'Qualifications' : F1_SES[t][1]]));
+  if (!tabs.some(x => x[0] === p.tab)) p.tab = 'prog';
+  const r = f1Round(g);
+  let h = pgHeader(p, { hc: L.col, tile: '#ffffff', logo: L.logo, abbr: L.abbr, name: g.name, sub: `<button class="pglink" data-act="page-league" data-k="f1">${esc(L.name)}</button>${r ? ' · Manche ' + r : ''} · ${esc(f1Span(g))}`, stats: [], tabs });
+  let b = '';
+  if (p.tab === 'prog') {
+    const c = f1Count(g); const tv = TV_FR.f1 ? `<p class="f1tv">Diffuseur habituel en France : ${esc(TV_FR.f1)}</p>` : '';
+    b += bx('f1gp', 'Programme', '', `${c ? `<div class="f1cd${c.lv ? ' lv' : ''}">${esc(c.t)}</div>` : ''}<div class="f1prog">${g.ses.map(s => f1SesRow(g, s)).join('')}</div>${tv}`, 'f1box');
+    b += bx('f1ci', 'Le circuit', '', `<div class="f1ci"><b>${esc(g.circuit || g.name)}</b><span>${esc([F1_CITY[g.city] || g.city, f1Cty(g.country)].filter(Boolean).join(', '))}</span>${g.sprint ? '<span>Week-end avec sprint</span>' : ''}</div>`, 'f1box');
+    b += f1WxBox(g);
+  } else { const s = g.ses.find(x => x.t === p.tab); b = s ? f1Class(g, s) : ''; }
+  return h + `<div class="pgbody">${b || pgEmpty()}</div>`;
+}
+// le classement d'une séance : la place, le pilote, son écurie ; à la course et au sprint, les points du week-end d'après le classement du championnat
+function f1Class(g, s) {
+  const sub = `<p class="bxsub">${esc(f1When(s))}</p>`;
+  if (f1Masked(s)) return bx('f1cl', esc(s.lab), '', sub + `<p class="f1hd">${svg('eye')}<span>Classement masqué : mode sans spoiler.</span></p>${f1Rev(s)}`, 'f1box');
+  const my = f1My(); const pts = s.t === 'Race';
+  const rows = s.res.map(x => { const t = f1Team(x.id); const c = t ? f1Col(t.id) : ''; const d = f1Dr(x.id); const pg = d && d.pg[g.id];
+    return `<button class="lhr f1r ${my.has(x.id) ? 'me' : ''} ${x.pos === 1 ? 'ld' : ''}" data-act="page-team" data-lk="f1" data-id="${esc(x.id)}" data-n="${esc(x.name)}"><span class="z" style="${c ? 'background:' + c : ''}"></span><span class="p">${x.pos}</span><span class="n">${face(f1Hs(x.id), x.name, 'f1ps')}<span><b>${esc(x.name)}</b><small>${esc(t ? t.name : f1Cty(x.cty))}</small></span></span><span class="c b">${pts && pg != null ? pg : ''}</span></button>`; }).join('');
+  const head = `<div class="lhr f1r hd"><span class="z"></span><span class="p">#</span><span class="n">Pilote</span><span class="c">${pts ? 'Pts' : ''}</span></div>`;
+  const note = pts ? '<p class="zlnote">Pts : les points du week-end (sprint compris), d’après le classement du championnat. ESPN ne donne ni les temps ni les écarts.</p>' : '<p class="zlnote">ESPN ne donne ni les temps ni les écarts.</p>';
+  return bx('f1cl', esc(s.lab), '', `${sub}<div class="lhtab f1">${head}${rows}</div>${note}`, 'tab');
+}
+// la météo au départ de la course (Open-Meteo), à 15 jours au plus
+function f1WxBox(g) {
+  const s = g.race; if (!s || s.state !== 'pre') return ''; const dt = s.date - now(); if (dt > 15 * DAY || dt < -3 * HOUR) return '';
+  const w = F1.wx[g.id]; if (!w) { f1WxLoad(g); return ''; } if (w.none) return '';
+  const k = WMO.find(x => w.c <= x[0]) || WMO[WMO.length - 1];
+  return bx('f1w', 'Météo au départ', '', `<div class="f1wx">${wxSvg(k[2])}<b>${w.t}°</b><span>${esc(k[1])}${w.p != null ? ` · pluie ${w.p} %` : ''}${w.w != null ? ` · vent ${w.w} km/h` : ''}</span></div><p class="zlnote">Prévision Open-Meteo pour le départ de la course</p>`, 'f1box');
+}
+function f1WxLoad(g) {
+  if (F1.wx[g.id] || F1.wx['p' + g.id]) return; F1.wx['p' + g.id] = 1; const city = F1_CITY[g.city] || g.city; const cc = F1_ISO[g.country] || AM_CC[g.country] || '';
+  (async () => { try {
+    const geo = JSON.parse(await fetchT('https://geocoding-api.open-meteo.com/v1/search?count=10&language=fr&format=json&name=' + encodeURIComponent(city), 8000));
+    const r = (geo.results || []).filter(x => !cc || x.country_code === cc).sort((a, b) => (b.population || 0) - (a.population || 0))[0]; if (!r) throw new Error('ville');
+    const day = new Date(g.race.date).toISOString().slice(0, 10);
+    const f = JSON.parse(await fetchT(`https://api.open-meteo.com/v1/forecast?latitude=${r.latitude}&longitude=${r.longitude}&hourly=temperature_2m,weather_code,precipitation_probability,wind_speed_10m&timezone=UTC&start_date=${day}&end_date=${day}`, 8000));
+    const h = f.hourly || {}; let bi = -1, bd = Infinity; (h.time || []).forEach((t, i) => { const d = Math.abs(Date.parse(t + 'Z') - g.race.date); if (d < bd) { bd = d; bi = i; } });
+    if (bi < 0 || h.temperature_2m[bi] == null) throw new Error('vide');
+    F1.wx[g.id] = { t: Math.round(h.temperature_2m[bi]), c: h.weather_code[bi], p: h.precipitation_probability ? h.precipitation_probability[bi] : null, w: h.wind_speed_10m ? Math.round(h.wind_speed_10m[bi]) : null };
+  } catch (er) { F1.wx[g.id] = { none: 1 }; } f1Paint(); })();
+}
+
+/* ---------- la page d'un pilote ou d'une écurie ---------- */
+// les Grands Prix courus de la saison du classement, dans l'ordre
+const f1Done = () => F1.gp.filter(g => g.year === (F1.sy || (f1LastGP() || {}).year) && g.race && g.race.done && g.race.res.length);
+function f1Person(p) {
+  const ct = /^t/.test(p.id); const L = LEAGUES.f1; const T = p.ck ? TEAMS[p.ck] || XT[p.ck] : null; const sd = p.seed || {};
+  const d = ct ? null : f1Dr(p.id), t = ct ? f1Ct(p.id) : f1Team(p.id);
+  const name = (d && d.name) || (ct && t && t.name) || (T && T.name) || sd.name || '';
+  const col = (t && f1Col(t.id)) || (T && T.col !== '#2a2b2e' && T.col) || '#1b1c1e';
+  const me = ct ? t : d; const fol = !!(p.ck && S.fav.includes('C:' + p.ck));
+  const stats = me && me.rk ? [[f1Pos(me.rk), 'au championnat'], [String(me.pts), 'points']] : [];
+  const subT = ct ? esc(L.name) : t ? `<button class="pglink" data-act="page-team" data-lk="f1" data-id="t${esc(t.id)}" data-n="${esc(t.name)}">${esc(t.name)}</button> · ${esc(L.name)}` : esc(L.name);
+  let h = pgHeader(p, { hc: col, tile: '#ffffff', logo: ct ? '' : f1Hs2(p.id), abbr: ct ? f1Ab(name) : initials(name), name, sub: subT, stats,
+    followable: !!name, spoOk: fol, fol, folLab: 'Suivi', spo: p.ck && S.spoiler[p.ck], tabs: ct ? [['res', 'Aperçu'], ['news', 'Actus']] : [['res', 'Aperçu'], ['gps', 'Résultats'], ['news', 'Actus']] });
+  if (!ct && !F1.bio[p.id]) f1Bio(p.id);
+  let b = '';
+  if (p.tab === 'news') b = newsFeed(p, { info: { name: ct ? name : f1Last(name) } });
+  else if (!F1.ok && !F1.dr.length) b = F1.p || !F1.at ? pgSkel() : '';
+  else if (p.tab === 'gps' && !ct) b = f1Results(p.id);
+  else b = ct ? f1CtOverview(t) : f1DrOverview(p, d, t);
+  return h + `<div class="pgbody">${b || pgEmpty()}</div>`;
+}
+// la place d'un pilote à une séance (0 : absent du classement)
+const f1PosOf = (s, id) => { const x = s && s.res.find(r => r.id === String(id)); return x ? x.pos : 0; };
+function f1DrOverview(p, d, t) {
+  let b = '';
+  // la prochaine séance de son Grand Prix (ou du prochain)
+  const g = f1Cur(); const n = g && g.ses.find(s => s.state !== 'post' && !s.cx);
+  if (n) b += bx('f1pn', n.state === 'in' ? 'En direct' : 'Prochaine séance', '', `<p class="bxsub">${esc(g.name)}</p><div class="f1prog">${f1SesRow(g, n)}</div>`, 'f1box');
+  // la forme : sa place à l'arrivée des cinq dernières courses
+  const last = f1Done().slice(-5);
+  if (last.length && d) { const cells = last.map(x => { const ps = f1PosOf(x.race, d.id); const hide = f1Masked(x.race); const pg = d.pg[x.id];
+      const cls = hide ? 'H' : ps === 1 ? 'V' : ps && ps <= 3 ? 'N' : 'D';
+      return `<button class="fc" data-act="f1-gp" data-id="${x.id}" data-t="Race" aria-label="${esc(x.name + (hide ? '' : ', ' + (ps ? f1Pos(ps) : 'absent du classement')))}"><span class="lb">${esc(F1.gab[x.id] || 'M' + f1Round(x))}</span><span class="rs ${cls}">${hide || !ps ? '–' : 'P' + ps}</span><span class="ab">${hide || pg == null ? '' : pg + ' pt' + (pg > 1 ? 's' : '')}</span></button>`; }).join('');
+    b += bx('f1fm', 'Forme', '', `<p class="bxsub">Sa place à l’arrivée des dernières courses</p><div class="fg f1fg">${cells}</div>`, 'f1box'); }
+  // la saison en quatre chiffres, comptés sur les classements des courses et des qualifications (le rang et les points sont dans l'en-tête)
+  if (d) { const ds = f1Done(); const n = f => ds.filter(f).length; const ps = x => f1PosOf(x.race, d.id);
+    const win = n(x => ps(x) === 1), pod = n(x => ps(x) && ps(x) <= 3), top = n(x => ps(x) && ps(x) <= 10), pole = n(x => { const q = x.ses.find(s => s.t === 'Qual' && s.done); return q && f1PosOf(q, d.id) === 1; });
+    const hide = ds.some(x => f1Masked(x.race));
+    if (!hide) b += bx('f1sa', 'Saison ' + (F1.sy || ''), '', `<div class="f1sts"><span><b>${win}</b><small>${win > 1 ? 'victoires' : 'victoire'}</small></span><span><b>${pod}</b><small>${pod > 1 ? 'podiums' : 'podium'}</small></span><span><b>${pole}</b><small>${pole > 1 ? 'poles' : 'pole'}</small></span><span><b>${top}</b><small>top 10</small></span></div><p class="zlnote">Sur ${ds.length} courses ; les places viennent du classement de chaque course.</p>`, 'f1box'); }
+  // la fiche : pays, naissance, écurie
+  const bio = F1.bio[d ? d.id : p.id] || {};
+  const rows = [['Pays', d ? f1Cty(d.cty) : ''], ['Écurie', t ? t.name : ''], ['Né le', bio.dob || ''], ['Lieu de naissance', bio.bp || '']].filter(x => x[1]);
+  if (rows.length) b += bx('f1fi', 'Fiche', '', `<div class="f1fi">${rows.map(([k, v]) => `<span><small>${esc(k)}</small><b>${esc(v)}</b></span>`).join('')}</div>`, 'f1box');
+  const ns = teamNews(p, { info: { name: f1Last(d ? d.name : '') } }).slice(0, 3);
+  if (ns.length) b += bx('f1an', 'Dernières actus', `<button class="bxp" data-act="pg-tab" data-k="news"><span>Tout voir</span>${chevSvg()}</button>`, `<div class="lht2">${ns.map(lhRow).join('')}</div>`, 'news');
+  return b;
+}
+// ses résultats course par course : manche, place à l'arrivée, points du week-end
+function f1Results(id) {
+  const d = f1Dr(id); const ds = f1Done(); if (!ds.length) return '';
+  const rows = ds.slice().reverse().map(g => { const hide = f1Masked(g.race); const ps = f1PosOf(g.race, id); const pg = d && d.pg[g.id];
+    return `<button class="f1sr f1gr dn" data-act="f1-gp" data-id="${g.id}" data-t="Race"><span class="rd">${f1Round(g)}</span><span class="tx"><b>${esc(g.name)}</b><small>${esc(frDay(g.race.date, { day: 'numeric', month: 'long' }))}</small></span><span class="f1st w">${hide ? '–' : (ps ? 'P' + ps : '–') + (pg ? ' · ' + pg + ' pts' : '')}</span></button>`; }).join('');
+  return bx('f1rs', 'Saison ' + (F1.sy || ''), '', `<div class="f1cal">${rows}</div><p class="zlnote">La place à l’arrivée de la course ; les points comptent aussi le sprint.</p>`, 'f1box');
+}
+function f1CtOverview(t) {
+  if (!t) return ''; let b = '';
+  const drs = F1.dr.filter(d => F1.own[d.id] === t.id);
+  if (drs.length) b += bx('f1cp', 'Pilotes', '', `<div class="lhtab f1">${f1DrRows(drs, true)}</div><p class="zlnote">D’après les points de chaque Grand Prix ; un pilote dont l’écurie reste incertaine n’y figure pas.</p>`, 'tab');
+  const ds = f1Done(); const hide = ds.some(x => f1Masked(x.race));
+  if (ds.length && !hide) b += bx('f1cg', 'Points par Grand Prix', '', `<div class="f1cal">${ds.slice().reverse().map(g => `<button class="f1sr f1gr dn" data-act="f1-gp" data-id="${g.id}" data-t="Race"><span class="rd">${f1Round(g)}</span><span class="tx"><b>${esc(g.name)}</b><small>${esc(frDay(g.race.date, { day: 'numeric', month: 'long' }))}</small></span><span class="f1st w">${t.pg[g.id] != null ? t.pg[g.id] + ' pts' : '–'}</span></button>`).join('')}</div>`, 'f1box');
+  return b;
+}
+// date et lieu de naissance d'un pilote (fiche ESPN), gardés le temps de la session
+function f1Bio(id) {
+  F1.bio[id] = { p: 1 };
+  getJSON(`https://site.api.espn.com/apis/common/v3/sports/racing/f1/athletes/${encodeURIComponent(id)}`, { timeout: 8000 }).then(j => { const a = j.athlete || {};
+    const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(a.displayDOB || ''); const dob = m ? new Date(+m[3], +m[2] - 1, +m[1]).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+    F1.bio[id] = { dob, bp: a.displayBirthPlace || '' }; const p = pgTop(); if (p && p.id === String(id)) renderPage(); }).catch(() => { F1.bio[id] = {}; });
+}
+
+/* ---------- Pour toi, onglet Matchs, premiers pas ---------- */
+// Pour toi : le Grand Prix de la semaine (une séance dans les 7 jours) ou en cours, avec la prochaine séance de tes pilotes
+function f1Pt() {
+  if (!f1Followed()) return ''; f1Load(); const g = f1Cur(); if (!g) return '';
+  const near = g.ses.some(s => (s.state === 'in') || (s.state === 'pre' && !s.cx && s.date - now() < 7 * DAY && s.date > now() - 4 * HOUR)); if (!near) return '';
+  const today = g.ses.filter(s => !s.cx && (relDay(s.date) === 'Aujourd’hui' || s.state === 'in'));
+  const list = today.length ? today : g.ses.filter(s => s.state !== 'post' && !s.cx).slice(0, 2);
+  const c = f1Count(g);
+  return bx('ptf1', esc(g.name), bxPill('f1-gp', g.id, 'Le Grand Prix', `data-id="${g.id}"`), `<p class="bxsub">${c && c.lv ? '<span class="tag lv"><span class="dot"></span>En direct</span> · ' : ''}Formule 1 · ${esc(f1Span(g))}</p><div class="f1prog">${list.map(s => f1SesRow(g, s)).join('')}</div>`, 'f1box');
+}
+// Pendant ta nuit : la place de tes pilotes à l'arrivée d'une course ou d'un sprint terminé depuis ta visite (36 h au plus)
+function f1Night() {
+  const my = f1My(); const myT = f1MyT(); if (!my.size && !myT.size && !S.leagues.includes('f1')) return [];
+  const from = Math.max(PREV_VISIT - 3 * HOUR, now() - 36 * HOUR); const out = [];
+  F1.gp.forEach(g => g.ses.forEach(s => { if (!(s.t === 'Race' || s.t === 'SR') || !s.done || s.date < from || !s.res.length) return;
+    const who = s.res.filter(x => my.has(x.id) || myT.has(F1.own[x.id] || '')); if (!who.length && S.leagues.includes('f1')) who.push(s.res[0]);
+    const hide = f1Masked(s);
+    out.push({ date: s.date, h: `<div class="ptr"><button class="f1sr dn" data-act="f1-gp" data-id="${g.id}" data-t="${s.t}"><span class="tx"><b>${esc(g.name)} · ${esc(s.lab)}</b><small>${hide ? 'Résultat masqué' : esc(who.map(x => `${f1Last(x.name)}, ${f1Pos(x.pos)}`).join(' · '))}</small></span><span class="f1st">${esc(cap1(relDay(s.date) || frDay(s.date, { weekday: 'short', day: 'numeric' })))}</span></button>${hide ? f1Rev(s) : ''}</div>` }); }));
+  return out;
+}
+// onglet Matchs : les séances du jour
+function f1GamesBox(key) {
+  if (!F1.ok) return ''; const ses = []; F1.gp.forEach(g => g.ses.forEach(s => { if (!s.cx && ymd(new Date(s.date)) === key) ses.push([g, s]); })); if (!ses.length) return '';
+  const L = LEAGUES.f1; const lv = ses.filter(([, s]) => s.state === 'in').length;
+  return `<section class="gbx" aria-labelledby="gl-f1"><button class="gbh" data-act="g-league" data-k="f1">${logo(L.logo, L.abbr, 'cpl')}<span><b id="gl-f1">${esc(L.name)}</b><small>${lv ? `<span class="dot"></span>${lv} en direct · ` : ''}${esc(ses[0][0].name)}</small></span><svg class="chev" viewBox="0 0 24 24">${I.chev}</svg></button><div class="gbl f1prog">${ses.map(([g, s]) => f1SesRow(g, s, { gp: fmtT(s.date) })).join('')}</div></section>`;
+}
+// premiers pas et onglet Équipes : les pilotes du classement, puis les écuries
+function f1Lteams() {
+  if (!F1.dr.length) return null;
+  const dr = F1.dr.map(d => { const key = f1Key(d.id); return { key, e: TEAMS[key] || XT[key] }; }).filter(r => r.e);
+  const ct = F1.ct.map(t => { const key = f1Key('t' + t.id); return { key, e: TEAMS[key] || XT[key] }; }).filter(r => r.e);
+  return dr.concat(ct);
+}
+
 function renderComp() {
   const lk = UI.comp; const cfg = lhCfg(lk);
   const row0 = $('#v-home .sports'), ln0 = row0 && $('.slens', row0);
@@ -5018,9 +5504,11 @@ function renderComp() {
   const swap = UI._swap; UI._swap = false;
   const M = { head: lhHead, aff: lhAff, news: lhNews, top25: lhTop25, table: lhTable, alive: lhAlive, video: lhVideo, dossier: lhDossier, players: lhPlayers, clubs: lhClubs };
   const side = WIDE.matches ? LH_SIDE : [];
-  const main = cfg.mods.filter(m => !side.includes(m)).map(m => M[m](lk)).join('');
+  const main = isRace(lk) ? '' : cfg.mods.filter(m => !side.includes(m)).map(m => M[m](lk)).join('');
   let h = homeTop();
-  h += `<div class="lh hmain${swap ? ' swap' : ''}" data-k="${lk}"><div class="lhmain">${main}</div>${side.length ? `<aside class="lhside">${cfg.mods.filter(m => side.includes(m)).map(m => M[m](lk)).join('')}</aside>` : ''}</div><div style="height:28px"></div>`;
+  // Formule 1 : ses propres boîtes (f1Comp)
+  h += isRace(lk) ? `<div class="lh hmain${swap ? ' swap' : ''}" data-k="${lk}">${f1Comp(lk)}</div><div style="height:28px"></div>`
+    : `<div class="lh hmain${swap ? ' swap' : ''}" data-k="${lk}"><div class="lhmain">${main}</div>${side.length ? `<aside class="lhside">${cfg.mods.filter(m => side.includes(m)).map(m => M[m](lk)).join('')}</aside>` : ''}</div><div style="height:28px"></div>`;
   $('#v-home').innerHTML = h; fixLayout($('#v-home')); placeSportLens(prevLens);
   lhFit(); mdFit('#v-home'); mlFit('#v-home');
   if (!LHD[lk] || (!LHD[lk].p && now() - LHD[lk].at > 2 * MIN)) lhLoad(lk);
@@ -5053,7 +5541,7 @@ setInterval(async () => { if (document.hidden || UI.view !== 'home' || UI.comp =
   const ks = U.G.keys.filter(k => (s.got[k] || []).some(hot)); if (!ks.length) return;
   await Promise.all(ks.map(async k => { const x = s.slots.find(y => y.k === k); try { s.got[k] = (await slotEvents(lk, x, 8000, true)).map(ev => normGame(ev, lk)); s.got[k].forEach(g => { D.extra[g.id] = g; }); } catch (er) { } }));
   if (UI.view === 'home' && UI.comp === lk) renderHome(); }, 30000);
-function renderPage() { const p = pgTop(); if (!p) return; $('#page-in').innerHTML = p.kind === 'team' ? teamPage(p) : leaguePage(p); seaAfterRender(p); mlFit('#page'); tmPlace(p); }
+function renderPage() { const p = pgTop(); if (!p) return; $('#page-in').innerHTML = p.kind === 'gp' ? f1GpPage(p) : p.kind === 'team' ? (isRace(p.lk) ? f1Person(p) : teamPage(p)) : isRace(p.lk) ? f1League(p) : leaguePage(p); seaAfterRender(p); mlFit('#page'); tmPlace(p); }
 
 /* =========================================================
    RANGEMENT AU DOIGT (rail, Mon espace, premiers pas)
@@ -5142,8 +5630,9 @@ document.addEventListener('click', e => {
     case 'pg-slv': { const p = pgTop(); if (!p) break; const c = D.standL[p.lk + ':' + k]; if (c && !c.p && !c.groups.length) delete D.standL[p.lk + ':' + k]; p.slv = k; renderPage(); break; }
     case 'pg-tab': { const p = pgTop(); if (!p) break; pgKeep(); const y = p.ys[k]; p.tab = k; p.placed = y != null; renderPage(); if (y != null || k !== 'matchs') $('#page').scrollTop = y || 0; break; }
     case 'pg-day': { const p = pgTop(); if (!p) break; p.day = +t.dataset.o; renderPage(); loadDay(ymd(dayOf(p.day))).then(() => { if (pgTop() === p) renderPage(); }); break; }
-    case 'pg-retry': { const p = pgTop(); if (!p) break; delete D.team[p.lk + ':' + p.id]; delete D.stand[p.lk]; delete D.sea[p.lk]; delete D.lteamsErr[p.lk]; if (p.kind === 'league' && !(D.lteams[p.lk] || []).length) delete D.lteams[p.lk]; p.placed = false; renderPage(); pgLoad(p).then(() => { if (pgTop() === p) renderPage(); }); break; }
+    case 'pg-retry': { const p = pgTop(); if (!p) break; if (isRace(p.lk)) { f1Load(true); renderPage(); break; } delete D.team[p.lk + ':' + p.id]; delete D.stand[p.lk]; delete D.sea[p.lk]; delete D.lteamsErr[p.lk]; if (p.kind === 'league' && !(D.lteams[p.lk] || []).length) delete D.lteams[p.lk]; p.placed = false; renderPage(); pgLoad(p).then(() => { if (pgTop() === p) renderPage(); }); break; }
     case 'pg-follow': { const p = pgTop(); if (!p) break;
+      if (p.kind === 'team' && isRace(p.lk) && !p.ck) { const k2 = f1Key(p.id, p.seed); if (!XT[k2] && !TEAMS[k2]) break; if (!TEAMS[k2]) addXTeam(k2, XT[k2]); p.ck = k2; }
       if (p.kind === 'team' && !p.ck) { const d0 = D.team[p.lk + ':' + p.id]; const src = (d0 && d0.info) || { id: p.id, displayName: p.seed.name, abbreviation: p.seed.abbr, logos: p.seed.logo ? [{ href: p.seed.logo }] : [] }; const r0 = teamEntry(p.lk, src); addXTeam(r0.key, r0.e); p.ck = r0.key; }
       const id = p.kind === 'team' ? 'C:' + p.ck : 'L:' + p.lk;
       if (S.fav.includes(id)) { if (S.fav.length <= 1) { toast('Garde au moins un suivi'); break; } setFav(S.fav.filter(x => x !== id)); if (p.kind === 'team') dropXTeam(p.ck); toast('Suivi retiré'); }
@@ -5159,6 +5648,9 @@ document.addEventListener('click', e => {
     case 'filter-clear': UI.filter = null; renderHome(); break;
     case 'day': changeDay(+t.dataset.o); break;
     case 'g-league': openLeague(k, 'matchs'); break;
+    case 'f1-gp': e.stopPropagation(); openGP(t.dataset.id || k, t.dataset.t); break;
+    case 'f1-tab': openLeague('f1', k); break;
+    case 'f1-rev': e.stopPropagation(); UI.revealed['f1:' + t.dataset.id] = true; f1Paint(); break;
     case 'search': UI.searchOn = !UI.searchOn; if (!UI.searchOn) UI.query = ''; UI._focusQ = UI.searchOn; renderHome(); break;
     case 'cal': { const p = $('#datepick'); p.value = dayOf(UI.view === 'home' ? 0 : UI.day).toISOString().slice(0, 10); if (p.showPicker) { try { p.showPicker(); } catch (er) { p.click(); } } else p.click(); break; }
     case 'acc': UI.open[k] = !UI.open[k]; renderHome(); break;
