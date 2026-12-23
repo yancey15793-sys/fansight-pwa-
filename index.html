@@ -1148,6 +1148,93 @@ body.cmp .gmain>.days{top:var(--fixc,var(--fixh,0px))}
 .ncnow{position:fixed;left:50%;bottom:calc(20px + var(--safe-b));z-index:5;transform:translateX(-50%);display:flex;align-items:center;gap:6px;height:40px;padding:0 16px;border-radius:20px;background:var(--fg);color:var(--fgi);font-size:13px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 .ncnow svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
 
+/* Actus : l'édition du jour, le tableau du mercato (23 décembre 2026) */
+.ned{padding:0 16px 8px}
+.ned .lbx{margin-top:16px}
+.mast{padding:22px 4px 6px}
+.mast .kick{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--acx)}
+.mast h2{margin:6px 0 0;font-family:var(--an);font-weight:400;font-size:44px;line-height:.95;letter-spacing:.01em;text-transform:uppercase}
+.mast .dt{margin-top:8px;font-size:12px;color:var(--tx2)}
+.mast .prog{margin-top:16px;display:flex;align-items:center;gap:10px;font-size:11px;color:var(--mu)}
+.mast .prog i{flex:1;height:4px;border-radius:2px;background:var(--s2);overflow:hidden;position:relative}
+.mast .prog i b{position:absolute;inset:0 auto 0 0;background:var(--fg);border-radius:2px}
+.heat{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:30px;background:var(--s1);font-size:11px;font-weight:600;color:var(--tx)}
+.heat .fl{display:inline-flex;gap:2px}.heat .fl span{width:6px;height:10px;border-radius:2px;background:var(--s2)}.heat .fl span.on{background:var(--acx)}
+.rb .bxh{margin-bottom:6px}
+.rb .lede{margin:0 0 8px;font-size:12px;line-height:1.45;color:var(--tx2)}
+.rb .nrow:last-child{border-bottom:0}
+.rb .nrow{grid-template-columns:minmax(0,1fr)}
+.rb .nrow.th{grid-template-columns:minmax(0,1fr) 88px}
+.rb .nrow .thumb{width:88px}
+.clubh{display:flex;align-items:center;gap:10px;margin:18px 0 2px}.clubh:first-of-type{margin-top:4px}
+.clubh b{font-size:14px;font-weight:700}.clubh small{margin-left:auto;font-size:11px;color:var(--mu)}
+.endnote{margin:22px 4px 0;padding:22px;border-radius:24px;box-shadow:inset 0 0 0 1px var(--line);text-align:center}
+.endnote b{display:block;font-family:var(--an);font-weight:400;font-size:26px;text-transform:uppercase;letter-spacing:.01em}
+.endnote span{display:block;margin-top:6px;font-size:12px;color:var(--tx2)}
+.mcnt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.mcnt div{padding:14px 12px;border-radius:16px;background:var(--s1)}
+.mcnt b{display:block;font-family:var(--an);font-weight:400;font-size:30px;line-height:1}
+.mcnt span{display:block;margin-top:6px;font-size:11px;color:var(--tx2)}
+.mleg{margin:10px 4px 0;font-size:11px;line-height:1.45;color:var(--mu)}
+/* v2 : cartes d'articles, l'énergie des grands sites de sport (photo, titres forts), sans leur marque */
+.ned .lbx.cx{padding:20px}
+.kik{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--acx)}
+.kik .lg{width:16px;height:16px}
+.nchip{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:6px;background:var(--ac);color:#0d0d0f;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+:root[data-theme="light"] .nchip{color:#fff}
+.nchip.gh{background:rgba(0,0,0,.55);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+/* la une : photo pleine, titre en Anton posé dessus */
+.ncov{position:relative;display:block;width:100%;aspect-ratio:4/5;max-height:560px;border-radius:24px;overflow:hidden;background:#1c1d20;text-align:left;margin-top:16px;color:#fff}
+.ncov img,.nov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ncov::after,.nov::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.55) 58%,rgba(0,0,0,.92) 100%)}
+.ncov .in,.nov .in{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:22px}
+.ncov .tt{display:block;margin-top:12px;font-family:var(--an);font-weight:400;font-size:34px;line-height:1;text-transform:uppercase;letter-spacing:.005em;text-wrap:balance}
+.ncov .mt,.nov .mt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:12px;font-size:12px;color:rgba(255,255,255,.72)}
+.ncov .heat,.nov .heat{background:rgba(255,255,255,.14);color:#fff}.ncov .heat .fl span,.nov .heat .fl span{background:rgba(255,255,255,.25)}.ncov .heat .fl span.on,.nov .heat .fl span.on{background:#ffcc32}
+.ncov.noim,.nov.noim{background:linear-gradient(160deg,#2a2b2e,#0d0d0f)}
+.ncov.noim{aspect-ratio:auto;max-height:none}.ncov.noim::after{display:none}.ncov.noim .in{position:relative;display:block;padding-top:64px}
+.ncov .tt.l{font-size:28px}.ncov .tt.xl{font-size:24px}
+/* les titres : la liste courte, sans image */
+.heads{counter-reset:h}
+.heads button{display:grid;grid-template-columns:10px minmax(0,1fr);gap:12px;align-items:baseline;width:100%;text-align:left;padding:12px 0;border-bottom:1px solid var(--line)}
+.heads button:last-child{border-bottom:0;padding-bottom:0}.heads button:first-child{padding-top:0}
+.heads button::before{content:"";width:6px;height:6px;border-radius:1px;background:var(--acx);transform:translateY(-2px)}
+.heads .tt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:15px;font-weight:600;line-height:1.35;text-wrap:pretty}
+.heads .mt{display:block;margin-top:4px;font-size:11px;color:var(--mu)}
+.heads .read .tt{color:var(--mu)}
+/* le fil horizontal de cartes */
+.crl{display:grid;grid-auto-flow:column;grid-auto-columns:min(78%,300px);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:0 20px 2px;scroll-padding:0 20px;scrollbar-width:none}
+.crl::-webkit-scrollbar{display:none}.crl>*{scroll-snap-align:start}
+.crl.w{grid-auto-columns:min(84%,340px)}
+.nov{position:relative;display:block;width:100%;aspect-ratio:3/4;border-radius:18px;overflow:hidden;background:#1c1d20;text-align:left;color:#fff}
+.nov .no{position:absolute;top:14px;left:16px;z-index:1;font-family:var(--an);font-size:44px;line-height:1;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.5)}
+.nov .tt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;margin-top:10px;font-family:var(--an);font-weight:400;font-size:24px;line-height:1.02;text-transform:uppercase}
+.nov .in{padding:18px}
+/* la carte d'article : photo, rubrique, titre */
+.ca{display:block;width:100%;text-align:left;border-radius:18px;overflow:hidden;background:var(--s1)}
+.lbx .ca{background:transparent;border-radius:0;overflow:visible}
+.ca .nph{position:relative;display:block;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--s1)}
+.ca .nph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ca .nph .nchip{position:absolute;top:10px;left:10px;z-index:1}
+.ca .nph.noim{display:none}
+.ca .bd{display:block;padding:12px 2px 0}
+.ca .tt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin-top:6px;font-size:17px;font-weight:700;line-height:1.25;letter-spacing:-.01em;text-wrap:pretty}
+.ca .mt{display:block;margin-top:8px;font-size:11px;color:var(--mu)}
+.ca.read .tt{color:var(--mu)}
+.crl .ca{background:var(--box);box-shadow:inset 0 0 0 1px var(--boxl);padding:10px 10px 14px}
+.crl .ca .bd{padding:12px 4px 0}.crl .ca .tt{font-size:15px}
+/* la grille de deux */
+.cgr{display:grid;grid-template-columns:1fr 1fr;gap:18px 12px;align-items:start}
+.cgr .ca .nph{aspect-ratio:1/1;border-radius:12px}
+.cgr .ca .tt{font-size:13px;font-weight:700;line-height:1.3}
+.cgr .ca .nph.noim{display:block;background:var(--s1)}
+.cgr .ca .nph.noim::after{content:attr(data-s);position:absolute;inset:auto 10px 10px;font-family:var(--an);font-size:18px;line-height:1;text-transform:uppercase;color:var(--mu)}
+.cgr .ca .nph.noim .nchip{top:10px}
+.clubh small{white-space:nowrap}
+.nsep{height:1px;background:var(--line);margin:18px 0}
+.clubh{margin:22px 0 12px}
+.rb .ca+.nrow{margin-top:6px}
+@media (max-width:359px){.ncov .tt{font-size:29px}.nov .tt{font-size:21px}.cgr{gap:16px 10px}.ca .tt{font-size:16px}}
 /* Liquid Glass (repris de Carnet) : voile sombre, flou, reflet sur le pourtour, ombres internes. Barre du bas en capsule flottante, en-têtes fixes, barre « Nouvelle version », feuilles, barre et boutons du lecteur, boutons ronds des pages club et ligue. Les cartes d'articles restent sans verre. */
 :root{--lg-fill:color-mix(in srgb,var(--bg) 60%,transparent);--lg-bar:color-mix(in srgb,var(--bg) 72%,transparent);--lg-pop:color-mix(in srgb,var(--s1) 78%,transparent);--lg-hi:rgba(255,255,255,.42);--lg-lo:rgba(255,255,255,.06);--lg-in:rgba(255,255,255,.16);--lg-lens:rgba(255,255,255,.12);--lg-sh:0 14px 36px -10px rgba(0,0,0,.7),0 0 0 .5px rgba(0,0,0,.5);--lg-blur:blur(14px) saturate(1.9);--lg-edge:inset 0 1px 1px var(--lg-in),inset 0 -1px 1px color-mix(in srgb,var(--lg-in) 40%,transparent)}
 nav.main::after,.upd::after,.pgbar .gb::after,#reader .bar .ib::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(135deg,var(--lg-hi),var(--lg-lo) 28%,var(--lg-lo) 72%,var(--lg-hi));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
@@ -1988,7 +2075,7 @@ function stories(pool) {
 /* =========================================================
    INTERFACE
    ========================================================= */
-const UI = { view: 'home', day: 0, filter: null, pf: null, layers: [], query: '', searchOn: false, open: {}, newsTab: 'pt', expand: {}, match: null, mtab: 'res', revealed: {}, item: null };
+const UI = { view: 'home', day: 0, filter: null, pf: null, layers: [], query: '', searchOn: false, open: {}, newsTab: 'ed', expand: {}, match: null, mtab: 'res', revealed: {}, item: null };
 const VIEWS = { home: 'Accueil', games: 'Matchs', news: 'Actus', me: 'Mon espace' };
 const NAVI = { home: 'home', games: 'games', news: 'news', me: 'me' };
 
@@ -2545,30 +2632,122 @@ function newsBlock(kind, k) {
   ${first.img ? heroN(first, kind === 'league' ? (clubOfNews(first) ? TEAMS[clubOfNews(first)].name : null) : null) : rowN(first)}${rest.map(n => rowN(n, { label: kind === 'league' && clubOfNews(n) ? TEAMS[clubOfNews(n)].name : null, th: true })).join('')}
   ${all.length > 4 ? `<button class="more" data-act="expand" data-k="${kind + k}"><span>${ex ? 'Réduire' : (kind === 'club' ? 'Toute l’actu : ' : 'Toute l’actu : ') + esc(X.name)}</span><svg class="chev" viewBox="0 0 24 24">${ex ? I.up : I.chev}</svg></button>` : ''}</section>`;
 }
+
+/* ---------- ACTUS : L'édition du jour, le tableau du mercato, Le fil (23 décembre 2026) ----------
+   L'édition : les actus des dernières 24 h mises en page comme un journal, du matin (5 h à 14 h) ou du soir,
+   en cartes d'articles (photo, rubrique, titre). Le mercato : les sujets de transfert de 48 h, classés d'après
+   leur titre seulement (Signé, Piste, Le dossier). Rien n'est inventé : sans actu, une rubrique disparaît. */
+const ED = (() => {
+  // l'édition : du matin de 5 h à 14 h (heure de l'appareil), du soir ensuite
+  const edOf = t => { const d = new Date(t); const h = d.getHours(); const st = new Date(d); st.setMinutes(0, 0, 0);
+    if (h >= 5 && h < 14) { st.setHours(5); return { k: 'matin', st: +st, nx: '14 h' }; }
+    if (h < 5) st.setDate(st.getDate() - 1); st.setHours(14); return { k: 'soir', st: +st, nx: '5 h' }; };
+  // le mercato : ce que dit le titre, sans rien deviner de plus
+  const SIGNE = /\b(officiel|official|a signe|signe |signs|signed|rejoint|rejoins|joins|s'engage|agrees|prolong|extension|here we go|transferee?|recrue estivale|premiere recrue)\b/i;
+  const PISTE = /(\b(ciblerait|penserait|s'interesse|interesse|viseur|piste|fonce sur|veut|vise|voudrait|pourrait|target|eyes|interest|rumeur|rumeurs|reve|plans|postule|prend la temperature|en passe de|lache|ne lache pas|tranche)\b)/i;
+  const mStat = n => { const t = norm(n.title); return SIGNE.test(t) ? 's' : PISTE.test(t) || /\?\s*$|\?\s*[«"“]/.test(n.title) ? 'p' : 'd'; };
+  const MLAB = { s: 'Signé', p: 'Piste', d: 'Le dossier' };
+  // jamais de cotes ni de paris dans l'édition
+  const ODDS = /\b(odds|cotes?|paris sportifs?|betting|bets?|picks? and predictions|predictions?|pronostics?)\b/i;
+  const isM = n => typeOf(n) === 'Transfert' || /\bmercato\b/i.test(norm(n.title));
+  const one = arr => stories(arr).map(g => g.items.find(n => n.img) || g.items[0]).sort((a, b) => b.date - a.date);
+  const ago = n => now() - n.date;
+  const heat = k => `<span class="heat"><span class="fl">${[1, 2, 3, 4, 5].map(i => `<span class="${i <= k ? 'on' : ''}"></span>`).join('')}</span>${k} médias</span>`;
+  const rub = (id, title, lede, body, right = '') => body ? `<section class="lbx rb" aria-labelledby="${id}"><div class="bxh"><h2 id="${id}">${title}</h2>${right}</div>${lede ? `<p class="lede">${lede}</p>` : ''}${body}</section>` : '';
+  const DOW = d => new Date(d).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+
+  // --- v2 : les cartes ---
+  const hasIm = n => lhImg(n);
+  const img = n => hasIm(n) ? `<img src="${esc(n.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-nid="${esc(n.id)}" onload="nImgChk(this)" onerror="nImgErr(this);this.parentNode.classList.add('noim');this.remove()">` : '';
+  const kickOf = (n, clubOnly) => { const k = clubOfNews(n); const ty = clubOnly ? null : typeOf(n); return k ? `<span class="kik">${logo(TEAMS[k].logo, TEAMS[k].abbr)}${esc(TEAMS[k].name)}</span>` : ty ? `<span class="kik">${ty}</span>` : ''; };
+  const meta = n => `${esc(n.src)} · ${newsTime(n.date)}`;
+  const rd = n => S.read[n.id] ? 'read' : '';
+  // la une : photo pleine, le titre en Anton posé dessus
+  const cover = (n, srcs, lab) => `<button class="ncov ${hasIm(n) ? '' : 'noim'} ${rd(n)}" data-act="read" data-id="${esc(n.id)}">${img(n)}<span class="in"><span class="nchip">${lab}</span><span class="tt ${n.title.length > 110 ? 'xl' : n.title.length > 70 ? 'l' : ''}">${esc(n.title)}</span><span class="mt">${srcs >= 2 ? heat(srcs) : ''}<span>${meta(n)}</span></span></span></button>`;
+  // carte en hauteur, numérotée, pour le fil horizontal
+  const tall = (n, i, srcs) => `<button class="nov ${hasIm(n) ? '' : 'noim'} ${rd(n)}" data-act="read" data-id="${esc(n.id)}">${img(n)}<span class="no">${String(i + 1).padStart(2, '0')}</span><span class="in">${srcs ? heat(srcs) : ''}<span class="tt">${esc(n.title)}</span><span class="mt">${meta(n)}</span></span></button>`;
+  // carte d'article : photo 16:9 (pastille dessus), rubrique, titre
+  const card = (n, o = {}) => `<button class="ca ${rd(n)}" data-act="read" data-id="${esc(n.id)}"><span class="nph ${hasIm(n) ? '' : 'noim'}" data-s="${esc(n.src)}">${img(n)}${o.chip || ''}</span><span class="bd">${o.kick === false ? '' : kickOf(n, o.kick === 'club')}<span class="tt">${esc(n.title)}</span><span class="mt">${meta(n)}</span></span></button>`;
+  const heads = arr => `<div class="heads">${arr.map(n => `<button class="${rd(n)}" data-act="read" data-id="${esc(n.id)}"><span><span class="tt">${esc(n.title)}</span><span class="mt">${meta(n)}</span></span></button>`).join('')}</div>`;
+  const imFirst = arr => arr.slice().sort((a, b) => (hasIm(b) ? 1 : 0) - (hasIm(a) ? 1 : 0) || b.date - a.date);
+  const mChip = n => { const s = mStat(n); return `<span class="nchip ${s === 's' ? '' : 'gh'}">${MLAB[s]}</span>`; };
+
+  function edition() {
+    const E = edOf(now()); const pool = pfPool().filter(n => n.date && ago(n) < DAY && !ODDS.test(norm(n.title)));
+    const seen = new Set(); const take = (arr, k) => { const o = []; for (const n of arr) { if (o.length >= k) break; if (seen.has(n.id)) continue; seen.add(n.id); o.push(n); } return o; };
+    if (!pool.length) return `<div class="empty"><b>Rien de neuf depuis 24 h</b><span>Les actus plus anciennes sont dans Le fil.</span><button class="btn" data-act="ntab" data-k="rc">Ouvrir Le fil</button></div>`;
+    const st = stories(pool).filter(s => s.srcs >= 2);
+    const srcs = new Set(pool.map(n => n.src)).size;
+    const lead = s => s.items.find(hasIm) || s.lead;
+    // dans l'ordre de priorité (une actu ne sert qu'une fois), puis dans l'ordre de la page
+    const P = {};
+    const top = st[0] ? st[0].srcs : 0; const ui = st.findIndex(s => s.srcs >= top - 1 && s.items.some(hasIm)); if (ui > 0) st.unshift(st.splice(ui, 1)[0]);
+    const u = st[0]; if (u) { u.items.forEach(n => seen.add(n.id)); P.une = cover(lead(u), u.srcs, 'À la une'); }
+    const hot = st.slice(1, 6); hot.forEach(s => s.items.forEach(n => seen.add(n.id)));
+    P.hot = hot.length ? rub('r-hot', 'Ça brûle', 'Les sujets que plusieurs médias reprennent en même temps.', `<div class="crl">${hot.map((s, i) => tall(lead(s), i, s.srcs)).join('')}</div>`) : '';
+    const cl = S.clubs.map(k => ({ k, a: take(imFirst(newsFor('club', k, pool).filter(n => !isM(n))), 2) })).filter(x => x.a.length);
+    P.cl = rub('r-cl', 'Le tour de tes clubs', '', cl.map(({ k, a }) => { const T = TEAMS[k]; const nn = newsFor('club', k, pool).length;
+      return `<div class="clubh">${logo(T.logo, T.abbr)}<b>${esc(T.name)}</b><small>${nn} actu${nn > 1 ? 's' : ''} en 24 h</small></div>${card(a[0], { kick: false })}${a[1] ? rowN(a[1], { th: hasIm(a[1]) }) : ''}`; }).join(''));
+    const ves = take(imFirst(pool.filter(n => /Blessure|Composition/.test(typeOf(n) || ''))), 4);
+    P.ves = rub('r-ves', 'Dans le vestiaire', 'Blessures, retours, compositions.', ves.length ? `<div class="cgr">${ves.map(n => card(n)).join('')}</div>` : '');
+    const mt = take(imFirst(one(pool.filter(isM))).sort((a, b) => (mStat(a) === 's' ? 0 : 1) - (mStat(b) === 's' ? 0 : 1) || (hasIm(b) ? 1 : 0) - (hasIm(a) ? 1 : 0)), 4);
+    P.tab = rub('r-tab', 'Sur la table', 'Le mercato, signé ou en piste.', mt.length ? `<div class="crl w">${mt.map(n => card(n, { chip: mChip(n) })).join('')}</div>` : '', `<button class="bxp" data-act="ntab" data-k="mc"><span>Le tableau</span>${chevSvg()}</button>`);
+    const sif = take(imFirst(pool.filter(n => typeOf(n) === 'Résultat')), 3);
+    P.sif = rub('r-sif', 'Coup de sifflet', 'Les matchs racontés par les médias.', sif.length ? card(sif[0]) + (sif.length > 1 ? `<div class="nsep"></div><div class="cgr">${sif.slice(1).map(n => card(n)).join('')}</div>` : '') : '');
+    const off = take(pool.filter(n => typeOf(n) === 'Officiel'), 4);
+    P.off = rub('r-off', 'Le communiqué', 'Annonces, sanctions, calendrier.', off.length ? heads(off) : '');
+    // les titres : ce qui reste de plus frais, en liste courte, juste sous la une
+    const tit = take(pool.slice().sort((a, b) => b.date - a.date), 5);
+    P.tit = rub('r-tit', 'Les titres', '', tit.length ? heads(tit) : '');
+    ogLater(ids0(seen));
+    const ids = [...seen]; const lu = ids.filter(id => S.read[id]).length;
+    const mast = `<div class="mast"><span class="kick">FanSight · ${E.k === 'matin' ? 'le matin' : 'le soir'}</span><h2>L’édition<br>du ${E.k}</h2><div class="dt">${esc(DOW(now()))[0].toUpperCase() + esc(DOW(now())).slice(1)} · ${pool.length} actus de ${srcs} médias sur 24 h</div>
+      <div class="prog"><span>Lu ${lu} sur ${ids.length}</span><i><b style="width:${ids.length ? Math.round(lu / ids.length * 100) : 0}%"></b></i><span>${lu >= ids.length ? 'Tout lu' : (ids.length - lu) + ' à lire'}</span></div></div>`;
+    const all = ids.every(id => S.read[id]);
+    const end = `<div class="endnote"><b>${all ? 'Édition terminée' : 'Bouclage'}</b><span>${all ? 'Tu as tout lu. ' : ''}La prochaine édition arrive à ${E.nx}. Le reste est dans Le fil.</span></div>`;
+    return `<div class="ned">${mast}${P.une || ''}${P.tit}${P.hot}${P.cl}${P.ves}${P.tab}${P.sif}${P.off}${end}</div>`;
+  }
+  function mercato() {
+    const pool = one(pfPool().filter(n => n.date && ago(n) < 2 * DAY && isM(n)));
+    if (!pool.length) return `<div class="empty"><b>Pas de mercato depuis 48 h</b><span>Aucun titre ne parle de transfert pour l’instant.</span></div>`;
+    const c = { s: 0, p: 0, d: 0 }; pool.forEach(n => c[mStat(n)]++);
+    let h = `<div class="mast"><span class="kick">Le mercato</span><h2>Le tableau</h2><div class="dt">${pool.length} sujets de transfert sur 48 h</div></div>`;
+    h += `<section class="lbx"><div class="mcnt"><div><b>${c.s}</b><span>signés</span></div><div><b>${c.p}</b><span>pistes</span></div><div><b>${c.d}</b><span>dossiers</span></div></div></section>`;
+    // le sujet le plus repris en couverture
+    const big = stories(pfPool().filter(n => n.date && ago(n) < 2 * DAY && isM(n))).filter(s => s.srcs >= 2)[0];
+    let used = new Set();
+    if (big) { const n = big.items.find(hasIm) || big.lead; big.items.forEach(x => used.add(x.id)); h += cover(n, big.srcs, MLAB[mStat(n)]); }
+    const left = pool.filter(n => !used.has(n.id));
+    const by = S.clubs.map(k => ({ k, a: imFirst(left.filter(n => clubOfNews(n) === k)) })).filter(x => x.a.length).sort((a, b) => b.a.length - a.a.length);
+    if (by.length) h += `<section class="lbx rb" aria-labelledby="m-cl"><div class="bxh"><h2 id="m-cl">Chez tes clubs</h2></div>${by.map(({ k, a }, i) => { const T = TEAMS[k];
+      return `<div class="clubh">${logo(T.logo, T.abbr)}<b>${esc(T.name)}</b><small>${i === 0 && by.length > 1 ? 'Le plus agité · ' : ''}${a.length} actu${a.length > 1 ? 's' : ''}</small></div><div class="crl w">${a.slice(0, 5).map(n => card(n, { chip: mChip(n), kick: false })).join('')}</div>`; }).join('')}</section>`;
+    const rest = imFirst(left.filter(n => !clubOfNews(n))).slice(0, 12);
+    h += rub('m-ail', 'Partout ailleurs', '', rest.length ? `<div class="cgr">${rest.map(n => card(n, { chip: mChip(n), kick: 'club' })).join('')}</div>` : '');
+    h += `<p class="mleg">Signé : le titre annonce une signature, un prêt ou une prolongation. Piste : le titre parle d’un intérêt ou pose une question. Le dossier : tout le reste. FanSight lit les titres des médias et n’invente rien.</p>`;
+    ogLater(pool.map(n => n.id));
+    return `<div class="ned">${h}</div>`;
+  }
+  // une actu sans photo : son image de partage est cherchée (ogQueue), la page se redessine à l'arrivée
+  const ids0 = s => [...s];
+  function ogLater(ids) { const ns = ids.map(id => findNews(id)).filter(n => n && !hasIm(n)); if (ns.length) setTimeout(() => ogQueue(ns), 0); }
+  return { edition, mercato, edPool: () => pfPool().filter(n => n.date && ago(n) < DAY && !ODDS.test(norm(n.title))) };
+})();
 function renderNews() {
-  const tab = UI.newsTab;
+  if (!['ed', 'mc', 'rc'].includes(UI.newsTab)) UI.newsTab = 'ed';
+  const tab = UI.newsTab, pf = UI.pf;
   const un = list => list.some(n => !S.read[n.id]);
-  const ptAll = [].concat(...S.clubs.map(k => newsFor('club', k)));
-  const lgAll = [].concat(...S.leagues.map(k => newsFor('league', k)));
   let h = `<div class="vfix"><div class="vin"><header class="top"><div class="brand"><h1>Actus</h1>${D.newsDemo ? '<span class="pill">Démo</span>' : ''}</div><button class="ib" data-act="sync" aria-label="Synchroniser les sources">${svg('sync')}</button></header>`;
-  const pf = UI.pf;
   h += `<div class="syncline" data-sync>${syncLine()}</div>` + pillsRow();
-  h += `<nav class="tabs" aria-label="Onglets des actus" style="margin-top:10px">${[['pt', 'Pour toi', un(ptAll)], ['rc', 'Récents', un(D.news)], ['lg', 'Ligues', un(lgAll)]].map(([k, l, u]) => `<button data-act="ntab" data-k="${k}" class="${tab === k ? 'on' : ''}" aria-pressed="${tab === k}">${l}${u ? '<span class="ud" aria-label="non lues"></span>' : ''}</button>`).join('')}</nav></div></div><div class="vspace"></div>`;
-  if (tab === 'pt') {
-    h += `<div class="intro"><span>Tes clubs, dans l’ordre que tu as choisi</span><button data-act="go" data-v="me">${svg('list')}Réorganiser</button></div>`;
-    const blocks = pf ? newsBlock(pf.kind, pf.k) : S.clubs.map(k => newsBlock('club', k)).join('');
-    h += blocks || D.newsOff && offEmpty(true) || `<div class="empty"><b>Pas encore d’actus sur ${pf ? esc(pfName()) : 'tes clubs'}</b><span>Les sources se synchronisent. Reviens dans un instant ou ajoute un club.</span><button class="btn" data-act="sync">Synchroniser</button></div>`;
-  } else if (tab === 'rc') {
+  h += `<nav class="tabs" aria-label="Onglets des actus" style="margin-top:10px">${[['ed', 'L’édition', un(ED.edPool())], ['mc', 'Mercato', false], ['rc', 'Le fil', un(pfPool())]].map(([k, l, u]) => `<button data-act="ntab" data-k="${k}" class="${tab === k ? 'on' : ''}" aria-pressed="${tab === k}">${l}${u ? '<span class="ud" aria-label="non lues"></span>' : ''}</button>`).join('')}</nav></div></div><div class="vspace"></div>`;
+  if (!pfPool().length) h += D.newsOff ? offEmpty(true) : `<div class="empty"><b>Aucune actu ${pf ? 'sur ' + esc(pfName()) + ' ' : ''}pour l’instant</b><span>Aucune source n’a encore répondu.</span><button class="btn" data-act="sync">Synchroniser</button></div>`;
+  else if (tab === 'ed') h += ED.edition();
+  else if (tab === 'mc') h += ED.mercato();
+  else {
     h += `<div class="intro"><span>Tous les sports, du plus récent au plus ancien</span><button data-act="read-all">Tout marquer comme lu</button></div>`;
     const b = { h: [], t: [], y: [], o: [] };
     pfPool().slice(0, 80).forEach(n => { const d = now() - n.date; (d < HOUR ? b.h : sameDay(n.date, now()) ? b.t : sameDay(n.date, now() - DAY) ? b.y : b.o).push(n); });
     const sec = (arr, lab) => arr.length ? `<section style="padding:28px 20px 0"><h2 class="tbucket">${lab}</h2><div style="border-top:1px solid var(--line)">${arr.map(n => rowN(n, { withLogo: 'thumb', suivi: true })).join('')}</div></section>` : '';
     h += sec(b.h, 'Il y a moins d’une heure') + sec(b.t, 'Plus tôt aujourd’hui') + sec(b.y, 'Hier') + sec(b.o, 'Plus tôt');
-    if (!pfPool().length) h += D.newsOff ? offEmpty(true) : `<div class="empty"><b>Aucune actu ${pf ? 'sur ' + esc(pfName()) + ' ' : ''}pour l’instant</b><span>Aucune source n’a encore répondu.</span><button class="btn" data-act="sync">Synchroniser</button></div>`;
-  } else {
-    h += `<div class="intro"><span>Tes ligues, dans l’ordre que tu as choisi</span><button data-act="go" data-v="me">${svg('list')}Réorganiser</button></div>`;
-    const blocks = pf ? newsBlock(pf.kind, pf.k) : S.leagues.map(k => newsBlock('league', k)).join('');
-    h += blocks || D.newsOff && offEmpty(true) || `<div class="empty"><b>Pas encore d’actus sur ${pf ? esc(pfName()) : 'tes ligues'}</b><span>Les sources se synchronisent.</span><button class="btn" data-act="sync">Synchroniser</button></div>`;
   }
   h += `<div style="height:28px"></div>`;
   $('#v-news').innerHTML = h; fixLayout($('#v-news'));
@@ -2587,7 +2766,7 @@ function renderMe() {
   const srcs = allSources();
   let h = `<div class="vfix"><div class="vin"><header class="top"><div class="brand"><h1>Mon espace</h1></div></header></div></div><div class="vspace"></div>`;
   h += `<section class="prof"><div class="av">${svg('me')}</div><div style="min-width:0"><b>Ton espace</b><small>${S.clubs.length} club${S.clubs.length > 1 ? 's' : ''} · ${S.leagues.length} ligue${S.leagues.length > 1 ? 's' : ''} suivis</small><small style="color:var(--mu)">Tes réglages restent sur cet appareil.</small></div></section>`;
-  h += `<section class="sec"><div class="shead"><span class="eyebrow">Dans cet ordre partout</span><h2 class="h2">Mes favoris</h2><p>Glisse la poignée pour mélanger clubs et ligues comme tu veux. Cet ordre range le rail de l’accueil, les pilules, Pour toi et Ligues. Sur l’accueil, un appui long sur une tuile permet aussi de ranger.</p></div>${favRows()}<button class="addl" data-act="sheet" data-kind="club"><span>${svg('plus')}</span>Suivre un club</button><button class="addl" data-act="sheet" data-kind="league"><span>${svg('plus')}</span>Suivre une ligue</button></section>`;
+  h += `<section class="sec"><div class="shead"><span class="eyebrow">Dans cet ordre partout</span><h2 class="h2">Mes favoris</h2><p>Glisse la poignée pour mélanger clubs et ligues comme tu veux. Cet ordre range le rail de l’accueil, les pilules et Le tour de tes clubs d’Actus. Sur l’accueil, un appui long sur une tuile permet aussi de ranger.</p></div>${favRows()}<button class="addl" data-act="sheet" data-kind="club"><span>${svg('plus')}</span>Suivre un club</button><button class="addl" data-act="sheet" data-kind="league"><span>${svg('plus')}</span>Suivre une ligue</button></section>`;
   h += `<section class="sec" style="padding-top:28px"><div class="shead"><span class="eyebrow">Pour regarder en différé</span><h2 class="h2">Mode sans spoiler</h2><p>Les scores restent masqués jusqu’à ce que tu les révèles.</p></div>${S.clubs.map(k => sw(k, S.spoiler[k], esc(TEAMS[k].name), '', 'spo')).join('')}${S.leagues.map(k => sw(k, S.spoiler[k], esc(LEAGUES[k].name), 'Toute la ligue, même hors de tes clubs', 'spo')).join('')}</section>`;
   h += `<section class="sec" style="padding-top:28px"><div class="shead"><span class="eyebrow">Synchronisées en continu</span><h2 class="h2">Sources de lecture</h2><p>Flux publics des médias, relus toutes les 10 minutes. Une source qui ne répond pas est simplement ignorée.</p></div>`;
   h += srcs.map(s => { const st = D.src[s.id] || {}; const off = !!S.off[s.id]; const cls = off ? 'wait' : st.state === 'ok' ? 'ok' : st.state === 'ko' ? 'ko' : 'wait';
