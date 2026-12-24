@@ -7870,9 +7870,26 @@ function bkKey(g, j) {
     mxRow('Points en contre-attaque', A.fastBreakPoints, H.fastBreakPoints), mxRow('Points sur balles perdues', A.turnoverPoints, H.turnoverPoints)]);
   return body ? bx('bk-k', 'En chiffres', '', body + '<p class="bxs">Statistiques d’ESPN.</p>', 'amb') : '';
 }
+// meilleurs joueurs du match, présentés comme les Joueurs clés de l'avant-match (demande de Yancey) : une équipe à la fois, ses chiffres du match
+function bkLead(g, j) {
+  const ld = (j && j.leaders) || []; if (!ld.length) return '';
+  const sides = amSides(g); const i = UI.amt === 1 ? 1 : 0; const t = sides[i]; const T = amTm(ld, t);
+  const pl = ((j.boxscore || {}).players || []).find(x => x.team && String(x.team.id) === String(t.id)); const st = pl && (pl.statistics || [])[0];
+  const names = ((st && (st.names || st.labels)) || []).map(x => String(x).toUpperCase());
+  const box = {}; ((st && st.athletes) || []).forEach(a => { if (a.athlete && a.athlete.id) box[String(a.athlete.id)] = a; });
+  const CAT = { points: ['Meilleur marqueur', 'PTS'], rebounds: ['Meilleur rebondeur', 'REB'], assists: ['Meilleur passeur', 'AST'] };
+  const ST = [['PTS', 'PTS'], ['REB', 'REB'], ['AST', 'PD'], ['STL', 'INT'], ['BLK', 'CTR']];
+  const rows = ['points', 'rebounds', 'assists'].map(k => { const c = ((T && T.leaders) || []).find(x => x.name === k); const l = c && c.leaders && c.leaders[0]; if (!l || !l.athlete) return '';
+    const a = l.athlete, b = box[String(a.id)] || {}; const ba = b.athlete || {}; const sv = s => { const ix = names.indexOf(s); return ix >= 0 && b.stats && b.stats[ix] != null && b.stats[ix] !== '' ? b.stats[ix] : s === CAT[k][1] ? l.displayValue : ''; };
+    const cells = ST.map(s => `<span class="${s[0] === CAT[k][1] ? 'hi' : ''}"><b>${esc(sv(s[0]) || '–')}</b><small>${s[1]}</small></span>`).join('');
+    const jer = a.jersey || ba.jersey, pos = a.position || ba.position;
+    return `<div class="amkp">${face(a.headshot || ba.headshot, a.displayName, '', logo(t.logo, t.abbr, 'bd'))}<div class="amkt"><b>${esc(a.displayName)}</b><small>${esc([jer ? 'n° ' + jer : '', amPos('basketball', pos)].filter(Boolean).join(' · '))}</small><em>${esc(CAT[k][0])}</em></div><div class="amks">${cells}</div></div>`; }).join('');
+  const seg = `<div class="lhseg" role="group" aria-label="Équipe">${sides.map((x, k) => `<button data-act="am-t" data-k="${k}" class="${k === i ? 'on' : ''}" aria-pressed="${k === i}">${esc(x.short || x.name)}</button>`).join('')}</div>`;
+  return bx('bk-l', 'Meilleurs joueurs', seg, (rows || `<div class="lhempty"><span>Pas encore de meilleurs joueurs pour cette équipe.</span></div>`) + `<p class="bxs">Chiffres du match d’après ESPN : points, rebonds, passes décisives, interceptions, contres</p>`, 'amb');
+}
 function bkMatch(g, j) {
-  const ps = bkPlays(g, j); const ld = leadersHTML(g, j);
-  return bkWorm(g, j, ps) + bkWp(g, j, ps) + bkRead(g, j, ps) + bkKey(g, j) + (ld ? bx('bk-l', 'Meilleurs joueurs', '', ld, 'amb') : '');
+  const ps = bkPlays(g, j);
+  return bkWorm(g, j, ps) + bkWp(g, j, ps) + bkRead(g, j, ps) + bkKey(g, j) + bkLead(g, j);
 }
 
 /* ---------- carte des tirs : demi-terrain, panier en haut, une équipe à la fois ---------- */
