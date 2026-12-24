@@ -1021,7 +1021,18 @@ body.cmp .gmain>.days{top:var(--fixc,var(--fixh,0px))}
 .mxm.k-goal p{color:var(--tx);font-weight:500}
 .mxmk{display:flex;align-items:baseline;justify-content:center;gap:10px;padding:14px 0;border-bottom:1px solid var(--line);font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mu);text-align:center}
 .mxmk span{font-family:var(--an);font-size:13px;letter-spacing:0;color:var(--tx2)}
-#match .mxev .ev:last-child{border-bottom:0;padding-bottom:0}
+.mxth{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.mxth span{display:flex;align-items:center;gap:8px;min-width:0}.mxth .lg{width:20px;height:20px;border-radius:0;background:transparent;flex:none}.mxth .lg img{width:100%;height:100%}
+.mxtl{display:grid;grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr);gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.mxtm{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.mxtm span{font-family:var(--an);font-size:15px;line-height:1.2}.mxtm b{font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--tx2)}
+.mxtc{display:flex;align-items:center;gap:8px;min-width:0}.mxtc.h{flex-direction:row-reverse;text-align:right}
+.mxtc .tx{min-width:0}.mxtc b{display:block;font-size:13px;font-weight:600;line-height:1.3}.mxtc small{display:block;margin-top:2px;font-size:11px;line-height:1.35;color:var(--mu)}
+.mxtc .ic{flex:none;display:flex;align-items:center;justify-content:center;width:18px}
+.mxtc .ic svg{width:16px;height:16px;fill:none;stroke:var(--mu);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.mxtc.k-goal .ic svg{stroke:var(--ac);stroke-width:1.8}.mxtc.k-goal .ic svg path{fill:var(--ac);stroke:none}
+.mxtc .cardy,.mxtc .cardr{display:block;width:10px;height:14px;border-radius:2px}.mxtc .cardy{background:var(--card)}.mxtc .cardr{background:var(--red)}
+#match .mxev .mxtl:last-child,#match .mxev .mxmk:last-child{border-bottom:0;padding-bottom:0}
 /* Avant-match (demande n° 30) : boîtes .lbx dans le centre de match, cases de forme .fc, tableau comparé .stat, chiffres en Anton */
 #match .amb{margin-top:16px;padding:22px 20px}
 #match .amb .bxh{margin-bottom:16px}
@@ -7473,8 +7484,32 @@ function mxKeyFr(g, j) {
 /* ---------- onglet Match ---------- */
 function mxMatch(g, j) {
   const ps = mxPlays(g, j);
-  const ev = eventsHTML(g, mxKeyFr(g, j));
-  return mxPressure(g, j, ps) + mxRead(g, j, ps) + mxKey(g, j) + mxTop(g) + (ev ? bx('mx-e', 'Temps forts', '', ev, 'amb mxev') : '');
+  return mxPressure(g, j, ps) + mxRead(g, j, ps) + mxKey(g, j) + mxTop(g) + mxTimeline(g, j);
+}
+// temps forts en miroir (demande de Yancey, 24 décembre 2026) : le club qui reçoit à gauche, celui qui se déplace à droite, la minute au centre
+function mxTimeline(g, j) {
+  const k = mxKeyFr(g, j); let evs = [];
+  if (k && Array.isArray(k.keyEvents)) evs = k.keyEvents.map(e => { const t = String((e.type && (e.type.type || e.type.text)) || '').toLowerCase();
+    const kind = e.scoringPlay || /goal/.test(t) ? 'goal' : /red/.test(t) ? 'red' : /yellow/.test(t) ? 'yellow' : /substitution/.test(t) ? 'sub' : 'mark';
+    const who = (e.participants || []).map(p => p.athlete && (p.athlete.shortName || p.athlete.displayName)).filter(Boolean);
+    const tid = e.team && String(e.team.id); const sd = tid === String(g.home.id) ? 'h' : tid === String(g.away.id) ? 'a' : null;
+    return { kind, clock: (e.clock && e.clock.displayValue) || '', sd, who, txt: String(e.text || ''), mk: e.shortText || e.text || '' }; });
+  else evs = (g.details || []).map(d => ({ kind: d.kind, clock: d.clock, sd: d.team === g.home.id ? 'h' : d.team === g.away.id ? 'a' : null, who: [d.who], txt: '', pen: d.pen, og: d.og }));
+  evs = evs.filter(e => e.kind === 'mark' ? e.mk : e.sd);
+  if (!evs.some(e => e.kind !== 'mark')) return '';
+  let hs = 0, as = 0;
+  evs.forEach(e => { if (e.kind === 'goal') { if (e.sd === 'h') hs++; else as++; e.sc = `${hs}–${as}`; } });
+  const ic = e => e.kind === 'goal' ? MX_IC.goal : e.kind === 'yellow' ? '<span class="cardy"></span>' : e.kind === 'red' ? '<span class="cardr"></span>' : MX_IC.sub;
+  const what = e => { if (e.kind === 'goal') { const pen = e.pen || /penalty/i.test(e.txt), og = e.og || /own goal/i.test(e.txt);
+      return { b: e.who[0] || 'But', s: og ? 'Contre son camp' : pen ? 'But sur penalty' : e.who[1] ? 'Passe ' + mxDe(e.who[1]) : 'But' }; }
+    if (e.kind === 'sub') return { b: e.who[0] || 'Changement', s: e.who[1] ? 'remplace ' + e.who[1] : 'Changement' };
+    return { b: e.who[0] || '', s: e.kind === 'red' ? 'Carton rouge' : 'Carton jaune' }; };
+  const cell = (e, side) => { if (e.sd !== side) return '<div></div>'; const w = what(e);
+    return `<div class="mxtc ${side} k-${e.kind}"><span class="ic">${ic(e)}</span><span class="tx"><b>${esc(w.b)}</b><small>${esc(w.s)}</small></span></div>`; };
+  const [L, R] = [g.home, g.away];
+  return bx('mx-e', 'Temps forts', '', `<div class="mxth eyebrow"><span>${logo(L.logo, L.abbr)}${esc(L.short)}</span><span>${esc(R.short)}${logo(R.logo, R.abbr)}</span></div>` +
+    evs.slice().reverse().map(e => e.kind === 'mark' ? `<div class="mxmk">${esc(e.mk)}</div>`
+      : `<div class="mxtl">${cell(e, 'h')}<div class="mxtm"><span>${esc(e.clock)}</span>${e.sc ? `<b>${esc(e.sc)}</b>` : ''}</div>${cell(e, 'a')}</div>`).join(''), 'amb mxev');
 }
 
 /* ---------- onglet Stats : groupes, carte des tirs, territoire ---------- */
