@@ -1413,14 +1413,62 @@ html.lgx-drag nav.main button[data-hv]{color:var(--tx);font-weight:600}html.lgx-
   #v-home .vfix .top,#v-news .vfix .top{transition:height .22s var(--ease),padding .22s var(--ease),opacity .15s var(--ease)}
   body.cmp #v-home .vfix .top,body.cmp #v-news .vfix .top{height:var(--safe-t);padding-top:var(--safe-t);overflow:hidden;opacity:0;pointer-events:none}
 }
-/* Très grand écran : l'app tient dans un cadre centré de 1 280 px (navigation comprise), la navigation suit le bord
-   gauche du contenu au lieu du bord de l'écran. Le contenu ne bouge pas : il reste centré comme avant. */
+/* iPad et ordinateur : chaque vue prend toute la largeur à droite de la navigation (32 px de marge), comme sur
+   téléphone ; les listes passent en colonnes quand la place le permet : deux dès 1 000 px de large, trois dès 1 600 px. */
+.pgcols,.pgc1,.pgc2{display:contents}
+.pgbody>.pgcols>.pgc1>.lbx:first-child,.pgbody>.pgcols>.pgc1:empty+.pgc2>.lbx:first-child{margin-top:20px}
+.pgc1:has(>.lbx:last-child)+.pgc2>.pgsec:first-child{margin-top:8px}
 @media (min-width:768px) and (min-height:500px){
-  :root{--gut:max(0px,calc((100vw - 1280px) / 2))}
-  #app{padding-left:calc(96px + var(--gut));padding-right:var(--gut)}
-  .vfix{left:calc(96px + var(--gut));right:var(--gut)}
-  #match,#page,#reader{left:calc(96px + var(--gut));padding-right:var(--gut)}
-  nav.main{left:calc(12px + var(--gut))}
+  .view,#v-home{max-width:none;padding:0 12px}
+  .vin,#v-home .vin{max-width:none}
+  .vfix .vin{padding:0 12px}
+  #match .wrap,#page .wrap{max-width:none}
+  .lh{max-width:none}
+  .lh:has(>.lhside){grid-template-columns:minmax(0,1fr) clamp(380px,30%,520px)}
+  .sql{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px 24px}
+  .cgr{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+}
+@media (min-width:1000px) and (min-height:500px){
+  /* Matchs : les boîtes des compétitions côte à côte, les titres et la barre des jours sur toute la largeur */
+  .gmain{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .gmain>*{grid-column:1/-1}
+  .gmain>.gbx{grid-column:auto}
+  .gmain .tmlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}
+  /* Actus : L'édition en deux colonnes de boîtes (la une, les carrousels et le mercato sur toute la largeur), Le fil en grille */
+  .ned{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .ned>*{grid-column:1/-1}
+  .ned>.lbx:not(:has(.crl)):not(:has(.cgr)):not(:has(.mcnt)){grid-column:auto}
+  #v-news .tbucket+div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px;align-items:start}
+  /* Mon espace : les sections sur deux colonnes */
+  #v-me.on{column-count:2;column-gap:12px}
+  #v-me>*{break-inside:avoid}
+  #v-me>.vspace,#v-me>.prof{column-span:all}
+  /* page club : Aperçu en deux colonnes, actus en grille, mois de matchs sur deux colonnes */
+  .pgcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;align-items:start}
+  .pgc1,.pgc2{display:block;min-width:0}
+  .pgc2>.pgsec:first-child{margin-top:8px}
+  .ncs2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;align-items:start}
+  .ncs2>:not(.ncard){grid-column:1/-1}
+  .tmcal:not(:has(.tmgrid)){column-count:2;column-gap:56px}
+  .tmcal .tmd{break-after:avoid}
+  .tmcal .mln{break-inside:avoid}
+  .mdbody:has(>.mdday+.mdday){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;align-items:start}
+  .mdbody:has(>.mdday+.mdday)>:not(.mdday){grid-column:1/-1}
+  /* centre de match : le score reste groupé au centre ; meilleurs joueurs et stats sur deux colonnes, avant-match en boîtes côte à côte */
+  #match .score .g,#match .score .sub,#match .score .lnt{max-width:760px;margin-left:auto;margin-right:auto}
+  #match .mtabs+div:has(>.ev.ld){column-count:2;column-gap:48px}
+  #match .mtabs+div:has(>.stat){column-count:2;column-gap:48px}
+  #match .mtabs+div>.stat,#match .mtabs+div>.ev.ld{break-inside:avoid}
+  #match .mtabs+div:has(>.stat)>.eyebrow:first-child{column-span:all}
+  #match .mtabs+div:has(>.lbx.amb){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;align-items:start}
+}
+@media (min-width:1200px) and (min-height:500px){
+  #match .mtabs+div:has(>div>.ptable){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;align-items:start}
+}
+@media (min-width:1600px) and (min-height:500px){
+  .gmain,.mdbody:has(>.mdday+.mdday){grid-template-columns:repeat(3,minmax(0,1fr))}
+  #v-news .tbucket+div,.ncs2{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #v-me.on{column-count:3}
 }
 </style>
 </head>
@@ -7877,6 +7925,7 @@ function teamOverview(p, d, T, info) {
   b += teamYt(p, tmGames(p, d)); // résumés vidéo officiels des derniers matchs
   // demande n° 34 : les joueurs clés de la saison, puis la dernière composition (avec les matchs de coupe déjà chargés)
   const ag = tmGames(p, d); b += teamKeys(p, ag) + teamXI(p, ag, d);
+  const left = b; b = ''; // grand écran : les boîtes à gauche, le reste à droite (.pgcols)
   if (se) {
     const v = ks => stv(se, ks); const rk = v(['rank']); const w = v(['wins', 'W']), l = v(['losses', 'L']), t = v(['ties', 'T']);
     const cells = [
@@ -7910,7 +7959,7 @@ function teamOverview(p, d, T, info) {
   if (fiche.length) b += `<div class="pgsec eyebrow">Fiche du club</div>${fiche.map(([k, v]) => `<div class="frow2"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}`;
   // demande n° 34 : l'image de l'article en vignette, cherchée sur la page de l'article quand le flux n'en donne pas
   const ns = teamNews(p, d).slice(0, 3); if (ns.length) { setTimeout(() => ogQueue(ns), 0); b += `<div class="pgsec eyebrow">Dernières actus</div>${ns.map(n => rowN(n, { th: true })).join('')}`; }
-  return b;
+  return left || b ? `<div class="pgcols"><div class="pgc1">${left}</div><div class="pgc2">${b}</div></div>` : '';
 }
 
 /* ---------- calendrier de la saison d'une ligue ---------- */
