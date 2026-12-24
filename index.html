@@ -53,13 +53,13 @@ img{display:block}
 :root[data-theme="light"] .tg::after{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}
 
 /* ---------- splash ---------- */
-#splash{position:fixed;inset:0;z-index:100;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .45s var(--ease),transform .6s var(--ease)}
+#splash{position:fixed;inset:0;z-index:100;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;transition:opacity .45s var(--ease),transform .6s var(--ease)}
 #splash.out{opacity:0;transform:scale(1.04);pointer-events:none}
-#splash .mono{font-family:var(--an);font-size:82px;line-height:1;opacity:0;transform:translateY(30%);animation:rise .55s var(--ease) .05s forwards}
+#splash .logo{width:132px;height:132px;opacity:0;transform:scale(.82);animation:rise .6s var(--ease) .05s forwards} /* logo de Yancey (disque FS), vectorisé d'après son fichier de 512 px */
 #splash .word{display:flex;font-family:var(--an);font-size:46px;line-height:1;letter-spacing:.06em;overflow:hidden;padding-bottom:4px}
 #splash .word span{display:inline-block;transform:translateY(105%);animation:up .55s var(--ease) forwards}
-#splash .bar{width:0;height:3px;background:var(--ac);animation:bar .5s var(--ease) 1s forwards}
-#splash .tag{font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--mu);opacity:0;animation:fade .4s ease 1.15s forwards}
+#splash .bar{width:0;height:3px;background:var(--ac);animation:bar .5s var(--ease) .6s forwards}
+#splash .tag{font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--mu);opacity:0;animation:fade .4s ease .75s forwards}
 @keyframes up{to{transform:none}}
 @keyframes rise{to{transform:none;opacity:1}}
 @keyframes bar{to{width:72px}}
@@ -1613,8 +1613,7 @@ html.lgx-drag nav.main button[data-hv]{color:var(--tx);font-weight:600}html.lgx-
 <body>
 
 <div id="splash" role="presentation">
-  <div class="mono" aria-hidden="true">F</div>
-  <div class="word" aria-label="FanSight"><span style="animation-delay:.30s">F</span><span style="animation-delay:.36s">A</span><span style="animation-delay:.42s">N</span><span style="animation-delay:.48s">S</span><span style="animation-delay:.54s">I</span><span style="animation-delay:.60s">G</span><span style="animation-delay:.66s">H</span><span style="animation-delay:.72s">T</span></div>
+  <svg class="logo" viewBox="0 0 350 348" role="img" aria-label="FanSight"><path fill="#eae4d8" d="M85.0 322.9C42.2 297.0 12.5 253.7 3.4 203.5C0.6 188.1 0.8 157.3 3.8 142.2C10.8 107.2 27.2 76.0 51.4 51.6C79.1 23.7 116.1 5.7 154.9 1.2C166.8 -0.2 166.0 -2.9 166.0 40.8C166.0 61.0 165.7 78.4 165.4 79.5C165.1 80.9 153.9 88.7 133.3 102.0C116.0 113.2 101.2 123.0 100.4 123.7C99.4 124.7 99.0 127.7 99.0 134.0C99.0 142.0 99.2 143.0 101.1 144.4C103.8 146.2 101.1 147.5 135.0 128.4C149.1 120.5 161.3 114.0 162.3 114.0C163.2 114.0 164.4 114.9 165.0 115.9C166.6 118.9 166.4 193.2 164.8 195.2C164.1 196.1 149.6 201.4 132.5 207.0C115.4 212.6 101.0 217.7 100.5 218.2C99.9 218.8 99.3 239.1 99.0 273.3L98.5 327.5L96.0 327.8C94.4 327.9 90.4 326.2 85.0 322.9Z"/><path fill="#eae4d8" d="M185.8 345.8C184.1 344.1 184.0 341.0 184.0 287.9C184.0 251.2 184.4 231.2 185.0 229.9C185.6 228.9 187.1 228.0 188.3 228.0C189.6 228.0 210.6 233.4 235.0 240.0C294.6 256.1 292.5 255.6 294.4 254.1C296.4 252.4 296.7 237.8 294.8 236.3C293.4 235.2 189.6 198.0 188.1 198.0C187.5 198.0 186.4 197.0 185.6 195.8C184.2 193.8 184.0 182.9 184.0 98.8C184.0 -11.2 182.8 -0.2 195.1 1.2C252.8 7.8 304.2 43.6 330.1 95.2C343.6 122.0 349.7 149.7 348.7 179.4C348.3 192.3 348.0 194.6 346.4 195.7C345.4 196.4 344.3 197.0 344.0 197.0C343.7 197.0 320.3 178.7 292.0 156.4C224.1 102.9 229.2 106.6 226.6 108.3C224.7 109.6 224.5 110.7 224.5 120.1L224.5 130.4L281.2 169.5C348.6 215.9 344.0 212.6 344.0 215.0C344.0 216.1 342.2 222.5 339.9 229.3C318.6 293.0 261.8 339.1 195.1 346.8C188.5 347.6 187.5 347.5 185.8 345.8Z"/></svg>
   <div class="bar"></div>
   <div class="tag">Scores · Actus · Direct</div>
 </div>

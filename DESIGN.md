@@ -191,9 +191,9 @@ Uniquement en SVG au trait (épaisseur 1,8, extrémités arrondies). Aucun emoji
 ## Splash
 
 - **Décor :** fond noir.
-- **Monogramme :** un F en Anton 82 px, blanc, qui monte en fondu (0,55 s, départ à 50 ms). Il remplace le sifflet dessiné au trait de l'ancienne identité SIFFLET.
-- **Mot FANSIGHT :** en Anton 46 px (espacement 0,06em), les huit lettres montent l'une après l'autre (décalage de 60 ms, de 0,30 s à 0,72 s).
-- **Trait Golden Rose :** 72 × 3 px (Golden Rose dans les deux thèmes, sur le noir du splash), il s'allonge à 1 s.
+- **Logo seul (depuis le 24 décembre 2026, variante C du prototype https://claude.ai/artifact/DCDYboXNEvuotE8zzA1kbU, « Logo seul ») :** le disque FS de Yancey, crème `#eae4d8`, 132 px, en SVG (vectorisé d'après son fichier de 512 px, deux tracés : la moitié F et la moitié S, 1,5 Ko), qui grandit de 82 % à sa taille en fondu (0,6 s, départ à 50 ms). Sans le mot FANSIGHT. 26 px entre le logo, le trait et la signature.
+- **Avant :** un F en Anton 82 px qui montait en fondu, puis FANSIGHT en Anton 46 px lettre par lettre (règles `.word` laissées en place).
+- **Trait Golden Rose :** 72 × 3 px (Golden Rose dans les deux thèmes, sur le noir du splash), il s'allonge à 0,6 s ; la signature paraît à 0,75 s.
 - **Signature :** « Scores · Actus · Direct » en capitales grises.
 - **Sortie :** fondu avec un léger zoom.
 - **Timing :** 1,7 s au minimum. Un toucher le passe. Version courte si l'utilisateur a réduit les animations.
