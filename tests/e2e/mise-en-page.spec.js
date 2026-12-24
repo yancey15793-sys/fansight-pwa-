@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 
 const NAMES = JSON.parse(readFileSync(new URL('../fixtures/noms-espn.json', import.meta.url), 'utf8')); // 228 noms courts ESPN
 
-// dans les lignes des meilleurs joueurs : aucun élément n'en recouvre un autre
-const ldCheck = () => [...document.querySelectorAll('#match .ev.ld')].flatMap(e => {
+// dans les lignes des meilleurs joueurs (`.ev.ld` ; en basket, `.amkp` depuis la demande n° 59) : aucun élément n'en recouvre un autre
+const ldCheck = () => [...document.querySelectorAll('#match .ev.ld, #match .amkp')].flatMap(e => {
   const r = [...e.children].map(c => [c, c.getBoundingClientRect()]).filter(([, b]) => b.width && b.height); const bad = [];
   for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) {
     const a = r[i][1], b = r[j][1]; const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
@@ -83,7 +83,7 @@ for (const width of [320, 390]) {
         const id = await page.evaluate(async ([lk, off]) => { const d = await loadDay(ymd(dayOf(off))); const g = d.games.find(g => g.lk === lk && g.state === 'post'); return g && g.id; }, [lk, off]);
         expect(id, `un match ${lk} terminé dans les données figées`).toBeTruthy();
         await page.evaluate(id => openMatch(id), id);
-        await expect(page.locator('#match .ev.ld').first()).toBeVisible({ timeout: 15000 });
+        await expect(page.locator('#match .ev.ld, #match .amkp').first()).toBeVisible({ timeout: 15000 });
         await page.waitForTimeout(1000); // fin de l'animation d'ouverture
         expect(await page.evaluate(ldCheck), 'meilleurs joueurs : chevauchements').toEqual([]);
         const headCheck = () => {

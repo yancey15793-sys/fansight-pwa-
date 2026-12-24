@@ -89,10 +89,10 @@ test.describe('iPad couché', () => {
     await page.evaluate(() => { while (PG.stack.length) pgBack(); });
     const id = await page.evaluate(() => { for (const k in D.days) for (const g of D.days[k].games) if (g.state === 'post' && g.sport === 'basketball') return g.id; });
     await page.evaluate(id => openMatch(id), id);
-    await expect(page.locator('#match .ev.ld').first()).toBeVisible();
+    await expect(page.locator('#match .amkp').first()).toBeVisible();
     // le score reste groupé au centre (largeur lue dans la page : la boîte de Playwright est nulle pendant le glissement de la couche)
     expect(await page.evaluate(() => document.querySelector('#match .score .g').getBoundingClientRect().width)).toBeLessThanOrEqual(761);
-    expect(await cols(page, '#match .ev.ld')).toBe(2);
+    expect(await cols(page, '#match .lbx.amb')).toBe(2); // demande n° 59 : les boîtes du centre de match basket côte à côte
     expect(await noOverflow(page)).toBeLessThanOrEqual(0);
   });
 });
