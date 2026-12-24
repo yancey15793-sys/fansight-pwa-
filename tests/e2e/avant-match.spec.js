@@ -302,6 +302,8 @@ test('Un match terminé garde son Résumé', async ({ page }) => {
   const id = await page.evaluate(() => Object.values(D.days).flatMap(x => x.games || x || []).find(g => g && g.state === 'post' && !g.demo).id);
   await page.route(/\/summary\?event=/, r => r.fulfill({ json: {} }));
   await page.evaluate(id => openMatch(id), id);
-  await expect(page.locator('#match [data-act="mtab"]').first()).toHaveText('Résumé');
-  await expect(page.locator('#match .amb')).toHaveCount(0);
+  // football : « Match » depuis la demande n° 58 ; autres sports : « Résumé »
+  await expect(page.locator('#match [data-act="mtab"]').first()).toHaveText(/^(Résumé|Match)$/);
+  await expect(page.locator('#match [data-act="mtab"][data-k="pre"]')).toHaveCount(0);
+  await expect(page.locator('#match .amk')).toHaveCount(0);
 });
