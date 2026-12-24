@@ -48,7 +48,7 @@ const box = (page, t) => page.locator('#match .amb', { has: page.locator('.bxh h
 test('match terminé : onglets, pression, lecture à règles fixes, chiffres et temps forts en miroir', async ({ page }) => {
   const calls = await open(page, BHA);
   await expect(tabs(page)).toHaveText(['Match', 'Stats', 'Minute par minute', 'Compos', 'Classement']);
-  expect(await boxes(page)).toEqual(['Pression', 'Lecture FanSight', 'En chiffres', 'Temps forts']);
+  expect(await boxes(page)).toEqual(['Pression', 'Lecture FanSight', 'En chiffres', 'Temps forts', 'Le stade']); // le lieu en bas depuis la demande n° 60
   await expect(box(page, 'Pression').locator('.bxs')).toContainText('Calcul FanSight');
   await expect(box(page, 'Pression').locator('.mxgl')).not.toHaveCount(0);
   await expect(box(page, 'Lecture FanSight').locator('.mxrd').first()).toHaveText('Brighton a pris le dessus entre la 5e et la 20e minute : 7 tirs contre 0.');
@@ -111,7 +111,7 @@ test('en direct à la 67e : pression jusqu’à la minute en cours, lecture des 
 test('xG et notes d’API-Football : chiffres, mieux notés, onglet Joueurs ; sans tirs détaillés, pas de courbe', async ({ page }) => {
   await open(page, OLY, { af: AFM });
   await expect(tabs(page)).toHaveText(['Match', 'Stats', 'Minute par minute', 'Joueurs', 'Compos']);
-  expect(await boxes(page)).toEqual(['En chiffres', 'Les mieux notés', 'Temps forts']);
+  expect(await boxes(page)).toEqual(['En chiffres', 'Les mieux notés', 'Temps forts', 'Le stade']);
   const xg = box(page, 'En chiffres').locator('.stat', { hasText: 'Buts attendus (xG)' });
   await expect(xg).toContainText('0,86'); await expect(xg).toContainText('0,97');
   await expect(box(page, 'En chiffres').locator('.bxs')).toHaveText('xG : API-Football. Le reste : ESPN.');

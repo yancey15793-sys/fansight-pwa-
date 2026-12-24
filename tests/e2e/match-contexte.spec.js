@@ -1,0 +1,97 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { test, expect, boot, homeReady } from '../support/fixtures.js';
+
+// Forme, confrontations et lieu en bas de l'onglet Match pendant et après le match (demande n° 60, 24 décembre 2026).
+// Vrais résumés ESPN des fixtures du centre de match, complétés par ce qu'ESPN y met encore après le match
+// (fixtures/match/contexte.json : forme et confrontations du football, série de la saison, lieu et affluence),
+// un match de NHL (Blues–Lightning) et les calendriers des équipes, enregistrés le 24 décembre 2026.
+const DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'fixtures', 'match');
+const rd = f => JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8'));
+const FT = rd('espn.json'), BK = rd('basket.json'), CX = rd('contexte.json');
+const BHA = '401878739', NY = '401910178', NHL = '401892983';
+const SUM = { [BHA]: { ...FT.sum[BHA], ...CX.sum[BHA] }, [NY]: { ...BK.sum[NY], ...CX.sum[NY] }, [NHL]: CX.sum[NHL] };
+const EV = [[BHA, 'pl', FT.ev[BHA]], [NY, 'nba', BK.ev[NY]], [NHL, 'nhl', CX.ev[NHL]]];
+
+async function open(page, id, { width, spoiler } = {}) {
+  const asked = [];
+  await page.route(/\/summary\?event=/, r => { const id = new URL(r.request().url()).searchParams.get('event'); return r.fulfill({ json: SUM[id] || {} }); });
+  await page.route(/\/sports\/([a-z]+\/[a-z.0-9-]+)\/teams\/(\d+)\/schedule/, r => { const m = /\/sports\/([a-z]+\/[a-z.0-9-]+)\/teams\/(\d+)\/schedule/.exec(r.request().url()); asked.push(m[1] + ':' + m[2]); return r.fulfill({ json: CX.sch[m[1] + ':' + m[2]] || { events: [] } }); });
+  if (width) await page.setViewportSize({ width, height: 844 });
+  await boot(page, spoiler ? { store: { onboarded: true, spoiler } } : undefined); await homeReady(page);
+  await page.evaluate(evs => { for (const [id, lk, ev] of evs) { const g = normGame(ev, lk); D.extra[g.id] = g; } const f = findGame; window.findGame = id => D.extra[id] || f(id); }, EV);
+  asked.length = 0; // seuls comptent les calendriers demandés par le centre de match (l'accueil charge ceux des clubs suivis)
+  await page.evaluate(id => openMatch(id), id);
+  await page.waitForFunction(id => D.summary[id] && D.summary[id].j, id);
+  await expect(page.locator('#match .skel')).toHaveCount(0);
+  await page.waitForTimeout(200);
+  return asked;
+}
+const boxes = page => page.locator('#match .amb .bxh h2').allTextContents();
+const box = (page, t) => page.locator('#match .amb', { has: page.locator('.bxh h2', { hasText: t }) });
+const cells = async b => (await b.locator('.fc .rs').allTextContents()).map(s => s.trim());
+
+test('football terminé : forme lue dans le résumé, face-à-face, stade avec l’affluence et sans météo', async ({ page }) => {
+  const errs = []; page.on('pageerror', e => errs.push(e.message));
+  const asked = await open(page, BHA);
+  expect((await boxes(page)).slice(-3)).toEqual(['Forme', 'Face-à-face', 'Le stade']);
+  expect(asked).toEqual([]); // en football, la forme vient du résumé : aucun calendrier demandé
+  const f = box(page, 'Forme');
+  await expect(f.locator('.lhseg button')).toHaveText(['Brighton', 'Ipswich']);
+  expect(await cells(f)).toEqual(['0-0', '0-0', '2-2', '2-1', '1-1']);
+  await expect(f.locator('.amfh em')).toHaveText('7 pts sur 15');
+  await expect(f.locator('.bxs')).toContainText('Les cinq matchs joués avant celui-ci');
+  await f.locator('.lhseg button', { hasText: 'Ipswich' }).click();
+  await expect(box(page, 'Forme').locator('.amfh > span:not(.lg)')).toHaveText('Ipswich');
+  const h = box(page, 'Face-à-face');
+  await expect(h.locator('.amh')).toHaveCount(5);
+  await expect(h).not.toContainText('20 déc.'); // le match affiché n'y entre pas
+  const v = box(page, 'Le stade');
+  await expect(v).toContainText('American Express Stadium');
+  await expect(v.locator('.amt')).toHaveText([/Affluence\s*31\s?660 spectateurs/]);
+  await expect(v).not.toContainText('Météo');
+  expect(errs).toEqual([]);
+});
+
+test('NBA terminé : forme lue dans le calendrier, avant ce match, série de la saison sans lui, aréna', async ({ page }) => {
+  const errs = []; page.on('pageerror', e => errs.push(e.message));
+  const asked = await open(page, NY);
+  expect(asked.sort()).toEqual(['basketball/nba:18', 'basketball/nba:26']);
+  expect((await boxes(page)).slice(-3)).toEqual(['Forme', 'Dernière confrontation', 'L’aréna']);
+  const f = box(page, 'Forme');
+  await expect(f.locator('.lhseg button')).toHaveText(['Jazz', 'Knicks']);
+  // les cinq défaites du Jazz avant sa victoire à New York, score du Jazz d'abord
+  expect(await cells(f)).toEqual(['123-137', '115-119', '96-131', '129-144', '115-119']);
+  await expect(f.locator('.amfh em')).toHaveText('0 V · 5 D');
+  await expect(f.locator('button.fc')).toHaveCount(5); // une case rouvre ce match
+  const c = box(page, 'Dernière confrontation');
+  await expect(c).toContainText('Première rencontre de la saison');
+  await expect(c).not.toContainText('127');
+  await expect(box(page, 'L’aréna')).toContainText('Madison Square Garden');
+  await expect(box(page, 'L’aréna')).toContainText('19 812 spectateurs');
+  expect(errs).toEqual([]);
+});
+
+test('NHL terminé : meilleurs joueurs, puis forme, dernière confrontation de la saison et patinoire', async ({ page }) => {
+  const errs = []; page.on('pageerror', e => errs.push(e.message));
+  await open(page, NHL, { width: 320 });
+  expect((await boxes(page)).slice(-3)).toEqual(['Forme', 'Dernière confrontation', 'La patinoire']);
+  await expect(page.locator('#match .ev.ld').first()).toBeVisible();
+  const c = box(page, 'Dernière confrontation');
+  await expect(c).toContainText('13 décembre 2026'); // 14 décembre en UTC, le 13 au soir en Guadeloupe (fuseau des tests)
+  await expect(c).toContainText('mène la série de la saison 1-0');
+  await expect(box(page, 'La patinoire')).toContainText('Benchmark International Arena');
+  expect(await page.evaluate(() => document.querySelector('#match').scrollWidth - document.querySelector('#match').clientWidth)).toBeLessThanOrEqual(0);
+  expect(errs).toEqual([]);
+});
+
+test('à 320 px, le face-à-face garde les noms entiers ; mode sans spoiler : scores de la forme masqués', async ({ page }) => {
+  await open(page, BHA, { width: 320 });
+  const words = await page.$$eval('#match .amh .t', ts => ts.filter(t => { const r = document.createRange(); r.selectNodeContents(t); return r.getClientRects().length > 1; }).map(t => t.textContent));
+  expect(words).toEqual([]);
+  // la forme d'une ligue masquée : le match affiché est masqué aussi (« Score masqué »), rien n'est montré
+  await page.evaluate(() => { S.spoiler.pl = true; renderMatch(); });
+  await expect(page.locator('#match .empty b')).toHaveText('Score masqué');
+  await expect(page.locator('#match .amb')).toHaveCount(0);
+});

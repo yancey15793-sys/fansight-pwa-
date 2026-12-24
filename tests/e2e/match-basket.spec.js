@@ -29,6 +29,8 @@ function simbk() {
 async function open(page, id, { width } = {}) {
   const L = simbk();
   const sums = { [NY]: E.sum[NY], [LSU]: E.sum[LSU], [LIVE]: L.sum };
+  // calendriers des équipes (forme de la demande n° 60) : vides ici, la forme est vérifiée dans match-contexte.spec.js
+  await page.route(/\/teams\/\d+\/schedule/, r => r.fulfill({ json: { events: [] } }));
   await page.route(/\/summary\?event=/, r => { const id = new URL(r.request().url()).searchParams.get('event'); return sums[id] ? r.fulfill({ json: sums[id] }) : r.fulfill({ json: {} }); });
   if (width) await page.setViewportSize({ width, height: 844 });
   await boot(page); await homeReady(page);
