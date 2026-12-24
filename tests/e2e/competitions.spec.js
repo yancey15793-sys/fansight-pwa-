@@ -98,10 +98,12 @@ test('chaque compétition garde sa position de défilement ; toucher la compéti
   // (environ 180 px) ; à 700 px, le retour pouvait buter sur le bas de la page selon le moment où l'erreur arrive
   await page.evaluate(() => window.scrollTo(0, 400));
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(350);
-  const y = await page.evaluate(() => window.scrollY);
+  // demande n° 61 : au retour, la même boîte au même endroit de l'écran (une boîte qui grandit au-dessus décale la position)
+  const seen = () => page.evaluate(() => { const b = [...document.querySelectorAll('#v-home .lbx')].find(x => x.getBoundingClientRect().bottom > 200); return b ? [b.querySelector('h2') && b.querySelector('h2').textContent, Math.round(b.getBoundingClientRect().top / 4)] : null; });
+  const before = await seen();
   await pick(page, 'nba');
   await page.locator('#v-home .comps .spt[data-k="pl"]').click();
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(y);
+  await expect.poll(seen).toEqual(before);
   await page.locator('#v-home .comps .spt[data-k="pl"]').click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 });
