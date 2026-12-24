@@ -51,14 +51,15 @@ for (const width of [320, 390]) {
       // la ligne du tableau des scores s'affiche d'abord, puis le résumé ESPN la remplace : attendre le résumé
       await page.waitForFunction(id => D.summary[id] && D.summary[id].j, id, { timeout: 15000 });
       await page.waitForTimeout(300);
-      const ld = page.locator('#match .ev.ld');
+      // demande n° 59 : les meilleurs joueurs du match présentés comme les Joueurs clés (`.amkp`)
+      const ld = page.locator('#match .amkp');
       await expect(ld.first()).toBeVisible();
       const n = await ld.count();
-      await expect(page.locator('#match .ev.ld .ph > img')).toHaveCount(n);
-      await expect(page.locator('#match .ev.ld .ph .lg.bd')).toHaveCount(n);
-      expect(await splitWords(page, '#match .ev.ld b')).toEqual([]);
+      await expect(page.locator('#match .amkp .ph > img')).toHaveCount(n);
+      await expect(page.locator('#match .amkp .ph .lg.bd')).toHaveCount(n);
+      expect(await splitWords(page, '#match .amkp .amkt>b')).toEqual([]);
       await page.locator('#match [data-act="mtab"][data-k="players"], #match button', { hasText: /^Joueurs$/ }).first().click();
-      const rows = page.locator('#match .ptable tbody tr');
+      const rows = page.locator('#match .ptable tbody tr:not(.bkg):not(.bkt)'); // sans les lignes Cinq de départ, Banc et Équipe (demande n° 59)
       await expect(rows.first()).toBeVisible();
       await expect(page.locator('#match .ptable tbody .pn .ph')).toHaveCount(await rows.count());
       expect(await page.evaluate(() => document.querySelector('#match').scrollWidth)).toBeLessThanOrEqual(width);
