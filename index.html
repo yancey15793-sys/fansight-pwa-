@@ -1176,6 +1176,8 @@ body.cmp .gmain>.days{top:var(--fixc,var(--fixh,0px))}
 .amgl .ball{width:10px;height:10px;border-radius:50%;background:var(--fg)}
 .amgl .cardr{width:9px;height:12px;border-radius:2px;background:var(--red)}
 @media (max-width:359px){#match .amb{padding:20px 16px}.amh{grid-template-columns:66px minmax(0,1fr) 20px auto 20px minmax(0,1fr);gap:6px}.amks b{font-size:17px}.amsl b{font-size:28px}}
+/* demande n° 60 : sous 360 px, la date et la compétition passent au-dessus de la rencontre (les noms se coupaient au milieu : « Bright-on ») */
+@media (max-width:359px){.amh{grid-template-columns:minmax(0,1fr) 20px auto 20px minmax(0,1fr);row-gap:6px}.amh .d{grid-column:1/-1}.amh .d small{display:inline}.amh .d small::before{content:' · '}}
 /* Pour toi en boîtes (demande n° 31) : le modèle de boîte des pages de compétition, des lignes de match séparées par un filet,
    la une avec le nombre de médias, une boîte par club, les vidéos en grande vignette puis en lignes, le classement de tes clubs */
 .pth .hclubs{padding-bottom:4px}
@@ -6825,7 +6827,7 @@ function findGame(id) { for (const k in D.days) { const g = D.days[k].games.find
 let matchTimer = null;
 function openMatch(id) {
   const g = findGame(id); if (!g) return;
-  UI.match = id; UI.mtab = g.state === 'pre' ? 'pre' : 'res'; UI.amf = 'p'; UI.amt = 0; UI.ami = null; UI.mxt = 'h'; UI.mxf = 'a'; UI.bkt = ''; UI.bkf = 'a'; UI.bkq = 0;
+  UI.match = id; UI.mtab = g.state === 'pre' ? 'pre' : 'res'; UI.amf = 'p'; UI.amt = 0; UI.ami = null; UI.mxt = 'h'; UI.mxf = 'a'; UI.bkt = ''; UI.bkf = 'a'; UI.bkq = 0; UI.cxf = 0;
   const m = $('#match'); m.classList.add('on'); m.setAttribute('aria-hidden', 'false'); m.scrollTop = 0; layerOpen('match', m);
   history.pushState({ o: 'match' }, '');
   renderMatch();
@@ -6945,7 +6947,7 @@ const amSides = g => awayFirst(g) ? [g.away, g.home] : [g.home, g.away];
 const amPos = (sp, p) => { const a = p && (p.abbreviation || p.abbr); return (AM_POS[sp] || {})[a] || (p && p.displayName && p.displayName !== a ? p.displayName : '') || a || ''; };
 // mode sans spoiler : un résultat récent des clubs masqués (7 jours) n'est pas montré
 const amHide = (g, id, t) => (gameClubs(g).some(k => S.spoiler[k]) || !!S.spoiler[g.lk]) && !UI.revealed[id] && now() - t < 7 * DAY;
-const amReady = (g, k) => { if (UI.match === g.id && UI.mtab === 'pre') renderMatch(); return k; };
+const amReady = (g, k) => { if (UI.match === g.id && (UI.mtab === 'pre' || (UI.mtab === 'res' && g.state !== 'pre'))) renderMatch(); return k; };
 // une ligne « libellé · valeur » des fiches
 const amRow = (l, v) => v ? `<div class="amr"><span>${esc(l)}</span><b>${v}</b></div>` : '';
 const amTile = (l, v, s = '') => v ? `<div class="amt"><span>${esc(l)}</span><b class="${/\d/.test(v) ? '' : 'tx'}">${esc(v)}</b>${s ? `<small>${esc(s)}</small>` : ''}</div>` : '';
@@ -7135,11 +7137,13 @@ function amVenue(g, j, title) {
   const ph = pu ? `<img class="amph" src="${esc(pu)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : '';
   const W = AM.ven[v.fullName.toLowerCase()] || {};
   const surf = W.surf ? W.surf.charAt(0).toUpperCase() + W.surf.slice(1) : g.sport === 'football' && typeof v.grass === 'boolean' ? (v.grass ? 'Gazon naturel' : 'Gazon synthétique') : '';
-  let wx = ''; const ew = j.gameInfo.weather;
-  if (ew && ew.temperature != null) { const c = Math.round((+ew.temperature - 32) * 5 / 9); wx = amTile('Météo', `${c} °C`, 'Prévision ESPN'); }
+  let wx = ''; const ew = j.gameInfo.weather; const on = g.state !== 'pre';
+  const att = on && +j.gameInfo.attendance > 0 ? amTile('Affluence', (+j.gameInfo.attendance).toLocaleString('fr-FR') + ' spectateurs') : '';
+  if (on) { /* plus de prévision une fois le match commencé */ }
+  else if (ew && ew.temperature != null) { const c = Math.round((+ew.temperature - 32) * 5 / 9); wx = amTile('Météo', `${c} °C`, 'Prévision ESPN'); }
   else { const x = AM.wx[g.id]; if (x && !x.none) { const w = wmo(x.c); wx = `<div class="amt wx"><span>Météo au coup d’envoi</span><b>${wxSvg(w[2])}${x.t} °C</b><small>${esc([w[1], x.p != null ? 'pluie ' + x.p + ' %' : '', x.w != null ? 'vent ' + x.w + ' km/h' : ''].filter(Boolean).join(' · '))}</small></div>`; } }
-  const tiles = amTile('Capacité', W.cap ? W.cap.toLocaleString('fr-FR') + ' places' : '') + amTile('Terrain', surf) + wx;
-  const src = [W.cap || W.surf ? (W.cap && W.surf ? 'capacité et terrain' : W.cap ? 'capacité' : 'terrain') + ' : Wikidata' : '', wx && !ew ? 'météo : Open-Meteo' : ''].filter(Boolean).join(' · ');
+  const tiles = amTile('Capacité', W.cap ? W.cap.toLocaleString('fr-FR') + ' places' : '') + amTile('Terrain', surf) + wx + att;
+  const src = [W.cap || W.surf ? (W.cap && W.surf ? 'capacité et terrain' : W.cap ? 'capacité' : 'terrain') + ' : Wikidata' : '', wx && !ew ? 'météo : Open-Meteo' : '', att ? 'affluence : ESPN' : ''].filter(Boolean).join(' · ');
   return bx('am-v', title, '', `${ph}<div class="amvn"><b>${esc(v.fullName)}</b>${where ? `<span>${esc(where)}</span>` : ''}</div>${tiles ? `<div class="amts">${tiles}</div>` : ''}${src ? `<p class="bxs">${esc(src.charAt(0).toUpperCase() + src.slice(1))}</p>` : ''}`, 'amb');
 }
 // arbitres : seulement quand une source les donne (ESPN ne les publie qu'après le match en football)
@@ -8077,6 +8081,60 @@ function bkPbp(g, j) {
   }).join('') + `<p class="bxs" style="margin-top:16px">D’après l’action par action d’ESPN, réécrite en français par FanSight, distances en mètres. Les actions qu’il ne sait pas dire sont laissées de côté. Scores dans l’ordre de l’en-tête.</p>`;
 }
 
+/* ---------- Contexte du match pendant et après (demande n° 60) : forme, confrontations et lieu en bas de l'onglet Match ---------- */
+// les cinq matchs joués avant celui-ci, une équipe à la fois, dans la présentation de la Forme de la page club
+function cxPast(g, j, t) {
+  const before = x => x.t < g.date - HOUR && String(x.id) !== String(g.id);
+  if (g.sport === 'soccer') {
+    // football : ESPN garde dans le résumé les cinq matchs d'avant, même après le match
+    const T = amTm(j.lastFiveGames || [], t); if (!T) return null;
+    return (T.events || []).map(e => { const sm = /^\s*(\d+)\s*-\s*(\d+)\s*(OT|SO)?/i.exec(String(e.score || '')); const r = e.gameResult;
+      const hi = sm ? Math.max(+sm[1], +sm[2]) : 0, lo = sm ? Math.min(+sm[1], +sm[2]) : 0; const op = e.opponent || {};
+      return { id: e.id, t: Date.parse(e.gameDate), op: { logo: op.logo, abbr: op.abbreviation, name: op.displayName }, dom: e.atVs !== '@', res: { W: 'V', D: 'N', L: 'D' }[r] || '', sc: !sm ? String(e.score || '–') : r === 'W' ? `${hi}-${lo}` : r === 'L' ? `${lo}-${hi}` : `${sm[1]}-${sm[2]}`, xt: sm && sm[3] ? (/SO/i.test(sm[3]) ? ' aux tirs au but' : ' en prolongation') : '' }; })
+      .filter(before).sort((a, b) => a.t - b.t).slice(-5);
+  }
+  // autres sports : ESPN ne la donne plus après le match ; le calendrier de l'équipe, comme sur la page club
+  const c = AM.sch[g.lk + ':' + t.id]; if (!c) { amSchedLoad(g, t); return undefined; }
+  return c.gs.filter(x => x.state === 'post' && x.home.score !== '' && x.away.score !== '').map(x => { const me = String(x.home.id) === String(t.id) ? x.home : x.away; const op = me === x.home ? x.away : x.home;
+    return { id: x.id, t: x.date, op: { logo: op.logo, abbr: op.abbr, name: op.short || op.name }, dom: me === x.home, res: +me.score > +op.score ? 'V' : +me.score < +op.score ? 'D' : 'N', sc: `${me.score}-${op.score}`, xt: '', btn: 1 }; })
+    .filter(before).slice(-5);
+}
+function cxForm(g, j) {
+  const sides = amSides(g); const i = UI.cxf === 1 ? 1 : 0; const t = sides[i]; const soc = g.sport === 'soccer';
+  const all = sides.map(s => cxPast(g, j, s)); if (all.every(x => x === null || (x && !x.length))) return '';
+  const evs = all[i]; const dm = x => frDay(x, { day: 'numeric', month: 'numeric' });
+  const seg = `<div class="lhseg" role="group" aria-label="Équipe">${sides.map((x, k) => `<button data-act="cx-f" data-k="${k}" class="${k === i ? 'on' : ''}" aria-pressed="${k === i}">${esc(x.short || x.name)}</button>`).join('')}</div>`;
+  let body;
+  if (evs === undefined) body = '<div class="skel" style="height:96px"></div>';
+  else if (!evs || !evs.length) body = `<div class="lhempty"><span>Aucun match joué avant celui-ci cette saison.</span></div>`;
+  else {
+    let pts = 0, w = 0, d = 0, l = 0; const hidAll = evs.some(e => amHide(g, e.id, e.t));
+    const cells = evs.map(e => { const hid = amHide(g, e.id, e.t); const cls = hid ? 'H' : e.res || 'H';
+      if (e.res === 'V') { w++; pts += 3; } else if (e.res === 'N') { d++; pts += 1; } else if (e.res === 'D') l++;
+      const lab = `${dm(e.t)}, ${e.dom ? 'à domicile' : 'à l’extérieur'} contre ${e.op.name || e.op.abbr || ''}${hid ? ', score masqué' : ', ' + ({ V: 'victoire', N: 'match nul', D: 'défaite' }[cls] || '') + ' ' + e.sc + e.xt}`;
+      const inner = `<span class="lb">${esc(dm(e.t))}</span>${logo(e.op.logo, e.op.abbr)}<span class="ab">${esc(e.op.abbr || '')} (${e.dom ? 'D' : 'E'})</span><span class="rs ${cls}">${esc(hid ? '–' : e.sc)}</span>`;
+      return e.btn ? `<button class="fc" data-act="match" data-id="${esc(e.id)}" aria-label="${esc(lab)}">${inner}</button>` : `<div class="fc" role="listitem" aria-label="${esc(lab)}">${inner}</div>`; }).join('');
+    const sum = hidAll ? '' : soc ? `<b>${pts}</b> pts sur ${evs.length * 3}` : `<b>${w}</b> V · ${l} D`;
+    body = `<div class="amfr"><div class="amfh">${logo(t.logo, t.abbr)}<span>${esc(t.short || t.name)}</span>${sum ? `<em>${sum}</em>` : ''}</div><div class="fg" role="list">${cells}</div></div>`;
+  }
+  return bx('cx-f', 'Forme', seg, body + `<p class="bxs">Les cinq matchs joués avant celui-ci, du plus ancien au plus récent, score de l’équipe d’abord · (D) domicile, (E) extérieur</p>`, 'amb');
+}
+// confrontations telles qu'elles étaient au coup d'envoi : le match affiché n'y entre pas
+function cxSeries(g, j) {
+  const ss = (j.seasonseries || []).map(s => Object.assign({}, s, { events: (s.events || []).filter(e => String(e.id) !== String(g.id)) }));
+  return Object.assign({}, j, { seasonseries: ss });
+}
+function cxLoad(g, j) {
+  if (!j || g.state === 'pre' || g.demo) return;
+  amVenueLoad(g, j);
+  const ss = amSeries(cxSeries(g, j)); if (g.sport !== 'soccer' && ss.past[0]) amH2HLoad(g, ss.past[0]);
+}
+function cxHTML(g, j) {
+  if (!j || g.state === 'pre') return '';
+  cxLoad(g, j); const jx = cxSeries(g, j);
+  const vt = g.sport === 'soccer' ? 'Le stade' : g.sport === 'basketball' ? 'L’aréna' : g.sport === 'hockey' ? 'La patinoire' : 'Le stade';
+  return cxForm(g, j) + (g.sport === 'soccer' ? amH2H(g, jx) : amLast(g, jx)) + amVenue(g, j, vt);
+}
 function renderMatch() {
   const g = findGame(UI.match); if (!g) return;
   const L = LEAGUES[g.lk]; const hide = masked(g); const s = gStatus(g); const sm = D.summary[g.id]; const j = sm && sm.j;
@@ -8106,7 +8164,7 @@ function renderMatch() {
   let body = '';
   if (hide && UI.mtab !== 'lineup' && UI.mtab !== 'table') body = `<div class="empty" style="padding:32px 0 0"><b>Score masqué</b><span>Révèle le score pour voir le résumé et les statistiques.</span></div>`;
   else if (UI.mtab === 'pre') body = preHTML(g, j);
-  else if (UI.mtab === 'res') body = g.sport === 'soccer' ? mxMatch(g, j) : g.sport === 'basketball' ? bkMatch(g, j) : leadersHTML(g, j);
+  else if (UI.mtab === 'res') { body = g.sport === 'soccer' ? mxMatch(g, j) : g.sport === 'basketball' ? bkMatch(g, j) : leadersHTML(g, j); if (body || j) body = (body || '') + cxHTML(g, j); } // demande n° 60 : forme, confrontations et lieu
   else if (UI.mtab === 'stats') body = g.sport === 'soccer' ? mxStats(g, j) : g.sport === 'basketball' ? bkStats(g, j) : statsHTML(g, j);
   else if (UI.mtab === 'pbp') body = bkPbp(g, j);
   else if (UI.mtab === 'mpm') body = mxMpm(g, j);
@@ -10898,6 +10956,7 @@ document.addEventListener('click', e => {
     case 'mtab': UI.mtab = k; renderMatch(); break;
     case 'mx-t': UI.mxt = k === 'a' ? 'a' : 'h'; renderMatch(); break;
     case 'mx-f': UI.mxf = k === 'k' ? 'k' : 'a'; renderMatch(); break;
+    case 'cx-f': UI.cxf = k === '1' ? 1 : 0; renderMatch(); break;
     case 'bk-t': UI.bkt = k === 'h' ? 'h' : 'a'; renderMatch(); break;
     case 'bk-f': UI.bkf = k === 'p' ? 'p' : 'a'; renderMatch(); break;
     case 'bk-q': UI.bkq = +k || 0; renderMatch(); break;
