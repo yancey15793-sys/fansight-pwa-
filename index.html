@@ -5928,7 +5928,7 @@ function go(v) {
   // demande n° 34 : chaque vue retrouve sa position quand on y revient (toucher la vue affichée remonte toujours en haut)
   UI.vY = UI.vY || {}; UI.vY[UI.view] = window.scrollY;
   UI.view = v; $$('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
-  window.scrollTo(0, 0); renderNav(); renderView(v); if (UI.vY[v]) window.scrollTo(0, UI.vY[v]);
+  window.scrollTo(0, 0); renderNav(); renderView(v); if (UI.vY[v]) window.scrollTo(0, UI.vY[v]); else $('#v-' + v).style.minHeight = '';
 }
 function renderView(v) { ({ home: renderHome, games: renderGames, news: renderNews, me: renderMe })[v](); }
 // la journée choisie est celle de l'onglet Matchs (l'accueil montre toujours aujourd'hui) ; les deux se redessinent quand elle arrive
@@ -6289,7 +6289,7 @@ function renderGames() {
     if (rest.length || sbR) h += `<div class="gsec"><span class="eyebrow">Toutes les compétitions</span></div>${rest.map(box).join('')}${sbR}`;
   }
   h += `<div style="height:28px"></div></div>`;
-  $('#v-games').innerHTML = h; fixLayout($('#v-games'));
+  const fix = fsPatch($('#v-games'), FS_WIN(), h, 'games'); fixLayout($('#v-games')); fix(); // demande n° 61
 }
 function renderHome() {
   if (UI.comp !== 'all' && LEAGUES[UI.comp]) return renderComp();
@@ -6312,7 +6312,7 @@ function renderHome() {
   const mine = games.filter(g => followed(g) && passQ(g) && passF(g)).sort((a, b) => favRank(a) - favRank(b) || (a.date > b.date) - (a.date < b.date));
   const others = games.filter(g => !followed(g) && passQ(g) && passF(g) && !(f && f.kind === 'club'));
   // le rail des clubs reste dans l'en-tête fixe : il ne disparaît jamais au défilement
-  let h = homeTop(demo, followsRail(today ? today.games : [])) + `<div class="hmain pth${swap ? ' swap' : ''}">`;
+  let h = homeTop(demo, followsRail(today ? today.games : [])) + `<div class="hmain pth${swap ? ' swap" data-fresh="' : ''}">`;
   if (f) { const X = f.kind === 'club' ? TEAMS[f.k] : LEAGUES[f.k]; h += `<div class="fbar"><span>Filtré sur ${esc(X.name)}</span><button class="btn s" data-act="filter-clear">Tout voir</button></div>`; }
   if (demo) h += `<div class="note">${svg('info')}<span>ESPN ne répond pas pour le moment : ces scores sont des données de démonstration.</span></div>`;
   if (day && !demo && !day.off && day.ko && day.ko.length) h += staleLine(day);
@@ -6334,7 +6334,7 @@ function renderHome() {
   }
   // sur grand écran, Vidéos et Classement passent dans la colonne de droite (comme les pages de compétition)
   h += `<div class="lh pt"><div class="lhmain">${main}${WIDE.matches ? '' : side}</div>${WIDE.matches && side ? `<aside class="lhside">${side}</aside>` : ''}</div><div style="height:28px"></div></div>`;
-  $('#v-home').innerHTML = h; fixLayout($('#v-home')); placeSportLens(prevLens); lhFit(); mlFit('#v-home'); ptCarRestore();
+  const fix = fsPatch($('#v-home'), FS_WIN(), h, 'home'); fixLayout($('#v-home')); placeSportLens(prevLens); lhFit(); mlFit('#v-home'); ptCarRestore(); fix(); // demande n° 61
   const qi = $('#q'); if (qi && UI.searchOn && document.activeElement !== qi && UI._focusQ) { qi.focus(); UI._focusQ = false; qi.setSelectionRange(qi.value.length, qi.value.length); }
 }
 
@@ -6605,7 +6605,7 @@ function renderNews() {
     h += sec(b.h, 'Il y a moins d’une heure') + sec(b.t, 'Plus tôt aujourd’hui') + sec(b.y, 'Hier') + sec(b.o, 'Plus tôt');
   }
   h += `<div style="height:28px"></div>`;
-  $('#v-news').innerHTML = h; fixLayout($('#v-news'));
+  const fix = fsPatch($('#v-news'), FS_WIN(), h, 'news'); fixLayout($('#v-news')); fix(); // demande n° 61
 }
 
 /* ---------- DÉCOUVRIR ---------- */
@@ -8143,12 +8143,14 @@ function cxHTML(g, j) {
    lui-même un changement de hauteur au-dessus de ce qu'on lit.
    ========================================================= */
 let FS_TAP = null; // la commande touchée ; false : un changement d'onglet, qui place lui-même la page
-const FS_STICKY = '.mhead, .mtabs, .pgbar, nav.tabs, .mdnav';
+const FS_STICKY = '.mhead, .mtabs, .pgbar, nav.tabs, .mdnav, .vfix';
+const FS_WIN = () => document.scrollingElement || document.documentElement;
+const fsTop0 = sc => sc === FS_WIN() ? 0 : sc.getBoundingClientRect().top; // haut de l'écran visible du conteneur
 function fsMorph(a, b, d) {
   if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
   if (a.isEqualNode(b)) return;
   if (a.tagName !== b.tagName || d > 60 || b.hasAttribute('data-fresh') || /^(svg|img|video|iframe|canvas|picture|select|input|textarea)$/i.test(a.tagName)) { a.replaceWith(b); return; }
-  for (const at of [...a.attributes]) if (!b.hasAttribute(at.name)) a.removeAttribute(at.name);
+  for (const at of [...a.attributes]) if (!b.hasAttribute(at.name) && !(at.name === 'style' && a.classList.contains('vspace'))) a.removeAttribute(at.name);
   for (const at of [...b.attributes]) if (a.getAttribute(at.name) !== at.value) a.setAttribute(at.name, at.value);
   fsKids(a, b, d + 1);
 }
@@ -8163,21 +8165,34 @@ function fsKey(host, e) {
   if (ds.act) { const sel = `[data-act="${CSS.escape(ds.act)}"]` + (ds.k != null ? `[data-k="${CSS.escape(ds.k)}"]` : '') + (ds.id ? `[data-id="${CSS.escape(ds.id)}"]` : ''); return { sel, i: [...host.querySelectorAll(sel)].indexOf(e) }; }
   const tx = fsTitle(e); return tx ? { sel: '.lbx', tx, i: [...host.querySelectorAll('.lbx')].filter(b => fsTitle(b) === tx).indexOf(e) } : null;
 }
+const fsPath = (host, e) => { const p = []; while (e && e !== host) { p.unshift([...e.parentNode.children].indexOf(e)); e = e.parentNode; } return p; };
 function fsFind(host, k) {
-  if (!k) return null; let l = [...host.querySelectorAll(k.sel)];
+  if (!k) return null;
+  if (k.path) { let e = host; for (const i of k.path) { const c = e.children[i]; if (!c) break; e = c; } return e === host ? null : e; }
+  let l = [...host.querySelectorAll(k.sel)];
   if (k.tx != null) l = l.filter(b => fsTitle(b) === k.tx);
   return l[Math.max(0, k.i)] || null;
 }
 // bas des barres collées (en-tête, onglets) en haut du conteneur qui défile
 function fsStuck(sc) {
-  const t0 = sc.getBoundingClientRect().top;
+  const t0 = fsTop0(sc);
   return [...sc.querySelectorAll(FS_STICKY)].reduce((m, e) => { const r = e.getBoundingClientRect(); return r.height && r.top <= t0 + (parseFloat(getComputedStyle(e).top) || 0) + 1 && r.bottom > t0 ? Math.max(m, r.bottom) : m; }, t0);
 }
 // la position du défilement où la barre d'onglets vient se coller : un onglet s'ouvre là, l'en-tête reste replié
 function fsStick(sc, bar) {
-  if (!bar) return 0; const cs = getComputedStyle(bar), pv = bar.previousElementSibling, t0 = sc.getBoundingClientRect().top;
+  if (!bar) return 0; const cs = getComputedStyle(bar), pv = bar.previousElementSibling, t0 = fsTop0(sc);
   const nat = pv ? pv.getBoundingClientRect().bottom + Math.max(parseFloat(cs.marginTop) || 0, parseFloat(getComputedStyle(pv).marginBottom) || 0) : bar.getBoundingClientRect().top;
   return Math.max(0, Math.round(sc.scrollTop + nat - t0 - (parseFloat(cs.top) || 0)));
+}
+// vues de la fenêtre (accueil, Actus, Matchs) : le début du contenu sous l'en-tête fixe replié
+const fsViewStart = () => { const s = document.body.style; return Math.max(0, Math.round((parseFloat(s.getPropertyValue('--fixh')) || 0) - (parseFloat(s.getPropertyValue('--fixc')) || 0))); };
+/* change le contenu d'une vue sans laisser la page sauter : à la place gardée (y), sinon à son début sous l'en-tête replié, sinon là où on est */
+function fsGo(host, render, y) {
+  const y0 = scrollY, prev = FS_TAP; FS_TAP = false;
+  try { render(); } finally { FS_TAP = prev; }
+  const to = y != null ? y : Math.min(y0, fsViewStart());
+  host.style.minHeight = to ? (to + innerHeight) + 'px' : ''; // un contenu court laisse cette place atteignable
+  window.scrollTo(0, to);
 }
 /* met html dans host sans tout remplacer ; rend la fonction qui recale le défilement, à appeler après les mesures de mise en page (mlFit…) */
 function fsPatch(host, sc, html, id) {
@@ -8188,10 +8203,11 @@ function fsPatch(host, sc, html, id) {
     if (FS_TAP && host.contains(FS_TAP)) an = FS_TAP;
     else if (sc.scrollTop > 0) { const s = fsStuck(sc); an = [...host.querySelectorAll('.lbx')].find(b => { if (b.closest(FS_STICKY)) return false; const r = b.getBoundingClientRect(); return r.height && r.bottom > s + 1; }) || null; }
   }
-  const key = an && fsKey(host, an), y0 = an ? an.getBoundingClientRect().top : 0;
+  if (!an && FS_TAP !== false && sc.scrollTop > 0) { const s = fsStuck(sc), r = host.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, s + 6); if (e && e !== host && host.contains(e) && !e.closest(FS_STICKY)) an = e; }
+  const key = an && (fsKey(host, an) || { path: fsPath(host, an) }), y0 = an ? an.getBoundingClientRect().top : 0;
   fsKids(host, tpl.content, 0);
   return () => {
-    if (!an) return; const now = an.isConnected ? an : fsFind(host, key); if (!now) return;
+    if (!an) return; const now = an.isConnected ? an : key && key.path ? null : fsFind(host, key); if (!now) return; // un repère pris par son chemin ne vaut que s'il est resté
     const dy = now.getBoundingClientRect().top - y0; if (Math.abs(dy) >= 1) sc.scrollTop += dy;
   };
 }
@@ -9287,7 +9303,7 @@ function pickComp(k) {
   if (k !== 'all' && !LEAGUES[k]) return;
   if (UI.comp === k) { window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); return; }
   UI.compY[UI.comp] = window.scrollY; UI.comp = k; S.comp = k; save(); UI._swap = true; UI.filter = null; UI.railEdit = false;
-  renderHome(); window.scrollTo(0, UI.compY[k] || 0);
+  fsGo($('#v-home'), renderHome, UI.compY[k]); // demande n° 61 : une compétition pas encore vue s'ouvre sous l'en-tête replié
 }
 
 /* ---------- données d'une compétition ---------- */
@@ -10832,10 +10848,10 @@ function renderComp() {
   const main = isRace(lk) || isTen(lk) || isMma(lk) ? '' : cfg.mods.filter(m => !side.includes(m)).map(m => M[m](lk)).join('');
   let h = homeTop();
   // Formule 1 : ses propres boîtes (f1Comp)
-  h += isRace(lk) || isTen(lk) || isMma(lk) ? `<div class="lh hmain${swap ? ' swap' : ''}" data-k="${lk}">${isMma(lk) ? mmComp(lk) : isTen(lk) ? tnComp(lk) : f1Comp(lk)}</div><div style="height:28px"></div>`
-    : `<div class="lh hmain${swap ? ' swap' : ''}" data-k="${lk}"><div class="lhmain">${main}</div>${side.length ? `<aside class="lhside">${cfg.mods.filter(m => side.includes(m)).map(m => M[m](lk)).join('')}</aside>` : ''}</div><div style="height:28px"></div>`;
-  $('#v-home').innerHTML = h; fixLayout($('#v-home')); placeSportLens(prevLens);
-  lhFit(); mdFit('#v-home'); mlFit('#v-home');
+  h += isRace(lk) || isTen(lk) || isMma(lk) ? `<div class="lh hmain${swap ? ' swap" data-fresh="' : ''}" data-k="${lk}">${isMma(lk) ? mmComp(lk) : isTen(lk) ? tnComp(lk) : f1Comp(lk)}</div><div style="height:28px"></div>`
+    : `<div class="lh hmain${swap ? ' swap" data-fresh="' : ''}" data-k="${lk}"><div class="lhmain">${main}</div>${side.length ? `<aside class="lhside">${cfg.mods.filter(m => side.includes(m)).map(m => M[m](lk)).join('')}</aside>` : ''}</div><div style="height:28px"></div>`;
+  const fix = fsPatch($('#v-home'), FS_WIN(), h, 'home'); fixLayout($('#v-home')); placeSportLens(prevLens);
+  lhFit(); mdFit('#v-home'); mlFit('#v-home'); fix(); // demande n° 61
   if (!LHD[lk] || (!LHD[lk].p && now() - LHD[lk].at > 2 * MIN)) lhLoad(lk);
 }
 // l'en-tête fixe de l'accueil : le titre, puis le sélecteur (le rail et la barre des jours sont dans « Pour toi »)
@@ -10973,7 +10989,7 @@ document.addEventListener('click', e => {
     case 'lt-retry': delete D.lteamsErr[k]; loadLeagueTeams(k, true).then(() => { renderPage(); if (OB.step === 1) obUpdate(); }); renderPage(); if (OB.step === 1) obUpdate(); break;
     case 'pg-spo': { const p = pgTop(); if (!p) break; const sk = p.kind === 'team' ? p.ck : p.lk; S.spoiler[sk] = !S.spoiler[sk]; save(); renderView(UI.view); renderPage(); break; }
     case 'filter-clear': UI.filter = null; renderHome(); break;
-    case 'day': changeDay(+t.dataset.o); break;
+    case 'day': fsGo($('#v-' + UI.view), () => changeDay(+t.dataset.o)); break;
     case 'g-league': openLeague(k, 'matchs'); break;
     case 'f1-gp': e.stopPropagation(); openGP(t.dataset.id || k, t.dataset.t); break;
     case 'f1-tab': openLeague('f1', k); break;
@@ -11022,7 +11038,7 @@ document.addEventListener('click', e => {
     case 'bk-f': UI.bkf = k === 'p' ? 'p' : 'a'; renderMatch(); break;
     case 'bk-q': UI.bkq = +k || 0; renderMatch(); break;
     case 'reset-home': UI.filter = null; UI.query = ''; changeDay(0); break;
-    case 'ntab': UI.newsTab = k; renderNews(); window.scrollTo(0, 0); break;
+    case 'ntab': { UI.ntY = UI.ntY || {}; UI.ntY[UI.newsTab] = scrollY; UI.newsTab = k; fsGo($('#v-news'), renderNews, UI.ntY[k]); break; } // demande n° 61 : plus de retour tout en haut
     case 'sync': syncNews(true); break;
     case 'upd-later': hideUpdate(); break;
     case 'upd-go': applyUpdate(); break;
@@ -11042,7 +11058,7 @@ document.addEventListener('click', e => {
     case 'h12': S.h12 = k === '12'; save(); renderAll(); break;
     case 'glass': S.glass = S.glass === false; save(); lgxSync(); renderMe(); break;
     case 'src': S.off[k] = !S.off[k]; save(); renderMe(); break;
-    case 'pf': UI.pf = UI.pf && UI.pf.k === k && UI.pf.kind === t.dataset.kind ? null : { kind: t.dataset.kind, k }; renderView(UI.view); window.scrollTo(0, 0); break;
+    case 'pf': UI.pf = UI.pf && UI.pf.k === k && UI.pf.kind === t.dataset.kind ? null : { kind: t.dataset.kind, k }; fsGo($('#v-' + UI.view), () => renderView(UI.view)); break;
     case 'pf-all': UI.pf = null; renderView(UI.view); break;
     case 'ob-open': obOpen(true); break;
     case 'ob-start': OB.step = 1; obRender(); break;

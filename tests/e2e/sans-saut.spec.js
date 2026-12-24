@@ -73,3 +73,30 @@ test('page club : la Forme ne fait pas bouger la page, un onglet s\'ouvre sous l
   expect(t.st).toBeGreaterThan(0);
   expect(Math.abs(t.stuck)).toBeLessThan(2);
 });
+
+// accueil, Actus et Matchs : la fenêtre défile ; changer de contenu amène à son début sous l'en-tête replié, jamais tout en haut
+const viewAct = (page, sel) => page.evaluate(async sel => {
+  window.scrollTo(0, 1200); await new Promise(f => setTimeout(f, 250)); const y0 = scrollY;
+  document.querySelector(sel).click(); await new Promise(f => setTimeout(f, 400));
+  const s = document.body.style; const st = Math.round(parseFloat(s.getPropertyValue('--fixh')) - parseFloat(s.getPropertyValue('--fixc')));
+  return { y0, y: Math.round(scrollY), st, cmp: document.body.classList.contains('cmp') };
+}, sel);
+
+test('accueil, Actus et Matchs : compétition, onglet, suivi et jour sans retour tout en haut', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await boot(page); await homeReady(page);
+  await page.addStyleTag({ content: '*{overflow-anchor:none!important}' });
+  await page.waitForTimeout(1000);
+  const pl = await viewAct(page, '#v-home [data-act="comp"][data-k="pl"]');
+  expect(Math.abs(pl.y - pl.st)).toBeLessThan(10); expect(pl.y).toBeGreaterThan(0); // l’en-tête de la compétition peut changer de quelques px à l’arrivée de ses données expect(pl.cmp).toBe(true);
+  const back = await viewAct(page, '#v-home [data-act="comp"][data-k="all"]');
+  expect(back.y).toBe(1200); // Pour toi retrouve sa place
+  await page.evaluate(() => go('news')); await expect(page.locator('#v-news [data-act="ntab"][data-k="rc"]')).toBeVisible();
+  const rc = await viewAct(page, '#v-news [data-act="ntab"][data-k="rc"]');
+  expect(rc.y).toBe(rc.st); expect(rc.y).toBeGreaterThan(0); expect(rc.cmp).toBe(true);
+  const ed = await viewAct(page, '#v-news [data-act="ntab"][data-k="ed"]');
+  expect(ed.y).toBe(1200); // L'édition retrouve sa place
+  await page.evaluate(() => go('games')); await expect(page.locator('#v-games [data-act="day"][data-o="1"]')).toBeVisible();
+  const d = await viewAct(page, '#v-games [data-act="day"][data-o="1"]');
+  expect(d.y).toBe(d.st); expect(d.cmp).toBe(true);
+});
