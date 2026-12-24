@@ -6,7 +6,7 @@
    - Actus et proxies : pas touchés (l'app a déjà son propre cache).
    - Alertes : chaque message push du Worker (déjà rédigé, en français) devient une notification ; la toucher ouvre
      l'app sur le match. Safari exige une notification à chaque message reçu : un message illisible en montre une quand même. */
-const V = '0.3.3';
+const V = '0.3.4';
 const SHELL = 'fs-shell-' + V, ESPN = 'fs-espn-v1', STATIC = 'fs-static-v1';
 // seule l'app est indispensable : une icône absente ne doit pas faire échouer l'installation
 const EXTRA_FILES = ['manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'];

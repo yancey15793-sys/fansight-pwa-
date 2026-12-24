@@ -200,6 +200,6 @@ Uniquement en SVG au trait (épaisseur 1,8, extrémités arrondies). Aucun emoji
 
 ## Icône d'app
 
-- **Dessin :** le F en Anton, blanc, centré sur fond noir `#000`, avec un trait Golden Rose `#ffcc32` dessous (citron jusqu'au 23 décembre 2026). C'est l'option B, validée le 17 décembre 2026.
-- **Proportions, pour une icône de côté T :** F haut de 0,56 T, remonté de 0,03 T ; trait de 0,18 T de large et de 0,028 T d'épaisseur (2 px au minimum), à 0,07 T sous le F.
-- **Formats :** à la racine du dépôt : 180 px pour Apple (`apple-touch-icon.png`, iOS arrondit lui-même les coins), 192 et 512 px pour le manifeste, plus deux versions « maskable » (192 et 512 px) où tout est réduit à 80 % pour tenir dans le cercle de sécurité d'Android. Elles sont dessinées avec la vraie police Anton, sans transparence.
+- **Dessin (depuis le 24 décembre 2026) :** le logo de Yancey, un disque crème `#eae4d8` où les lettres F et S sont découpées en creux, centré sur fond anthracite `#202120`. Le disque fait 0,68 T de diamètre pour une icône de côté T. Les couleurs du logo ne sont pas celles de l'app, qui ne changent pas.
+- **Formats :** à la racine du dépôt, les fichiers de Yancey tels quels : 180 px pour Apple (`apple-touch-icon.png`, iOS arrondit lui-même les coins), 192 et 512 px pour le manifeste. Les versions « maskable » (192 et 512 px) sont les mêmes fichiers : le disque (68 %) tient dans le cercle de sécurité d'Android (80 %). Sans transparence. Le service worker passe en 0.3.4 pour que l'app installée les reprenne ; sur iPhone, l'icône de l'écran d'accueil ne change qu'en supprimant l'app puis en la rajoutant depuis Safari.
+- **Avant :** le F en Anton, blanc, sur fond noir, avec un trait Golden Rose dessous (option B du 17 décembre 2026).
