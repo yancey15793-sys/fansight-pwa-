@@ -1,0 +1,210 @@
+import { test, expect, boot, homeReady, STORE, FAVS } from '../support/fixtures.js';
+
+// Alertes (24 décembre 2026, prototype validé) : Mon espace, cloche du centre de match, abonnement au service push et
+// envoi des réglages au Worker. Les tests bloquent le vrai service worker : un faux service push (Notification, PushManager,
+// serviceWorker.ready) le remplace, et les routes /push/* du Worker sont servies ici, chaque envoi gardé.
+const KEY = 'BPf3Qz4lZy6i7bC0Y3dV0Gq0Xr0x1k2rC9WmY8u5bFJXh1nYxS3a0bPqv6ZkLwT3mGJ4hR2sVcN8eUoK1yDlA7c'; // 65 octets en base64url
+const EP = 'https://web.push.apple.com/QF-test-iphone';
+const SUBK = { p256dh: 'BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM', auth: 'tBHItJI5svbpez7KI4CCXg' };
+
+async function fakePush(page, { perm = 'default', ask = 'granted', ios = false, standalone = false, push = true, sub = false } = {}) {
+  await page.addInitScript(([perm, ask, ios, standalone, push, EP, SUBK, sub]) => {
+    if (sub && !sessionStorage.getItem('fs-sub0')) { sessionStorage.setItem('fs-sub0', '1'); sessionStorage.setItem('fs-sub', JSON.stringify({ endpoint: EP, keys: SUBK })); }
+    if (ios) Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1' });
+    if (standalone) Object.defineProperty(navigator, 'standalone', { get: () => true });
+    if (!push) { delete window.PushManager; return; }
+    const st = window.__push = { perm: sessionStorage.getItem('fs-perm') || perm, sub: sessionStorage.getItem('fs-sub') ? JSON.parse(sessionStorage.getItem('fs-sub')) : null, asked: 0, subscribed: 0, key: null };
+    const mkSub = o => ({ endpoint: o.endpoint, options: {}, toJSON: () => ({ endpoint: o.endpoint, expirationTime: null, keys: o.keys }), unsubscribe: async () => { st.sub = null; sessionStorage.removeItem('fs-sub'); return true; } });
+    const pm = { getSubscription: async () => st.sub ? mkSub(st.sub) : null,
+      subscribe: async o => { st.subscribed++; st.key = o.applicationServerKey && o.applicationServerKey.length; st.sub = { endpoint: EP, keys: SUBK }; sessionStorage.setItem('fs-sub', JSON.stringify(st.sub)); return mkSub(st.sub); } };
+    window.PushManager = window.PushManager || function () { };
+    window.Notification = function () { };
+    Object.defineProperty(window.Notification, 'permission', { get: () => st.perm });
+    window.Notification.requestPermission = async () => { st.asked++; st.perm = ask; sessionStorage.setItem('fs-perm', ask); return ask; };
+    Object.defineProperty(navigator.serviceWorker, 'ready', { get: () => Promise.resolve({ pushManager: pm }) });
+  }, [perm, ask, ios, standalone, push, EP, SUBK, sub]);
+}
+// les routes /push/* du Worker : chaque envoi est gardé dans calls
+async function worker(page, { test = 200 } = {}) {
+  const calls = [];
+  await page.route(/^https:\/\/fansight-pwa\.yancey15793\.workers\.dev\/push\//, async r => {
+    const q = r.request(), p = new URL(q.url()).pathname, body = q.postData() ? JSON.parse(q.postData()) : null;
+    calls.push({ p, m: q.method(), body });
+    const st = p === '/push/test' ? test : 200;
+    await r.fulfill({ status: st, contentType: 'application/json', headers: { 'access-control-allow-origin': 'http://localhost:8790' }, body: JSON.stringify(p === '/push/key' ? { key: KEY } : p === '/push/sub' ? { ok: true, key: KEY } : { ok: st === 200 }) });
+  });
+  return calls;
+}
+const subs = calls => calls.filter(c => c.p === '/push/sub');
+const meAl = page => page.locator('#al-sec');
+const openMe = async page => { await page.click('#nav [data-act="go"][data-v="me"]'); await expect(meAl(page)).toBeVisible(); };
+// un match pas encore joué d'un sport d'équipe dans les données figées ; mine : d'un club suivi ou non
+const preGame = (page, mine) => page.evaluate(mine => { for (const k in D.days) for (const g of D.days[k].games) if (g.state === 'pre' && !g.demo && alBellable(g) && !!alClubOf(g) === mine) return g.id; return null; }, mine);
+
+test('avant l\'accord : plus de « Bientôt », un bouton pour activer, les interrupteurs inactifs', async ({ page }) => {
+  await fakePush(page); await worker(page); await boot(page); await openMe(page);
+  await expect(meAl(page).locator('.h2 .pill')).toHaveCount(0);
+  await expect(meAl(page).locator('.alc > b')).toHaveText('Reçois les buts de tes clubs');
+  await expect(meAl(page).locator('[data-act="al-ask"]')).toBeVisible();
+  const sws = meAl(page).locator('.sw');
+  // 5 types (coup d'envoi, buts, cartons rouges, fin, nuit calme) et 3 clubs (Liverpool, Knicks, Real Madrid)
+  await expect(sws).toHaveCount(8);
+  for (let i = 0; i < 8; i++) await expect(sws.nth(i)).toBeDisabled();
+  await expect(meAl(page).locator('.sw b')).toHaveText(['Coup d’envoi', 'Buts', 'Cartons rouges', 'Fin de match', 'Nuit calme', 'Liverpool', 'New York Knicks', 'Real Madrid']);
+  await expect(meAl(page)).toContainText('New York Knicks');
+  await expect(meAl(page)).toContainText('NBA · début et fin de match');
+  await expect(meAl(page)).toContainText('Touche la cloche d’un match');
+});
+
+test('activer : accord demandé une fois, abonnement avec la clé du Worker, réglages envoyés (clubs, coupes, fuseau, noms)', async ({ page }) => {
+  await fakePush(page); const calls = await worker(page); await boot(page); await openMe(page);
+  await meAl(page).locator('[data-act="al-ask"]').click();
+  await expect(meAl(page).locator('.alc > b')).toHaveText(/Alertes actives sur cet appareil/);
+  await expect(meAl(page).locator('.alc > p')).toHaveText('3 clubs.');
+  const ps = await page.evaluate(() => ({ asked: __push.asked, n: __push.subscribed, key: __push.key, push: S.push }));
+  expect(ps.asked).toBe(1); expect(ps.n).toBe(1); expect(ps.key).toBe(65); expect(ps.push.ep).toBe(EP); expect(ps.push.k).toBe(KEY);
+  const s = subs(calls); expect(s.length).toBe(1);
+  const b = s[0].body;
+  expect(b.s).toEqual({ endpoint: EP, expirationTime: null, keys: SUBK });
+  expect(b.a).toEqual({ kick: true, goal: true, red: true, end: true, night: true });
+  expect(typeof b.tz).toBe('string');
+  const liv = b.t.find(x => x.id === '364');
+  expect(liv).toMatchObject({ sp: 'soccer', lg: 'eng.1' });
+  expect(liv.c).toEqual(expect.arrayContaining(['uefa.champions', 'uefa.europa', 'eng.fa', 'eng.league_cup']));
+  expect(b.t.find(x => x.id === '18')).toEqual({ sp: 'basketball', lg: 'nba', id: '18', c: [] });
+  expect(b.t.map(x => x.id).sort()).toEqual(['18', '364', '86']);
+  expect(b.L['soccer/eng.1']).toBe('Premier League');
+  expect(Object.keys(b.L).some(k => /^(racing|tennis|mma)\//.test(k))).toBe(false);
+  // rien de personnel : ni nom, ni suivis bruts, ni actus
+  expect(Object.keys(b).sort()).toEqual(['L', 'a', 'b', 'm', 's', 'spo', 't', 'tz']);
+  // les interrupteurs s'allument
+  for (const x of await meAl(page).locator('.sw').all()) await expect(x).toBeEnabled();
+  await expect(meAl(page).locator('[data-act="al-stop"]')).toHaveText('Couper les alertes sur cet appareil');
+});
+
+test('réglages touchés : renvoyés 2 s plus tard, une seule fois ; mode sans spoiler compris', async ({ page }) => {
+  await fakePush(page, { perm: 'granted', sub: true }); const calls = await worker(page);
+  await boot(page, { store: { onboarded: true, fav: FAVS, push: { ep: EP, k: KEY, sig: '', at: 0 } } });
+  await openMe(page);
+  await expect(meAl(page).locator('.alc > b')).toHaveText(/Alertes actives/);
+  await page.waitForTimeout(6000); // l'envoi du démarrage (clé relue 5 s après)
+  const n0 = subs(calls).length;
+  await meAl(page).locator('.sw', { hasText: 'Buts' }).click();
+  await meAl(page).locator('.sw', { hasText: 'Liverpool' }).click();
+  await expect(meAl(page).locator('.sw', { hasText: 'Buts' })).toHaveAttribute('aria-checked', 'false');
+  await page.waitForTimeout(2600);
+  let s = subs(calls).slice(n0); expect(s.length).toBe(1);
+  expect(s[0].body.a.goal).toBe(false);
+  expect(s[0].body.t.map(x => x.id).sort()).toEqual(['18', '86']);
+  // l'œil sans spoiler du Real Madrid : le club passe dans spo.t
+  await page.evaluate(() => { S.spoiler.rma = true; save(); }); await page.click('#nav [data-act="go"][data-v="home"]');
+  await page.waitForTimeout(2600);
+  s = subs(calls).slice(n0); expect(s.length).toBe(2);
+  expect(s[1].body.spo.t).toEqual(['soccer:86']);
+  // rien de changé : rien d'envoyé
+  await page.click('#nav [data-act="go"][data-v="me"]'); await page.waitForTimeout(2600);
+  expect(subs(calls).slice(n0).length).toBe(2);
+});
+
+test('la cloche : allumée d\'office pour un club suivi (la toucher coupe ce match), à allumer pour un autre match', async ({ page }) => {
+  await fakePush(page); const calls = await worker(page); await boot(page); await homeReady(page);
+  const other = await preGame(page, false), mine = await preGame(page, true);
+  expect(other, 'un match à venir sans club suivi dans les données figées').toBeTruthy();
+  // avant l'accord : la cloche ouvre une feuille qui propose d'activer
+  await page.evaluate(id => openMatch(id), other);
+  const bell = page.locator('#match-in .mhead .albell');
+  await expect(bell).toHaveAttribute('aria-pressed', 'false');
+  await bell.click();
+  await expect(page.locator('#sheet')).toHaveClass(/on/);
+  await expect(page.locator('#sheet-in .h2')).toHaveText('Alertes de ce match');
+  await page.locator('#sheet-in [data-act="al-ask"]').click();
+  // l'accord donné depuis la cloche allume la cloche de ce match
+  await expect(page.locator('#match-in .mhead .albell')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#sheet')).not.toHaveClass(/on/);
+  await page.waitForTimeout(2600);
+  const last = subs(calls).at(-1).body;
+  expect(last.b.map(x => x.id)).toContain(other);
+  const bl = last.b.find(x => x.id === other); expect(typeof bl.d).toBe('number'); expect(typeof bl.lg).toBe('string');
+  // Mon espace la liste ; la toucher rouvre le match
+  await page.locator('#match-in [data-act="m-back"]').click();
+  await openMe(page);
+  const row = meAl(page).locator('[data-act="al-m"]'); await expect(row).toHaveCount(1);
+  await expect(meAl(page).locator('.alc > p')).toHaveText('3 clubs et 1 match avec une cloche.');
+  await row.click();
+  await expect(page.locator('#match')).toHaveClass(/on/);
+  expect(await page.evaluate(() => UI.match)).toBe(other);
+  await page.locator('#match-in [data-act="m-back"]').click();
+  if (mine) {
+    await page.evaluate(id => openMatch(id), mine);
+    await expect(page.locator('#match-in .mhead .albell')).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('#match-in .mhead .albell').click();
+    await expect(page.locator('#match-in .mhead .albell')).toHaveAttribute('aria-pressed', 'false');
+    await page.waitForTimeout(2600);
+    expect(subs(calls).at(-1).body.m).toContain(mine);
+  }
+});
+
+test('pas de cloche sur un match joué ni sur un match de démonstration', async ({ page }) => {
+  await fakePush(page); await worker(page); await boot(page); await homeReady(page);
+  const id = await page.evaluate(() => { for (const k in D.days) for (const g of D.days[k].games) if (g.state === 'post') return g.id; });
+  await page.evaluate(id => openMatch(id), id);
+  await expect(page.locator('#match-in .mhead')).toBeVisible();
+  await expect(page.locator('#match-in .mhead .albell')).toHaveCount(0);
+});
+
+test('alerte d\'essai, puis couper : désabonnement et adresse oubliée chez le Worker', async ({ page }) => {
+  await fakePush(page); const calls = await worker(page); await boot(page); await openMe(page);
+  await meAl(page).locator('[data-act="al-ask"]').click();
+  await meAl(page).locator('[data-act="al-test"]').click();
+  await expect(page.locator('#toast')).toHaveText('Alerte d’essai envoyée');
+  expect(calls.find(c => c.p === '/push/test').body).toEqual({ endpoint: EP });
+  await meAl(page).locator('[data-act="al-stop"]').click();
+  await expect(meAl(page).locator('.alc > b')).toHaveText('Reçois les buts de tes clubs');
+  await expect.poll(() => calls.filter(c => c.p === '/push/del').length).toBe(1);
+  expect(calls.find(c => c.p === '/push/del').body).toEqual({ endpoint: EP });
+  expect(await page.evaluate(() => [!!S.push, !!__push.sub])).toEqual([false, false]);
+});
+
+test('alerte d\'essai refusée par le Worker (une par minute) : le message le dit', async ({ page }) => {
+  await fakePush(page); await worker(page, { test: 429 }); await boot(page); await openMe(page);
+  await meAl(page).locator('[data-act="al-ask"]').click();
+  await meAl(page).locator('[data-act="al-test"]').click();
+  await expect(page.locator('#toast')).toHaveText('Une alerte d’essai par minute');
+});
+
+test('accord refusé : le chemin dans les Réglages, et la cloche le redit', async ({ page }) => {
+  await fakePush(page, { ask: 'denied', ios: true, standalone: true }); await worker(page); await boot(page); await openMe(page);
+  await meAl(page).locator('[data-act="al-ask"]').click();
+  await expect(meAl(page).locator('.alc > b')).toHaveText('Alertes refusées sur cet iPhone');
+  await expect(meAl(page).locator('.alc > p')).toContainText('Réglages');
+  await homeReady(page);
+  const id = await preGame(page, false);
+  await page.evaluate(id => openMatch(id), id);
+  await page.locator('#match-in .mhead .albell').click();
+  await expect(page.locator('#sheet-in .h2')).toHaveText('Alertes refusées');
+});
+
+test('iPhone dans Safari : les trois étapes pour installer l\'app, pas de bouton', async ({ page }) => {
+  await fakePush(page, { ios: true, push: false }); await worker(page); await boot(page); await openMe(page);
+  await expect(meAl(page).locator('.alc > b')).toHaveText('Installe FanSight pour recevoir les alertes');
+  await expect(meAl(page).locator('.alst li')).toHaveCount(3);
+  await expect(meAl(page).locator('[data-act="al-ask"]')).toHaveCount(0);
+});
+
+test('lien d\'une notification (?m=) : le match s\'ouvre, l\'adresse est nettoyée', async ({ page }) => {
+  await fakePush(page); await worker(page); await boot(page); await homeReady(page);
+  const id = await preGame(page, true) || await preGame(page, false);
+  await page.goto('/?m=' + id);
+  await expect(page.locator('#match')).toHaveClass(/on/, { timeout: 15000 });
+  expect(await page.evaluate(() => [UI.match, location.search])).toEqual([id, '']);
+});
+
+test('préférences gardées relues sans confiance : cloches, clubs coupés et abonnement mal formés écartés', async ({ page }) => {
+  const d = Date.parse('2030-01-01T00:00:00Z');
+  await fakePush(page); await worker(page);
+  await boot(page, { store: { onboarded: true, fav: FAVS, alerts: { kick: 'x', goal: false }, alOff: { liv: true, nyk: 'oui' }, push: { ep: 'javascript:x', k: 1 },
+    bells: { '401': { on: true, n: 'A – B', l: 'NBA', sp: 'basketball', lg: 'nba', d }, '402': { on: 'x', n: 'A', l: 'B', sp: 's', lg: 'l', d }, 'x"><img': { on: true, n: 'A', l: 'B', sp: 's', lg: 'l', d }, '403': { on: true, n: 'A', l: 'B', sp: 's', lg: 'l', d: 5 } } } });
+  const s = await page.evaluate(() => ({ a: S.alerts, off: S.alOff, b: Object.keys(S.bells), push: 'push' in S }));
+  expect(s.a.kick).toBe(true); expect(s.a.goal).toBe(false); expect(s.a.red).toBe(true);
+  expect(s.off).toEqual({ liv: true }); expect(s.b).toEqual(['401']); expect(s.push).toBe(false);
+});

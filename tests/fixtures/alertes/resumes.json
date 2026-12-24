@@ -1,0 +1,1060 @@
+{
+"401910160": {
+"header": {
+"id": "401910160",
+"league": {
+"name": "National Basketball Association",
+"slug": "nba"
+},
+"competitions": [
+{
+"id": "401910160",
+"date": "2026-12-22T00:00Z",
+"status": {
+"type": {
+"name": "STATUS_FINAL",
+"state": "post",
+"completed": true
+}
+},
+"competitors": [
+{
+"homeAway": "home",
+"score": "107",
+"team": {
+"id": "5",
+"displayName": "Cleveland Cavaliers",
+"name": "Cavaliers"
+}
+},
+{
+"homeAway": "away",
+"score": "100",
+"team": {
+"id": "18",
+"displayName": "New York Knicks",
+"name": "Knicks"
+}
+}
+]
+}
+]
+},
+"keyEvents": [],
+"_url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary"
+},
+"401879200": {
+"header": {
+"id": "401879200",
+"league": {
+"name": "English Premier League",
+"slug": "eng.1"
+},
+"competitions": [
+{
+"id": "401879200",
+"date": "2026-12-19T17:30Z",
+"status": {
+"type": {
+"name": "STATUS_FULL_TIME",
+"state": "post",
+"completed": true
+}
+},
+"competitors": [
+{
+"homeAway": "home",
+"score": "2",
+"team": {
+"id": "364",
+"displayName": "Liverpool",
+"shortDisplayName": "Liverpool",
+"name": "Liverpool"
+}
+},
+{
+"homeAway": "away",
+"score": "1",
+"team": {
+"id": "367",
+"displayName": "Tottenham Hotspur",
+"shortDisplayName": "Spurs",
+"name": "Tottenham Hotspur"
+}
+}
+]
+}
+]
+},
+"keyEvents": [
+{
+"type": {
+"text": "Kickoff"
+},
+"clock": {
+"displayValue": ""
+},
+"team": {
+"id": null,
+"displayName": null
+},
+"scoringPlay": false,
+"participants": []
+},
+{
+"type": {
+"text": "Yellow Card"
+},
+"clock": {
+"displayValue": "35'"
+},
+"team": {
+"id": "364",
+"displayName": "Liverpool"
+},
+"scoringPlay": false,
+"participants": [
+{
+"athlete": {
+"displayName": "Milos Kerkez"
+}
+}
+]
+},
+{
+"type": {
+"text": "Goal"
+},
+"clock": {
+"displayValue": "37'"
+},
+"team": {
+"id": "364",
+"displayName": "Liverpool"
+},
+"scoringPlay": true,
+"participants": [
+{
+"athlete": {
+"displayName": "Cody Gakpo"
+}
+}
+]
+},
+{
+"type": {
+"text": "Halftime"
+},
+"clock": {
+"displayValue": "45'+2'"
+},
+"team": {
+"id": null,
+"displayName": null
+},
+"scoringPlay": false,
+"participants": []
+},
+{
+"type": {
+"text": "Start 2nd Half"
+},
+"clock": {
+"displayValue": "45'"
+},
+"team": {
+"id": null,
+"displayName": null
+},
+"scoringPlay": false,
+"participants": []
+},
+{
+"type": {
+"text": "Yellow Card"
+},
+"clock": {
+"displayValue": "48'"
+},
+"team": {
+"id": "364",
+"displayName": "Liverpool"
+},
+"scoringPlay": false,
+"participants": [
+{
+"athlete": {
+"displayName": "Jérémy Jacquet"
+}
+}
+]
+},
+{
+"type": {
+"text": "Goal"
+},
+"clock": {
+"displayValue": "55'"
+},
+"team": {
+"id": "367",
+"displayName": "Tottenham Hotspur"
+},
+"scoringPlay": true,
+"participants": [
+{
+"athlete": {
+"displayName": "James Maddison"
+}
+}
+]
+},
+{
+"type": {
+"text": "Start Delay"
+},
+"clock": {
+"displayValue": "55'"
+},
+"team": {
+"id": "367",
+"displayName": "Tottenham Hotspur"
+},
+"scoringPlay": false,
+"participants": []
+},
+{
+"type": {
+"text": "End Delay"
+},
+"clock": {
+"displayValue": "56'"
+},
+"team": {
+"id": "367",
+"displayName": "Tottenham Hotspur"
+},
+"scoringPlay": false,
+"participants": []
+},
+{
+"type": {
+"text": "Yellow Card"
+},
+"clock": {
+"displayValue": "59'"
+},
+"team": {
+"id": "367",
+"displayName": "Tottenham Hotspur"
+},
+"scoringPlay": false,
+"participants": [
+{
+"athlete": {
+"displayName": "Mohammed Kudus"
+}
+}
+]
+},
+{
+"type": {
+"text": "Yellow Card"
+},
+"clock": {
+"displayValue": "61'"
+},
+"team": {
+"id": "367",
+"displayName": "Tottenham Hotspur"
+},
+"scoringPlay": false,
+"participants": [
+{
+"athlete": {
+"displayName": "Mateus Fernandes"
+}
+}
+]
+},
+{
+"type": {
+"text": "Yellow Card"
+},
+"clock": {
+"displayValue": "70'"
+},
+"team": {
+"id": "367",
+"displayName": "Tottenham Hotspur"
+},
+"scoringPlay": false,
+"participants": [
+{
+"athlete": {
+"displayName": "Mathys Tel"
+}
+}
+]
+},
+{
+"type": {
+"text": "Substitution"
+},
+"clock": {
+"displayValue": "71'"
+},
+"team": {
+"id": "367",
+"displayName": "Tottenham Hotspur"
+},
+"scoringPlay": false,
+"participants": [
+{
+"athlete": {
+"displayName": "Omar Marmoush"
+}
+}
+]
+},
+{
+"type": {
+"text": "Substitution"
+},
+"clock": {
+"displayValue": "71'"
+},
+"team": {
+"id": "367",
+"displayName": "Tottenham Hotspur"
+},
+"scoringPlay": false,
+"participants": [
+{
+"athlete": {
+"displayName": "Destiny Udogie"
+}
+}
+]
+},
+{
+"type": {
+"text": "Yellow Card"
+},
+"clock": {
+"displayValue": "76'"
+},
+"team": {
+"id": "364",
+"displayName": "Liverpool"
+},
+"scoringPlay": false,
+"participants": [
+{
+"athlete": {
+"displayName": "Alisson Becker"
+}
+}
+]
+},
+{
+"type": {
+"text": "Yellow Card"
+},
+"clock": {
+"displayValue": "77'"
+},
+"team": {
+"id": "364",
+"displayName": "Liverpool"
+},
+"scoringPlay": false,
+"participants": [
+{
+"athlete": {
+"displayName": "Ronald Araujo"
+}
+}
+]
+},
+{
+"type": {
+"text": "Substitution"
+},
+"clock": {
+"displayValue": "77'"
+},
+"team": {
+"id": "364",
+"displayName": "Liverpool"
+},
+"scoringPlay": false,
+"participants": [
+{
+"athlete": {
+"displayName": "Víctor Muñoz"
+}
+}
+]
+},
+{
+"type": {
+"text": "Substitution"
+},
+"clock": {
+"displayValue": "78'"
+},
+"team": {
+"id": "364",
+"displayName": "Liverpool"
+},
+"scoringPlay": false,
+"participants": [
+{
+"athlete": {
+"displayName": "Jeremie Frimpong"
+}
+}
+]
+},
+{
+"type": {
+"text": "Goal - Header"
+},
+"clock": {
+"displayValue": "83'"
+},
+"team": {
+"id": "364",
+"displayName": "Liverpool"
+},
+"scoringPlay": true,
+"participants": [
+{
+"athlete": {
+"displayName": "Cody Gakpo"
+}
+}
+]
+},
+{
+"type": {
+"text": "Substitution"
+},
+"clock": {
+"displayValue": "88'"
+},
+"team": {
+"id": "364",
+"displayName": "Liverpool"
+},
+"scoringPlay": false,
+"participants": [
+{
+"athlete": {
+"displayName": "Rio Ngumoha"
+}
+}
+]
+},
+{
+"type": {
+"text": "Substitution"
+},
+"clock": {
+"displayValue": "88'"
+},
+"team": {
+"id": "364",
+"displayName": "Liverpool"
+},
+"scoringPlay": false,
+"participants": [
+{
+"athlete": {
+"displayName": "Joe Gomez"
+}
+}
+]
+},
+{
+"type": {
+"text": "Substitution"
+},
+"clock": {
+"displayValue": "89'"
+},
+"team": {
+"id": "367",
+"displayName": "Tottenham Hotspur"
+},
+"scoringPlay": false,
+"participants": [
+{
+"athlete": {
+"displayName": "Dejan Kulusevski"
+}
+}
+]
+},
+{
+"type": {
+"text": "Substitution"
+},
+"clock": {
+"displayValue": "89'"
+},
+"team": {
+"id": "367",
+"displayName": "Tottenham Hotspur"
+},
+"scoringPlay": false,
+"participants": [
+{
+"athlete": {
+"displayName": "Lucas Bergvall"
+}
+}
+]
+},
+{
+"type": {
+"text": "Substitution"
+},
+"clock": {
+"displayValue": "90'+6'"
+},
+"team": {
+"id": "364",
+"displayName": "Liverpool"
+},
+"scoringPlay": false,
+"participants": [
+{
+"athlete": {
+"displayName": "James McConnell"
+}
+}
+]
+},
+{
+"type": {
+"text": "End Regular Time"
+},
+"clock": {
+"displayValue": "90'+7'"
+},
+"team": {
+"id": null,
+"displayName": null
+},
+"scoringPlay": false,
+"participants": []
+}
+],
+"_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary"
+},
+"748395": {
+"header": {
+"id": "748395",
+"league": {
+"name": "Spanish LALIGA",
+"slug": "esp.1"
+},
+"competitions": [
+{
+"id": "748395",
+"date": "2026-03-02T20:00Z",
+"status": {
+"type": {
+"name": "STATUS_FULL_TIME",
+"state": "post",
+"completed": true
+}
+},
+"competitors": [
+{
+"homeAway": "home",
+"score": "0",
+"team": {
+"id": "86",
+"displayName": "Real Madrid",
+"shortDisplayName": "Real Madrid",
+"name": "Real Madrid"
+}
+},
+{
+"homeAway": "away",
+"score": "1",
+"team": {
+"id": "2922",
+"displayName": "Getafe",
+"shortDisplayName": "Getafe",
+"name": "Getafe"
+}
+}
+]
+}
+]
+},
+"keyEvents": [
+{
+"type": {
+"text": "Kickoff"
+},
+"clock": {
+"displayValue": ""
+},
+"team": {
+"id": null,
+"displayName": null
+},
+"scoringPlay": false,
+"participants": []
+},
+{
+"type": {
+"text": "Yellow Card"
+},
+"clock": {
+"displayValue": "8'"
+},
+"team": {
+"id": "2922",
+"displayName": "Getafe"
+},
+"scoringPlay": false,
+"participants": [
+{
+"athlete": {
+"displayName": "Kiko Femenía"
+}
+}
+]
+},
+{
+"type": {
+"text": "Yellow Card"
+},
+"clock": {
+"displayValue": "35'"
+},
+"team": {
+"id": "2922",
+"displayName": "Getafe"
+},
+"scoringPlay": false,
+"participants": [
+{
+"athlete": {
+"displayName": "Mauro Arambarri"
+}
+}
+]
+},
+{
+"type": {
+"text": "Goal - Volley"
+},
+"clock": {
+"displayValue": "39'"
+},
+"team": {
+"id": "2922",
+"displayName": "Getafe"
+},
+"scoringPlay": true,
+"participants": [
+{
+"athlete": {
+"displayName": "Martín Satriano"
+}
+}
+]
+},
+{
+"type": {
+"text": "Halftime"
+},
+"clock": {
+"displayValue": "45'+7'"
+},
+"team": {
+"id": null,
+"displayName": null
+},
+"scoringPlay": false,
+"participants": []
+},
+{
+"type": {
+"text": "Start 2nd Half"
+},
+"clock": {
+"displayValue": "45'"
+},
+"team": {
+"id": null,
+"displayName": null
+},
+"scoringPlay": false,
+"participants": []
+},
+{
+"type": {
+"text": "Substitution"
+},
+"clock": {
+"displayValue": "55'"
+},
+"team": {
+"id": "86",
+"displayName": "Real Madrid"
+},
+"scoringPlay": false,
+"participants": [
+{
+"athlete": {
+"displayName": "Rodrygo"
+}
+}
+]
+},
+{
+"type": {
+"text": "Substitution"
+},
+"clock": {
+"displayValue": "55'"
+},
+"team": {
+"id": "86",
+"displayName": "Real Madrid"
+},
+"scoringPlay": false,
+"participants": [
+{
+"athlete": {
+"displayName": "Dean Huijsen"
+}
+}
+]
+},
+{
+"type": {
+"text": "Substitution"
+},
+"clock": {
+"displayValue": "55'"
+},
+"team": {
+"id": "86",
+"displayName": "Real Madrid"
+},
+"scoringPlay": false,
+"participants": [
+{
+"athlete": {
+"displayName": "Dani Carvajal"
+}
+}
+]
+},
+{
+"type": {
+"text": "Substitution"
+},
+"clock": {
+"displayValue": "58'"
+},
+"team": {
+"id": "2922",
+"displayName": "Getafe"
+},
+"scoringPlay": false,
+"participants": [
+{
+"athlete": {
+"displayName": "Adrián Liso"
+}
+}
+]
+},
+{
+"type": {
+"text": "Yellow Card"
+},
+"clock": {
+"displayValue": "64'"
+},
+"team": {
+"id": "2922",
+"displayName": "Getafe"
+},
+"scoringPlay": false,
+"participants": [
+{
+"athlete": {
+"displayName": "Diego Rico"
+}
+}
+]
+},
+{
+"type": {
+"text": "Yellow Card"
+},
+"clock": {
+"displayValue": "68'"
+},
+"team": {
+"id": "86",
+"displayName": "Real Madrid"
+},
+"scoringPlay": false,
+"participants": [
+{
+"athlete": {
+"displayName": "Dean Huijsen"
+}
+}
+]
+},
+{
+"type": {
+"text": "Substitution"
+},
+"clock": {
+"displayValue": "69'"
+},
+"team": {
+"id": "86",
+"displayName": "Real Madrid"
+},
+"scoringPlay": false,
+"participants": [
+{
+"athlete": {
+"displayName": "Franco Mastantuono"
+}
+}
+]
+},
+{
+"type": {
+"text": "Substitution"
+},
+"clock": {
+"displayValue": "69'"
+},
+"team": {
+"id": "2922",
+"displayName": "Getafe"
+},
+"scoringPlay": false,
+"participants": [
+{
+"athlete": {
+"displayName": "Mario Martín"
+}
+}
+]
+},
+{
+"type": {
+"text": "Yellow Card"
+},
+"clock": {
+"displayValue": "71'"
+},
+"team": {
+"id": "86",
+"displayName": "Real Madrid"
+},
+"scoringPlay": false,
+"participants": [
+{
+"athlete": {
+"displayName": "Aurélien Tchouaméni"
+}
+}
+]
+},
+{
+"type": {
+"text": "Yellow Card"
+},
+"clock": {
+"displayValue": "79'"
+},
+"team": {
+"id": "2922",
+"displayName": "Getafe"
+},
+"scoringPlay": false,
+"participants": [
+{
+"athlete": {
+"displayName": "Adrián Liso"
+}
+}
+]
+},
+{
+"type": {
+"text": "Yellow Card"
+},
+"clock": {
+"displayValue": "84'"
+},
+"team": {
+"id": "2922",
+"displayName": "Getafe"
+},
+"scoringPlay": false,
+"participants": [
+{
+"athlete": {
+"displayName": "Martín Satriano"
+}
+}
+]
+},
+{
+"type": {
+"text": "Substitution"
+},
+"clock": {
+"displayValue": "87'"
+},
+"team": {
+"id": "86",
+"displayName": "Real Madrid"
+},
+"scoringPlay": false,
+"participants": [
+{
+"athlete": {
+"displayName": "Brahim Díaz"
+}
+}
+]
+},
+{
+"type": {
+"text": "Substitution"
+},
+"clock": {
+"displayValue": "90'+1'"
+},
+"team": {
+"id": "2922",
+"displayName": "Getafe"
+},
+"scoringPlay": false,
+"participants": [
+{
+"athlete": {
+"displayName": "Abdel Abqar"
+}
+}
+]
+},
+{
+"type": {
+"text": "Yellow Card"
+},
+"clock": {
+"displayValue": "90'+4'"
+},
+"team": {
+"id": "86",
+"displayName": "Real Madrid"
+},
+"scoringPlay": false,
+"participants": [
+{
+"athlete": {
+"displayName": "Álvaro Carreras"
+}
+}
+]
+},
+{
+"type": {
+"text": "Yellow Card"
+},
+"clock": {
+"displayValue": "90'+4'"
+},
+"team": {
+"id": "86",
+"displayName": "Real Madrid"
+},
+"scoringPlay": false,
+"participants": [
+{
+"athlete": {
+"displayName": "Vinícius Júnior"
+}
+}
+]
+},
+{
+"type": {
+"text": "Red Card"
+},
+"clock": {
+"displayValue": "90'+5'"
+},
+"team": {
+"id": "86",
+"displayName": "Real Madrid"
+},
+"scoringPlay": false,
+"participants": [
+{
+"athlete": {
+"displayName": "Franco Mastantuono"
+}
+}
+]
+},
+{
+"type": {
+"text": "Red Card"
+},
+"clock": {
+"displayValue": "90'+7'"
+},
+"team": {
+"id": "2922",
+"displayName": "Getafe"
+},
+"scoringPlay": false,
+"participants": [
+{
+"athlete": {
+"displayName": "Adrián Liso"
+}
+}
+]
+},
+{
+"type": {
+"text": "End Regular Time"
+},
+"clock": {
+"displayValue": "90'+8'"
+},
+"team": {
+"id": null,
+"displayName": null
+},
+"scoringPlay": false,
+"participants": []
+}
+],
+"_url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/summary"
+}
+}

@@ -10,6 +10,8 @@
    - GET /?og=1&url=<article> : ne renvoie que l'image de partage de la page ({"img": adresse ou null}),
      lue dans son en-tête (og:image, twitter:image, image_src, puis "image" des données structurées),
      sans lire plus de 512 Ko. Sert aux actus dont le flux n'a pas d'image (comme dans Carnet).
+   - /push/key (GET), /push/sub, /push/del, /push/test (POST, JSON) : les alertes, gardées et envoyées par le Durable
+     Object Alerts (voir « Alertes » plus bas).
    - GET /?squad=1&name=<club>&country=<pays en anglais> (ou &team=<id API-Football>) : l'effectif d'un club de
      football chez API-Football, avec la photo de chaque joueur. La clé est le secret API_FOOTBALL_KEY du Worker,
      jamais envoyée à l'app. Offre gratuite : 100 requêtes par jour, d'où le cache de Cloudflare (seules les
@@ -41,7 +43,8 @@ function ttlFor(u) {
 function cors(origin, extra = {}) {
   return Object.assign({
     'Access-Control-Allow-Origin': origin,
-    'Access-Control-Allow-Methods': 'GET, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
     'Access-Control-Max-Age': '86400',
     'Vary': 'Origin'
   }, extra);
@@ -144,13 +147,265 @@ async function afSquad(qs, env, origin, host) {
   }
 }
 
+/* ---- Alertes (notifications web) ----
+   L'app envoie à /push/sub son abonnement push (adresse anonyme du service d'Apple, de Google ou de Mozilla), ses clubs,
+   ses matchs à cloche, ses choix d'alertes, son fuseau et ses réglages sans spoiler. Un seul Durable Object (« main »,
+   stockage SQLite) garde tout cela et se réveille tout seul : toutes les 20 s pendant un match suivi (de 20 min avant
+   le coup d'envoi à la fin), toutes les 30 min sinon. À chaque réveil il lit le résumé ESPN de chaque match en cours,
+   compare avec ce qu'il a déjà envoyé et pousse les nouveaux événements, chiffrés (RFC 8291) et signés (VAPID, RFC 8292).
+   La paire de clés VAPID est créée par le Durable Object lui-même et ne quitte pas son stockage : aucun secret à poser.
+   Offre gratuite de Cloudflare : 50 requêtes sortantes par réveil (d'où le budget et la file d'attente). */
+const AL_ESPN = 'https://site.api.espn.com/apis/site/v2/sports/';
+const AL = { FAST: 20e3, IDLE: 30 * 60e3, FX_TTL: 6 * 3600e3, BEFORE: 20 * 60e3, AFTER: 5 * 3600e3, BUDGET: 45, FX_MAX: 12, MAX_SUBS: 300, MAX_BODY: 24 * 1024 };
+const AL_SPORTS = ['soccer', 'basketball', 'football', 'hockey', 'baseball'];
+const AL_PUSH_HOST = /^(web\.push\.apple\.com|fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.notify\.windows\.com)$/;
+const AL_TYPES = ['kick', 'goal', 'red', 'end', 'night'];
+const b64u = buf => { let s = ''; const b = new Uint8Array(buf); for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64u = s => { const t = atob(String(s).replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((String(s).length + 3) % 4)); const o = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) o[i] = t.charCodeAt(i); return o; };
+const cat = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of a) { o.set(x, i); i += x.length; } return o; };
+const utf8 = s => new TextEncoder().encode(s);
+const isStr = (v, re, max = 200) => typeof v === 'string' && v.length <= max && (!re || re.test(v));
+
+/* chiffrement d'un message push (aes128gcm, RFC 8291) pour l'abonnement {endpoint, keys: {p256dh, auth}} */
+async function hkdf(salt, ikm, info, len) {
+  const k = await crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveBits']);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt, info }, k, len * 8));
+}
+async function pushEncrypt(sub, text, salt = crypto.getRandomValues(new Uint8Array(16)), eph = null) {
+  const ua = unb64u(sub.keys.p256dh), auth = unb64u(sub.keys.auth);
+  const kp = eph || await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const as = new Uint8Array(await crypto.subtle.exportKey('raw', kp.publicKey));
+  const uaKey = await crypto.subtle.importKey('raw', ua, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const ecdh = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: uaKey }, kp.privateKey, 256));
+  const ikm = await hkdf(auth, ecdh, cat(utf8('WebPush: info\0'), ua, as), 32);
+  const cek = await hkdf(salt, ikm, utf8('Content-Encoding: aes128gcm\0'), 16), nonce = await hkdf(salt, ikm, utf8('Content-Encoding: nonce\0'), 12);
+  const key = await crypto.subtle.importKey('raw', cek, 'AES-GCM', false, ['encrypt']);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce }, key, cat(utf8(text), new Uint8Array([2]))));
+  const rs = new Uint8Array([0, 0, 16, 0]); // taille d'enregistrement : 4096
+  return cat(salt, rs, new Uint8Array([as.length]), as, ct);
+}
+/* en-tête VAPID : jeton ES256 pour l'origine du service push, valable 1 h (refait toutes les 30 min) */
+async function vapidAuth(endpoint, vapid, now = Date.now()) {
+  const aud = new URL(endpoint).origin;
+  const head = b64u(utf8(JSON.stringify({ typ: 'JWT', alg: 'ES256' })));
+  const body = b64u(utf8(JSON.stringify({ aud, exp: Math.floor(now / 1000) + 3600, sub: 'https://yancey15793-sys.github.io/fansight-pwa-/' })));
+  const key = await crypto.subtle.importKey('jwk', vapid.jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, utf8(head + '.' + body));
+  return `vapid t=${head}.${body}.${b64u(sig)}, k=${vapid.pub}`;
+}
+async function vapidMake() {
+  const kp = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  const jwk = await crypto.subtle.exportKey('jwk', kp.privateKey); delete jwk.key_ops; delete jwk.ext;
+  return { pub: b64u(await crypto.subtle.exportKey('raw', kp.publicKey)), jwk };
+}
+
+/* ---- lecture d'un résumé ESPN : état, équipes, score et événements du match ---- */
+const alMin = c => String(c || '').replace(/'/g, '').replace(/^(\d+)\s*\+\s*(\d+)$/, '$1e+$2').replace(/^(\d+)$/, '$1e');
+function alGame(j, sp, lg) {
+  const c = j && j.header && (j.header.competitions || [])[0]; if (!c) return null;
+  const tm = x => ({ id: String(x.team && x.team.id || x.id || ''), n: (x.team && (x.team.shortDisplayName || x.team.name || x.team.displayName)) || '', f: (x.team && x.team.displayName) || '', s: x.score == null ? '' : String(x.score) });
+  const H = (c.competitors || []).find(x => x.homeAway === 'home'), A = (c.competitors || []).find(x => x.homeAway === 'away'); if (!H || !A) return null;
+  const st = (c.status && c.status.type) || {};
+  const g = { id: String(c.id || j.header.id || ''), sp, lg, soc: sp === 'soccer', d: Date.parse(c.date) || 0, st: st.state || 'pre', off: /POSTPONED|CANCELED|CANCELLED|SUSPENDED|ABANDONED/.test(st.name || ''),
+    H: tm(H), A: tm(A), ln: (j.header.league && j.header.league.name) || '', ev: [] };
+  if (g.soc) {
+    let h = 0, a = 0;
+    for (const e of j.keyEvents || []) {
+      const ty = (e.type && e.type.text) || '', who = (((e.participants || [])[0] || {}).athlete || {}).displayName || '', team = String((e.team && e.team.id) || ''), min = alMin(e.clock && e.clock.displayValue);
+      const key = [team, (e.clock && e.clock.displayValue) || '', who].join('|');
+      if (e.scoringPlay && !/shootout/i.test(ty)) { const og = /own goal/i.test(ty); if ((team === g.H.id) !== og) h++; else a++; g.ev.push({ k: 'goal', key: 'g|' + key, who, min, pen: /penalty/i.test(ty), og, h, a, team }); }
+      else if (/red card/i.test(ty)) g.ev.push({ k: 'red', key: 'r|' + key, who, min, team, h, a });
+    }
+    // contrôle : si le décompte ne retombe pas sur le score d'ESPN, les buts partent sans score
+    if (g.st !== 'pre' && (String(h) !== g.H.s || String(a) !== g.A.s)) g.ev.forEach(x => { x.noScore = true; });
+  }
+  return g;
+}
+/* les événements d'un match à l'instant t, dans l'ordre : 15 min avant, coup d'envoi, buts et cartons rouges, fin */
+function alKeys(g, t) {
+  const out = [];
+  if (g.off) return out;
+  if (g.st === 'pre' && t >= g.d - 15 * 60e3 && t < g.d + 10 * 60e3) out.push({ k: 'kick', key: 'p' });
+  if (g.st === 'in' || g.st === 'post') out.push({ k: 'kick', key: 'k' });
+  out.push(...g.ev);
+  if (g.st === 'post') out.push({ k: 'end', key: 'e' });
+  return out;
+}
+const alTeamKey = (sp, lg, id) => sp === 'soccer' ? 'soccer:' + id : `${sp}/${lg}:${id}`;
+const alLocalHour = (tz, t) => { try { return +new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: 'numeric', hourCycle: 'h23' }).format(new Date(t)); } catch (e) { return 12; } };
+/* le texte d'une notification, pour un abonné (null : rien à lui envoyer) */
+function alMsg(g, e, sub, t) {
+  const p = sub.a || {};
+  if (p[e.k] === false) return null;
+  const hr = alLocalHour(sub.tz, t);
+  if (p.night !== false && (hr >= 23 || hr < 7) && e.k !== 'end') return null;
+  const kH = alTeamKey(g.sp, g.lg, g.H.id), kA = alTeamKey(g.sp, g.lg, g.A.id), spo = sub.spo || {};
+  const hide = (spo.t || []).includes(kH) || (spo.t || []).includes(kA) || (spo.l || []).includes(g.sp + '/' + g.lg);
+  if (hide && (e.k === 'goal' || e.k === 'red')) return null;
+  if (!g.soc && (e.k === 'goal' || e.k === 'red')) return null;
+  const ln = (sub.L || {})[g.sp + '/' + g.lg] || g.ln;
+  const vs = g.soc ? `${g.H.n} – ${g.A.n}` : `${g.A.n} – ${g.H.n}`;
+  const line = (h, a) => g.soc ? `${g.H.n} ${h} – ${a} ${g.A.n}` : `${g.A.n} ${a} – ${h} ${g.H.n}`;
+  const u = './?m=' + encodeURIComponent(g.id);
+  if (e.key === 'p') return { t: vs, b: `Coup d’envoi dans 15 min${ln ? ' · ' + ln : ''}`, u, ttl: 900 };
+  if (e.key === 'k') return { t: vs, b: `C’est parti${ln ? ' · ' + ln : ''}`, u, ttl: 900 };
+  if (e.k === 'goal') return { t: e.noScore ? `But ! ${vs}` : `But ! ${line(e.h, e.a)}`, b: `${e.who || (e.team === g.H.id ? g.H.f : g.A.f)}${e.pen ? ' (penalty)' : e.og ? ' (contre son camp)' : ''}${e.min ? ', ' + e.min : ''}`, u, ttl: 1800 };
+  if (e.k === 'red') return { t: `Carton rouge · ${e.team === g.H.id ? g.H.f : g.A.f}`, b: `${e.who}${e.min ? ', ' + e.min : ''}${e.noScore ? '' : ' · ' + line(e.h, e.a)}`, u, ttl: 1800 };
+  if (e.k === 'end') return hide ? { t: 'Fin du match', b: `${vs} est terminé. Score masqué, mode sans spoiler.`, u, ttl: 10800 } : { t: 'Fin du match', b: `${line(g.H.s, g.A.s)}${ln ? ' · ' + ln : ''}`, u, ttl: 10800 };
+  return null;
+}
+/* un abonné suit-il ce match ? (ses clubs, sauf le match coupé, ou une cloche) */
+const alWants = (sub, g) => (sub.b || []).some(b => b.id === g.id) || (!(sub.m || []).includes(g.id) && [g.H.id, g.A.id].some(id => (sub.t || []).some(x => alTeamKey(x.sp, x.lg, x.id) === alTeamKey(g.sp, g.lg, id))));
+
+/* ce que l'app envoie : tout est vérifié, le reste est écarté */
+function alClean(o) {
+  if (!o || typeof o !== 'object') return null;
+  const s = o.s || {}, k = s.keys || {};
+  let ep; try { ep = new URL(s.endpoint); } catch (e) { return null; }
+  if (ep.protocol !== 'https:' || !AL_PUSH_HOST.test(ep.hostname) || String(s.endpoint).length > 1024) return null;
+  if (!isStr(k.p256dh, /^[A-Za-z0-9_-]{80,100}$/) || !isStr(k.auth, /^[A-Za-z0-9_-]{16,32}$/)) return null;
+  const lgOk = v => isStr(v, /^[a-z0-9._]{1,40}$/), spOk = v => AL_SPORTS.includes(v), idOk = v => isStr(v, /^\d{1,12}$/);
+  const a = {}; AL_TYPES.forEach(x => { a[x] = !(o.a && o.a[x] === false); });
+  let tz = 'UTC'; if (isStr(o.tz, /^[A-Za-z_+\-/0-9]{1,40}$/)) { try { new Intl.DateTimeFormat('en', { timeZone: o.tz }); tz = o.tz; } catch (e) { } }
+  const t = (Array.isArray(o.t) ? o.t : []).slice(0, 40).filter(x => x && spOk(x.sp) && lgOk(x.lg) && idOk(x.id)).map(x => ({ sp: x.sp, lg: x.lg, id: x.id, c: (Array.isArray(x.c) ? x.c : []).filter(lgOk).slice(0, 16) }));
+  const b = (Array.isArray(o.b) ? o.b : []).slice(0, 40).filter(x => x && idOk(x.id) && spOk(x.sp) && lgOk(x.lg) && Number.isFinite(x.d)).map(x => ({ id: x.id, sp: x.sp, lg: x.lg, d: x.d }));
+  const m = (Array.isArray(o.m) ? o.m : []).filter(idOk).slice(0, 100);
+  const spo = { t: (o.spo && Array.isArray(o.spo.t) ? o.spo.t : []).filter(v => isStr(v, /^[a-z]+(\/[a-z0-9._]+)?:\d{1,12}$/, 60)).slice(0, 60), l: (o.spo && Array.isArray(o.spo.l) ? o.spo.l : []).filter(v => isStr(v, /^[a-z]+\/[a-z0-9._]{1,40}$/, 60)).slice(0, 60) };
+  const L = {}; if (o.L && typeof o.L === 'object') Object.entries(o.L).slice(0, 200).forEach(([kk, v]) => { if (isStr(kk, /^[a-z]+\/[a-z0-9._]{1,40}$/, 60) && isStr(v, null, 80)) L[kk] = v.replace(/[\u0000-\u001f]/g, ''); });
+  return { s: { endpoint: String(s.endpoint), keys: { p256dh: k.p256dh, auth: k.auth } }, a, tz, t, b, m, spo, L };
+}
+const alId = async ep => b64u(await crypto.subtle.digest('SHA-256', utf8(ep))).slice(0, 24);
+const etDay = t => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(t)).replace(/-/g, '');
+
+export class Alerts {
+  constructor(ctx, env) { this.ctx = ctx; this.st = ctx.storage; this.env = env; this.jwt = {}; }
+  now() { return Date.now(); }
+  async vapid() { let v = await this.st.get('vapid'); if (!v) { v = await vapidMake(); await this.st.put('vapid', v); } return v; }
+  async fetch(req) {
+    const u = new URL(req.url), p = u.pathname;
+    try {
+      if (p === '/key') return Response.json({ key: (await this.vapid()).pub });
+      if (p === '/tick') { if (!(await this.st.getAlarm()) && (await this.st.list({ prefix: 's:', limit: 1 })).size) await this.st.setAlarm(this.now() + 1000); return Response.json({ ok: true }); }
+      const o = await req.json().catch(() => null);
+      if (p === '/sub') {
+        const c = alClean(o); if (!c) return Response.json({ error: 'Abonnement invalide' }, { status: 400 });
+        const id = 's:' + await alId(c.s.endpoint), old = await this.st.get(id);
+        if (!old && (await this.st.list({ prefix: 's:', limit: AL.MAX_SUBS + 1 })).size >= AL.MAX_SUBS) return Response.json({ error: 'Trop d’abonnés' }, { status: 503 });
+        await this.st.put(id, Object.assign(c, { at: this.now(), tt: old && old.tt || 0 }));
+        const al = await this.st.getAlarm(); if (!al || al > this.now() + 5000) await this.st.setAlarm(this.now() + 2000); // nouveaux clubs : calendriers lus tout de suite
+        return Response.json({ ok: true, key: (await this.vapid()).pub });
+      }
+      if (p === '/del') { if (o && isStr(o.endpoint, /^https:\/\//, 1024)) await this.st.delete('s:' + await alId(o.endpoint)); return Response.json({ ok: true }); }
+      if (p === '/test') {
+        if (!o || !isStr(o.endpoint, /^https:\/\//, 1024)) return Response.json({ error: 'Abonnement inconnu' }, { status: 404 });
+        const id = 's:' + await alId(o.endpoint), sub = await this.st.get(id); if (!sub) return Response.json({ error: 'Abonnement inconnu' }, { status: 404 });
+        if (this.now() - (sub.tt || 0) < 60e3) return Response.json({ error: 'Une alerte d’essai par minute' }, { status: 429 });
+        sub.tt = this.now(); await this.st.put(id, sub);
+        const r = await this.send(id, sub, { t: 'Les alertes marchent', b: 'Tu recevras ici le coup d’envoi, les buts, les cartons rouges et la fin des matchs de tes clubs.', u: './', ttl: 600 });
+        return Response.json({ ok: r === 'ok', status: r }, { status: r === 'ok' ? 200 : 502 });
+      }
+    } catch (e) { return Response.json({ error: 'Erreur des alertes' }, { status: 500 }); }
+    return new Response('Introuvable', { status: 404 });
+  }
+  /* un envoi ; un abonnement expiré (404, 410) est oublié */
+  async send(id, sub, m) {
+    try {
+      const v = await this.vapid(), aud = new URL(sub.s.endpoint).origin, t = this.now();
+      if (!this.jwt[aud] || this.jwt[aud].at < t - 1800e3) this.jwt[aud] = { at: t, h: await vapidAuth(sub.s.endpoint, v, t) };
+      const body = await pushEncrypt(sub.s, JSON.stringify({ t: m.t, b: m.b, u: m.u }));
+      const r = await fetch(sub.s.endpoint, { method: 'POST', body, headers: { 'Authorization': this.jwt[aud].h, 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', 'TTL': String(m.ttl || 3600), 'Urgency': 'high' } });
+      if (r.status === 404 || r.status === 410) { await this.st.delete(id); return 'gone'; }
+      return r.ok ? 'ok' : 'err' + r.status;
+    } catch (e) { return 'err'; }
+  }
+  async alarm() {
+    const t = this.now(); let budget = AL.BUDGET;
+    const subs = [...(await this.st.list({ prefix: 's:' })).entries()];
+    let q = (await this.st.get('q')) || []; const q0 = q.length;
+    if (!subs.length) { await this.st.put('q', []); return; } // plus d'abonné : plus de réveil
+    // 1. les calendriers des clubs suivis (championnat et coupes), relus toutes les 6 h
+    const refs = new Map(); subs.forEach(([, s]) => (s.t || []).forEach(x => [x.lg, ...(x.c || [])].forEach(lg => refs.set(`${x.sp}/${lg}:${x.id}`, { sp: x.sp, lg, id: x.id }))));
+    let stale = 0; const fxs = new Map();
+    for (const [k, r] of refs) {
+      const fx = await this.st.get('fx:' + k); fxs.set(k, fx);
+      if (fx && t - fx.at < AL.FX_TTL) continue;
+      if (budget <= AL.BUDGET - AL.FX_MAX) { stale++; continue; }
+      budget--;
+      try {
+        const res = await fetch(`${AL_ESPN}${r.sp}/${r.lg}/teams/${r.id}/schedule${r.sp === 'soccer' ? '?fixture=true' : ''}`, { headers: { 'Accept': 'application/json' } });
+        const j = res.ok ? await res.json() : null;
+        const gs = j && Array.isArray(j.events) ? j.events.map(e => ({ id: String(e.id), lg: (e.league && e.league.slug) || r.lg, d: Date.parse(e.date) || 0 })).filter(g => g.d > t - 86400e3 && g.d < t + 21 * 86400e3) : (fx ? fx.gs : []);
+        const nf = { at: res.ok ? t : t - AL.FX_TTL + 15 * 60e3, gs }; fxs.set(k, nf); await this.st.put('fx:' + k, nf);
+      } catch (e) { const nf = { at: t - AL.FX_TTL + 15 * 60e3, gs: fx ? fx.gs : [] }; fxs.set(k, nf); await this.st.put('fx:' + k, nf); }
+    }
+    // 2. les matchs à surveiller maintenant (20 min avant jusqu'à la fin) et le prochain coup d'envoi
+    const games = new Map(); let next = Infinity;
+    const add = (id, sp, lg, d) => { if (d > t + AL.BEFORE) { next = Math.min(next, d - AL.BEFORE); return; } if (d < t - AL.AFTER) return; games.set(id, { id, sp, lg, d }); };
+    for (const [k, r] of refs) { const fx = fxs.get(k); (fx ? fx.gs : []).forEach(g => add(g.id, r.sp, g.lg, g.d)); }
+    subs.forEach(([, s]) => (s.b || []).forEach(b => add(b.id, b.sp, b.lg, b.d)));
+    // 3. le résumé ESPN de chaque match, puis les événements nouveaux
+    let live = false;
+    for (const ref of games.values()) {
+      const rec = (await this.st.get('g:' + ref.id)) || null;
+      if (rec && rec.done) continue;
+      if (budget <= 0) { live = true; break; }
+      budget--;
+      let g = null;
+      try { const res = await fetch(`${AL_ESPN}${ref.sp}/${ref.lg}/summary?event=${ref.id}`, { headers: { 'Accept': 'application/json' } }); if (res.ok) g = alGame(await res.json(), ref.sp, ref.lg); } catch (e) { }
+      if (!g || !g.id) { live = true; continue; }
+      const keys = alKeys(g, t);
+      if (!rec) { // premier regard sur un match déjà commencé : rien de rétroactif
+        await this.st.put('g:' + g.id, { sent: g.st === 'pre' ? [] : keys.map(e => e.key), done: g.st === 'post' || g.off, at: t });
+        if (g.st !== 'post' && !g.off) live = true;
+        continue;
+      }
+      const fresh = keys.filter(e => !rec.sent.includes(e.key));
+      for (const e of fresh) for (const [id, s] of subs) { if (!alWants(s, g)) continue; const m = alMsg(g, e, s, t); if (m) q.push({ id, m }); }
+      const done = g.st === 'post' || g.off;
+      if (fresh.length || done !== !!rec.done) { // écrit seulement quand quelque chose a changé (quota d'écritures)
+        rec.sent.push(...fresh.map(e => e.key)); rec.done = done; rec.at = t;
+        if (rec.sent.length > 120) rec.sent = rec.sent.slice(-120);
+        await this.st.put('g:' + g.id, rec);
+      }
+      if (!rec.done) live = true;
+    }
+    // 4. les envois, dans la limite des requêtes de ce réveil ; le reste attend le suivant
+    const subMap = new Map(subs);
+    while (q.length && budget > 0) { const { id, m } = q.shift(); const s = subMap.get(id); if (!s) continue; budget--; await this.send(id, s, m); }
+    if (q.length || q0) await this.st.put('q', q);
+    // 5. le prochain réveil
+    const wait = q.length ? 3000 : live || stale ? AL.FAST : Math.max(60e3, Math.min(AL.IDLE, next - t));
+    await this.st.setAlarm(t + wait);
+    // ménage : matchs finis depuis 2 jours
+    if (Math.random() < 0.02) { for (const [k, v] of await this.st.list({ prefix: 'g:' })) if (v.done && t - v.at > 2 * 86400e3) await this.st.delete(k); }
+  }
+}
+async function alRoute(request, env, origin, path) {
+  const h = (r) => { const out = new Response(r.body, r); Object.entries(cors(origin, { 'Cache-Control': 'no-store' })).forEach(([k, v]) => out.headers.set(k, v)); return out; };
+  if (!env || !env.ALERTS) return fail(503, 'Alertes indisponibles', origin);
+  const sub = path.slice('/push'.length);
+  if (!['/key', '/sub', '/del', '/test'].includes(sub)) return fail(404, 'Introuvable', origin);
+  if ((sub === '/key') !== (request.method === 'GET')) return fail(405, 'Méthode non autorisée', origin);
+  let body = null;
+  if (request.method === 'POST') {
+    if (!/^application\/json\b/.test(request.headers.get('Content-Type') || '')) return fail(415, 'JSON attendu', origin);
+    body = await request.text(); if (body.length > AL.MAX_BODY) return fail(413, 'Trop lourd', origin);
+  }
+  const stub = env.ALERTS.get(env.ALERTS.idFromName('main'));
+  return h(await stub.fetch('https://alertes.invalid' + sub, { method: request.method, body, headers: { 'Content-Type': 'application/json' } }));
+}
+
 const fail = (status, msg, origin) => new Response(msg, { status, headers: cors(origin || 'null', { 'Content-Type': 'text/plain; charset=utf-8' }) });
 
 export default {
+  // filet de sécurité des alertes : toutes les 30 min, le Durable Object vérifie qu'un réveil est prévu
+  async scheduled(event, env, ctx) { if (env && env.ALERTS) ctx.waitUntil(env.ALERTS.get(env.ALERTS.idFromName('main')).fetch('https://alertes.invalid/tick', { method: 'POST' })); },
   async fetch(request, env) {
     const origin = request.headers.get('Origin') || '';
     if (!allowedOrigin(origin, new URL(request.url).hostname)) return fail(403, 'Origine non autorisée');
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(origin) });
+    const path = new URL(request.url).pathname;
+    if (path.startsWith('/push/')) return alRoute(request, env, origin, path);
     if (request.method !== 'GET') return fail(405, 'Méthode non autorisée', origin);
 
     const qs = new URL(request.url).searchParams, raw = qs.get('url') || '', og = qs.get('og') === '1';

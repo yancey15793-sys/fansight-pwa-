@@ -3,8 +3,10 @@
    - ESPN (scores, classements, calendriers) : réseau d'abord (5 s), puis la dernière réponse gardée,
      marquée par l'en-tête x-fs-cache (heure de la réponse, en ms) pour la ligne « mis à jour il y a… ».
    - Logos ESPN, polices et bibliothèques du lecteur : copie gardée d'abord, 400 fichiers au plus.
-   - Actus et proxies : pas touchés (l'app a déjà son propre cache). */
-const V = '0.3.2';
+   - Actus et proxies : pas touchés (l'app a déjà son propre cache).
+   - Alertes : chaque message push du Worker (déjà rédigé, en français) devient une notification ; la toucher ouvre
+     l'app sur le match. Safari exige une notification à chaque message reçu : un message illisible en montre une quand même. */
+const V = '0.3.3';
 const SHELL = 'fs-shell-' + V, ESPN = 'fs-espn-v1', STATIC = 'fs-static-v1';
 // seule l'app est indispensable : une icône absente ne doit pas faire échouer l'installation
 const EXTRA_FILES = ['manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'];
@@ -85,4 +87,21 @@ self.addEventListener('fetch', e => {
   if (u.origin === location.origin) { e.respondWith(caches.match(req, { ignoreSearch: true }).then(h => h || fetch(req))); return; }
   if (u.hostname === 'site.api.espn.com' && !/\/news\b/.test(u.pathname)) { const net = espnNet(req); e.waitUntil(net); e.respondWith(espn(req, net)); return; }
   if (STATIC_HOSTS.includes(u.hostname)) { e.respondWith(stat(e)); return; }
+});
+
+self.addEventListener('push', e => {
+  let m = {}; try { m = e.data ? e.data.json() : {}; } catch (err) { }
+  const t = typeof m.t === 'string' && m.t ? m.t.slice(0, 120) : 'FanSight';
+  const b = typeof m.b === 'string' ? m.b.slice(0, 240) : '';
+  const u = typeof m.u === 'string' && /^\.\/(\?m=[\w.-]+)?$/.test(m.u) ? m.u : './';
+  e.waitUntil(self.registration.showNotification(t, { body: b, icon: 'icon-192.png', badge: 'icon-192.png', tag: m.u && m.u !== './' ? m.u + '|' + t : undefined, data: { u } }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const u = (e.notification.data && e.notification.data.u) || './';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    const c = cs.find(x => new URL(x.url).origin === location.origin);
+    if (c) { c.postMessage({ fs: 'open', u }); return c.focus(); }
+    return self.clients.openWindow(u);
+  }));
 });

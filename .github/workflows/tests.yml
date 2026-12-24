@@ -38,6 +38,8 @@ jobs:
         run: node static.mjs
       - name: Worker Cloudflare (règles du proxy)
         run: node worker.test.mjs
+      - name: Alertes (Durable Object, chiffrement des notifications, vrais matchs enregistrés)
+        run: node alertes.test.mjs
       - name: App dans le navigateur (données figées)
         run: npx playwright test
       - name: Rapport en cas d'échec

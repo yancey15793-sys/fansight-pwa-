@@ -6,6 +6,25 @@ main = "worker.js"
 compatibility_date = "2025-09-01"
 workers_dev = true
 
+# Alertes : un Durable Object (stockage SQLite, seul permis par l'offre gratuite) garde les abonnements
+# et surveille les matchs suivis ; il se réveille tout seul (toutes les 20 s pendant un match).
+[[durable_objects.bindings]]
+name = "ALERTS"
+class_name = "Alerts"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Alerts"]
+
+# Filet de sécurité : toutes les 30 min, le Worker vérifie qu'un réveil des alertes est prévu.
+[triggers]
+crons = ["*/30 * * * *"]
+
 # Bloc demandé par « wrangler preview », que Cloudflare lance pour chaque
-# branche autre que main (aperçus des demandes de fusion). Il peut rester vide.
+# branche autre que main (aperçus des demandes de fusion). Chaque aperçu a
+# son propre Durable Object, déclaré ici aussi.
 [previews]
+
+[[previews.durable_objects.bindings]]
+name = "ALERTS"
+class_name = "Alerts"

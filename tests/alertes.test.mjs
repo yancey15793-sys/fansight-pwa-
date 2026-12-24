@@ -1,0 +1,254 @@
+/* FanSight · tests des alertes du Worker (Durable Object Alerts), sans réseau.
+   Le Durable Object tourne ici avec un faux stockage (le même jeu de méthodes que celui de Cloudflare) et une horloge
+   réglée à la main ; fetch est remplacé : ESPN répond avec de vrais résumés enregistrés (fixtures/alertes/resumes.json,
+   le 23 décembre 2026), et chaque envoi aux services push est gardé, puis déchiffré comme le ferait l'iPhone. */
+import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { tmpdir } from 'node:os';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const f = join(mkdtempSync(join(tmpdir(), 'fs-alertes-')), 'worker.mjs');
+writeFileSync(f, readFileSync(join(ROOT, 'worker.js'), 'utf8'));
+const mod = await import(pathToFileURL(f).href);
+const W = mod.default, Alerts = mod.Alerts;
+const RES = JSON.parse(readFileSync(join(ROOT, 'tests/fixtures/alertes/resumes.json'), 'utf8'));
+const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/';
+const O = 'https://yancey15793-sys.github.io';
+const fails = [];
+async function t(name, fn) { let msg = ''; try { msg = (await fn()) || ''; } catch (e) { msg = 'exception : ' + (e && e.stack || e); } console.log((msg ? 'ÉCHEC ' : 'OK    ') + name + (msg ? ' — ' + msg : '')); if (msg) fails.push(name); }
+
+/* ---- faux stockage d'un Durable Object (API clé-valeur et réveil) ---- */
+function store() {
+  const m = new Map(); let alarm = null;
+  const cp = v => v === undefined ? undefined : structuredClone(v);
+  return { m, get alarm() { return alarm; },
+    async get(k) { return cp(m.get(k)); }, async put(k, v) { m.set(k, cp(v)); }, async delete(k) { return m.delete(k); },
+    async list({ prefix = '', limit = Infinity } = {}) { const o = new Map(); for (const [k, v] of [...m.entries()].sort()) { if (k.startsWith(prefix)) o.set(k, cp(v)); if (o.size >= limit) break; } return o; },
+    async getAlarm() { return alarm; }, async setAlarm(x) { alarm = x; }, async deleteAlarm() { alarm = null; } };
+}
+
+/* ---- faux réseau ---- */
+const NET = { sched: {}, sum: {}, push: [], status: {}, espn: [] };
+globalThis.fetch = async (url, init = {}) => {
+  const u = String(url);
+  if (u.startsWith(ESPN)) {
+    NET.espn.push(u);
+    const m = u.match(/sports\/(.+?)\/teams\/(\d+)\/schedule/); if (m) return Response.json(NET.sched[`${m[1]}:${m[2]}`] || { events: [] });
+    const s = u.match(/sports\/(.+?)\/summary\?event=(\d+)/); if (s && NET.sum[s[2]]) return Response.json(NET.sum[s[2]]);
+    return new Response('{}', { status: 404 });
+  }
+  if (/^https:\/\/(web\.push\.apple\.com|fcm\.googleapis\.com)\//.test(u)) { NET.push.push({ url: u, init }); return new Response('', { status: NET.status[u] || 201 }); }
+  throw new Error('réseau interdit : ' + u);
+};
+
+/* ---- un iPhone abonné : clés de chiffrement et déchiffrement d'un message (RFC 8291) ---- */
+const b64u = b => Buffer.from(b).toString('base64url'), unb = s => new Uint8Array(Buffer.from(s, 'base64url'));
+async function phone(n) {
+  const kp = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const auth = crypto.getRandomValues(new Uint8Array(16));
+  return { kp, auth, sub: { endpoint: 'https://web.push.apple.com/QF-tel-' + n, keys: { p256dh: b64u(await crypto.subtle.exportKey('raw', kp.publicKey)), auth: b64u(auth) } } };
+}
+const hk = async (salt, ikm, info, len) => new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt, info }, await crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveBits']), len * 8));
+const cat = (...a) => Buffer.concat(a.map(x => Buffer.from(x)));
+async function decrypt(ph, body) {
+  const b = new Uint8Array(body), salt = b.slice(0, 16), idl = b[20], as = b.slice(21, 21 + idl), ct = b.slice(21 + idl);
+  const ua = unb(ph.sub.keys.p256dh);
+  const ecdh = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: await crypto.subtle.importKey('raw', as, { name: 'ECDH', namedCurve: 'P-256' }, false, []) }, ph.kp.privateKey, 256));
+  const ikm = await hk(ph.auth, ecdh, cat(Buffer.from('WebPush: info\0'), ua, as), 32);
+  const key = await crypto.subtle.importKey('raw', await hk(salt, ikm, Buffer.from('Content-Encoding: aes128gcm\0'), 16), 'AES-GCM', false, ['decrypt']);
+  const pt = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: await hk(salt, ikm, Buffer.from('Content-Encoding: nonce\0'), 12) }, key, ct));
+  if (pt[pt.length - 1] !== 2) throw new Error('délimiteur final absent');
+  return JSON.parse(Buffer.from(pt.slice(0, -1)).toString('utf8'));
+}
+async function vapidOk(auth, endpoint, pub, now) {
+  const m = /^vapid t=([^.]+)\.([^.]+)\.([^,]+), k=(.+)$/.exec(auth || ''); if (!m) return 'en-tête VAPID mal formé';
+  if (m[4] !== pub) return 'clé publique différente de /push/key';
+  const p = JSON.parse(Buffer.from(m[2], 'base64url')); if (p.aud !== new URL(endpoint).origin) return 'aud ' + p.aud;
+  if (!(p.exp > now / 1000) || p.exp - now / 1000 > 24 * 3600) return 'exp ' + p.exp;
+  const k = await crypto.subtle.importKey('raw', unb(m[4]), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+  return (await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, k, unb(m[3]), Buffer.from(m[1] + '.' + m[2]))) ? '' : 'signature fausse';
+}
+
+/* ---- un Durable Object et l'enveloppe du Worker ---- */
+function make() {
+  const st = store(); const d = new Alerts({ storage: st }, {}); let T = Date.parse('2026-12-19T12:00Z'); d.now = () => T;
+  const env = { ALERTS: { idFromName: () => 'main', get: () => ({ fetch: (u, i) => d.fetch(new Request(u, i)) }) } };
+  const call = (path, body, { method = body ? 'POST' : 'GET', origin = O, ct = 'application/json' } = {}) =>
+    W.fetch(new Request('https://fansight-pwa.yancey15793.workers.dev' + path, { method, headers: Object.assign({ Origin: origin }, body ? { 'Content-Type': ct } : {}), body: body ? (typeof body === 'string' ? body : JSON.stringify(body)) : undefined }), env);
+  return { st, d, env, call, set: x => { T = x; }, get T() { return T; } };
+}
+const L = { 'soccer/eng.1': 'Premier League', 'soccer/esp.1': 'LaLiga', 'soccer/eng.league_cup': 'Coupe de la Ligue anglaise', 'basketball/nba': 'NBA' };
+const LIV = { sp: 'soccer', lg: 'eng.1', id: '364', c: ['eng.league_cup'] };
+const body = (ph, o = {}) => Object.assign({ s: ph.sub, tz: 'America/Guadeloupe', a: { kick: true, goal: true, red: true, end: true, night: true }, t: [LIV], b: [], m: [], spo: { t: [], l: [] }, L }, o);
+
+/* l'état du match Liverpool – Spurs (19 décembre 2026) à une minute donnée, tiré du vrai résumé ESPN */
+const LS = RES['401879200'], KICK = Date.parse(LS.header.competitions[0].date);
+function state(st, upto = null, sc = ['', '']) {
+  const j = structuredClone(LS); const c = j.header.competitions[0];
+  c.status.type = { name: st === 'pre' ? 'STATUS_SCHEDULED' : st === 'in' ? 'STATUS_SECOND_HALF' : 'STATUS_FULL_TIME', state: st, completed: st === 'post' };
+  if (st !== 'post') { c.competitors.find(x => x.homeAway === 'home').score = sc[0]; c.competitors.find(x => x.homeAway === 'away').score = sc[1];
+    j.keyEvents = upto == null ? [] : j.keyEvents.slice(0, j.keyEvents.findIndex(e => e.clock.displayValue === upto) + 1); }
+  return j;
+}
+NET.sched['soccer/eng.1:364'] = { events: [{ id: '401879200', date: '2026-12-19T17:30Z', league: { slug: 'eng.1' } }] };
+const sent = async (phs) => { const out = []; for (const p of NET.push) { const ph = phs.find(x => x.sub.endpoint === p.url); out.push({ who: ph ? ph.n : p.url, ...(ph ? await decrypt(ph, await new Response(p.init.body).arrayBuffer()) : {}) }); } NET.push = []; return out; };
+const fmt = l => l.map(x => `${x.who}: ${x.t} / ${x.b}`).join(' | ');
+
+// ---- routes du Worker ----
+const A = make();
+const P1 = Object.assign(await phone(1), { n: 'suit Liverpool' });
+let PUB = '';
+await t('/push/key : clé publique VAPID (65 octets), créée une fois et gardée', async () => {
+  const r = await A.call('/push/key'); const j = await r.json(); PUB = j.key;
+  if (r.status !== 200 || unb(j.key).length !== 65 || unb(j.key)[0] !== 4) return 'clé ' + j.key;
+  if (r.headers.get('access-control-allow-origin') !== O || r.headers.get('cache-control') !== 'no-store') return 'en-têtes';
+  if ((await (await A.call('/push/key')).json()).key !== j.key) return 'clé refaite au deuxième appel';
+  if (JSON.stringify([...A.st.m.keys()]) !== '["vapid"]') return 'stockage ' + [...A.st.m.keys()];
+});
+await t('origine inconnue refusée (403)', async () => (await A.call('/push/key', null, { origin: 'https://evil.example.com' })).status === 403 ? '' : 'pas 403');
+await t('/push/sub en GET refusé (405), sans JSON refusé (415), trop lourd refusé (413), route inconnue (404)', async () => {
+  const a = (await A.call('/push/sub')).status, b = (await A.call('/push/sub', 'x', { ct: 'text/plain' })).status, c = (await A.call('/push/sub', 'x'.repeat(30000))).status, d = (await A.call('/push/xyz', {})).status;
+  return [a, b, c, d].join() === '405,415,413,404' ? '' : [a, b, c, d].join();
+});
+await t('abonnement vers un serveur qui n\'est pas un service push : refusé (400), rien gardé', async () => {
+  const r = await A.call('/push/sub', body(P1, { s: { endpoint: 'https://evil.example.com/x', keys: P1.sub.keys } }));
+  const r2 = await A.call('/push/sub', body(P1, { s: { endpoint: P1.sub.endpoint, keys: { p256dh: 'court', auth: P1.sub.keys.auth } } }));
+  return r.status === 400 && r2.status === 400 && ![...A.st.m.keys()].some(k => k.startsWith('s:')) ? '' : r.status + ' ' + r2.status;
+});
+await t('abonnement accepté : gardé nettoyé (types, champs inconnus écartés), réveil prévu', async () => {
+  const r = await A.call('/push/sub', body(P1, { a: { kick: 'oui', goal: false }, tz: 'Pas/Une_Zone', extra: 'x', t: [LIV, { sp: 'curling', lg: 'x', id: '1' }, { sp: 'soccer', lg: '../../x', id: '2' }] }));
+  const s = [...(await A.st.list({ prefix: 's:' })).values()][0];
+  if (r.status !== 200 || !s) return 'statut ' + r.status;
+  if (s.extra || s.tz !== 'UTC' || s.a.goal !== false || s.a.kick !== true || s.t.length !== 1) return JSON.stringify(s);
+  return A.st.alarm && A.st.alarm - A.T <= 5000 ? '' : 'réveil ' + A.st.alarm;
+});
+await t('/push/test : une alerte chiffrée, signée (VAPID), lisible par l\'iPhone ; une seule par minute', async () => {
+  const r = await A.call('/push/test', { endpoint: P1.sub.endpoint }); const out = await sent([P1]);
+  if (r.status !== 200 || out.length !== 1 || out[0].t !== 'Les alertes marchent') return r.status + ' ' + JSON.stringify(out);
+  const r2 = await A.call('/push/test', { endpoint: P1.sub.endpoint });
+  const u = await A.call('/push/test', { endpoint: 'https://web.push.apple.com/inconnu' });
+  return r2.status === 429 && u.status === 404 ? '' : r2.status + ' ' + u.status;
+});
+await t('en-têtes d\'un envoi : aes128gcm, TTL, urgence, jeton VAPID pour l\'origine d\'Apple', async () => {
+  A.set(A.T + 61e3); await A.call('/push/test', { endpoint: P1.sub.endpoint }); const p = NET.push[0]; NET.push = [];
+  const h = p.init.headers; if (h['Content-Encoding'] !== 'aes128gcm' || h.TTL !== '600' || h.Urgency !== 'high') return JSON.stringify(h);
+  return vapidOk(h.Authorization, p.url, PUB, A.T);
+});
+await t('/push/del : l\'abonnement est oublié', async () => { await A.call('/push/del', { endpoint: P1.sub.endpoint }); return (await A.st.list({ prefix: 's:' })).size ? 'toujours là' : ''; });
+
+// ---- un vrai match : Liverpool 2–1 Tottenham, 19 décembre 2026 ----
+const M = make();
+const phs = [];
+const sub = async (n, o) => { const p = Object.assign(await phone(phs.length + 10), { n }); phs.push(p); const r = await M.call('/push/sub', body(p, o)); if (r.status !== 200) throw new Error('abonnement ' + n + ' : ' + r.status); return p; };
+await sub('suit Liverpool');
+await sub('sans spoiler sur Liverpool', { spo: { t: ['soccer:364'], l: [] } });
+await sub('suit le Real Madrid', { t: [{ sp: 'soccer', lg: 'esp.1', id: '86', c: [] }] });
+await sub('cloche sur le match', { t: [], b: [{ id: '401879200', sp: 'soccer', lg: 'eng.1', d: KICK }] });
+await sub('match coupé', { m: ['401879200'] });
+await sub('buts coupés', { a: { kick: true, goal: false, red: true, end: true, night: true } });
+await sub('à Tokyo (nuit calme)', { tz: 'Asia/Tokyo' });
+const run = async (at, sum) => { M.set(at); if (sum) NET.sum['401879200'] = sum; NET.espn = []; await M.d.alarm(); return sent(phs); };
+
+await t('12 h : calendriers lus (championnat et coupe) ; prochain réveil 20 min avant le coup d\'envoi', async () => {
+  const out = await run(Date.parse('2026-12-19T12:00Z'));
+  if (out.length) return 'envoi ' + fmt(out);
+  if (!NET.espn.some(u => /eng\.1\/teams\/364\/schedule\?fixture=true/.test(u)) || !NET.espn.some(u => /eng\.league_cup\/teams\/364\/schedule/.test(u))) return NET.espn.join(' ');
+  if (NET.espn.some(u => /\/teams\/86\//.test(u)) !== true) return 'calendrier du Real Madrid non lu';
+  return M.st.alarm === Date.parse('2026-12-19T12:30Z') ? '' : 'réveil ' + new Date(M.st.alarm).toISOString() + ' (le filet des 30 min)';
+});
+await t('17 h 12 : le match entre dans la fenêtre, premier regard (rien envoyé), réveil dans 20 s', async () => {
+  const out = await run(KICK - 18 * 60e3, state('pre'));
+  return out.length ? fmt(out) : M.st.alarm - M.T === 20e3 ? '' : 'réveil ' + (M.st.alarm - M.T);
+});
+await t('17 h 16 : « Coup d’envoi dans 15 min » à qui suit le match, sauf match coupé et nuit calme à Tokyo', async () => {
+  const out = await run(KICK - 14 * 60e3, state('pre'));
+  const who = out.map(x => x.who).sort().join(', ');
+  if (who !== 'buts coupés, cloche sur le match, sans spoiler sur Liverpool, suit Liverpool') return who;
+  return out.every(x => x.t === 'Liverpool – Spurs' && x.b === 'Coup d’envoi dans 15 min · Premier League' && x.u === './?m=401879200') ? '' : fmt(out);
+});
+await t('17 h 16 et 20 s : rien de nouveau, rien d\'envoyé (pas de doublon)', async () => { const out = await run(KICK - 14 * 60e3 + 20e3, state('pre')); return out.length ? fmt(out) : ''; });
+await t('17 h 31 : « C’est parti »', async () => { const out = await run(KICK + 60e3, state('in', null, ['0', '0'])); return out.length === 4 && out.every(x => x.b === 'C’est parti · Premier League') ? '' : fmt(out); });
+await t('38e : « But ! Liverpool 1 – 0 Spurs », Cody Gakpo, 37e ; ni cartons jaunes, ni rien pour le mode sans spoiler', async () => {
+  const out = await run(KICK + 39 * 60e3, state('in', "37'", ['1', '0']));
+  const who = out.map(x => x.who).sort().join(', ');
+  if (who !== 'cloche sur le match, suit Liverpool') return who + ' — ' + fmt(out);
+  return out.every(x => x.t === 'But ! Liverpool 1 – 0 Spurs' && x.b === 'Cody Gakpo, 37e') ? '' : fmt(out);
+});
+await t('84e : deux buts d\'un coup, dans l\'ordre, avec le score de chacun', async () => {
+  const out = (await run(KICK + 100 * 60e3, state('in', "83'", ['2', '1']))).filter(x => x.who === 'suit Liverpool');
+  return out.map(x => x.t + ' / ' + x.b).join(' | ') === 'But ! Liverpool 1 – 1 Spurs / James Maddison, 55e | But ! Liverpool 2 – 1 Spurs / Cody Gakpo, 83e' ? '' : fmt(out);
+});
+await t('fin : score final ; masqué en mode sans spoiler ; Tokyo la reçoit malgré la nuit calme ; le match est clos', async () => {
+  const out = await run(KICK + 115 * 60e3, LS);
+  const by = Object.fromEntries(out.map(x => [x.who, x.b]));
+  if (by['suit Liverpool'] !== 'Liverpool 2 – 1 Spurs · Premier League') return fmt(out);
+  if (by['sans spoiler sur Liverpool'] !== 'Liverpool – Spurs est terminé. Score masqué, mode sans spoiler.') return fmt(out);
+  if (!by['à Tokyo (nuit calme)'] || by['match coupé'] || by['suit le Real Madrid']) return fmt(out);
+  const g = await M.st.get('g:401879200'); return g.done ? '' : 'match pas clos';
+});
+await t('après la fin : plus de lecture du résumé, réveil espacé (au moins 1 min)', async () => {
+  const out = await run(KICK + 116 * 60e3, LS);
+  return out.length || NET.espn.some(u => /summary/.test(u)) || M.st.alarm - M.T < 60e3 ? `${out.length} envois, ${NET.espn.length} lectures, réveil ${M.st.alarm - M.T}` : '';
+});
+
+// ---- premier regard pendant un match : rien de rétroactif ----
+const N = make();
+await t('abonné pendant le match : les buts déjà marqués ne partent pas, le suivant oui', async () => {
+  const p = Object.assign(await phone(50), { n: 'tard' }); await N.call('/push/sub', body(p));
+  N.set(Date.parse('2026-12-19T12:00Z')); await N.d.alarm(); await sent([p]);
+  NET.sum['401879200'] = state('in', "55'", ['1', '1']); N.set(KICK + 60 * 60e3); await N.d.alarm();
+  const a = await sent([p]); NET.sum['401879200'] = state('in', "83'", ['2', '1']); N.set(KICK + 84 * 60e3); await N.d.alarm(); const b = await sent([p]);
+  return a.length === 0 && b.length === 1 && b[0].t === 'But ! Liverpool 2 – 1 Spurs' ? '' : fmt(a) + ' // ' + fmt(b);
+});
+
+// ---- cartons rouges : Real Madrid 0–1 Getafe (2 mars 2026) ----
+await t('carton rouge : « Carton rouge · Real Madrid », Franco Mastantuono, 90e+5, avec le score', async () => {
+  const R = make(), RM = RES['748395'], d = Date.parse(RM.header.competitions[0].date);
+  const p = Object.assign(await phone(60), { n: 'Real' }); await R.call('/push/sub', body(p, { t: [], b: [{ id: '748395', sp: 'soccer', lg: 'esp.1', d }] }));
+  const live = structuredClone(RM); live.header.competitions[0].status.type = { name: 'STATUS_SECOND_HALF', state: 'in' }; live.keyEvents = live.keyEvents.filter(e => !/Red Card/.test(e.type.text));
+  live.header.competitions[0].competitors.forEach(c => { c.score = c.homeAway === 'home' ? '0' : '1'; });
+  NET.sum['748395'] = live; R.set(d + 80 * 60e3); await R.d.alarm(); await sent([p]);
+  const red = structuredClone(live); red.keyEvents = RM.keyEvents; NET.sum['748395'] = red; R.set(d + 100 * 60e3); await R.d.alarm();
+  const out = await sent([p]);
+  return fmt(out) === 'Real: Carton rouge · Real Madrid / Franco Mastantuono, 90e+5 · Real Madrid 0 – 1 Getafe | Real: Carton rouge · Getafe / Adrián Liso, 90e+7 · Real Madrid 0 – 1 Getafe' ? '' : fmt(out);
+});
+
+// ---- NBA : début et fin seulement, l'équipe de l'extérieur d'abord ; pas de confusion avec la WNBA ----
+await t('NBA : « Fin du match, Knicks 100 – 107 Cavaliers · NBA » ; un club WNBA au même numéro ne reçoit rien', async () => {
+  const B = make(), NB = RES['401910160'], d = Date.parse(NB.header.competitions[0].date);
+  NET.sched['basketball/nba:18'] = { events: [{ id: '401910160', date: NB.header.competitions[0].date, league: { slug: 'nba' } }] };
+  const p = Object.assign(await phone(70), { n: 'Knicks' }), w = Object.assign(await phone(71), { n: 'WNBA 18' });
+  await B.call('/push/sub', body(p, { t: [{ sp: 'basketball', lg: 'nba', id: '18', c: [] }] })); await B.call('/push/sub', body(w, { t: [{ sp: 'basketball', lg: 'wnba', id: '18', c: [] }] }));
+  const live = structuredClone(NB); live.header.competitions[0].status.type = { name: 'STATUS_IN_PROGRESS', state: 'in' };
+  NET.sum['401910160'] = live; B.set(d + 30 * 60e3); await B.d.alarm(); await sent([p, w]);
+  NET.sum['401910160'] = NB; B.set(d + 150 * 60e3); await B.d.alarm(); const out = await sent([p, w]);
+  return fmt(out) === 'Knicks: Fin du match / Knicks 100 – 107 Cavaliers · NBA' ? '' : fmt(out);
+});
+
+// ---- abonnement expiré, et la limite de 50 requêtes par réveil ----
+await t('service push qui répond 410 : l\'abonnement est oublié', async () => {
+  const E = make(); const p = await phone(80); await E.call('/push/sub', body(p)); NET.status[p.sub.endpoint] = 410;
+  await E.call('/push/test', { endpoint: p.sub.endpoint }); NET.push = [];
+  return (await E.st.list({ prefix: 's:' })).size ? 'toujours là' : '';
+});
+await t('60 abonnés pour un but : 44 envois ce réveil (50 requêtes moins 5 de marge, moins le résumé), les 16 autres 3 s plus tard', async () => {
+  const G = make(); const many = [];
+  for (let i = 0; i < 60; i++) { const p = Object.assign(await phone(100 + i), { n: 'n' + i }); many.push(p); await G.call('/push/sub', body(p)); }
+  G.set(Date.parse('2026-12-19T15:00Z')); await G.d.alarm(); // calendriers frais : aucune relecture pendant le match
+  NET.sum['401879200'] = state('in', null, ['0', '0']); G.set(KICK + 10 * 60e3); await G.d.alarm(); NET.push = [];
+  NET.sum['401879200'] = state('in', "37'", ['1', '0']); G.set(KICK + 38 * 60e3); await G.d.alarm();
+  const a = NET.push.length, wait = G.st.alarm - G.T; NET.push = [];
+  G.set(G.T + 3000); await G.d.alarm(); const b = NET.push.length; NET.push = [];
+  return a === 44 && wait === 3000 && b === 16 ? '' : `${a} puis ${b}, réveil ${wait}`;
+});
+
+// ---- filet de sécurité (tâche planifiée toutes les 30 min) ----
+await t('tâche planifiée : relance un réveil perdu s\'il y a des abonnés', async () => {
+  const C = make(); const p = await phone(90); await C.call('/push/sub', body(p)); await C.st.deleteAlarm();
+  const w = []; await W.scheduled({}, C.env, { waitUntil: x => w.push(x) }); await Promise.all(w);
+  return C.st.alarm ? '' : 'aucun réveil';
+});
+
+console.log(fails.length ? `\n${fails.length} test(s) des alertes en échec.` : '\nTous les tests des alertes passent.');
+process.exit(fails.length ? 1 : 0);

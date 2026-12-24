@@ -1396,6 +1396,16 @@ html.lgx-drag nav.main button[data-hv]{color:var(--tx);font-weight:600}html.lgx-
 .glass-surface__canvas{position:absolute;top:0;left:0;max-width:none}
 .glass-surface__content{position:relative;display:flex;width:100%;height:100%;align-items:center;justify-content:center}
 @media (prefers-reduced-motion:reduce){#lgxd,#lgxd.follow{transition:opacity .2s}}
+/* Alertes (Mon espace et cloche du centre de match) */
+.alc{margin-top:6px;padding:16px;border-radius:18px;background:var(--s1)}
+.alc b{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600}
+.alc p{margin:6px 0 14px;color:var(--tx2);font-size:13px;line-height:1.45}
+.alc .btn svg{width:18px;height:18px}
+.alc .dot.ok{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+.alst{margin:0;padding-left:20px;color:var(--tx2);font-size:13px;line-height:1.5}
+.alst li{margin:4px 0}.alst b{display:inline;font-size:13px;color:var(--tx)}
+.alsh{width:16px;height:16px;fill:none;stroke:var(--acx);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+#sheet .alst{margin:10px 0 4px}
 </style>
 </head>
 <body>
@@ -5008,7 +5018,7 @@ function allSources() {
 const KEY = 'sifflet.v1';
 const DEF = {
   clubs: ['liv', 'nyk', 'rma'], leagues: ['pl', 'nba', 'll'],
-  alerts: { kick: true, goal: true, end: true, lineup: false, news: true, night: true },
+  alerts: { kick: true, goal: true, red: true, end: true, lineup: false, news: true, night: true },
   spoiler: {}, read: {}, off: {}, lastVisit: 0, name: '', onboarded: false, xteams: {}
 };
 /* préférences relues sans confiance : un stockage illisible, d'un ancien format ou aux types faux ne fait jamais planter
@@ -5023,6 +5033,12 @@ function normPrefs(v) {
   ['lastVisit'].forEach(k => { if (!Number.isFinite(o[k])) o[k] = 0; });
   if (!['auto', 'dark', 'light'].includes(o.theme)) o.theme = 'auto'; // apparence : Automatique suit l'iPhone
   if ('glass' in o && typeof o.glass !== 'boolean') delete o.glass; // verre animé de la capsule, actif sauf s'il est coupé
+  // alertes : types (un type absent est actif), clubs coupés, cloches des matchs (6 h après le coup d'envoi au plus), abonnement de l'appareil
+  Object.keys(DEF.alerts).forEach(k => { if (typeof o.alerts[k] !== 'boolean') o.alerts[k] = DEF.alerts[k]; });
+  o.alOff = isObj(o.alOff) ? Object.fromEntries(Object.entries(o.alOff).filter(([, v]) => v === true)) : {};
+  o.bells = isObj(o.bells) ? Object.fromEntries(Object.entries(o.bells).filter(([id, b]) => /^\d{1,12}$/.test(id) && isObj(b) && typeof b.on === 'boolean' && Number.isFinite(b.d) && b.d > now() - 6 * HOUR
+    && typeof b.sp === 'string' && typeof b.lg === 'string' && typeof b.n === 'string' && typeof b.l === 'string')) : {};
+  if ('push' in o && !(isObj(o.push) && typeof o.push.ep === 'string' && /^https:\/\//.test(o.push.ep) && typeof o.push.k === 'string')) delete o.push;
   ['comp', 'compOpen'].forEach(k => { if (k in o && typeof o[k] !== 'string') delete o[k]; }); // compétition vue en dernier, page à l'ouverture
   // histoires vues (par club, les dernières diapositives) et cartes retournées de « Pendant ta nuit » (4 jours)
   delete o.stSeen; delete o.flip; delete o.briefRead; // histoires, cartes à retourner et briefing, retirés (demande n° 31)
@@ -5047,6 +5063,7 @@ const save = () => { if (RESETTING) return; try { localStorage.setItem(KEY, JSON
    des autres apps de l'origine (Carnet). La coque (fs-shell-*) reste, pour que l'app se rouvre même sans réseau. */
 async function resetAll() {
   RESETTING = true;
+  try { if (S.push && navigator.serviceWorker) { const ep = S.push.ep; const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); fetch(OWN_PROXY + '/push/del', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: ep }) }).catch(() => { }); } } catch (e) { }
   try { if (window.caches) { const ks = await caches.keys(); await Promise.all(ks.filter(k => /^fs-/.test(k) && !/^fs-shell-/.test(k)).map(k => caches.delete(k))); } } catch (e) { }
   try { Object.keys(localStorage).filter(k => /^sifflet\./.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { }
   try { if (ARC.db) ARC.db.close(); await new Promise(res => { const r = indexedDB.deleteDatabase('sifflet.archive'); r.onsuccess = r.onerror = r.onblocked = res; }); } catch (e) { }
@@ -6427,6 +6444,181 @@ function renderNews() {
 
 /* ---------- DÉCOUVRIR ---------- */
 
+/* ---------- ALERTES (notifications web) ----------
+   Les alertes partent du Worker Cloudflare (Durable Object Alerts, voir worker.js), pas de l'app : elles arrivent même
+   app fermée. L'app demande l'accord, abonne l'appareil au service push (Apple, Google ou Mozilla), puis envoie au Worker
+   ce qu'il doit surveiller (alPayload) dès que ça change. Sur iPhone et iPad, seulement dans l'app installée (iOS 16.4+).
+   Clubs suivis (sauf F1, tennis, UFC) et matchs marqués d'une cloche ; les ligues suivies n'envoient rien. */
+const ALR_LATER = ['racing', 'tennis', 'mma'];
+const ALR_TYPES = [['kick', 'Coup d’envoi', '15 min avant, puis au début'], ['goal', 'Buts', 'Le buteur et le score, en football'], ['red', 'Cartons rouges', 'En football'], ['end', 'Fin de match', 'Score final, ou masqué en mode sans spoiler'], ['night', 'Nuit calme', '']];
+const ALR_SHARE = '<svg class="alsh" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 10H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1"/></svg>';
+const ALR_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const ALR_DEV = ALR_IOS ? (/iPad/.test(navigator.userAgent) || navigator.platform === 'MacIntel' ? 'cet iPad' : 'cet iPhone') : 'cet appareil';
+const ALR = { busy: false, q: null, boot: false };
+const alCan = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && !!window.isSecureContext;
+/* safari : iPhone ou iPad dans Safari (pas installée) ; old : app installée sur un iOS trop ancien ; none : navigateur sans notifications ;
+   no : refusées ; inst : possibles, pas encore activées ; ok : actives */
+function alState() {
+  if (!alCan()) return ALR_IOS ? (STANDALONE ? 'old' : 'safari') : 'none';
+  if (Notification.permission === 'denied') return 'no';
+  return Notification.permission === 'granted' && S.push ? 'ok' : 'inst';
+}
+const alTeamOk = k => { const T = TEAMS[k], L = T && LEAGUES[T.l]; return !!L && !ALR_LATER.includes(L.sport) && !!T.espn; };
+const alClubs = () => S.clubs.filter(alTeamOk);
+const alBellSvg = on => `<svg viewBox="0 0 24 24" aria-hidden="true" style="width:22px;height:22px;fill:${on ? 'currentColor' : 'none'};stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round">${I.bell}</svg>`;
+const alClubOf = g => alClubs().find(k => { const T = TEAMS[k]; return famOf(T.l) === famOf(g.lk) && (String(T.espn) === String(g.home.id) || String(T.espn) === String(g.away.id)); });
+const alBellable = g => !!g && !g.demo && g.state !== 'post' && !!LEAGUES[g.lk] && !ALR_LATER.includes(LEAGUES[g.lk].sport) && /^\d{1,12}$/.test(String(g.id));
+const alBellOn = g => { const b = S.bells[g.id]; if (b) return b.on; const k = alClubOf(g); return !!k && !S.alOff[k]; };
+const alGname = g => { const [a, b] = awayFirst(g) ? [g.away, g.home] : [g.home, g.away]; return `${a.short || a.name} – ${b.short || b.name}`; };
+const alKey = (L, id) => L.sport === 'soccer' ? 'soccer:' + id : `${L.sport}/${L.lg}:${id}`;
+const alB64 = s => { const t = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)); return Uint8Array.from(t, c => c.charCodeAt(0)); };
+/* ce que le Worker doit savoir (rien d'autre : ni nom, ni adresse, ni compte) */
+function alPayload() {
+  const t = alClubs().filter(k => !S.alOff[k]).map(k => { const T = TEAMS[k], L = LEAGUES[T.l];
+    return { sp: L.sport, lg: L.lg, id: String(T.espn), c: L.sport === 'soccer' ? tcupKeys(T.l).map(c => LEAGUES[c].lg) : [] }; });
+  const lim = now() - 6 * HOUR; Object.keys(S.bells).forEach(id => { if (!(S.bells[id].d > lim)) delete S.bells[id]; });
+  const bl = Object.entries(S.bells);
+  const spo = { t: [], l: [] };
+  Object.keys(S.spoiler).filter(k => S.spoiler[k]).forEach(k => { if (TEAMS[k] && alTeamOk(k)) spo.t.push(alKey(LEAGUES[TEAMS[k].l], TEAMS[k].espn)); else if (LEAGUES[k]) spo.l.push(LEAGUES[k].sport + '/' + LEAGUES[k].lg); });
+  const Ln = {}; Object.values(LEAGUES).forEach(L => { if (!ALR_LATER.includes(L.sport)) Ln[L.sport + '/' + L.lg] = L.name; });
+  const a = {}; ALR_TYPES.forEach(([k]) => { a[k] = S.alerts[k] !== false; });
+  return { a, tz: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC', t, b: bl.filter(([, b]) => b.on).map(([id, b]) => ({ id, sp: b.sp, lg: b.lg, d: b.d })), m: bl.filter(([, b]) => !b.on).map(([id]) => id), spo, L: Ln };
+}
+const alPost = (p, body) => fetch(OWN_PROXY + '/push/' + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store' });
+/* abonne l'appareil au service push (une nouvelle clé du Worker refait l'abonnement), puis envoie les réglages */
+async function alSubscribe(force) {
+  const kr = await fetch(OWN_PROXY + '/push/key', { cache: 'no-store' }); if (!kr.ok) throw new Error('clé ' + kr.status);
+  const key = (await kr.json()).key; if (typeof key !== 'string' || !key) throw new Error('clé');
+  const reg = await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if (sub && (force || !S.push || S.push.k !== key)) { await sub.unsubscribe().catch(() => { }); sub = null; }
+  const same = !!sub && !!S.push && S.push.ep === sub.endpoint && S.push.k === key;
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: alB64(key) });
+  if (!same) { S.push = { ep: sub.endpoint, k: key, sig: '', at: 0 }; save(); }
+  await alSync(!same, sub);
+}
+async function alSync(force, sub) {
+  if (!S.push || !alCan() || Notification.permission !== 'granted') return;
+  if (!sub) { const reg = await navigator.serviceWorker.ready; sub = await reg.pushManager.getSubscription(); }
+  if (!sub) return alSubscribe();
+  const body = alPayload(), sig = hashS(JSON.stringify(body));
+  if (!force && sub.endpoint === S.push.ep && sig === S.push.sig && now() - S.push.at < 3 * DAY) return;
+  body.s = sub.toJSON();
+  const r = await alPost('sub', body); if (!r.ok) throw new Error('sub ' + r.status);
+  const j = await r.json().catch(() => ({}));
+  if (j.key && j.key !== S.push.k) return alSubscribe(true);
+  Object.assign(S.push, { ep: sub.endpoint, sig, at: now() }); save();
+}
+// après chaque réglage touché (suivis, mode sans spoiler, alertes, cloches) : un envoi, 2 s plus tard, seulement si quelque chose a changé
+const alQueue = () => { if (!S.push) return; clearTimeout(ALR.q); ALR.q = setTimeout(() => alSync().catch(() => { }), 2000); };
+async function alOn() {
+  if (ALR.busy) return; ALR.busy = true;
+  try {
+    const p = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission(); // dans le toucher : iOS l'exige
+    if (p !== 'granted') { toast(p === 'denied' ? 'Alertes refusées' : 'Alertes pas activées'); return; }
+    await alSubscribe();
+    const g = UI.match && findGame(UI.match);
+    if (g && $('#match').classList.contains('on') && alBellable(g) && !alBellOn(g)) alBellSet(g, true); else toast('Alertes activées');
+  } catch (e) { toast('Les alertes n’ont pas pu être activées. Réessaie dans un moment.'); }
+  finally { ALR.busy = false; closeSheet(); alPaint(); }
+}
+async function alOff() {
+  if (ALR.busy) return; ALR.busy = true;
+  try {
+    const ep = S.push && S.push.ep;
+    try { const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch (e) { }
+    if (ep) alPost('del', { endpoint: ep }).catch(() => { });
+    delete S.push; save(); toast(`Alertes coupées sur ${ALR_DEV}`);
+  } finally { ALR.busy = false; alPaint(); }
+}
+async function alTest() {
+  if (!S.push || ALR.busy) return;
+  try {
+    let r = await alPost('test', { endpoint: S.push.ep });
+    if (r.status === 404) { await alSync(true); r = await alPost('test', { endpoint: S.push.ep }); }
+    toast(r.ok ? 'Alerte d’essai envoyée' : r.status === 429 ? 'Une alerte d’essai par minute' : 'L’alerte d’essai n’est pas partie. Réessaie dans un moment.');
+  } catch (e) { toast('L’alerte d’essai n’est pas partie. Réessaie dans un moment.'); }
+}
+function alBellSet(g, on) {
+  const L = LEAGUES[g.lk];
+  S.bells[g.id] = { on, n: alGname(g), l: L.name, sp: L.sport, lg: L.lg, d: g.date };
+  if (!on && !alClubOf(g)) delete S.bells[g.id];
+  if (on && alClubOf(g) && !S.alOff[alClubOf(g)]) delete S.bells[g.id]; // déjà suivi par son club
+  save(); alQueue(); alPaint();
+  toast(on ? `Alertes activées pour ${alGname(g)}` : 'Alertes coupées pour ce match');
+}
+function alBellBtn(g) {
+  if (!alBellable(g)) return '<span style="width:44px"></span>';
+  const on = alState() === 'ok' && alBellOn(g);
+  return `<button class="ib albell ${on ? 'on' : ''}" data-act="al-bell" data-id="${esc(g.id)}" aria-pressed="${on}" aria-label="${on ? 'Couper les alertes de ce match' : 'Recevoir les alertes de ce match'}">${alBellSvg(on)}</button>`;
+}
+const alSafariSteps = last => `<ol class="alst"><li>Touche ${ALR_SHARE} <b>Partager</b>, en bas de Safari</li><li>Choisis <b>Sur l’écran d’accueil</b></li><li>${last}</li></ol>`;
+const alDenied = () => ALR_IOS ? `ouvre <b>Réglages</b>, puis <b>Notifications</b>, <b>FanSight</b>, et active <b>Autoriser les notifications</b>` : 'autorise les notifications de ce site dans les réglages du navigateur';
+function alNeedSheet() {
+  const st = alState();
+  const body = st === 'safari' ? `<p class="muted">Sur iPhone et iPad, les alertes ne marchent que dans l’app ajoutée à l’écran d’accueil.</p>${alSafariSteps('Ouvre FanSight depuis son icône')}`
+    : st === 'old' ? `<p class="muted">Les alertes demandent iOS 16.4 ou plus récent. Mets à jour ${ALR_DEV} dans Réglages, Général, Mise à jour logicielle.</p>`
+    : st === 'none' ? '<p class="muted">Ce navigateur ne reçoit pas les notifications.</p>'
+    : st === 'no' ? `<p class="muted">Tu les as refusées. Pour les recevoir, ${alDenied()}.</p>`
+    : `<p class="muted">Pour être prévenu du coup d’envoi, des buts et de la fin de ce match, active d’abord les alertes.</p><button class="btn" style="width:100%;margin-top:8px" data-act="al-ask">Activer les alertes</button>`;
+  $('#sheet-in').innerHTML = `<div class="grab"></div><h2 class="h2" style="margin-bottom:8px">${st === 'no' ? 'Alertes refusées' : st === 'safari' ? 'Installe FanSight' : 'Alertes de ce match'}</h2>${body}<button class="btn line" style="width:100%;margin-top:16px" data-act="sheet-close">Fermer</button>`;
+  $('#sheet').classList.add('on'); $('#sheet').setAttribute('aria-hidden', 'false');
+}
+/* Mon espace : la section Alertes */
+function alSection() {
+  const st = alState(), ok = st === 'ok';
+  let top;
+  if (st === 'safari') top = `<div class="alc"><b>Installe FanSight pour recevoir les alertes</b><p>Sur iPhone et iPad, les notifications ne marchent que dans l’app ajoutée à l’écran d’accueil.</p>${alSafariSteps('Ouvre FanSight depuis son icône, puis reviens ici')}</div>`;
+  else if (st === 'old') top = `<div class="alc"><b>Mets à jour iOS pour recevoir les alertes</b><p>Les notifications des apps installées depuis Safari demandent iOS 16.4 ou plus récent (Réglages, Général, Mise à jour logicielle).</p></div>`;
+  else if (st === 'none') top = `<div class="alc"><b>Pas d’alertes dans ce navigateur</b><p>Il ne reçoit pas les notifications. Sur iPhone et iPad, ajoute FanSight à l’écran d’accueil depuis Safari.</p></div>`;
+  else if (st === 'no') top = `<div class="alc"><b>Alertes refusées sur ${ALR_DEV}</b><p>Pour les recevoir, ${alDenied()}.</p></div>`;
+  else if (st === 'inst') top = `<div class="alc"><b>Reçois les buts de tes clubs</b><p>Coup d’envoi, buts, cartons rouges et fin de match de tes clubs suivis et des matchs marqués d’une cloche. ${ALR_IOS ? 'iOS' : 'Ton navigateur'} va te demander ton accord ; tu pourras couper les alertes à tout moment.</p><button class="btn s" data-act="al-ask"${ALR.busy ? ' disabled' : ''}>${alBellSvg(false)}Activer les alertes</button></div>`;
+  else { const c = alClubs().filter(k => !S.alOff[k]).length, b = Object.values(S.bells).filter(x => x.on && x.d > now() - 6 * HOUR).length;
+    top = `<div class="alc on"><b><span class="dot ok"></span>Alertes actives sur ${ALR_DEV}</b><p>${[c ? `${c} club${c > 1 ? 's' : ''}` : '', b ? `${b} match${b > 1 ? 's' : ''} avec une cloche` : ''].filter(Boolean).join(' et ') || 'Aucun club ni match'}.</p><button class="btn s line" data-act="al-test">Envoyer une alerte d’essai</button></div>`; }
+  const dis = !ok, night = `Rien entre ${fmtT(new Date(2026, 0, 1, 23).getTime())} et ${fmtT(new Date(2026, 0, 1, 7).getTime())}, sauf fin de match`;
+  let h = `<section class="sec" style="padding-top:28px" id="al-sec"><div class="shead"><span class="eyebrow">Notifications</span><h2 class="h2">Alertes</h2><p>Tes clubs suivis et les matchs marqués d’une cloche. Les ligues suivies n’envoient rien.</p></div>${top}`;
+  h += `<div class="eyebrow" style="padding:22px 0 4px">Quoi</div>${ALR_TYPES.map(([k, l, s]) => sw(k, S.alerts[k] !== false, l, k === 'night' ? night : s, 'al-t', dis)).join('')}`;
+  h += `<div class="eyebrow" style="padding:22px 0 4px">Pour quels clubs</div>${alClubs().map(k => { const L = LEAGUES[TEAMS[k].l]; return sw(k, !S.alOff[k], esc(TEAMS[k].name), esc(L.name) + (L.sport === 'soccer' ? '' : ' · début et fin de match'), 'al-c', dis); }).join('') || '<p class="muted" style="font-size:13px;padding:6px 0">Suis un club pour recevoir ses alertes.</p>'}`;
+  const bl = Object.entries(S.bells).filter(([, b]) => b.on && b.d > now() - 6 * HOUR).sort((x, y) => x[1].d - y[1].d);
+  h += `<div class="eyebrow" style="padding:22px 0 4px">Matchs avec une cloche</div>${bl.length ? bl.map(([id, b]) => `<button class="prefl" style="width:100%" data-act="al-m" data-id="${esc(id)}"><span style="min-width:0;text-align:left"><b style="display:block;font-weight:600">${esc(b.n)}</b><small class="muted">${esc(b.l)} · ${esc(frDay(b.d, { weekday: 'long', day: 'numeric', month: 'long' }))}, ${fmtT(b.d)}</small></span>${svg('chev', 'chev')}</button>`).join('') : '<p class="muted" style="font-size:13px;padding:6px 0">Touche la cloche d’un match pour le suivre sans suivre ses clubs.</p>'}`;
+  h += `<p class="muted" style="font-size:12px;padding-top:14px">F1, tennis et UFC : plus tard.</p>`;
+  if (ok) h += `<div style="padding-top:12px"><button class="btn s line" data-act="al-stop"${ALR.busy ? ' disabled' : ''}>Couper les alertes sur ${ALR_DEV}</button></div>`;
+  return h + '</section>';
+}
+function alPaint() {
+  if (UI.view === 'me') renderMe();
+  if (UI.match && $('#match').classList.contains('on')) { const g = findGame(UI.match), b = $('#match-in .mhead .albell'); if (g && b) b.outerHTML = alBellBtn(g); }
+}
+/* ouvrir le match d'une notification (?m=<id>) : il est d'aujourd'hui, de la veille ou du lendemain */
+async function alOpen(id) {
+  if (!/^[\w.-]{1,40}$/.test(id || '')) return;
+  for (const o of [0, -1, 1]) { if (findGame(id)) break; await loadDay(ymd(dayOf(o))).catch(() => { }); }
+  if (findGame(id)) { if (UI.item) closeReader(); while (PG.stack.length) pgBack(); closeSheet(); openMatch(id); }
+}
+function alAct(a, k, t) {
+  switch (a) {
+    case 'al-ask': alOn(); break;
+    case 'al-stop': alOff(); break;
+    case 'al-test': alTest(); break;
+    case 'al-t': if (alState() !== 'ok') break; S.alerts[k] = S.alerts[k] === false; save(); alQueue(); renderMe(); break;
+    case 'al-c': if (alState() !== 'ok') break; if (S.alOff[k]) delete S.alOff[k]; else S.alOff[k] = true; save(); alQueue(); renderMe(); break;
+    case 'al-bell': { const g = findGame(t.dataset.id); if (!g) break; if (alState() !== 'ok') { alNeedSheet(); break; } alBellSet(g, !alBellOn(g)); break; }
+    case 'al-m': alOpen(t.dataset.id); break;
+  }
+}
+/* au démarrage : le lien d'une notification, l'abonnement revérifié (clé du Worker, accord retiré), les réglages renvoyés si besoin */
+function alBoot() {
+  if (ALR.boot) return; ALR.boot = true;
+  const m = new URLSearchParams(location.search).get('m');
+  if (m) { try { history.replaceState(null, '', location.pathname); } catch (e) { } setTimeout(() => alOpen(m), 300); }
+  if (!alCan()) return;
+  navigator.serviceWorker.addEventListener('message', e => { const d = e.data; if (d && d.fs === 'open' && typeof d.u === 'string') { const q = /[?&]m=([\w.-]+)/.exec(d.u); if (q) alOpen(q[1]); } });
+  document.addEventListener('click', () => { if (S.push) alQueue(); }); // suivis, mode sans spoiler : comparés à ce que le Worker a déjà
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && S.push) alQueue(); });
+  if (S.push && Notification.permission !== 'granted') { delete S.push; save(); return; }
+  if (S.push) setTimeout(() => alSubscribe().catch(() => { }), 5000); // clé du Worker relue : un abonnement d'une ancienne clé est refait
+}
+
 /* ---------- MON ESPACE ---------- */
 function favRows() {
   return `<div class="favlist">${S.fav.map((id, i) => { const club = id[0] === 'C'; const k = id.slice(2); const X = club ? TEAMS[k] : LEAGUES[k];
@@ -6448,7 +6640,7 @@ function renderMe() {
   if (!ARC.items) arcLoad().then(() => { if (UI.view === 'me') renderMe(); });
   { const A = ARC.items || [], kb = A.reduce((t, o) => t + (o.title || '').length + (o.desc || '').length + (o.link || '').length + (o.img || '').length + 120, 0) / 1024, first = A.length ? A[A.length - 1].date : 0;
     h += `<section class="sec" style="padding-top:28px"><div class="shead"><span class="eyebrow">Gardée sur cet appareil</span><h2 class="h2">Archive des actus</h2><p>Chaque actu reçue est gardée, sans limite de durée, et rangée par jour dans l’onglet Actus des pages club et ligue. Seuls le texte et l’adresse de la photo sont gardés.</p></div><div class="prefl">Actus gardées<span>${ARC.items ? A.length.toLocaleString('fr-FR') : '…'}</span></div><div class="prefl">Place prise<span>${ARC.items ? (kb < 1024 ? Math.max(1, Math.round(kb)) + ' Ko' : (kb / 1024).toFixed(1).replace('.', ',') + ' Mo') : '…'}</span></div>${first ? `<div class="prefl">Depuis le<span>${esc(new Date(first).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }))}</span></div>` : ''}<div style="padding-top:16px"><button class="btn s line" data-act="arc-clear" ${A.length ? '' : 'disabled'}>Vider l’archive</button></div></section>`; }
-  h += `<section class="sec" style="padding-top:28px"><div class="shead"><span class="eyebrow">Notifications</span><h2 class="h2">Alertes <span class="pill soon">Bientôt</span></h2><p>Elles arriveront avec les notifications, dans l’app installée sur l’écran d’accueil. Tes choix actuels sont gardés.</p></div>${[['kick', 'Coup d’envoi', '15 min avant et au début'], ['goal', 'Buts et paniers décisifs', ''], ['end', 'Fin de match', 'Score final, ou masqué en mode sans spoiler'], ['lineup', 'Compositions', 'Dès qu’elles sont officielles'], ['news', 'Actus importantes', 'Blessures, transferts officiels'], ['night', 'Nuit calme', `Rien entre ${fmtT(new Date(2026, 0, 1, 23).getTime())} et ${fmtT(new Date(2026, 0, 1, 7).getTime())}, sauf fin de match`]].map(([k, l, s]) => sw(k, S.alerts[k], l, s, 'sw', true)).join('')}</section>`;
+  h += alSection();
   h += `<section class="sec" style="padding-top:28px"><div class="shead"><span class="eyebrow">Réglages</span><h2 class="h2">Préférences</h2></div><div class="prefl">Fuseau horaire<span>${esc(Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local')}</span></div><div class="prefl">Format de l’heure<span class="seg" role="radiogroup" aria-label="Format de l’heure">${['24', '12'].map(v => { const on = (v === '12') === !!S.h12; return `<button class="pf ${on ? 'on' : ''}" role="radio" aria-checked="${on}" data-act="h12" data-k="${v}">${v} h</button>`; }).join('')}</span></div><label class="prefl">Apparence<select id="ctheme" class="psel" aria-label="Apparence">${[['auto', 'Automatique'], ['dark', 'Sombre'], ['light', 'Clair']].map(([v, l]) => `<option value="${v}" ${S.theme === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>${sw('glass', S.glass !== false, 'Verre animé', 'La barre du bas en verre qui déforme la page dessous, et la goutte qui suit ton doigt', 'glass')}<label class="prefl">À l’ouverture<select id="copen" class="psel" aria-label="Page d’accueil à l’ouverture">${[['all', 'Pour toi'], ['last', 'Dernière compétition vue']].concat(S.leagues.map(k => [k, LEAGUES[k].name])).map(([v, l]) => `<option value="${v}" ${(S.compOpen || 'all') === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label><button class="prefl" style="width:100%" data-act="ob-open">Revoir les premiers pas<span>${svg('chev', 'chev')}</span></button><button class="prefl" style="width:100%" data-act="reset">Réinitialiser l’app<span>${svg('chev', 'chev')}</span></button></section>`;
   h += `<section class="note" style="margin-top:28px">${svg('info')}<span><b style="color:var(--tx);display:block;margin-bottom:4px">D’où viennent les données</b>Scores et calendrier : ESPN, données publiques non officielles. Actus : flux des médias cités, avec lien vers l’article d’origine. Si ESPN ne répond pas, des données de démonstration s’affichent avec le badge Démo.<br><span style="color:var(--mu)">FanSight · version 0.3</span></span></section><div style="height:28px"></div>`;
   $('#v-me').innerHTML = h; fixLayout($('#v-me'));
@@ -7005,7 +7197,7 @@ function renderMatch() {
   const stl = g.state === 'in' ? `<span class="dot"></span>EN DIRECT · ${esc(s.top)}${s.sub ? ' · ' + esc(s.sub.toUpperCase()) : ''}` : g.state === 'pre' ? esc(new Date(g.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase() + ' · ' + fmtT(g.date)) : 'TERMINÉ';
   const played = g.state !== 'pre' && a.score !== '';
   const la = played && g.state === 'post' && +a.score < +b.score, lb = played && g.state === 'post' && +b.score < +a.score;
-  let h = `<div class="mhead"><button class="ib" data-act="m-back" aria-label="Retour">${svg('back')}</button><div class="ct">${g.demo ? esc(L.name) : `<button data-act="page-league" data-k="${g.lk}" style="font-weight:600">${esc(L.name)}</button>`}<small>${g.demo ? '<span class="pill" style="height:20px">Démo</span>' : esc(awayFirst(g) ? 'Saison régulière' : (g.venue || ''))}</small></div><span style="width:44px"></span></div>`;
+  let h = `<div class="mhead"><button class="ib" data-act="m-back" aria-label="Retour">${svg('back')}</button><div class="ct">${g.demo ? esc(L.name) : `<button data-act="page-league" data-k="${g.lk}" style="font-weight:600">${esc(L.name)}</button>`}<small>${g.demo ? '<span class="pill" style="height:20px">Démo</span>' : esc(awayFirst(g) ? 'Saison régulière' : (g.venue || ''))}</small></div>${alBellBtn(g)}</div>`;
   h += `<section class="score"><div class="stl ${g.state}">${stl}</div><div class="g">${tmBtn(g, a, 'tl a', logo(a.logo, a.abbr, 'xl'))}`;
   h += hide ? `<div style="display:flex;flex-direction:column;align-items:center;gap:10px"><span class="vsb">– : –</span><button class="btn s" data-act="reveal" data-id="${g.id}">Révéler le score</button></div>`
     : played ? `<div class="big" style="--n:${scoreW(a.score + b.score)}"><span class="${la ? 'lose' : ''}">${esc(a.score)}</span><i>-</i><span class="${lb ? 'lose' : ''}">${esc(b.score)}</span></div>` : `<span class="vsb">VS</span>`;
@@ -9827,6 +10019,7 @@ document.addEventListener('click', e => {
     case 'sheet-close': closeSheet(); break;
     case 'add': { const kind = t.dataset.kind; setFav(S.fav.concat((kind === 'club' ? 'C:' : 'L:') + k)); closeSheet(); renderAll(); toast(`${(kind === 'club' ? TEAMS[k] : LEAGUES[k]).name} ajouté`); syncNews(); break; }
     case 'sw': S.alerts[k] = !S.alerts[k]; save(); renderMe(); break;
+    case 'al-ask': case 'al-stop': case 'al-test': case 'al-t': case 'al-c': case 'al-bell': case 'al-m': alAct(a, k, t); break;
     case 'spo': S.spoiler[k] = !S.spoiler[k]; save(); renderMe(); break;
     case 'h12': S.h12 = k === '12'; save(); renderAll(); break;
     case 'glass': S.glass = S.glass === false; save(); lgxSync(); renderMe(); break;
@@ -10025,6 +10218,7 @@ function lgxInit() {
   loadDay(TODAY()).then(() => { renderHome(); setTimeout(hide, Math.max(0, minT - (now() - t0))); [-1, 1].forEach(o => loadDay(ymd(dayOf(o))).then(() => { reDay(); })); });
   setTimeout(hide, 3200);
   syncNews();
+  alBoot();
   [...new Set(Object.values(S.xteams).filter(e => e && e.thin).map(e => e.l))].forEach(lk => loadLeagueTeams(lk));
   setInterval(() => { if (document.hidden) return; const d = D.days[TODAY()]; if (d && d.games.some(g => g.state === 'in') && (UI.view === 'home' || UI.view === 'games')) loadDay(TODAY(), true).then(() => { reDay(); }); }, 30000);
   setInterval(() => { if (!document.hidden) syncNews(); }, 10 * MIN);
