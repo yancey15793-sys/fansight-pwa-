@@ -1033,6 +1033,44 @@ body.cmp .gmain>.days{top:var(--fixc,var(--fixh,0px))}
 .mxtc.k-goal .ic svg{stroke:var(--ac);stroke-width:1.8}.mxtc.k-goal .ic svg path{fill:var(--ac);stroke:none}
 .mxtc .cardy,.mxtc .cardr{display:block;width:10px;height:14px;border-radius:2px}.mxtc .cardy{background:var(--card)}.mxtc .cardr{background:var(--red)}
 #match .mxev .mxtl:last-child,#match .mxev .mxmk:last-child{border-bottom:0;padding-bottom:0}
+/* Centre de match basket pendant et après le match (demande n° 59) : écart au score, probabilité de victoire, carte des tirs, répartition des points, joueurs, action par action */
+.bkch{display:block;width:100%;height:auto}
+.bkch .h{fill:var(--fg)}.bkch .a{fill:var(--mu)}
+.bkch .ax{stroke:var(--line);stroke-width:1}.bkch .ax.mid{stroke-dasharray:3 3}.bkch .sep{stroke:var(--line);stroke-width:1;stroke-dasharray:2 3}
+.bkch .now{stroke:var(--red);stroke-width:1.5}
+.bkch .run{fill:var(--ac);fill-opacity:.22}
+.bkch .wp{fill:none;stroke:var(--fg);stroke-width:1.6;stroke-linejoin:round}.bkch .wpa{fill:var(--fg);fill-opacity:.07}
+.mxlg i.bkrun{background:var(--ac);opacity:.45}
+.bktk{display:grid;margin-top:6px;font-size:11px;font-weight:500;color:var(--mu);text-align:center;font-variant-numeric:tabular-nums}
+.bktk span+span{box-shadow:inset 1px 0 0 var(--line)}
+.bkfx{margin:14px 0 0;font-size:13px;line-height:1.45;color:var(--tx2)}
+.bkwl{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;font-size:11px;font-weight:600;color:var(--tx2)}
+.bkwl span{display:flex;align-items:center;gap:6px}.bkwl small{font-weight:500;color:var(--mu)}
+.bkwl .lg{width:16px;height:16px;border-radius:0;background:transparent}.bkwl .lg img{width:100%;height:100%}
+.bkct{display:block;width:100%;max-width:440px;height:auto;margin:0 auto;border-radius:10px;background:var(--s1)}
+.bkct .ln{fill:none;stroke:var(--line);stroke-width:.3}
+.bkct .m{fill:var(--fg)}.bkct .x{fill:none;stroke:var(--mu);stroke-width:.3}
+.mxlg i.bkm{border-radius:50%;background:var(--fg)}.mxlg i.bkx{border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--mu)}
+.mxlg i.bk2,.bkbar .bk2{background:var(--fg)}.mxlg i.bk3,.bkbar .bk3{background:var(--tx2)}.mxlg i.bkf,.bkbar .bkf{background:var(--mu)}
+.bkrp{display:grid;grid-template-columns:64px minmax(0,1fr) 40px;gap:10px;align-items:center;padding:8px 0}
+.bkrp .t{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600}
+.bkrp .lg{width:18px;height:18px;border-radius:0;background:transparent;flex:none}.bkrp .lg img{width:100%;height:100%}
+.bkrp b{font-family:var(--an);font-weight:400;font-size:17px;text-align:right;font-variant-numeric:tabular-nums}
+.bkbar{display:flex;gap:2px;height:14px;border-radius:4px;overflow:hidden}.bkbar i{display:block;height:100%;min-width:2px}
+.bkpw{overflow-x:auto;margin:0 -4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.bkpw::-webkit-scrollbar{display:none}
+.bkpw .ptable{min-width:620px}
+.bkpw .ptable th:first-child,.bkpw .ptable td:first-child{position:sticky;left:0;z-index:1;background:var(--box);min-width:128px}
+.bkpw .ptable td.b{font-weight:700;color:var(--tx)}
+.bkpw .ptable tr.bkg td{padding:16px 4px 6px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mu)}
+.bkpw .ptable tr.bkt td{font-weight:700}
+.bkdn{margin:14px 0 0;font-size:12px;line-height:1.45;color:var(--tx2)}
+.bkpf{display:flex;flex-wrap:wrap;gap:0 8px;padding-top:8px}.bkpf .lhseg{margin-bottom:8px}
+.bkp{display:grid;grid-template-columns:44px 18px minmax(0,1fr) auto;gap:10px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
+.bkp .mn{font-family:var(--an);font-size:15px;line-height:1.3;font-variant-numeric:tabular-nums}
+.bkp .tm{display:flex;padding-top:1px}.bkp .lg{width:18px;height:18px;border-radius:0;background:transparent}.bkp .lg img{width:100%;height:100%}
+.bkp p{margin:0;font-size:13px;line-height:1.45;color:var(--tx2)}
+.bkp.sc p{color:var(--tx);font-weight:500}
+.bkp .s{font-size:13px;font-weight:500;line-height:1.45;color:var(--mu);white-space:nowrap;font-variant-numeric:tabular-nums}.bkp .s b{font-weight:700;color:var(--tx)}
 /* Avant-match (demande n° 30) : boîtes .lbx dans le centre de match, cases de forme .fc, tableau comparé .stat, chiffres en Anton */
 #match .amb{margin-top:16px;padding:22px 20px}
 #match .amb .bxh{margin-bottom:16px}
@@ -6787,7 +6825,7 @@ function findGame(id) { for (const k in D.days) { const g = D.days[k].games.find
 let matchTimer = null;
 function openMatch(id) {
   const g = findGame(id); if (!g) return;
-  UI.match = id; UI.mtab = g.state === 'pre' ? 'pre' : 'res'; UI.amf = 'p'; UI.amt = 0; UI.ami = null; UI.mxt = 'h'; UI.mxf = 'a';
+  UI.match = id; UI.mtab = g.state === 'pre' ? 'pre' : 'res'; UI.amf = 'p'; UI.amt = 0; UI.ami = null; UI.mxt = 'h'; UI.mxf = 'a'; UI.bkt = ''; UI.bkf = 'a'; UI.bkq = 0;
   const m = $('#match'); m.classList.add('on'); m.setAttribute('aria-hidden', 'false'); m.scrollTop = 0; layerOpen('match', m);
   history.pushState({ o: 'match' }, '');
   renderMatch();
@@ -7674,6 +7712,354 @@ function mxAfLoad(g) {
     .finally(() => { MX.busy.delete(g.id); if (UI.match === g.id) renderMatch(); });
 }
 
+/* =========================================================
+   CENTRE DE MATCH BASKET pendant et après le match (demande n° 59) : écart au score, probabilité de victoire d'ESPN,
+   lecture FanSight, carte des tirs, répartition des points, indices, joueurs et action par action en français.
+   Tout vient du résumé ESPN (plays, winprobability, boxscore) : NBA, WNBA et NCAA.
+   ========================================================= */
+const BKP = new WeakMap(), BKN = new WeakMap();
+// format de la ligue : 4 quarts-temps de 12 min (NBA), 4 de 10 (WNBA), 2 mi-temps de 20 (NCAA), prolongations de 5 min
+const bkFmt = j => { const f = (j && j.format) || {}; const r = f.regulation || {}; return { n: +r.periods || 4, len: +r.clock || 720, ot: +((f.overtime || {}).clock) || 300, half: /half/i.test(String(r.slug || r.displayName || '')) }; };
+const bkClk = v => { const s = String(v == null ? '' : v); const m = /^(\d+):(\d+(?:\.\d+)?)$/.exec(s); return m ? +m[1] * 60 + +m[2] : parseFloat(s) || 0; };
+const bkSec = (F, per, clk) => per <= F.n ? (per - 1) * F.len + Math.max(0, F.len - clk) : F.n * F.len + (per - F.n - 1) * F.ot + Math.max(0, F.ot - clk);
+const bkEnd = (F, per) => per <= F.n ? per * F.len : F.n * F.len + (per - F.n) * F.ot;
+const bkPerName = (F, n) => n > F.n ? (n - F.n > 1 ? `${n - F.n}e prolongation` : 'prolongation') : F.half ? (n === 1 ? '1re mi-temps' : `${n}e mi-temps`) : (n === 1 ? '1er quart-temps' : `${n}e quart-temps`);
+const bkAu = (F, n) => (n > F.n || F.half ? 'en ' : 'au ') + bkPerName(F, n);
+const bkDu = (F, n) => (n > F.n || F.half ? 'de la ' : 'du ') + bkPerName(F, n);
+const bkMin = s => s < 60 ? 'moins d’une minute' : `${Math.round(s / 60)} min`;
+// les actions du match, chacune avec son temps de jeu écoulé (secondes) et l'équipe qui agit
+function bkPlays(g, j) {
+  if (!j || !Array.isArray(j.plays)) return [];
+  if (BKP.has(j)) return BKP.get(j);
+  const F = bkFmt(j); const hid = String(g.home.id), aid = String(g.away.id);
+  const out = j.plays.map((p, i) => {
+    const per = +((p.period || {}).number) || 1; const clk = bkClk((p.clock || {}).displayValue); const tid = p.team && String(p.team.id);
+    // ESPN met -214748340 aux actions sans position : seules les vraies coordonnées du demi-terrain sont gardées
+    const c = p.coordinate || {}; const loc = typeof c.x === 'number' && typeof c.y === 'number' && c.x > -5 && c.x < 55 && c.y > -8 && c.y < 90;
+    return { i, id: String(p.id || ''), ty: String((p.type || {}).text || ''), t: String(p.text || ''), per, lab: String((p.clock || {}).displayValue || ''), sec: bkSec(F, per, clk),
+      hs: +p.homeScore || 0, as: +p.awayScore || 0, sc: !!p.scoringPlay, sv: +p.scoreValue || 0, sh: !!p.shootingPlay, pa: +p.pointsAttempted || 0,
+      sd: tid === hid ? 'h' : tid === aid ? 'a' : null, x: loc ? c.x : null, y: loc ? c.y : null, who: (p.participants || []).map(a => a.athlete && String(a.athlete.id)).filter(Boolean) };
+  });
+  BKP.set(j, out); return out;
+}
+// le nom de chaque joueur, d'après la feuille de match
+function bkNames(j) {
+  if (BKN.has(j)) return BKN.get(j); const m = {};
+  ((j.boxscore || {}).players || []).forEach(t => (((t.statistics || [])[0] || {}).athletes || []).forEach(a => { if (a.athlete && a.athlete.id) m[String(a.athlete.id)] = a.athlete.displayName || a.athlete.shortName || ''; }));
+  BKN.set(j, m); return m;
+}
+// la ville (« New York », « Utah »), sujet des phrases de la lecture : « les Knicks » demanderait l'article de chaque club
+function bkLoc(g, j, s) {
+  const t = s === 'h' ? g.home : g.away; const cs = ((((j && j.header) || {}).competitions) || [])[0];
+  const c = ((cs && cs.competitors) || []).find(x => x.team && String(x.team.id) === String(t.id));
+  return (c && c.team && c.team.location) || t.short;
+}
+function bkSpan(g, j, ps) {
+  const F = bkFmt(j); const maxPer = Math.max(F.n, ...ps.map(p => p.per)); const last = ps[ps.length - 1];
+  return { F, T: bkEnd(F, maxPer), maxPer, now: g.state === 'in' && last ? last.sec : null };
+}
+// sous chaque courbe, les périodes à leur largeur (une prolongation fait 5 min)
+function bkTicks(S) {
+  const cols = []; for (let n = 1; n <= S.maxPer; n++) cols.push(n);
+  const nOt = S.maxPer - S.F.n; const lab = n => n > S.F.n ? (nOt > 1 ? 'P' + (n - S.F.n) : 'Prol.') : (S.F.half ? 'MT' : 'QT') + n;
+  return `<div class="bktk" style="grid-template-columns:${cols.map(n => (n <= S.F.n ? S.F.len : S.F.ot) + 'fr').join(' ')}">${cols.map(n => `<span>${lab(n)}</span>`).join('')}</div>`;
+}
+const bkSeps = (S, X, H) => { let s = ''; for (let n = 1; n < S.maxPer; n++) { const x = X(bkEnd(S.F, n)).toFixed(1); s += `<line class="sep" x1="${x}" x2="${x}" y1="4" y2="${H - 4}"/>`; } return s; };
+
+/* ---------- plus grosse série : l'adversaire à 1 point pour 4 au plus, en 8 minutes de jeu au plus ---------- */
+function bkRun(ps) {
+  const S = ps.filter(p => p.sc && p.sv > 0 && p.sd); let best = null;
+  for (let a = 0; a < S.length; a++) {
+    const sd = S[a].sd; let p = 0, q = 0;
+    for (let b = a; b < S.length; b++) {
+      if (S[b].sec - S[a].sec > 480) break;
+      if (S[b].sd === sd) p += S[b].sv; else q += S[b].sv;
+      if (S[b].sd !== sd || q * 4 > p) continue;
+      const net = p - q, dur = S[b].sec - S[a].sec;
+      if (net >= 8 && (!best || net > best.net || (net === best.net && dur < best.dur))) best = { sd, p, q, net, dur, a: S[a], b: S[b], prev: a ? S[a - 1] : null };
+    }
+  }
+  return best;
+}
+
+/* ---------- écart au score : le club qui reçoit au-dessus de l'axe ---------- */
+function bkWorm(g, j, ps) {
+  const sc = ps.filter(p => p.sc); if (sc.length < 6) return '';
+  const S = bkSpan(g, j, ps); const W = 320, H = 140, mid = 70; const X = s => s / S.T * W;
+  const steps = sc.map(p => [p.sec, p.hs - p.as]); const xEnd = S.now != null ? S.now : S.T;
+  const top = Math.max(8, ...steps.map(s => Math.abs(s[1]))); const k = (mid - 10) / top;
+  const area = up => { const v = d => mid - (up ? Math.max(0, d) : Math.min(0, d)) * k; let d = `M0 ${mid}`, prev = 0;
+    steps.forEach(([s, val]) => { const x = X(s).toFixed(1); d += ` L${x} ${v(prev).toFixed(1)} L${x} ${v(val).toFixed(1)}`; prev = val; });
+    return d + ` L${X(xEnd).toFixed(1)} ${v(prev).toFixed(1)} L${X(xEnd).toFixed(1)} ${mid} Z`; };
+  const run = bkRun(ps);
+  let s = `<svg class="bkch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Écart au score pendant le match">`;
+  if (run) { const x1 = X(run.a.sec), x2 = Math.max(x1 + 2, X(run.b.sec)); s += `<rect class="run" x="${x1.toFixed(1)}" y="2" width="${(x2 - x1).toFixed(1)}" height="${H - 4}" rx="2"/>`; }
+  s += bkSeps(S, X, H) + `<path class="h" d="${area(true)}"/><path class="a" d="${area(false)}"/><line class="ax" x1="0" x2="${W}" y1="${mid}" y2="${mid}"/>`;
+  if (S.now != null) s += `<line class="now" x1="${X(S.now).toFixed(1)}" x2="${X(S.now).toFixed(1)}" y1="2" y2="${H - 2}"/>`;
+  s += `</svg>`;
+  const hi = Math.max(0, ...steps.map(x => x[1])), lo = Math.max(0, ...steps.map(x => -x[1]));
+  const L = g.home, R = g.away;
+  const legend = `<div class="mxlg"><span><i class="mxh"></i>${logo(L.logo, L.abbr)}${esc(L.short)} devant</span><span><i class="mxa"></i>${logo(R.logo, R.abbr)}${esc(R.short)} devant</span>${run ? '<span><i class="bkrun"></i>Plus grosse série</span>' : ''}</div>`;
+  const gap = (awayFirst(g) ? [['a', lo], ['h', hi]] : [['h', hi], ['a', lo]]).filter(x => x[1]).map(([sd, v]) => `${v} points pour ${esc(bkLoc(g, j, sd))}`);
+  const facts = [gap.length && `Plus gros écart : ${gap.join(', ')}.`, run && `Plus grosse série : ${run.p}-${run.q} pour ${esc(bkLoc(g, j, run.sd))} en ${bkMin(run.dur)}.`].filter(Boolean);
+  return bx('bk-w', 'Écart au score', g.state === 'in' ? '<span class="pill live">En direct</span>' : '', legend + s + bkTicks(S) +
+    (facts.length ? `<p class="bkfx">${facts.join(' ')}</p>` : '') +
+    `<p class="bxs">D’après l’action par action d’ESPN : l’écart après chaque panier. Au-dessus de l’axe ${esc(L.short)} mène, en dessous ${esc(R.short)}.</p>`, 'amb');
+}
+
+/* ---------- probabilité de victoire : celle d'ESPN, reprise telle quelle ---------- */
+function bkWp(g, j, ps) {
+  const wp = j && Array.isArray(j.winprobability) ? j.winprobability : []; if (wp.length < 10) return '';
+  const by = {}; ps.forEach(p => { by[p.id] = p; });
+  const pts = wp.map(w => { const p = by[String(w.playId)]; const v = +w.homeWinPercentage; return p && isFinite(v) ? [p.sec, Math.max(0, Math.min(1, v)), p] : null; }).filter(Boolean)
+    .sort((x, y) => x[2].i - y[2].i); // ESPN ne range pas toujours la liste dans l'ordre des actions
+  if (pts.length < 10) return '';
+  const S = bkSpan(g, j, ps); const W = 320, H = 120; const X = s => s / S.T * W, Y = v => 6 + (1 - v) * (H - 12);
+  const line = pts.map((p, i) => `${i ? 'L' : 'M'}${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join(' ');
+  const last = pts[pts.length - 1];
+  let s = `<svg class="bkch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Probabilité de victoire selon ESPN">` + bkSeps(S, X, H) +
+    `<line class="ax mid" x1="0" x2="${W}" y1="${Y(0.5)}" y2="${Y(0.5)}"/><path class="wpa" d="${line} L${X(last[0]).toFixed(1)} ${Y(0.5)} L${X(pts[0][0]).toFixed(1)} ${Y(0.5)} Z"/><path class="wp" d="${line}"/>`;
+  if (S.now != null) s += `<line class="now" x1="${X(S.now).toFixed(1)}" x2="${X(S.now).toFixed(1)}" y1="2" y2="${H - 2}"/>`;
+  s += `</svg>`;
+  const L = g.home, R = g.away; const pc = v => Math.round(v * 100);
+  const head = `<div class="bkwl"><span>${logo(L.logo, L.abbr)}${esc(L.short)}<small>en haut</small></span><span><small>en bas</small>${esc(R.short)}${logo(R.logo, R.abbr)}</span></div>`;
+  let fact = '';
+  if (g.state === 'in') fact = `En ce moment : ${esc(bkLoc(g, j, 'h'))} ${pc(last[1])} %, ${esc(bkLoc(g, j, 'a'))} ${100 - pc(last[1])} %.`;
+  else { const w = g.home.winner ? 'h' : g.away.winner ? 'a' : null;
+    if (w) { let lo = pts[0]; pts.forEach(p => { if ((w === 'h' ? p[1] : 1 - p[1]) < (w === 'h' ? lo[1] : 1 - lo[1])) lo = p; }); const v = pc(w === 'h' ? lo[1] : 1 - lo[1]);
+      if (v < 40) fact = `Au plus bas, ${esc(bkLoc(g, j, w))} n’avait que ${v} % de chances de gagner selon ESPN, ${bkAu(S.F, lo[2].per)}.`; } }
+  return bx('bk-p', 'Probabilité de victoire', g.state === 'in' ? '<span class="pill live">En direct</span>' : '', head + s + bkTicks(S) + (fact ? `<p class="bkfx">${fact}</p>` : '') +
+    `<p class="bxs">Estimation ESPN, recalculée à chaque action. FanSight la reprend telle quelle et ne fait aucun pronostic.</p>`, 'amb');
+}
+
+/* ---------- lecture du match : deux phrases au plus, chacune d'après une règle fixe ---------- */
+function bkRead(g, j, ps) {
+  const F = bkFmt(j); const B = mxBox(g, j); const out = [];
+  const hs = +g.home.score || 0, as = +g.away.score || 0; const lead = hs > as ? 'h' : as > hs ? 'a' : null; const L = s => esc(bkLoc(g, j, s));
+  const run = bkRun(ps);
+  if (run && run.net >= 10) out.push(`${L(run.sd)} a signé la plus grosse série du match : ${run.p}-${run.q} en ${bkMin(run.dur)}, ${bkAu(F, run.b.per)} (de ${run.prev ? `${run.prev.as}-${run.prev.hs}` : '0-0'} à ${run.b.as}-${run.b.hs}).`);
+  if (B && lead) {
+    const lo = lead === 'h' ? 'a' : 'h'; const fg = s => mxNum(B[s].fieldGoalPct), rb = s => mxNum(B[s].totalRebounds), to = s => mxNum(B[s].totalTurnovers != null ? B[s].totalTurnovers : B[s].turnovers);
+    if (fg(lo) != null && fg(lead) != null && fg(lo) - fg(lead) >= 3) {
+      if (rb(lead) != null && rb(lo) != null && rb(lead) - rb(lo) >= 6) out.push(`${L(lo)} a mieux tiré (${fg(lo)} % contre ${fg(lead)} %), mais ${L(lead)} a pris ${rb(lead) - rb(lo)} rebonds de plus.`);
+      else if (to(lead) != null && to(lo) != null && to(lo) - to(lead) >= 4) out.push(`${L(lo)} a mieux tiré (${fg(lo)} % contre ${fg(lead)} %), mais a perdu ${to(lo)} ballons, contre ${to(lead)}.`);
+    }
+  }
+  if (lead && out.length < 2) {
+    const a = (lead === 'h' ? g.home : g.away).lines, b = (lead === 'h' ? g.away : g.home).lines; let bi = -1, bd = 0;
+    a.forEach((v, i) => { const d = (+v || 0) - (+b[i] || 0); if (d > bd) { bd = d; bi = i; } });
+    if (bi >= 0 && bd >= 6 && !(run && run.net >= 10 && run.sd === lead && run.b.per === bi + 1)) out.push(`${L(lead)} a creusé l’écart ${bkAu(F, bi + 1)} (${esc(a[bi])}-${esc(b[bi])}).`);
+  }
+  if (!out.length) return '';
+  return bx('bk-r', 'Lecture FanSight', '', out.slice(0, 2).map(t => `<p class="mxrd">${t}</p>`).join('') +
+    `<p class="bxs">Règles fixes de FanSight : la plus grosse série (10 points d’écart ou plus, l’adversaire à 1 point pour 4 au plus, en 8 minutes au plus) ; l’équipe qui tire mieux (3 points d’adresse ou plus) mais perd les rebonds (6 de moins) ou le ballon (4 balles perdues de plus) ; ${F.half ? 'la mi-temps' : 'le quart-temps'} où l’écart s’est le plus creusé (6 points ou plus). Les scores sont dans l’ordre de l’en-tête.</p>`, 'amb');
+}
+
+/* ---------- En chiffres : l'équipe qui se déplace à gauche, comme l'en-tête ---------- */
+const bkMA = v => { const m = /^(\d+)-(\d+)$/.exec(String(v == null ? '' : v)); return m ? [+m[1], +m[2]] : null; };
+function bkRowMA(l, a, b) {
+  const x = bkMA(a), y = bkMA(b); if (!x || !y) return null; const pc = v => v[1] ? Math.round(v[0] / v[1] * 100) : 0;
+  return { l, a: esc(`${x[0]}/${x[1]}\u00a0·\u00a0${pc(x)}\u00a0%`), b: esc(`${y[0]}/${y[1]}\u00a0·\u00a0${pc(y)}\u00a0%`), va: pc(x), vb: pc(y), max: 100 };
+}
+const BK_FG = 'fieldGoalsMade-fieldGoalsAttempted', BK_3 = 'threePointFieldGoalsMade-threePointFieldGoalsAttempted', BK_FT = 'freeThrowsMade-freeThrowsAttempted';
+const bkTo = o => o.totalTurnovers != null ? o.totalTurnovers : o.turnovers;
+function bkKey(g, j) {
+  const B = mxBox(g, j); if (!B) return ''; const A = B.a, H = B.h;
+  const body = mxCmp(g, [bkRowMA('Tirs', A[BK_FG], H[BK_FG]), bkRowMA('Tirs à 3 points', A[BK_3], H[BK_3]), bkRowMA('Lancers francs', A[BK_FT], H[BK_FT]),
+    mxRow('Rebonds', A.totalRebounds, H.totalRebounds), mxRow('Balles perdues', bkTo(A), bkTo(H), { low: true }), mxRow('Points dans la raquette', A.pointsInPaint, H.pointsInPaint),
+    mxRow('Points en contre-attaque', A.fastBreakPoints, H.fastBreakPoints), mxRow('Points sur balles perdues', A.turnoverPoints, H.turnoverPoints)]);
+  return body ? bx('bk-k', 'En chiffres', '', body + '<p class="bxs">Statistiques d’ESPN.</p>', 'amb') : '';
+}
+function bkMatch(g, j) {
+  const ps = bkPlays(g, j); const ld = leadersHTML(g, j);
+  return bkWorm(g, j, ps) + bkWp(g, j, ps) + bkRead(g, j, ps) + bkKey(g, j) + (ld ? bx('bk-l', 'Meilleurs joueurs', '', ld, 'amb') : '');
+}
+
+/* ---------- carte des tirs : demi-terrain, panier en haut, une équipe à la fois ---------- */
+// lignes de chaque ligue, en pieds : rayon et coin de la ligne à 3 points, demi-largeur de la raquette (la WNBA et la NCAA ont les lignes de la FIBA)
+const BK_CT = { nba: { r: 23.75, c: 22, lane: 8 }, fiba: { r: 22.15, c: 21.65, lane: 8 }, ncaa: { r: 22.15, c: 21.65, lane: 6 } };
+const bkCourt = g => g.lk === 'ncaa' ? BK_CT.ncaa : g.lk === 'wnba' ? BK_CT.fiba : BK_CT.nba;
+// ESPN : x de 0 à 50 (le panier à 25), y la distance depuis la ligne du panier (négative derrière lui)
+function bkZone(C, p) {
+  const cy = Math.sqrt(Math.max(0, C.r * C.r - C.c * C.c));
+  if (p.pa === 3) return Math.abs(p.x - 25) >= C.c - 1.5 && p.y <= cy + 1 ? 'c3' : 'f3';
+  return Math.abs(p.x - 25) <= C.lane && p.y <= 13.75 ? 'pt' : 'md';
+}
+const BK_ZN = [['pt', 'Raquette'], ['md', 'Mi-distance'], ['c3', '3 points dans le coin'], ['f3', '3 points de face']];
+function bkCourtSvg(C) {
+  const B = 5.25, cy = (B + Math.sqrt(Math.max(0, C.r * C.r - C.c * C.c))).toFixed(2), l = (25 - C.c).toFixed(2), r = (25 + C.c).toFixed(2);
+  return `<g class="ln"><rect x="0" y="0" width="50" height="35"/><rect x="${25 - C.lane}" y="0" width="${2 * C.lane}" height="19"/><circle cx="25" cy="19" r="6"/>` +
+    `<path d="M21 ${B} A4 4 0 0 0 29 ${B}"/><path d="M${l} 0 V${cy} A${C.r} ${C.r} 0 0 0 ${r} ${cy} V0"/><line x1="22" x2="28" y1="4" y2="4"/><circle cx="25" cy="${B}" r=".75"/></g>`;
+}
+function bkShots(g, j, ps) {
+  const C = bkCourt(g); const loc = ps.filter(p => p.sh && p.pa >= 2 && p.x != null && p.sd); if (loc.length < 10) return '';
+  const all = ps.filter(p => p.sh && p.pa >= 2 && p.sd).length;
+  const [tl, tr] = amSides(g); const sl = awayFirst(g) ? 'a' : 'h', sr = sl === 'a' ? 'h' : 'a';
+  const s = UI.bkt === sr ? sr : sl; const mine = loc.filter(p => p.sd === s);
+  let map = `<svg class="bkct" viewBox="-1 -1 52 37" role="img" aria-label="Carte des tirs">` + bkCourtSvg(C);
+  mine.forEach(p => { const y = Math.min(34.5, p.y + 5.25); map += `<circle class="${p.sc ? 'm' : 'x'}" cx="${p.x}" cy="${y.toFixed(2)}" r=".9"/>`; });
+  map += `</svg>`;
+  const z = sd => { const o = {}; BK_ZN.forEach(([k]) => { o[k] = [0, 0]; }); loc.filter(p => p.sd === sd).forEach(p => { const k = bkZone(C, p); o[k][1]++; if (p.sc) o[k][0]++; }); return o; };
+  const zl = z(sl), zr = z(sr); const pc = v => v[1] ? Math.round(v[0] / v[1] * 100) : null;
+  const rows = BK_ZN.map(([k, l]) => { const x = zl[k], y = zr[k]; if (!x[1] && !y[1]) return null; const f = v => esc(`${v[0]}/${v[1]}` + (v[1] ? `\u00a0·\u00a0${pc(v)}\u00a0%` : ''));
+    return { l, a: f(x), b: f(y), va: pc(x), vb: pc(y), max: 100 }; });
+  const seg = `<div class="lhseg" role="group" aria-label="Équipe"><button data-act="bk-t" data-k="${sl}" class="${s === sl ? 'on' : ''}" aria-pressed="${s === sl}">${esc(tl.short)}</button><button data-act="bk-t" data-k="${sr}" class="${s === sr ? 'on' : ''}" aria-pressed="${s === sr}">${esc(tr.short)}</button></div>`;
+  const made = mine.filter(p => p.sc).length;
+  return bx('bk-s', 'Carte des tirs', '', `<div class="mxmh" style="margin-top:0">${seg}</div><div class="mxlg"><span><i class="bkm"></i>Réussi</span><span><i class="bkx"></i>Manqué</span><span>${mxPl(made, 'réussi', 'réussis')} sur ${mine.length}</span></div>${map}` +
+    `<div class="mxmh"><b>Par zone</b></div>` + mxCmp(g, rows) +
+    `<p class="bxs">${loc.length} tirs situés par ESPN sur ${all} tentés, sans les lancers francs. Zones calculées par FanSight d’après la position du tir : la raquette, la mi-distance, et à 3 points le coin (le long de la ligne de fond) ou de face.</p>`, 'amb');
+}
+
+/* ---------- répartition des points : 2 points, 3 points, lancers francs, puis cinq de départ et banc ---------- */
+function bkBench(j, tm) {
+  const pl = ((j.boxscore || {}).players || []).find(x => x.team && String(x.team.id) === String(tm.id)); const st = pl && (pl.statistics || [])[0]; if (!st) return null;
+  const ip = (st.names || st.labels || []).map(x => String(x).toUpperCase()).indexOf('PTS'); if (ip < 0) return null;
+  let s = 0, b = 0; (st.athletes || []).forEach(a => { const v = +((a.stats || [])[ip]) || 0; if (a.starter) s += v; else b += v; }); return { s, b };
+}
+function bkSplit(g, j) {
+  const B = mxBox(g, j); if (!B) return '';
+  const part = s => { const fg = bkMA(B[s][BK_FG]), t3 = bkMA(B[s][BK_3]), ft = bkMA(B[s][BK_FT]); return fg && t3 && ft ? { p2: (fg[0] - t3[0]) * 2, p3: t3[0] * 3, ft: ft[0] } : null; };
+  const sl = awayFirst(g) ? 'a' : 'h', sr = sl === 'a' ? 'h' : 'a'; const [tl, tr] = amSides(g); const pl = part(sl), pr = part(sr); if (!pl || !pr) return '';
+  const tot = p => p.p2 + p.p3 + p.ft; const mx = Math.max(1, tot(pl), tot(pr));
+  const bar = (t, p) => `<div class="bkrp"><span class="t">${logo(t.logo, t.abbr)}${esc(t.abbr || t.short)}</span><div class="bkbar">${[['p2', 'bk2'], ['p3', 'bk3'], ['ft', 'bkf']].map(([k, c]) => p[k] ? `<i class="${c}" style="width:${(p[k] / mx * 100).toFixed(1)}%"></i>` : '').join('')}</div><b>${tot(p)}</b></div>`;
+  const bl = bkBench(j, tl), br = bkBench(j, tr);
+  const rows = [mxRow('Paniers à 2 points', pl.p2, pr.p2), mxRow('Paniers à 3 points', pl.p3, pr.p3), mxRow('Lancers francs', pl.ft, pr.ft),
+    bl && br && mxRow('Cinq de départ', bl.s, br.s), bl && br && mxRow('Banc', bl.b, br.b)];
+  return bx('bk-d', 'Répartition des points', '', `<div class="mxlg"><span><i class="bk2"></i>2 points</span><span><i class="bk3"></i>3 points</span><span><i class="bkf"></i>Lancers francs</span></div>` +
+    bar(tl, pl) + bar(tr, pr) + `<div style="height:12px"></div>` + mxCmp(g, rows) + '<p class="bxs">En points, d’après la feuille de match d’ESPN.</p>', 'amb');
+}
+
+/* ---------- indices du match (calcul FanSight, comme ceux de l'avant-match) ---------- */
+function bkIdx(g, j) {
+  const B = mxBox(g, j); if (!B) return '';
+  const v = s => { const fg = bkMA(B[s][BK_FG]), ft = bkMA(B[s][BK_FT]), or = mxNum(B[s].offensiveRebounds), to = mxNum(bkTo(B[s])); if (!fg || !ft || or == null || to == null) return null;
+    const pts = +(s === 'h' ? g.home.score : g.away.score) || 0; const pos = fg[1] - or + to + 0.44 * ft[1]; const den = 2 * (fg[1] + 0.44 * ft[1]);
+    return pos > 0 && den > 0 ? { pos, ort: pts / pos * 100, ts: pts / den * 100 } : null; };
+  const sl = awayFirst(g) ? 'a' : 'h', sr = sl === 'a' ? 'h' : 'a'; const a = v(sl), b = v(sr); if (!a || !b) return '';
+  const rows = [{ l: 'Possessions (estimées)', a: esc(amF(a.pos, 0)), b: esc(amF(b.pos, 0)), va: null, vb: null }, { l: 'Points pour 100 possessions', a: esc(amF(a.ort, 1)), b: esc(amF(b.ort, 1)), va: a.ort, vb: b.ort },
+    { l: 'Adresse réelle', a: esc(amF(a.ts, 1) + '\u00a0%'), b: esc(amF(b.ts, 1) + '\u00a0%'), va: a.ts, vb: b.ts, max: 100 }];
+  return bx('bk-i', 'Indices du match', '', amCmp(rows, g) + `<p class="bxs">Calcul FanSight d’après les statistiques d’ESPN : possessions = tirs tentés − rebonds offensifs + balles perdues + 0,44 × lancers francs tentés ; points marqués pour 100 de ces possessions ; adresse réelle = points ÷ (2 × (tirs tentés + 0,44 × lancers francs tentés)), qui compte les paniers à 3 points et les lancers francs.</p>`, 'amb');
+}
+function bkTeam(g, j) {
+  const B = mxBox(g, j); if (!B) return ''; const A = B.a, H = B.h;
+  const body = mxCmp(g, [mxRow('Passes décisives', A.assists, H.assists), mxRow('Rebonds offensifs', A.offensiveRebounds, H.offensiveRebounds), mxRow('Rebonds défensifs', A.defensiveRebounds, H.defensiveRebounds),
+    mxRow('Interceptions', A.steals, H.steals), mxRow('Contres', A.blocks, H.blocks), mxRow('Fautes', A.fouls, H.fouls, { low: true }), mxRow('Plus gros écart', A.largestLead, H.largestLead),
+    mxRow('Temps en tête', A.leadPercentage, H.leadPercentage, { u: ' %', max: 100, d: 0 })]);
+  return body ? bx('bk-e', 'Équipes', '', body + '<p class="bxs">Statistiques d’ESPN.</p>', 'amb') : '';
+}
+function bkQ(g, j) {
+  const F = bkFmt(j); const [tl, tr] = amSides(g); const n = Math.max(tl.lines.length, tr.lines.length); if (!n) return '';
+  const rows = []; for (let i = 0; i < n; i++) { const r = mxRow(bkPerName(F, i + 1).replace(/^./, c => c.toUpperCase()), tl.lines[i], tr.lines[i]); if (r) rows.push(r); }
+  const body = mxCmp(g, rows); return body ? bx('bk-q', F.half ? 'Par mi-temps' : 'Par quart-temps', '', body + '<p class="bxs">Points marqués dans chaque période.</p>', 'amb') : '';
+}
+function bkStats(g, j) { const ps = bkPlays(g, j); return bkShots(g, j, ps) + bkSplit(g, j) + bkIdx(g, j) + bkTeam(g, j) + bkQ(g, j); }
+
+/* ---------- onglet Joueurs : toute la feuille de match, cinq de départ puis banc ---------- */
+const BK_COL = [['MIN', 'MIN'], ['PTS', 'PTS'], ['REB', 'REB'], ['AST', 'PD'], ['FG', 'TIRS'], ['3PT', '3 PTS'], ['FT', 'LF'], ['STL', 'INT'], ['BLK', 'CTR'], ['TO', 'BP'], ['PF', 'F'], ['+/-', '+/-']];
+const bkWhy = r => /COACH/i.test(r || '') ? 'choix de l’entraîneur' : /INJ|ILL|SURG|SPRAIN|SORE|STRAIN/i.test(r || '') ? 'blessé ou malade' : '';
+function bkPlayers(g, j) {
+  const pl = j && j.boxscore && j.boxscore.players; if (!Array.isArray(pl) || !pl.length) return '';
+  return amSides(g).map(tm => {
+    const p = pl.find(x => x.team && String(x.team.id) === String(tm.id)); const st = p && (p.statistics || [])[0]; if (!st) return '';
+    const names = (st.names || st.labels || []).map(x => String(x).toUpperCase()); const cols = BK_COL.filter(c => names.includes(c[0]));
+    const on = (st.athletes || []).filter(a => a.athlete && a.stats && a.stats.length && !a.didNotPlay); if (!on.length) return '';
+    const cell = (v, k) => `<td${k === 'PTS' ? ' class="b"' : ''}>${esc(v == null || v === '' ? '–' : v)}</td>`;
+    const row = a => `<tr><td><span class="pn">${face(a.athlete.headshot, a.athlete.shortName || a.athlete.displayName, 'xs')}<span>${esc(a.athlete.shortName || a.athlete.displayName)}</span></span></td>${cols.map(c => cell(a.stats[names.indexOf(c[0])], c[0])).join('')}</tr>`;
+    const grp = (lab, list) => list.length ? `<tr class="bkg"><td colspan="${cols.length + 1}">${lab}</td></tr>` + list.map(row).join('') : '';
+    const tot = Array.isArray(st.totals) && st.totals.length === names.length ? `<tr class="bkt"><td>Équipe</td>${cols.map(c => cell(c[0] === 'MIN' || c[0] === '+/-' ? '' : st.totals[names.indexOf(c[0])], '')).join('')}</tr>` : '';
+    const out = (st.athletes || []).filter(a => a.athlete && (a.didNotPlay || !(a.stats && a.stats.length)));
+    const why = {}; out.forEach(a => { const w = bkWhy(a.reason); (why[w] = why[w] || []).push(a.athlete.shortName || a.athlete.displayName); });
+    const dnp = out.length ? `<p class="bkdn">${out.length > 1 ? 'N’ont pas joué' : 'N’a pas joué'} : ${Object.entries(why).map(([w, l]) => esc(l.join(', ')) + (w ? ` (${w})` : '')).join(' ; ')}.</p>` : '';
+    return bx('bk-j' + tm.id, `${logo(tm.logo, tm.abbr)}${esc(tm.short)}`, '', `<div class="bkpw"><table class="ptable"><thead><tr><th>Joueur</th>${cols.map(c => `<th>${c[1]}</th>`).join('')}</tr></thead><tbody>` +
+      grp('Cinq de départ', on.filter(a => a.starter)) + grp('Banc', on.filter(a => !a.starter)) + tot + `</tbody></table></div>` + dnp +
+      `<p class="bxs">PD passes décisives, TIRS réussis sur tentés, LF lancers francs, INT interceptions, CTR contres, BP balles perdues, F fautes${cols.some(c => c[0] === '+/-') ? ', +/- écart au score pendant que le joueur était sur le terrain' : ''}. Statistiques d’ESPN.</p>`, 'amb mxjt');
+  }).join('');
+}
+
+/* ---------- action par action, réécrite en français ---------- */
+const BK_KIND = [[/alley ?oop/, 'un alley-oop', 'l’alley-oop'], [/dunk/, 'un dunk', 'le dunk'], [/\btip\b|putback/, 'une claquette', 'la claquette'], [/hook/, 'un bras roulé', 'le bras roulé', 1],
+  [/float/, 'un floater', 'le floater', 1], [/lay ?up|finger roll|reverse/, 'un double-pas', 'le double-pas']];
+function bkShotFr(s, k3) {
+  if (k3) return ['un tir à 3 points', 'le tir à 3 points', 1];
+  for (const [re, un, le, far] of BK_KIND) if (re.test(s)) return [un, le, far || 0];
+  return ['un tir', 'le tir', 1];
+}
+function bkFr(g, j, p, N, F) {
+  const A = N[p.who[0]] || '', Bn = N[p.who[1]] || ''; const team = p.sd ? (p.sd === 'h' ? g.home : g.away).short : '';
+  const s = (p.ty + ' ' + p.t).toLowerCase(); const z = s.replace(/\s+/g, '');
+  if (/^end period/i.test(p.ty)) return { mk: 1, t: 'Fin ' + bkDu(F, p.per) };
+  if (/^end game/i.test(p.ty) || /^end of game/i.test(p.t)) return { mk: 1, t: 'Fin du match' };
+  if (p.sh && (p.pa === 1 || /free throw/.test(s))) {
+    if (!A) return null; const m = /(\d) of (\d)/.exec(p.t);
+    const what = /technical/.test(s) ? 'le lancer franc de la faute technique' : /flagrant/.test(s) ? 'un lancer franc de la faute antisportive' : m ? `son lancer franc (${m[1]} sur ${m[2]})` : 'son lancer franc';
+    return { sc: p.sc, t: `${A} ${p.sc ? 'réussit' : 'manque'} ${what}.` };
+  }
+  if (p.sh && p.pa >= 2) {
+    if (!A) return null; const k3 = p.pa === 3 || /three point/.test(s); const [un, le, far] = bkShotFr(s, k3);
+    const fm = /(\d+)-foot/.exec(p.t); const ft = fm ? +fm[1] : p.x != null ? Math.hypot(p.x - 25, p.y) : null; const d = far && ft != null && ft >= 4 ? ` à ${amF(ft * 0.3048, 1)}\u00a0m` : '';
+    if (/blocks/.test(s) && Bn) return { t: `${Bn} contre ${le} de ${A}${d ? ',' + d : ''}.` };
+    if (p.sc) return { sc: 1, t: `${A} réussit ${un}${d}${/assist/.test(s) && Bn ? `, sur une passe de ${Bn}` : ''}.` };
+    return { t: `${A} manque ${un}${d}.` };
+  }
+  if (/^block/i.test(p.ty)) return A ? { t: `Contre de ${A}.` } : null;
+  if (/^steal/i.test(p.ty)) return A ? { t: `Interception de ${A}.` } : null;
+  if (/rebound/.test(s)) { if (/dead ?ball/.test(s)) return null; const w = /offensive/.test(s) ? 'offensif' : 'défensif';
+    return A ? { t: `Rebond ${w} de ${A}.` } : team ? { t: `Rebond ${w} collectif (${team}).` } : null; }
+  if (/turnover/.test(s)) {
+    if (/offensivefoul|charge/.test(z)) return null; // déjà dit par la faute qui le précède
+    const T = t => ({ t }); const stl = /steal/.test(s) && Bn;
+    if (!A) return team ? T(/shotclock/.test(z) ? `Fin du temps de possession (${team}).` : /8second/.test(z) ? `Huit secondes (${team}).` : `Balle perdue (${team}).`) : null;
+    if (/badpass/.test(z)) return T(/outofbounds/.test(z) ? `Passe de ${A} hors des limites.` : `Mauvaise passe de ${A}${stl ? `, interceptée par ${Bn}` : ''}.`);
+    if (/lostball/.test(z)) return T(/outofbounds/.test(z) ? `${A} perd le ballon hors des limites.` : `Ballon perdu par ${A}${stl ? `, intercepté par ${Bn}` : ''}.`);
+    if (/step/.test(z) && /outofbounds/.test(z)) return T(`${A} sort des limites.`);
+    if (/travel/.test(z)) return T(`Marcher de ${A}.`);
+    if (/3second|threesecond/.test(z)) return T(`Trois secondes de ${A}.`);
+    if (/5second|fivesecond/.test(z)) return T(`Cinq secondes de ${A}.`);
+    if (/backcourt/.test(z)) return T(`Retour en zone de ${A}.`);
+    if (/doubledribble|discontinueddribble/.test(z)) return T(`Reprise de dribble de ${A}.`);
+    if (/kicked/.test(z)) return T(`Pied de ${A}.`);
+    if (/palming|carry/.test(z)) return T(`Ballon porté par ${A}.`);
+    if (/goaltending/.test(z)) return T(`Panier refusé : ${A} a touché le ballon au-dessus du cercle.`);
+    return T(`Balle perdue de ${A}${stl ? `, interceptée par ${Bn}` : ''}.`);
+  }
+  if (/foul|charge/.test(s)) {
+    if (!A) return team && /technical/.test(s) ? { t: `Faute technique (${team}).` } : null;
+    const k = /shooting/.test(z) ? `Faute de ${A} sur un tir` : /looseball/.test(z) ? `Faute de ${A} sur une balle libre` : /charge/.test(z) ? `Passage en force de ${A}`
+      : /offensive/.test(z) ? `Faute offensive de ${A}` : /technical/.test(z) ? `Faute technique de ${A}` : /flagrant/.test(z) ? `Faute antisportive de ${A}` : /take/.test(z) ? `Faute tactique de ${A}`
+      : /awayfromplay/.test(z) ? `Faute de ${A} loin du ballon` : /clearpath/.test(z) ? `Faute de ${A} sur une contre-attaque` : `Faute de ${A}`;
+    return { t: k + '.' };
+  }
+  if (/substitution/.test(s)) {
+    if (/enters the game for/.test(p.t) && A && Bn) return { t: `${A} remplace ${Bn}.` };
+    if (/subbing in/.test(p.t) && A) return { t: `${A} entre en jeu.` };
+    if (/subbing out/.test(p.t) && A) return { t: `${A} sort.` };
+    return null;
+  }
+  if (/timeout/.test(s)) { if (/tvtimeout/.test(z)) return { t: 'Temps mort télévisé.' }; if (/official/.test(s)) return { t: 'Temps mort officiel.' }; return team ? { t: `Temps mort (${team}).` } : null; }
+  if (/jump ?ball/.test(s)) {
+    const m = /^(.+?) vs\. (.+?) \((.+?) gains possession\)/.exec(p.t); if (m) return { t: `Entre-deux entre ${m[1]} et ${m[2]}, ballon pour ${m[3]}.` };
+    const w = /won by (.+?)\.?$/i.exec(p.t); return w ? { t: `Entre-deux gagné par ${w[1]}.` } : null;
+  }
+  if (/eject/.test(s)) return A ? { t: `${A} est exclu.` } : null;
+  if (/delay of game/.test(s)) return { t: team ? `Retard de jeu (${team}).` : 'Retard de jeu.' };
+  return null; // une action qui ne se lit pas est laissée de côté plutôt qu'en anglais
+}
+function bkPbp(g, j) {
+  const ps = bkPlays(g, j); if (!ps.length) return '';
+  const F = bkFmt(j); const N = bkNames(j); const rows = ps.map(p => ({ p, f: bkFr(g, j, p, N, F) })).filter(r => r.f); if (!rows.length) return '';
+  const pers = [...new Set(rows.map(r => r.p.per))].sort((a, b) => a - b); const q = pers.includes(UI.bkq) ? UI.bkq : 0; const only = UI.bkf === 'p';
+  const nOt = Math.max(...pers) - F.n; const lab = n => n > F.n ? (nOt > 1 ? 'Prol. ' + (n - F.n) : 'Prol.') : (F.half ? 'MT' : 'QT') + n;
+  const list = rows.filter(r => (!q || r.p.per === q) && (!only || r.f.sc || r.f.mk)).reverse();
+  const seg1 = `<div class="lhseg" role="group" aria-label="Actions"><button data-act="bk-f" data-k="a" class="${only ? '' : 'on'}" aria-pressed="${!only}">Tout</button><button data-act="bk-f" data-k="p" class="${only ? 'on' : ''}" aria-pressed="${only}">Paniers</button></div>`;
+  const seg2 = `<div class="lhseg ncs" role="group" aria-label="${F.half ? 'Mi-temps' : 'Quart-temps'}"><button data-act="bk-q" data-k="0" class="${q ? '' : 'on'}" aria-pressed="${!q}">Tout le match</button>${pers.map(n => `<button data-act="bk-q" data-k="${n}" class="${q === n ? 'on' : ''}" aria-pressed="${q === n}">${lab(n)}</button>`).join('')}</div>`;
+  const aw = awayFirst(g); const sc = p => aw ? [[p.as, 'a'], [p.hs, 'h']] : [[p.hs, 'h'], [p.as, 'a']];
+  return `<div class="bkpf">${seg1}${seg2}</div>` + list.map(({ p, f }) => {
+    if (f.mk) return `<div class="mxmk"><span>${sc(p).map(x => x[0]).join('-')}</span>${esc(f.t)}</div>`;
+    const t = p.sd ? (p.sd === 'h' ? g.home : g.away) : null;
+    return `<div class="bkp${f.sc ? ' sc' : ''}"><span class="mn">${esc(p.lab)}</span><span class="tm">${t ? logo(t.logo, t.abbr) : ''}</span><p>${esc(f.t)}</p><span class="s">${f.sc ? sc(p).map(([v, k]) => k === p.sd ? `<b>${v}</b>` : String(v)).join('-') : ''}</span></div>`;
+  }).join('') + `<p class="bxs" style="margin-top:16px">D’après l’action par action d’ESPN, réécrite en français par FanSight, distances en mètres. Les actions qu’il ne sait pas dire sont laissées de côté. Scores dans l’ordre de l’en-tête.</p>`;
+}
+
 function renderMatch() {
   const g = findGame(UI.match); if (!g) return;
   const L = LEAGUES[g.lk]; const hide = masked(g); const s = gStatus(g); const sm = D.summary[g.id]; const j = sm && sm.j;
@@ -7697,18 +8083,19 @@ function renderMatch() {
   // avant le match : l'avant-match à la place du Résumé (demande n° 30), Compos dès que les compositions sont publiées
   if (g.state === 'pre' && UI.mtab === 'res') UI.mtab = 'pre'; else if (g.state !== 'pre' && UI.mtab === 'pre') UI.mtab = 'res';
   const noTable = LEAGUES[g.lk] && (LEAGUES[g.lk].cup === 'nat' || LEAGUES[g.lk].win); const hasLu = !!(j && (j.rosters || []).some(r => (r.roster || []).length));
-  const tabs = g.state === 'pre' ? [['pre', 'Avant-match']].concat(g.sport === 'soccer' && hasLu ? [['lineup', 'Compos']] : [], noTable ? [] : [['table', 'Classement']]) : g.sport === 'soccer' ? [['res', 'Match'], ['stats', 'Stats']].concat(j && Array.isArray(j.commentary) && j.commentary.length ? [['mpm', 'Minute par minute']] : [], mxAf(g) && mxAf(g).pl ? [['pl', 'Joueurs']] : [], [['lineup', 'Compos']], LEAGUES[g.lk] && LEAGUES[g.lk].cup === 'nat' ? [] : [['table', 'Classement']]) : g.sport === 'basketball' ? [['res', 'Résumé'], ['stats', 'Équipes'], ['players', 'Joueurs'], ['table', 'Classement']] : [['res', 'Résumé'], ['stats', 'Équipes'], ['table', 'Classement']];
+  const tabs = g.state === 'pre' ? [['pre', 'Avant-match']].concat(g.sport === 'soccer' && hasLu ? [['lineup', 'Compos']] : [], noTable ? [] : [['table', 'Classement']]) : g.sport === 'soccer' ? [['res', 'Match'], ['stats', 'Stats']].concat(j && Array.isArray(j.commentary) && j.commentary.length ? [['mpm', 'Minute par minute']] : [], mxAf(g) && mxAf(g).pl ? [['pl', 'Joueurs']] : [], [['lineup', 'Compos']], LEAGUES[g.lk] && LEAGUES[g.lk].cup === 'nat' ? [] : [['table', 'Classement']]) : g.sport === 'basketball' ? [['res', 'Match'], ['stats', 'Stats'], ['players', 'Joueurs']].concat(j && Array.isArray(j.plays) && j.plays.length ? [['pbp', 'Action par action']] : [], [['table', 'Classement']]) : [['res', 'Résumé'], ['stats', 'Équipes'], ['table', 'Classement']];
   if (!tabs.some(t => t[0] === UI.mtab)) UI.mtab = tabs[0][0];
   h += `<div class="chips hx mtabs">${tabs.map(([k, l]) => `<button class="chip ${UI.mtab === k ? 'on' : ''}" data-act="mtab" data-k="${k}" aria-pressed="${UI.mtab === k}">${l}</button>`).join('')}</div><div style="padding:8px 20px 0">`;
   let body = '';
   if (hide && UI.mtab !== 'lineup' && UI.mtab !== 'table') body = `<div class="empty" style="padding:32px 0 0"><b>Score masqué</b><span>Révèle le score pour voir le résumé et les statistiques.</span></div>`;
   else if (UI.mtab === 'pre') body = preHTML(g, j);
-  else if (UI.mtab === 'res') body = g.sport === 'soccer' ? mxMatch(g, j) : leadersHTML(g, j);
-  else if (UI.mtab === 'stats') body = g.sport === 'soccer' ? mxStats(g, j) : statsHTML(g, j);
+  else if (UI.mtab === 'res') body = g.sport === 'soccer' ? mxMatch(g, j) : g.sport === 'basketball' ? bkMatch(g, j) : leadersHTML(g, j);
+  else if (UI.mtab === 'stats') body = g.sport === 'soccer' ? mxStats(g, j) : g.sport === 'basketball' ? bkStats(g, j) : statsHTML(g, j);
+  else if (UI.mtab === 'pbp') body = bkPbp(g, j);
   else if (UI.mtab === 'mpm') body = mxMpm(g, j);
   else if (UI.mtab === 'pl') body = mxPlayers(g);
   else if (UI.mtab === 'lineup') body = lineupHTML(g, j);
-  else if (UI.mtab === 'players') body = hide ? '' : playersHTML(g, j);
+  else if (UI.mtab === 'players') body = hide ? '' : g.sport === 'basketball' ? bkPlayers(g, j) : playersHTML(g, j);
   else if (UI.mtab === 'table') body = standingsHTML(g, j);
   if (!body) body = !sm && !g.demo ? '<div class="skel"></div><div class="skel"></div><div class="skel"></div>' : `<div class="empty" style="padding:32px 0 0"><b>${g.state === 'pre' ? 'Disponible au coup d’envoi' : 'Pas encore de données'}</b><span>${g.demo ? 'Données de démonstration : le détail du match n’est pas disponible.' : 'ESPN publie ces informations pendant et après le match.'}</span></div>`;
   h += body + `</div>`;
@@ -10494,6 +10881,9 @@ document.addEventListener('click', e => {
     case 'mtab': UI.mtab = k; renderMatch(); break;
     case 'mx-t': UI.mxt = k === 'a' ? 'a' : 'h'; renderMatch(); break;
     case 'mx-f': UI.mxf = k === 'k' ? 'k' : 'a'; renderMatch(); break;
+    case 'bk-t': UI.bkt = k === 'h' ? 'h' : 'a'; renderMatch(); break;
+    case 'bk-f': UI.bkf = k === 'p' ? 'p' : 'a'; renderMatch(); break;
+    case 'bk-q': UI.bkq = +k || 0; renderMatch(); break;
     case 'reset-home': UI.filter = null; UI.query = ''; changeDay(0); break;
     case 'ntab': UI.newsTab = k; renderNews(); window.scrollTo(0, 0); break;
     case 'sync': syncNews(true); break;
