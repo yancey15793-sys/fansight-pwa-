@@ -7,10 +7,11 @@
     "static": "node static.mjs",
     "worker": "node worker.test.mjs",
     "alertes": "node alertes.test.mjs",
+    "match": "node match.test.mjs",
     "e2e": "playwright test",
     "fixtures": "node fixtures/record.mjs",
     "canary": "node canary.mjs",
-    "test": "node static.mjs && node worker.test.mjs && node alertes.test.mjs && playwright test"
+    "test": "node static.mjs && node worker.test.mjs && node alertes.test.mjs && node match.test.mjs && playwright test"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0"

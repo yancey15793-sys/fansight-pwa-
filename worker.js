@@ -15,7 +15,10 @@
    - GET /?squad=1&name=<club>&country=<pays en anglais> (ou &team=<id API-Football>) : l'effectif d'un club de
      football chez API-Football, avec la photo de chaque joueur. La clé est le secret API_FOOTBALL_KEY du Worker,
      jamais envoyée à l'app. Offre gratuite : 100 requêtes par jour, d'où le cache de Cloudflare (seules les
-     réponses valides) : correspondance nom → club 30 jours, effectif 7 jours. */
+     réponses valides) : correspondance nom → club 30 jours, effectif 7 jours.
+   - GET /?afm=1&d=<AAAA-MM-JJ>&k=<coup d'envoi, secondes>&h=<club qui reçoit>&a=<club qui se déplace> : l'xG, les tirs
+     dans et hors de la surface et les notes des joueurs d'un match chez API-Football, pour le centre de match. Gardés
+     dans le Durable Object (voir « Centre de match » plus bas). */
 
 const ORIGINS = ['https://yancey15793-sys.github.io'];
 // bbc : plus de flux BBC depuis le 21 décembre 2026, mais les articles gardés dans l'archive s'ouvrent encore dans le lecteur
@@ -145,6 +148,61 @@ async function afSquad(qs, env, origin, host) {
   } catch (e) {
     return json({ error: String(e && e.message || e).slice(0, 200) }, 502, origin, 60);
   }
+}
+
+/* API-Football pour le centre de match (demande n° 58) : xG, tirs dans et hors de la surface, notes et chiffres des joueurs.
+   L'app envoie la date, l'heure du coup d'envoi et les noms ESPN des deux clubs ; le Worker trouve le match chez API-Football
+   (même coup d'envoi à 20 min près, un des deux noms qui se ressemble), lit ses statistiques et ses joueurs, et garde le tout
+   dans le Durable Object (SQLite) : un match fini n'est plus jamais redemandé, et garde son xG et ses notes après la fenêtre
+   de dates de l'offre gratuite (hier à demain). En direct, au plus une lecture toutes les 10 minutes par match. */
+const AFM_FIN = new Set(['FT', 'AET', 'PEN', 'AWD', 'WO']);
+const AFM_LIVE = new Set(['1H', 'HT', '2H', 'ET', 'BT', 'P', 'SUSP', 'INT', 'LIVE']);
+const afmK = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .replace(/\b(fc|cf|sc|ac|afc|ssc|as|us|rc|cd|ud|sd|fk|sk|bk|if|club|de|del|la|le|of|and|the|calcio|football|futbol|hove|albion|athletic|town|city|united)\b/g, ' ')
+  .replace(/[^a-z0-9]+/g, ' ').trim();
+// deux noms se ressemblent : un mot de 4 lettres au moins en commun, ou le début de l'un dans l'autre (« olympiakos » et « olympiacos »)
+function afmSame(a, b) {
+  const x = afmK(a).split(' ').filter(w => w.length >= 4), y = afmK(b).split(' ').filter(w => w.length >= 4);
+  return x.some(w => y.some(v => v === w || (w.length >= 6 && v.length >= 6 && w.slice(0, 6) === v.slice(0, 6))));
+}
+function afmPick(list, kick, home, away) {
+  const near = (list || []).filter(f => f && f.fixture && Math.abs((+f.fixture.timestamp || 0) - kick) <= 20 * 60);
+  const both = near.filter(f => afmSame(f.teams.home.name, home) && afmSame(f.teams.away.name, away));
+  if (both.length === 1) return both[0];
+  const one = near.filter(f => afmSame(f.teams.home.name, home) || afmSame(f.teams.away.name, away));
+  return one.length === 1 ? one[0] : null;
+}
+const afmN = v => { if (v == null || v === '') return null; const n = parseFloat(String(v).replace('%', '')); return isFinite(n) ? n : null; };
+function afmShape(fx, stats, players) {
+  const hid = fx.teams.home.id, side = id => id === hid ? 'h' : 'a';
+  const out = { ok: true, fx: fx.fixture.id, fin: AFM_FIN.has(fx.fixture.status && fx.fixture.status.short), xg: [null, null], st: { h: {}, a: {} }, pl: null };
+  (stats || []).forEach(t => { const s = side(t.team && t.team.id); const m = {}; (t.statistics || []).forEach(x => { m[x.type] = x.value; });
+    const xg = afmN(m.expected_goals); if (xg != null) out.xg[s === 'h' ? 0 : 1] = xg;
+    out.st[s] = { sib: afmN(m['Shots insidebox']), sob: afmN(m['Shots outsidebox']) }; });
+  if (out.xg[0] == null || out.xg[1] == null) out.xg = null;
+  if (out.st.h.sib == null && out.st.a.sib == null) out.st = null;
+  const pl = { h: [], a: [] };
+  (players || []).forEach(t => { const s = side(t.team && t.team.id);
+    (t.players || []).forEach(p => { const x = (p.statistics || [])[0] || {}; const gm = x.games || {}; const min = +gm.minutes || 0;
+      if (!min) return; // remplaçant pas entré : rien à montrer
+      const r = afmN(gm.rating);
+      const ph = p.player && typeof p.player.photo === 'string' && /^https:\/\/media\.api-sports\.io\/football\/players\/\d+\.png$/.test(p.player.photo) ? p.player.photo : '';
+      pl[s].push({ n: String((p.player && p.player.name) || ''), num: gm.number != null ? +gm.number : null, pos: gm.position || '', min, sub: !!gm.substitute, r: r && r > 0 ? r : null, ph,
+        g: +((x.goals || {}).total) || 0, as: +((x.goals || {}).assists) || 0, sv: +((x.goals || {}).saves) || 0, sh: +((x.shots || {}).total) || 0, kp: +((x.passes || {}).key) || 0,
+        drs: +((x.dribbles || {}).success) || 0, dw: +((x.duels || {}).won) || 0, tk: +((x.tackles || {}).total) || 0, int: +((x.tackles || {}).interceptions) || 0 }); }); });
+  if (pl.h.length || pl.a.length) out.pl = pl;
+  if (!out.xg && !out.st && !out.pl) return { ok: false, why: 'pas couvert' };
+  return out;
+}
+// une fixture allégée de la liste du jour : seulement ce qui sert à la retrouver
+const afmSlim = f => ({ fixture: { id: f.fixture.id, timestamp: f.fixture.timestamp, status: { short: f.fixture.status && f.fixture.status.short } }, teams: { home: { id: f.teams.home.id, name: f.teams.home.name }, away: { id: f.teams.away.id, name: f.teams.away.name } } });
+const AFM = { LIVE: 10 * 60e3, PLAYERS: 30 * 60e3, DAY_LIVE: 20 * 60e3, DAY_IDLE: 3 * 3600e3, MISS: 6 * 3600e3, OK: 30 * 60e3, END: 3 * 3600e3, PER_DAY: 90, PER_MIN: 8 };
+async function afmRoute(qs, env, origin) {
+  const h = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
+  if (!env || !env.ALERTS) return new Response(JSON.stringify({ ok: false, why: 'indisponible' }), { status: 503, headers: cors(origin, h) });
+  const p = new URLSearchParams(); ['d', 'k', 'h', 'a'].forEach(k => p.set(k, String(qs.get(k) || '').slice(0, 80)));
+  const r = await env.ALERTS.get(env.ALERTS.idFromName('main')).fetch('https://alertes.invalid/afm?' + p);
+  return new Response(r.body, { status: r.status, headers: cors(origin, h) });
 }
 
 /* ---- Alertes (notifications web) ----
@@ -285,6 +343,7 @@ export class Alerts {
     const u = new URL(req.url), p = u.pathname;
     try {
       if (p === '/key') return Response.json({ key: (await this.vapid()).pub });
+      if (p === '/afm') return Response.json(await this.afm(u.searchParams));
       if (p === '/tick') { if (!(await this.st.getAlarm()) && (await this.st.list({ prefix: 's:', limit: 1 })).size) await this.st.setAlarm(this.now() + 1000); return Response.json({ ok: true }); }
       const o = await req.json().catch(() => null);
       if (p === '/sub') {
@@ -379,6 +438,55 @@ export class Alerts {
     // ménage : matchs finis depuis 2 jours
     if (Math.random() < 0.02) { for (const [k, v] of await this.st.list({ prefix: 'g:' })) if (v.done && t - v.at > 2 * 86400e3) await this.st.delete(k); }
   }
+
+  /* ---- Centre de match (demande n° 58) : API-Football, gardé ici pour toujours ----
+     Offre gratuite : 100 requêtes par jour, 10 par minute, et seulement les matchs d'hier à demain. D'où : la liste des
+     matchs du jour relue au plus toutes les 20 min pendant un match (3 h sinon), les statistiques d'un match toutes les
+     10 min, ses joueurs toutes les 30 min, puis une dernière lecture à la fin ; un match fini n'est plus redemandé.
+     Budget : 90 requêtes par jour (le reste pour les effectifs), 8 par minute ; au-delà, la dernière réponse gardée. */
+  async afBudget(n) {
+    const t = this.now(), day = new Date(t).toISOString().slice(0, 10);
+    let q = await this.st.get('afq'); if (!q || q.day !== day) q = { day, n: 0, r: [] };
+    q.r = q.r.filter(x => t - x < 60e3);
+    if (q.n + n > AFM.PER_DAY || q.r.length + n > AFM.PER_MIN) return false;
+    q.n += n; for (let i = 0; i < n; i++) q.r.push(t); await this.st.put('afq', q); return true;
+  }
+  async afDay(d, key, live) {
+    const k = 'afd:' + d, old = await this.st.get(k), t = this.now();
+    if (old && t - old.at < (live ? AFM.DAY_LIVE : AFM.DAY_IDLE)) return old.list;
+    if (!(await this.afBudget(1))) return old ? old.list : null;
+    const list = (await afGet('/fixtures?date=' + d, key, {})).filter(f => f && f.fixture && f.teams).map(afmSlim);
+    await this.st.put(k, { at: t, list }); return list;
+  }
+  async afm(qs) {
+    const d = String(qs.get('d') || ''), k = +qs.get('k'), h = afNorm(qs.get('h')).slice(0, 60), a = afNorm(qs.get('a')).slice(0, 60);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !(k > 1e9 && k < 1e10) || h.length < 2 || a.length < 2) return { ok: false, why: 'demande invalide' };
+    const id = ('af:' + d + ':' + afmK(h) + '|' + afmK(a)).slice(0, 120), t = this.now(), kick = k * 1000;
+    const old = await this.st.get(id), od = old && old.d;
+    if (od && od.ok && od.fin) return od;
+    const live = t >= kick - 5 * 60e3 && t <= kick + AFM.END;
+    if (old && t - old.at < (live ? AFM.LIVE : od && od.ok ? AFM.OK : AFM.MISS)) return od;
+    if (t < kick - 5 * 60e3) return { ok: false, why: 'pas commencé' };
+    const key = this.env && this.env.API_FOOTBALL_KEY; if (!key) return od || { ok: false, why: 'clé absente' };
+    // offre gratuite : hier, aujourd'hui et demain seulement (en temps universel)
+    const dd = Math.round((Date.parse(d + 'T00:00:00Z') - Date.parse(new Date(t).toISOString().slice(0, 10) + 'T00:00:00Z')) / 86400e3);
+    if (dd < -1 || dd > 1) { const r = od || { ok: false, why: 'hors de la fenêtre' }; if (!od) await this.st.put(id, { at: t, d: r }); return r; }
+    try {
+      const list = await this.afDay(d, key, live); if (!list) return od || { ok: false, why: 'quota' };
+      const fx = afmPick(list, k, h, a);
+      if (!fx) { const r = { ok: false, why: 'match introuvable' }; await this.st.put(id, { at: t, d: r }); return r; }
+      const over = AFM_FIN.has(fx.fixture.status.short) || t > kick + AFM.END;
+      const wantPl = over || !od || !od.pl || t - (old.pt || 0) >= AFM.PLAYERS;
+      if (!(await this.afBudget(wantPl ? 2 : 1))) return od || { ok: false, why: 'quota' };
+      const stats = await afGet('/fixtures/statistics?fixture=' + fx.fixture.id, key, {});
+      const players = wantPl ? await afGet('/fixtures/players?fixture=' + fx.fixture.id, key, {}) : null;
+      let r = afmShape(fx, stats, players || []);
+      if (!wantPl && od && od.pl && r.ok) r.pl = od.pl; else if (!wantPl && od && od.pl) r = Object.assign({}, od, { fin: false });
+      if (r.ok) r.fin = over;
+      await this.st.put(id, { at: t, pt: wantPl ? t : old && old.pt || 0, d: r });
+      return r;
+    } catch (e) { return od || { ok: false, why: String(e && e.message || e).slice(0, 120) }; }
+  }
 }
 async function alRoute(request, env, origin, path) {
   const h = (r) => { const out = new Response(r.body, r); Object.entries(cors(origin, { 'Cache-Control': 'no-store' })).forEach(([k, v]) => out.headers.set(k, v)); return out; };
@@ -410,6 +518,7 @@ export default {
 
     const qs = new URL(request.url).searchParams, raw = qs.get('url') || '', og = qs.get('og') === '1';
     if (qs.get('squad') === '1') return afSquad(qs, env, origin, new URL(request.url).hostname);
+    if (qs.get('afm') === '1') return afmRoute(qs, env, origin);
     if (!raw || raw.length > MAX_URL) return fail(400, 'Paramètre url manquant', origin);
     let target;
     try { target = new URL(raw); } catch (e) { return fail(400, 'Adresse invalide', origin); }
