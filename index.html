@@ -6827,8 +6827,8 @@ function findGame(id) { for (const k in D.days) { const g = D.days[k].games.find
 let matchTimer = null;
 function openMatch(id) {
   const g = findGame(id); if (!g) return;
-  UI.match = id; UI.mtab = g.state === 'pre' ? 'pre' : 'res'; UI.amf = 'p'; UI.amt = 0; UI.ami = null; UI.mxt = 'h'; UI.mxf = 'a'; UI.bkt = ''; UI.bkf = 'a'; UI.bkq = 0; UI.cxf = 0;
-  const m = $('#match'); m.classList.add('on'); m.setAttribute('aria-hidden', 'false'); m.scrollTop = 0; layerOpen('match', m);
+  UI.match = id; UI.mtab = g.state === 'pre' ? 'pre' : 'res'; UI.amf = 'p'; UI.amt = 0; UI.ami = null; UI.mxt = 'h'; UI.mxf = 'a'; UI.bkt = ''; UI.bkf = 'a'; UI.bkq = 0; UI.cxf = 0; UI.mtY = {};
+  const m = $('#match'); m.classList.add('on'); m.setAttribute('aria-hidden', 'false'); $('#match-in').style.minHeight = ''; m.scrollTop = 0; layerOpen('match', m);
   history.pushState({ o: 'match' }, '');
   renderMatch();
   if (!g.demo) loadSummary(g).then(sm => { if (UI.match !== id) return; renderMatch(); const cur = findGame(id); if (cur) amLoad(cur, sm && sm.j); });
@@ -8135,6 +8135,67 @@ function cxHTML(g, j) {
   const vt = g.sport === 'soccer' ? 'Le stade' : g.sport === 'basketball' ? 'L’aréna' : g.sport === 'hockey' ? 'La patinoire' : 'Le stade';
   return cxForm(g, j) + (g.sport === 'soccer' ? amH2H(g, jx) : amLast(g, jx)) + amVenue(g, j, vt);
 }
+/* =========================================================
+   SANS SAUT (demande n° 61, 24 décembre 2026) : le centre de match et les pages club et ligue ne remplacent plus
+   tout leur contenu à chaque rendu. fsMorph garde les nœuds qui n'ont pas changé (images comprises, rien n'est
+   rechargé) ; fsPatch garde à l'écran ce qu'on regardait : la commande touchée (FS_TAP, posée par le gestionnaire
+   des touchers), sinon la première boîte visible sous les barres collées. Safari sur iPhone ne compense pas
+   lui-même un changement de hauteur au-dessus de ce qu'on lit.
+   ========================================================= */
+let FS_TAP = null; // la commande touchée ; false : un changement d'onglet, qui place lui-même la page
+const FS_STICKY = '.mhead, .mtabs, .pgbar, nav.tabs, .mdnav';
+function fsMorph(a, b, d) {
+  if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+  if (a.isEqualNode(b)) return;
+  if (a.tagName !== b.tagName || d > 60 || b.hasAttribute('data-fresh') || /^(svg|img|video|iframe|canvas|picture|select|input|textarea)$/i.test(a.tagName)) { a.replaceWith(b); return; }
+  for (const at of [...a.attributes]) if (!b.hasAttribute(at.name)) a.removeAttribute(at.name);
+  for (const at of [...b.attributes]) if (a.getAttribute(at.name) !== at.value) a.setAttribute(at.name, at.value);
+  fsKids(a, b, d + 1);
+}
+function fsKids(a, b, d) {
+  const x = [...a.childNodes], y = [...b.childNodes];
+  if (x.length !== y.length || x.some((n, i) => n.nodeType !== y[i].nodeType || (n.nodeType === 1 && n.tagName !== y[i].tagName))) { a.replaceChildren(...y); return; }
+  x.forEach((n, i) => fsMorph(n, y[i], d));
+}
+const fsTitle = e => { const t = e.querySelector('.bxh h2, h2'); return t ? t.textContent : null; };
+function fsKey(host, e) {
+  const ds = e.dataset || {};
+  if (ds.act) { const sel = `[data-act="${CSS.escape(ds.act)}"]` + (ds.k != null ? `[data-k="${CSS.escape(ds.k)}"]` : '') + (ds.id ? `[data-id="${CSS.escape(ds.id)}"]` : ''); return { sel, i: [...host.querySelectorAll(sel)].indexOf(e) }; }
+  const tx = fsTitle(e); return tx ? { sel: '.lbx', tx, i: [...host.querySelectorAll('.lbx')].filter(b => fsTitle(b) === tx).indexOf(e) } : null;
+}
+function fsFind(host, k) {
+  if (!k) return null; let l = [...host.querySelectorAll(k.sel)];
+  if (k.tx != null) l = l.filter(b => fsTitle(b) === k.tx);
+  return l[Math.max(0, k.i)] || null;
+}
+// bas des barres collées (en-tête, onglets) en haut du conteneur qui défile
+function fsStuck(sc) {
+  const t0 = sc.getBoundingClientRect().top;
+  return [...sc.querySelectorAll(FS_STICKY)].reduce((m, e) => { const r = e.getBoundingClientRect(); return r.height && r.top <= t0 + (parseFloat(getComputedStyle(e).top) || 0) + 1 && r.bottom > t0 ? Math.max(m, r.bottom) : m; }, t0);
+}
+// la position du défilement où la barre d'onglets vient se coller : un onglet s'ouvre là, l'en-tête reste replié
+function fsStick(sc, bar) {
+  if (!bar) return 0; const cs = getComputedStyle(bar), pv = bar.previousElementSibling, t0 = sc.getBoundingClientRect().top;
+  const nat = pv ? pv.getBoundingClientRect().bottom + Math.max(parseFloat(cs.marginTop) || 0, parseFloat(getComputedStyle(pv).marginBottom) || 0) : bar.getBoundingClientRect().top;
+  return Math.max(0, Math.round(sc.scrollTop + nat - t0 - (parseFloat(cs.top) || 0)));
+}
+/* met html dans host sans tout remplacer ; rend la fonction qui recale le défilement, à appeler après les mesures de mise en page (mlFit…) */
+function fsPatch(host, sc, html, id) {
+  const tpl = document.createElement('template'); tpl.innerHTML = html;
+  if (host._fsId !== id || !host.firstChild) { host.replaceChildren(tpl.content); host._fsId = id; return () => { }; }
+  let an = null;
+  if (FS_TAP !== false) {
+    if (FS_TAP && host.contains(FS_TAP)) an = FS_TAP;
+    else if (sc.scrollTop > 0) { const s = fsStuck(sc); an = [...host.querySelectorAll('.lbx')].find(b => { if (b.closest(FS_STICKY)) return false; const r = b.getBoundingClientRect(); return r.height && r.bottom > s + 1; }) || null; }
+  }
+  const key = an && fsKey(host, an), y0 = an ? an.getBoundingClientRect().top : 0;
+  fsKids(host, tpl.content, 0);
+  return () => {
+    if (!an) return; const now = an.isConnected ? an : fsFind(host, key); if (!now) return;
+    const dy = now.getBoundingClientRect().top - y0; if (Math.abs(dy) >= 1) sc.scrollTop += dy;
+  };
+}
+
 function renderMatch() {
   const g = findGame(UI.match); if (!g) return;
   const L = LEAGUES[g.lk]; const hide = masked(g); const s = gStatus(g); const sm = D.summary[g.id]; const j = sm && sm.j;
@@ -8174,7 +8235,7 @@ function renderMatch() {
   else if (UI.mtab === 'table') body = standingsHTML(g, j);
   if (!body) body = !sm && !g.demo ? '<div class="skel"></div><div class="skel"></div><div class="skel"></div>' : `<div class="empty" style="padding:32px 0 0"><b>${g.state === 'pre' ? 'Disponible au coup d’envoi' : 'Pas encore de données'}</b><span>${g.demo ? 'Données de démonstration : le détail du match n’est pas disponible.' : 'ESPN publie ces informations pendant et après le match.'}</span></div>`;
   h += body + `</div>`;
-  $('#match-in').innerHTML = h;
+  fsPatch($('#match-in'), $('#match'), h, g.id)(); // demande n° 61 : seul ce qui change est remplacé, la vue reste en place
   if (g.sport === 'soccer' && g.state !== 'pre' && !hide) mxAfLoad(g); // xG et notes : API-Football par le Worker
 }
 
@@ -8351,7 +8412,7 @@ function openLeague(lk, tab) { if (LEAGUES[lk]) pgPush({ kind: 'league', lk, tab
 const pgKeep = () => { const p = pgTop(); const el = $('#page'); if (p && el) { p.ys = p.ys || {}; p.ys[p.tab] = el.scrollTop; } };
 function pgPush(p) {
   pgKeep(); PG.stack.push(p); const el = $('#page'); layerOpen('page', el);
-  el.classList.add('on'); el.setAttribute('aria-hidden', 'false'); el.scrollTop = 0; el.classList.remove('cmp');
+  el.classList.add('on'); el.setAttribute('aria-hidden', 'false'); $('#page-in').style.minHeight = ''; el.scrollTop = 0; el.classList.remove('cmp');
   history.pushState({ o: 'page' }, ''); renderPage();
   pgLoad(p).then(() => { if (pgTop() === p) renderPage(); });
 }
@@ -8359,7 +8420,7 @@ function pgBack(fromPop) {
   if (!PG.stack.length) return; PG.stack.pop(); layerClose('page');
   if (!fromPop) { UI.skipPop = (UI.skipPop || 0) + 1; history.back(); }
   const el = $('#page');
-  if (!PG.stack.length) { el.classList.remove('on'); el.setAttribute('aria-hidden', 'true'); } else { const p = pgTop(); renderPage(); el.scrollTop = (p.ys && p.ys[p.tab]) || 0; el.classList.toggle('cmp', el.scrollTop > 110); }
+  $('#page-in').style.minHeight = ''; if (!PG.stack.length) { el.classList.remove('on'); el.setAttribute('aria-hidden', 'true'); } else { const p = pgTop(); renderPage(); el.scrollTop = (p.ys && p.ys[p.tab]) || 0; el.classList.toggle('cmp', el.scrollTop > 110); }
 }
 const standUrl = L => `https://site.api.espn.com/apis/v2/sports/${L.sport}/${L.lg}/standings`;
 const stv = (e, ks) => { for (const s of (e && e.stats) || []) if (ks.includes(s.name) || ks.includes(s.abbreviation) || ks.includes(s.type)) return s.displayValue; return ''; };
@@ -9099,7 +9160,7 @@ function seaHTML(p) {
   }
   const anim = p.mdAnim ? (p.mdAnim === 'l' ? 'go-l' : 'go-r') : ''; p.mdAnim = '';
   if (ready && !p.mdPend) { p.mdPend = mdEnsure(p.lk, p.mdk).then(() => { p.mdPend = null; }); } // l'unité d'avance de chaque côté, sans attendre
-  return nav + `<div class="mdbody ${anim}">${body}</div>`;
+  return nav + `<div class="mdbody ${anim}"${anim ? ' data-fresh=""' : ''}>${body}</div>`;
 }
 // format empilé quand un nom ne tient pas à côté de son logo (mesuré, carte par carte de la même façon)
 function mdFit(root = '#page') {
@@ -10805,7 +10866,7 @@ setInterval(async () => { if (document.hidden || UI.view !== 'home' || UI.comp =
   const ks = U.G.keys.filter(k => (s.got[k] || []).some(hot)); if (!ks.length) return;
   await Promise.all(ks.map(async k => { const x = s.slots.find(y => y.k === k); try { s.got[k] = (await slotEvents(lk, x, 8000, true)).map(ev => normGame(ev, lk)); s.got[k].forEach(g => { D.extra[g.id] = g; }); } catch (er) { } }));
   if (UI.view === 'home' && UI.comp === lk) renderHome(); }, 30000);
-function renderPage() { const p = pgTop(); if (!p) return; $('#page-in').innerHTML = p.kind === 'gp' ? f1GpPage(p) : p.kind === 'tnev' ? tnEvPage(p) : p.kind === 'mmev' ? mmEvPage(p) : p.kind === 'team' ? (isRace(p.lk) ? f1Person(p) : isTen(p.lk) ? tnPerson(p) : isMma(p.lk) ? mmPerson(p) : teamPage(p)) : isRace(p.lk) ? f1League(p) : isTen(p.lk) ? tnLeague(p) : isMma(p.lk) ? mmLeague(p) : leaguePage(p); seaAfterRender(p); mlFit('#page'); tmPlace(p); }
+function renderPage() { const p = pgTop(); if (!p) return; const fix = fsPatch($('#page-in'), $('#page'), p.kind === 'gp' ? f1GpPage(p) : p.kind === 'tnev' ? tnEvPage(p) : p.kind === 'mmev' ? mmEvPage(p) : p.kind === 'team' ? (isRace(p.lk) ? f1Person(p) : isTen(p.lk) ? tnPerson(p) : isMma(p.lk) ? mmPerson(p) : teamPage(p)) : isRace(p.lk) ? f1League(p) : isTen(p.lk) ? tnLeague(p) : isMma(p.lk) ? mmLeague(p) : leaguePage(p), p); seaAfterRender(p); mlFit('#page'); fix(); tmPlace(p); }
 
 /* =========================================================
    RANGEMENT AU DOIGT (rail, Mon espace, premiers pas)
@@ -10865,7 +10926,7 @@ document.addEventListener('click', e => {
   const a = t.dataset.act, k = t.dataset.k;
   if (a === 'filter' && (UI.railEdit || (UI.noClick && now() - UI.noClick < 700))) return;
   if (/^st-(prev|next)$/.test(a) && UI.noClick && now() - UI.noClick < 400) return;
-  switch (a) {
+  FS_TAP = t; try { switch (a) {
     case 'rail-done': UI.railEdit = false; renderHome(); break;
     case 'go': UI.railEdit = false; if (UI.item) closeReader(); if (UI.match) closeMatch(); while (PG.stack.length) pgBack(); closeSheet(); go(t.dataset.v); break;
     case 'filter': if (t.dataset.kind === 'club') { const T = TEAMS[k]; if (T) openTeam(T.l, T.espn); } else openLeague(k); break;
@@ -10892,7 +10953,7 @@ document.addEventListener('click', e => {
       p.tmAnim = t.dataset.dir || (months.indexOf(nk) > i ? 'r' : 'l'); p.tmM = nk; p.tmD = ''; mdPaint(p); break; }
     case 'tm-day': { const p = pgTop(); if (!p || !k) break; p.tmD = k; mdPaint(p); break; }
     case 'pg-slv': { const p = pgTop(); if (!p) break; const c = D.standL[p.lk + ':' + k]; if (c && !c.p && !c.groups.length) delete D.standL[p.lk + ':' + k]; p.slv = k; renderPage(); break; }
-    case 'pg-tab': { const p = pgTop(); if (!p) break; pgKeep(); const y = p.ys[k]; p.tab = k; p.placed = y != null; renderPage(); if (y != null || k !== 'matchs') $('#page').scrollTop = y || 0; break; }
+    case 'pg-tab': { const p = pgTop(); if (!p) break; pgKeep(); const pg = $('#page'), y0 = pg.scrollTop, st = fsStick(pg, pg.querySelector('#page-in nav.tabs')); const y = p.ys[k]; p.tab = k; p.placed = y != null; FS_TAP = false; const to = y != null ? y : k !== 'matchs' ? Math.min(y0, st) : null; $('#page-in').style.minHeight = to ? (to + pg.clientHeight) + 'px' : ''; renderPage(); if (to != null) pg.scrollTop = to; break; } // demande n° 61 : plus de retour tout en haut
     case 'pg-day': { const p = pgTop(); if (!p) break; p.day = +t.dataset.o; renderPage(); loadDay(ymd(dayOf(p.day))).then(() => { if (pgTop() === p) renderPage(); }); break; }
     case 'pg-retry': { const p = pgTop(); if (!p) break; if (isRace(p.lk)) { f1Load(true); renderPage(); break; } if (isTen(p.lk)) { tnLoad(p.lk, true); renderPage(); break; } if (isMma(p.lk)) { mmLoad(true); renderPage(); break; } delete D.team[p.lk + ':' + p.id]; delete D.stand[p.lk]; delete D.sea[p.lk]; delete D.lteamsErr[p.lk]; if (p.kind === 'league' && !(D.lteams[p.lk] || []).length) delete D.lteams[p.lk]; p.placed = false; renderPage(); pgLoad(p).then(() => { if (pgTop() === p) renderPage(); }); break; }
     case 'pg-follow': { const p = pgTop(); if (!p) break;
@@ -10953,7 +11014,7 @@ document.addEventListener('click', e => {
     case 'reveal': e.stopPropagation(); UI.revealed[t.dataset.id] = true; renderAll(); break;
     case 'match': openMatch(t.dataset.id); break;
     case 'm-back': closeMatch(); break;
-    case 'mtab': UI.mtab = k; renderMatch(); break;
+    case 'mtab': { const m = $('#match'), y0 = m.scrollTop, st = fsStick(m, m.querySelector('.mtabs')); UI.mtY = UI.mtY || {}; UI.mtY[UI.mtab] = y0; UI.mtab = k; FS_TAP = false; const to = UI.mtY[k] != null ? UI.mtY[k] : Math.min(y0, st); $('#match-in').style.minHeight = to ? (to + m.clientHeight) + 'px' : ''; renderMatch(); m.scrollTop = to; break; } // demande n° 61 : l'onglet s'ouvre à son début, sous les onglets, ou là où on l'avait laissé
     case 'mx-t': UI.mxt = k === 'a' ? 'a' : 'h'; renderMatch(); break;
     case 'mx-f': UI.mxf = k === 'k' ? 'k' : 'a'; renderMatch(); break;
     case 'cx-f': UI.cxf = k === '1' ? 1 : 0; renderMatch(); break;
@@ -10996,7 +11057,7 @@ document.addEventListener('click', e => {
     case 'ob-spo': OB.spo[k] = !OB.spo[k]; obRender(); break;
     case 'ob-mv': { const i = +t.dataset.i, j = i + (+t.dataset.d); if (j < 0 || j >= OB.sel.length) break; OB.sel = moveIn(OB.sel, i, j); obRender(); break; }
     case 'reset': if (confirm('Réinitialiser tes suivis, réglages et le cache des actus ?')) resetAll(); break;
-  }
+  } } finally { FS_TAP = null; }
 });
 document.addEventListener('change', e => { if (e.target.id === 'ctheme') { const v = e.target.value; S.theme = ['auto', 'dark', 'light'].includes(v) ? v : 'auto'; save(); if (window.fsTheme) window.fsTheme(S.theme); } if (e.target.id === 'copen') { const v = e.target.value; S.compOpen = v === 'all' || v === 'last' || LEAGUES[v] ? v : 'all'; save(); } });
 document.addEventListener('input', e => { if (e.target.id === 'obq') { OB.q = e.target.value; obUpdate(); return; } if (e.target.id === 'q') { UI.query = e.target.value; UI._focusQ = true; renderHome(); } });

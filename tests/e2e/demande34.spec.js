@@ -66,7 +66,8 @@ test('retour arrière : la page précédente, son onglet et sa position ; chaque
   await expect(pg).toHaveClass(/\bcmp\b/);
   // d'un onglet à l'autre, chacun retrouve sa position
   await page.locator('#page nav.tabs [data-k="news"]').click();
-  expect(await pg.evaluate(e => e.scrollTop)).toBe(0);
+  // demande n° 61 : un onglet pas encore vu s'ouvre sous la barre des onglets collée, plus tout en haut
+  const ny = await pg.evaluate(e => e.scrollTop); expect(ny).toBeGreaterThan(0); expect(ny).toBeLessThan(y);
   await page.locator('#page nav.tabs [data-k="table"]').click();
   expect(await pg.evaluate(e => e.scrollTop)).toBe(y);
   await page.locator('#page [data-act="pg-back"]').click();
