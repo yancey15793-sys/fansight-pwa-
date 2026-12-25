@@ -12515,9 +12515,9 @@ function lgxInit() {
   const splash = $('#splash'); const t0 = now();
   let gone = false; const hide = () => { if (gone) return; gone = true; splash.classList.add('out'); setTimeout(() => splash.remove(), 650); };
   splash.addEventListener('click', hide);
-  const minT = matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 2000;
+  const minT = matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 3500;
   loadDay(TODAY()).then(() => { renderHome(); setTimeout(hide, Math.max(0, minT - (now() - t0))); [-1, 1].forEach(o => loadDay(ymd(dayOf(o))).then(() => { reDay(); })); });
-  setTimeout(hide, 3200);
+  setTimeout(hide, 3500);
   syncNews();
   alBoot();
   [...new Set(Object.values(S.xteams).filter(e => e && e.thin).map(e => e.l))].forEach(lk => loadLeagueTeams(lk));
