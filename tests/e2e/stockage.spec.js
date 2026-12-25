@@ -1,4 +1,4 @@
-import { test, expect, boot, FAVS, STORE, meGo } from '../support/fixtures.js';
+import { test, expect, boot, FAVS, STORE, meGo, skipSplash } from '../support/fixtures.js';
 
 // Phase 3 de l'audit (20 décembre 2026) : ce que l'app garde sur l'appareil. Aucun suivi perdu,
 // un démarrage sans erreur quel que soit l'état du stockage, une liste des actus lues bornée,
@@ -14,7 +14,7 @@ async function relaunch(page, items) {
     for (const [k, v] of Object.entries(items)) { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }
   }, [items, tag]);
   await page.reload();
-  await expect(page.locator('#splash')).toHaveCount(0, { timeout: 8000 });
+  await skipSplash(page);
 }
 
 test('stockage actuel : suivis, ordre, clubs ajoutés et sans spoiler gardés tels quels', async ({ page }) => {

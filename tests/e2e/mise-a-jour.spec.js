@@ -1,4 +1,4 @@
-import { test, expect, boot } from '../support/fixtures.js';
+import { test, expect, boot, skipSplash } from '../support/fixtures.js';
 import { readFileSync } from 'node:fs';
 
 const ORIG = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
@@ -34,7 +34,7 @@ test('nouveau code : la barre apparaît, « Plus tard » la masque, « Mettre à
   await serveVersion(page, NEW_CODE, { reload: true });
   await page.evaluate(() => openLeague('nba'));
   await Promise.all([page.waitForEvent('load'), page.locator('[data-act="upd-go"]').click()]);
-  await expect(page.locator('#splash')).toHaveCount(0, { timeout: 8000 });
+  await skipSplash(page);
   expect(await page.evaluate(() => document.documentElement.innerHTML.includes('// version de test'))).toBe(true);
   expect(await page.evaluate(() => ({ v: UI.view, layers: UI.layers.length }))).toEqual({ v: 'home', layers: 0 });
   await page.evaluate(() => checkUpdate(true));

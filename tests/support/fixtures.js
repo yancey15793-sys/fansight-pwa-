@@ -30,7 +30,15 @@ export async function boot(page, { store = { onboarded: true, fav: FAVS }, path 
     for (const x in ls) localStorage.setItem(x, JSON.stringify(ls[x]));
   }, [STORE, store, ls]);
   await page.goto(path);
-  await expect(page.locator('#splash')).toHaveCount(0, { timeout: 8000 });
+  await skipSplash(page);
+}
+
+/* Passe le splash (5 s depuis la demande n° 66) d'un toucher, comme l'utilisateur, une fois les matchs du jour chargés
+   (avant, le splash partait de lui-même à ce moment-là). Le test du splash, dans demarrage.spec.js, le laisse durer. */
+export async function skipSplash(page, timeout = 8000) {
+  try { await page.waitForFunction(() => !document.getElementById('splash') || (typeof D !== 'undefined' && D.days && D.days[ymd(dayOf(0))] && !D.loading[ymd(dayOf(0))]), null, { timeout: 6000 }); } catch (e) { } // sans matchs (réseau coupé) : le toucher tout de même
+  await page.evaluate(() => { const s = document.getElementById('splash'); if (s && !s.classList.contains('out')) s.click(); });
+  await expect(page.locator('#splash')).toHaveCount(0, { timeout });
 }
 
 /* Attend que les matchs du jour soient chargés et affichés. */

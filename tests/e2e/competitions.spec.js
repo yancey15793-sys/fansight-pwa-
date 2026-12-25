@@ -1,4 +1,4 @@
-import { test, expect, boot, homeReady, STORE, meGo } from '../support/fixtures.js';
+import { test, expect, boot, homeReady, STORE, meGo, skipSplash } from '../support/fixtures.js';
 
 // Accueil par compétition (validé le 21 décembre 2026, prototype) : un sélecteur dans l'en-tête fixe
 // (« Pour toi », puis les ligues suivies), et une page d'accueil propre à chaque compétition.
@@ -71,7 +71,7 @@ test('la compétition vue revient à l\'ouverture avec « Dernière compétition
   await boot(page, { store: store({ compOpen: 'last' }) }); await homeReady(page);
   await pick(page, 'nba');
   expect(await page.evaluate(k => JSON.parse(localStorage.getItem(k)).comp, STORE)).toBe('nba');
-  await page.reload(); await expect(page.locator('#splash')).toHaveCount(0, { timeout: 8000 });
+  await page.reload(); await skipSplash(page);
   await expect(page.locator('#v-home .comps .spt.on')).toHaveAttribute('data-k', 'nba');
   await expect(page.locator('#v-home .lhh h1')).toHaveText('NBA');
 });
@@ -79,14 +79,14 @@ test('la compétition vue revient à l\'ouverture avec « Dernière compétition
 test('par défaut, l\'app se rouvre sur Pour toi ; le réglage « À l’ouverture » de Mon espace', async ({ page }) => {
   await boot(page, { store: store() }); await homeReady(page);
   await pick(page, 'pl');
-  await page.reload(); await expect(page.locator('#splash')).toHaveCount(0, { timeout: 8000 });
+  await page.reload(); await skipSplash(page);
   await expect(page.locator('#v-home .comps .spt.on')).toHaveAttribute('data-k', 'all');
   await meGo(page, 'pref');
   const sel = page.locator('#copen');
   await expect(sel.locator('option')).toHaveText(['Pour toi', 'Dernière compétition vue', 'Premier League', 'NBA', 'Ligue 1']);
   await sel.selectOption('l1');
   expect(await page.evaluate(k => JSON.parse(localStorage.getItem(k)).compOpen, STORE)).toBe('l1');
-  await page.reload(); await expect(page.locator('#splash')).toHaveCount(0, { timeout: 8000 });
+  await page.reload(); await skipSplash(page);
   await expect(page.locator('#v-home .lhh h1')).toHaveText('Ligue 1');
 });
 

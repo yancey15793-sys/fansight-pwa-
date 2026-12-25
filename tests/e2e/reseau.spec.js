@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { test, expect, boot, homeReady } from '../support/fixtures.js';
+import { test, expect, boot, homeReady, skipSplash } from '../support/fixtures.js';
 
 // Phase 4a de l'audit (20 décembre 2026) : réseau et intégrité.
 // Une synchronisation des actus a un budget et se termine toujours, même si toutes les sources traînent
@@ -40,7 +40,7 @@ test('synchronisation : une actu gardée au titre illisible ne bloque plus les s
   // cache écrit juste avant le script de l'app, au redémarrage
   await page.addInitScript(v => { if (!sessionStorage.getItem('fs-news-init')) { sessionStorage.setItem('fs-news-init', '1'); localStorage.setItem('sifflet.news', v); } }, JSON.stringify({ items, at: 0, src: {} }));
   await page.reload();
-  await expect(page.locator('#splash')).toHaveCount(0, { timeout: 8000 });
+  await skipSplash(page);
   await page.waitForFunction(() => D.newsAt > 0 && !D.syncing, null, { timeout: 20000 });
   const r = await page.evaluate(() => ({ bad: D.news.filter(n => typeof n.title !== 'string').length, kept: D.news.some(n => n.id === 'ok1'), n: D.news.length }));
   expect(r.bad).toBe(0);
