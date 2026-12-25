@@ -151,3 +151,69 @@ test('à 320 px : aucun nom coupé dans les pages du tennis', async ({ page }) =
   await page.evaluate(() => { while (PG.stack.length) pgBack(); openLeague('atp'); });
   expect(await cut(page, '#page .f1sr b')).toEqual([]);
 });
+
+// Demande n° 67 (25 décembre 2026) : la page d'un match, ouverte par l'en-tête de sa ligne. ESPN ne donne que les jeux de chaque set.
+test('page d\'un match terminé : score set par set, le vainqueur, le match, face-à-face, parcours des deux joueurs', async ({ page }) => {
+  await boot(page, { store: store() }); await homeReady(page); await open(page, 'atp');
+  await box(page, 'tnr').locator('.lhr', { hasText: 'Alexander Zverev' }).click();
+  const d = box(page, 'tnpd', '#page'); await expect(d.locator('.tnh').first()).toContainText('ATP Finals · Finale');
+  await d.locator('.tnh[data-act="tn-m"]').first().click();
+  await expect(page.locator('#page h1').first()).toHaveText('ATP Finals');
+  await expect(page.locator('#page nav.tabs [data-act="pg-tab"]')).toHaveText(['Match', 'Parcours']);
+  const exp = await page.evaluate(() => { const p = pgTop(); const [m] = tnFind('atp', p.id); const w = m.p.find(x => x.w); return { n: m.p[0].sets.length, w: w.name, sum: tnSum(m) }; });
+  const sc = box(page, 'tnmb', '#page');
+  await expect(sc.locator('.tnbr:not(.hd)')).toHaveCount(2);
+  await expect(sc.locator('.tnbr.hd .c')).toHaveCount(exp.n);
+  await expect(sc.locator('.tnbr.w')).toContainText(exp.w);
+  await expect(sc.locator('.tnwin')).toHaveText('Vainqueur');
+  await expect(sc.locator('.tnsum')).toHaveText(exp.sum); expect(exp.sum).toMatch(/ bat .+ \d-\d/);
+  await expect(sc.locator('.c.cur')).toHaveCount(0);
+  await expect(sc).toContainText('mondial');
+  await expect(box(page, 'tnmn', '#page')).toHaveCount(0); // une finale n'a pas de tour suivant
+  const mi = box(page, 'tnmi', '#page');
+  await expect(mi).toContainText('Turin, Italie');
+  await expect(mi).toContainText('Au meilleur des trois sets');
+  // parcours : les matchs de chacun avant la finale, phase de groupes comprise
+  await page.locator('#page [data-act="pg-tab"][data-k="par"]').click();
+  const pa = box(page, 'tnmp', '#page');
+  await expect(pa.locator('.lhseg button')).toHaveCount(2);
+  expect(await pa.locator('.tnm').count()).toBeGreaterThan(1);
+  await expect(pa.locator('.tnm').first()).toContainText('Phase de groupes');
+  await pa.locator('.lhseg button').nth(1).click();
+  await expect(pa.locator('.lhseg button').nth(1)).toHaveAttribute('aria-pressed', 'true');
+  // une demi-finale : son vainqueur au tour suivant
+  await page.evaluate(() => { const p = pgTop(); const ev = TN.atp.ev[p.ev]; const f = tnFinal(ev); const w = f.p[0].id; const sf = ev.ms.find(x => x.rd === 'Semifinal' && x.p.some(y => y.id === w)); openTnM('atp', sf.id); });
+  await expect(page.locator('#page nav.tabs [data-act="pg-tab"].on')).toHaveText('Match');
+  await expect(box(page, 'tnmn', '#page').locator('.tnh')).toContainText('Finale');
+});
+
+test('page d\'un match en direct (match terminé remis au 2e set) et en mode sans spoiler', async ({ page }) => {
+  await boot(page, { store: store() }); await homeReady(page); await open(page, 'atp');
+  await page.evaluate(async () => { await tnOld('atp'); const e = TN.atp.ev[Object.keys(TN.atp.ev).find(k => TN.atp.ev[k].name === 'ATP Finals')]; const m = tnFinal(e);
+    m.state = 'in'; m.done = false; m.stn = 'STATUS_IN_PROGRESS'; m.p.forEach(x => { x.w = false; });
+    m.p[0].sets = [{ v: 6, tb: null, w: true }, { v: 3, tb: null, w: false }]; m.p[1].sets = [{ v: 4, tb: null, w: false }, { v: 2, tb: null, w: false }];
+    window.__m = m.id; openTnM('atp', m.id); });
+  const sc = box(page, 'tnmb', '#page');
+  await expect(sc.locator('.tnst.lv')).toHaveText('En direct · 2e set');
+  await expect(sc.locator('.c.cur')).toHaveCount(3); // le numéro du set et les deux joueurs
+  await expect(sc.locator('.tnsum')).toHaveText(/ mène un set à zéro · 2e set : 3-2 pour /);
+  await expect(sc).toContainText('relu toutes les minutes');
+  await expect(sc.locator('.tnwin')).toHaveCount(0);
+  // le même match terminé, en mode sans spoiler : rien du score, puis « Révéler »
+  await page.evaluate(() => { const [m] = tnFind('atp', window.__m); m.state = 'post'; m.done = true; m.stn = 'STATUS_FINAL'; m.p[0].w = true; S.spoiler.atp = true; renderPage(); });
+  await expect(sc.locator('.tnbr .c')).toHaveCount(0);
+  await expect(sc.locator('.tnsum')).toHaveCount(0);
+  await sc.locator('[data-act="tn-rev"]').click();
+  await expect(sc.locator('.tnwin')).toHaveText('Vainqueur');
+});
+
+test('à 320 px : la page d\'un match ne déborde pas, aucun nom coupé', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await boot(page, { store: store() }); await homeReady(page); await open(page, 'atp');
+  await page.evaluate(async () => { await tnOld('atp'); const e = Object.values(TN.atp.ev).find(x => x.name === 'ATP Finals'); openTnM('atp', tnFinal(e).id); });
+  await expect(box(page, 'tnmb', '#page').locator('.tnbr:not(.hd)')).toHaveCount(2);
+  expect(await cut(page, '#page .tnbp b, #page h1, #page .f1fi b')).toEqual([]);
+  // la page glisse en entrant : mesurer une fois arrivée
+  await expect.poll(() => page.evaluate(() => Math.max(...[...document.querySelectorAll('#page .lbx')].map(e => e.getBoundingClientRect().right)))).toBeLessThanOrEqual(320);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
