@@ -1,4 +1,4 @@
-import { test, expect, boot, FAVS } from '../support/fixtures.js';
+import { test, expect, boot, FAVS, meGo } from '../support/fixtures.js';
 
 // Depuis le 21 décembre 2026 (demande n° 28) : l'onglet Actus des pages club et ligue vient en deuxième,
 // en cartes à la manière de l'app de la Premier League (photo 16:9, titre sur trois lignes au plus), rangées
@@ -67,8 +67,9 @@ test('l\'archive survit au rechargement (au-delà des 4 jours des actus) ; Mon e
   await page.locator('#page [data-act="pg-nmore"]').click();
   await expect(page.locator('#page .ncard', { hasText: 'story number 30,' })).toHaveCount(1); // onze jours avant
   await page.locator('#page [data-act="pg-back"]').click();
-  await page.click('#nav [data-act="go"][data-v="me"]');
-  const sec = page.locator('#v-me section.sec').filter({ has: page.locator('.h2', { hasText: 'Archive des actus' }) });
+  await meGo(page, 'arc');
+  await expect(page.locator('#v-me .mett')).toHaveText('Archive des actus');
+  const sec = page.locator('#v-me .mesw section.sec');
   // au moins les 30 anciennes et les 2 du cache (plus celles des flux figés)
   await expect.poll(async () => +((await sec.locator('.prefl').first().innerText()).match(/\d+/) || [0])[0]).toBeGreaterThanOrEqual(32);
   await expect(sec).toContainText('Depuis le');

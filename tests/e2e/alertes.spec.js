@@ -1,4 +1,4 @@
-import { test, expect, boot, homeReady, STORE, FAVS } from '../support/fixtures.js';
+import { test, expect, boot, homeReady, STORE, FAVS, meGo } from '../support/fixtures.js';
 
 // Alertes (24 décembre 2026, prototype validé) : Mon espace, cloche du centre de match, abonnement au service push et
 // envoi des réglages au Worker. Les tests bloquent le vrai service worker : un faux service push (Notification, PushManager,
@@ -37,7 +37,7 @@ async function worker(page, { test = 200 } = {}) {
 }
 const subs = calls => calls.filter(c => c.p === '/push/sub');
 const meAl = page => page.locator('#al-sec');
-const openMe = async page => { await page.click('#nav [data-act="go"][data-v="me"]'); await expect(meAl(page)).toBeVisible(); };
+const openMe = async page => { await meGo(page, 'al'); await expect(meAl(page)).toBeVisible(); };
 // un match pas encore joué d'un sport d'équipe dans les données figées ; mine : d'un club suivi ou non
 const preGame = (page, mine) => page.evaluate(mine => { for (const k in D.days) for (const g of D.days[k].games) if (g.state === 'pre' && !g.demo && alBellable(g) && !!alClubOf(g) === mine) return g.id; return null; }, mine);
 

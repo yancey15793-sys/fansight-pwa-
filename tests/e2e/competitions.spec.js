@@ -1,4 +1,4 @@
-import { test, expect, boot, homeReady, STORE } from '../support/fixtures.js';
+import { test, expect, boot, homeReady, STORE, meGo } from '../support/fixtures.js';
 
 // Accueil par compétition (validé le 21 décembre 2026, prototype) : un sélecteur dans l'en-tête fixe
 // (« Pour toi », puis les ligues suivies), et une page d'accueil propre à chaque compétition.
@@ -81,7 +81,7 @@ test('par défaut, l\'app se rouvre sur Pour toi ; le réglage « À l’ouvertu
   await pick(page, 'pl');
   await page.reload(); await expect(page.locator('#splash')).toHaveCount(0, { timeout: 8000 });
   await expect(page.locator('#v-home .comps .spt.on')).toHaveAttribute('data-k', 'all');
-  await page.locator('nav [data-v="me"]').first().click();
+  await meGo(page, 'pref');
   const sel = page.locator('#copen');
   await expect(sel.locator('option')).toHaveText(['Pour toi', 'Dernière compétition vue', 'Premier League', 'NBA', 'Ligue 1']);
   await sel.selectOption('l1');
