@@ -1106,6 +1106,12 @@ body.cmp .gmain>.days{top:var(--fixc,var(--fixh,0px))}
 .bkpw .ptable tr.bkt td{font-weight:700}
 .bkdn{margin:14px 0 0;font-size:12px;line-height:1.45;color:var(--tx2)}
 .bkpf{display:flex;flex-wrap:wrap;gap:0 8px;padding-top:8px}.bkpf .lhseg{margin-bottom:8px}
+/* Centre de match NHL pendant et après le match (demande n° 63) : carte des tirs sur la patinoire */
+.nhrk{display:block;width:100%;max-width:520px;height:auto;margin:0 auto;border-radius:10px;background:var(--s1)}
+.nhrk .ln path,.nhrk .ln circle,.nhrk .ln line,.nhrk .ln rect{fill:none;stroke:var(--line);stroke-width:.5}
+.nhrk .ln .bl,.nhrk .ln .gl{stroke:var(--line2);stroke-width:.9}.nhrk .ln .dt{fill:var(--line);stroke:none}.nhrk .ln .cr{fill:var(--line);fill-opacity:.6}.nhrk .ln .zn{stroke-dasharray:1.5 1.5}
+.nhrk .m{fill:var(--fg)}.nhrk .x{fill:none;stroke:var(--mu);stroke-width:.5}.nhrk .g{fill:var(--ac)}.nhrk .gr{fill:none;stroke:var(--ac);stroke-width:.6}
+.mxlg i.nhg{border-radius:50%;background:var(--ac)}
 .bkp{display:grid;grid-template-columns:44px 18px minmax(0,1fr) auto;gap:10px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
 .bkp .mn{font-family:var(--an);font-size:15px;line-height:1.3;font-variant-numeric:tabular-nums}
 .bkp .tm{display:flex;padding-top:1px}.bkp .lg{width:18px;height:18px;border-radius:0;background:transparent}.bkp .lg img{width:100%;height:100%}
@@ -8579,6 +8585,362 @@ function cxLoad(g, j) {
   amVenueLoad(g, j);
   const ss = amSeries(cxSeries(g, j)); if (g.sport !== 'soccer' && ss.past[0]) amH2HLoad(g, ss.past[0]);
 }
+/* =========================================================
+   CENTRE DE MATCH NHL PENDANT ET APRÈS LE MATCH (demande n° 63)
+   Tout vient du résumé ESPN : actions (avec la position des tirs, leur sorte et la situation), feuille de match, trois étoiles, format.
+   Vocabulaire du hockey en France (tir, engagement, cage vide, palet, supériorité numérique) ; distances en mètres.
+   ========================================================= */
+const NHP = new WeakMap(), NHN = new WeakMap();
+const nhOrd = n => n === 1 ? '1re' : n + 'e';
+// la sorte de période d'après ESPN (« 1st », « OT », « 2OT », « SO ») : temps réglementaire, prolongation ou tirs au but
+const nhKind = (n, dv) => /SO/i.test(dv || '') ? 'so' : n > 3 || /OT/i.test(dv || '') ? 'ot' : 'r';
+const nhClk = v => { const m = /^(\d+):(\d+)$/.exec(String(v == null ? '' : v)); return m ? +m[1] * 60 + +m[2] : 0; };
+const NH_SHOT = [[/Wrist Shot/, 'Tir du poignet', 'un tir du poignet'], [/Snap Shot/, 'Tir sec', 'un tir sec'], [/Slap Shot/, 'Tir frappé', 'un tir frappé'], [/Backhand/, 'Revers', 'un revers'],
+  [/Tip-In/, 'Déviation devant la cage', 'une déviation devant la cage'], [/Deflected/, 'Tir dévié', 'un tir dévié'], [/Wrap-around/, 'Tour de cage', 'un tour de cage'], [/Batted/, 'Palet frappé en l’air', 'un palet frappé en l’air'],
+  [/Poke/, 'Palet poussé', 'un palet poussé'], [/Between Legs/, 'Tir entre les jambes', 'un tir entre les jambes'], [/Cradle/, 'But à la Michigan', 'un but à la Michigan']];
+const nhShot = t => NH_SHOT.find(([re]) => re.test(t)) || null;
+const NH_MISS = [[/Wide Right/, 'à côté, à droite'], [/Wide Left/, 'à côté, à gauche'], [/Above Crossbar|Over the Net/, 'au-dessus de la cage'], [/Hit Right Post/, 'sur le poteau droit'], [/Hit Left Post/, 'sur le poteau gauche'], [/Crossbar/, 'sur la barre'], [/\bShort\b/, 'trop court']];
+const NH_PEN = [[/double minor/i, null], [/slashing on breakaway/i, 'coup de crosse sur une échappée'], [/tripping/i, 'croc-en-jambe'], [/roughing/i, 'rudesse'], [/slashing/i, 'coup de crosse'], [/fighting/i, 'bagarre'],
+  [/high.?stick/i, 'crosse haute'], [/hooking/i, 'accrochage'], [/goalie interference|goaltender interference/i, 'obstruction sur le gardien'], [/interference/i, 'obstruction'], [/holding the stick/i, 'retenue de la crosse'], [/holding/i, 'retenue'],
+  [/too many men/i, 'surnombre'], [/puck over glass/i, 'retard de jeu, palet par-dessus la vitre'], [/face-?off violation/i, 'retard de jeu, faute à l’engagement'], [/delay/i, 'retard de jeu'], [/game misconduct/i, 'méconduite pour le reste du match'],
+  [/misconduct/i, 'méconduite'], [/cross.?check/i, 'double-échec'], [/embellishment/i, 'simulation'], [/boarding/i, 'charge contre la bande'], [/charging/i, 'charge'], [/elbowing/i, 'coup de coude'], [/kneeing/i, 'coup de genou'],
+  [/spearing/i, 'coup de pointe de crosse'], [/unsportsmanlike/i, 'conduite antisportive'], [/instigat/i, 'instigateur d’une bagarre'], [/check to (the )?head|head contact/i, 'mise en échec à la tête'], [/clipping/i, 'coup bas'],
+  [/closing hand|hand on puck/i, 'main refermée sur le palet'], [/broken stick/i, 'crosse brisée'], [/throwing/i, 'crosse lancée'], [/abuse of official/i, 'insulte aux arbitres'], [/head.?butt/i, 'coup de tête'], [/match penalty/i, 'pénalité de match']];
+const nhPenFr = (ty, t) => { const s = ty + ' ' + t; const f = NH_PEN.slice(1).find(([re]) => re.test(s)); return f ? f[1] : null; };
+const NH_STOP = { 'Goalie Stopped': 'Arrêt de jeu : le gardien bloque le palet', 'Puck Frozen - Goalie': 'Arrêt de jeu : le gardien bloque le palet', 'Puck Frozen - Skater': 'Arrêt de jeu : palet immobilisé',
+  Icing: 'Dégagement interdit', 'Off-side': 'Hors-jeu', 'Puck in Netting': 'Palet dans le filet de protection', 'Puck in Benches': 'Palet sur un banc', 'Puck in Crowd': 'Palet dans le public',
+  'High Stick': 'Arrêt de jeu : palet joué la crosse haute', 'Hand Pass': 'Passe de la main', 'Net Dislodged Defensive Skater': 'Cage déplacée', 'Net Dislodged Offensive Skater': 'Cage déplacée',
+  'On-Ice Official': 'Arrêt de jeu des arbitres', 'Video Review': 'Vidéo', 'On-Ice Official Video Review': 'Vidéo', 'Rink Repair': 'Réparation de la glace', 'Player Equipment': 'Arrêt de jeu : équipement', 'Player Injury': 'Joueur blessé' };
+// les actions du match : temps écoulé (secondes), équipe qui agit, tireur ramené vers la même cage (x de 0 à 100, la cage à 89)
+function nhPlays(g, j) {
+  if (!j || !Array.isArray(j.plays)) return [];
+  if (NHP.has(j)) return NHP.get(j);
+  const hid = String(g.home.id), aid = String(g.away.id); const sid = id => id === hid ? 'h' : id === aid ? 'a' : null;
+  const raw = j.plays.map((p, i) => { const per = +((p.period || {}).number) || 1; const pk = nhKind(per, (p.period || {}).displayValue); const ty = String((p.type || {}).text || ''); const tid = p.team && String(p.team.id);
+    const c = p.coordinate || {}; const loc = typeof c.x === 'number' && typeof c.y === 'number' && Math.abs(c.x) <= 100 && Math.abs(c.y) <= 43;
+    const k = ty === 'Goal' ? 'goal' : ty === 'Shot' ? 'on' : ty === 'Missed' ? 'miss' : ty === 'Blocked' ? 'blk' : null;
+    const sd = sid(tid);
+    return { i, id: String(p.id || ''), ty, t: String(p.text || '').replace(/\s+/g, ' ').trim(), per, pk, pdv: String((p.period || {}).displayValue || ''), lab: String((p.clock || {}).displayValue || ''), clk: nhClk((p.clock || {}).displayValue),
+      hs: +p.homeScore || 0, as: +p.awayScore || 0, sc: !!p.scoringPlay, sd, k, ss: k === 'blk' ? (sd === 'h' ? 'a' : sd === 'a' ? 'h' : null) : k ? sd : null,
+      x: loc ? c.x : null, y: loc ? c.y : null, st: String(((p.strength || {}).abbreviation) || ''), en: /empty/i.test(String(((p.shotInfo || {}).text) || '')),
+      pm: +((p.type || {}).penaltyMinutes) || 0, pt: String((p.type || {}).penaltyType || ''), who: (p.participants || []).map(a => ({ id: a.athlete && String(a.athlete.id), n: a.athlete && a.athlete.displayName || '', r: a.type || '' })) }; });
+  // durée d'une prolongation : 5 min en saison régulière, 20 en playoffs (plus d'une prolongation, ou une horloge au-delà de 5 min)
+  const ots = raw.filter(p => p.pk === 'ot'); const otLen = ots.some(p => p.clk > 300) || new Set(ots.map(p => p.per)).size > 1 ? 1200 : 300;
+  raw.forEach(p => { p.sec = p.pk === 'r' ? (p.per - 1) * 1200 + Math.min(1200, p.clk) : p.pk === 'ot' ? 3600 + (p.per - 4) * otLen + Math.min(otLen, p.clk) : 3600 + (Math.max(0, ...ots.map(o => o.per)) - 3) * otLen; });
+  // chaque période, les équipes changent de côté : le sens d'attaque de chaque équipe est celui de la majorité de ses tirs de la période
+  const dir = {}; raw.forEach(p => { if (p.pk !== 'so' && p.ss && p.k !== 'blk' && p.x != null && Math.abs(p.x) > 25) { const key = p.ss + p.per; dir[key] = (dir[key] || 0) + Math.sign(p.x); } });
+  raw.forEach(p => { if (p.ss && p.x != null && p.pk !== 'so') { const s = dir[p.ss + p.per] < 0 ? -1 : 1; p.nx = p.x * s; p.ny = p.y * s; } });
+  const out = Object.assign(raw, { otLen }); NHP.set(j, out); return out;
+}
+// noms de la feuille (pour les gardiens et les étoiles) et la ligne de chaque joueur
+function nhBox(j) {
+  if (!j) return {}; if (NHN.has(j)) return NHN.get(j); const m = {};
+  ((j.boxscore || {}).players || []).forEach(t => (t.statistics || []).forEach(st => { const lab = (st.labels || st.names || []).map(x => String(x).toUpperCase());
+    (st.athletes || []).forEach(a => { if (!a.athlete || !a.athlete.id) return; const o = { a: a.athlete, tid: t.team && String(t.team.id), grp: st.name || '' }; lab.forEach((l, i) => { o[l] = a.stats && a.stats[i]; }); m[String(a.athlete.id)] = o; }); }));
+  NHN.set(j, m); return m;
+}
+const nhEnd = (P, n) => n <= 3 ? n * 1200 : 3600 + (n - 3) * P.otLen;
+const nhPerName = (n, dv) => nhKind(n, dv) === 'so' ? 'tirs au but' : n > 3 ? (n - 3 > 1 || /^\dOT/.test(dv || '') ? `${n - 3}e prolongation` : 'prolongation') : `${nhOrd(n)} période`;
+const nhEn = p => p.pk === 'ot' ? 'en ' + nhPerName(p.per, p.pdv) : `en ${nhOrd(p.per)} période`;
+const nhCap = s => s.replace(/^./, c => c.toUpperCase());
+// prénom et nom tels qu'écrits dans le texte d'ESPN (avec les accents), d'après le nombre de mots du joueur
+const nhLead = (t, n) => { const k = String(n || '').split(' ').filter(Boolean).length; return k ? t.split(' ').slice(0, k).join(' ') : ''; };
+const nhPeriods = ps => [...new Set(ps.map(p => p.per))].sort((a, b) => a - b);
+
+/* ---------- supériorité numérique, déduite des pénalités ---------- */
+// mineures de 2 min (finies par un but de l'équipe en supériorité), doubles mineures de 4 min, majeures de 5 min ; méconduites sans effet ; pénalités simultanées de même durée annulées deux à deux
+function nhPens(ps) {
+  const pen = ps.filter(p => p.pm > 0 && p.sd && p.pk !== 'so' && !/misconduct/i.test(p.pt)).map(p => ({ sd: p.sd, a: p.sec, e: p.sec + p.pm * 60, dbl: p.pm === 4 && /double/i.test(p.pt), maj: /major/i.test(p.pt), p }));
+  const at = {}; pen.forEach(x => { (at[x.a] = at[x.a] || []).push(x); });
+  Object.values(at).forEach(L => { L.forEach(x => { if (x.off) return; const y = L.find(z => !z.off && z !== x && z.sd !== x.sd && z.p.pm === x.p.pm); if (y) { x.off = y.off = true; } }); });
+  const live = pen.filter(x => !x.off);
+  ps.filter(p => p.k === 'goal' && p.pk !== 'so' && p.sd).forEach(gp => { const o = gp.sd === 'h' ? 'a' : 'h'; const act = s => live.filter(x => x.sd === s && x.a <= gp.sec && gp.sec < x.e);
+    if (act(o).length <= act(gp.sd).length) return; const m = act(o).filter(x => !x.maj).sort((a, b) => a.e - b.e)[0]; if (!m) return;
+    if (m.dbl && gp.sec < m.a + 120) m.e = gp.sec + 120; else m.e = gp.sec; });
+  return live;
+}
+function nhPP(g, j, ps, now) {
+  const L = nhPens(ps); const act = s => L.filter(x => x.sd === s && x.a <= now && now < x.e); const ah = act('h'), aa = act('a');
+  if (ah.length === aa.length) return ah.length ? { even: true, n: Math.max(3, 5 - ah.length) } : null;
+  const s = ah.length > aa.length ? 'a' : 'h'; const mine = s === 'h' ? ah : aa, their = s === 'h' ? aa : ah;
+  const left = Math.min(...their.map(x => x.e - now)); const n1 = Math.max(3, 5 - mine.length), n2 = Math.max(3, 5 - their.length);
+  return { s, me: n1, them: n2, left };
+}
+const nhMs = s => { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+
+/* ---------- les actions en français ---------- */
+function nhFr(g, j, p) {
+  const t = p.t, w = p.who; const tm = p.sd ? (p.sd === 'h' ? g.home : g.away) : null;
+  const n1 = w[0] ? nhLead(t, w[0].n) || w[0].n : '';
+  const sh = nhShot(t); const so = p.pk === 'so';
+  if (p.ty === 'Period Start') return { mk: 1, t: so ? 'Tirs au but' : 'Début de la ' + nhPerName(p.per, p.pdv) };
+  if (p.ty === 'Period End') return so ? null : { mk: 1, t: 'Fin de la ' + nhPerName(p.per, p.pdv) };
+  if (p.ty === 'End of Game') return { mk: 1, t: 'Fin du match' };
+  if (p.ty === 'Shootout End') return null;
+  let m;
+  if (p.ty === 'Goal') {
+    if (so) return { sc: 1, t: `Tir au but réussi par ${n1}${sh ? ` (${sh[1].toLowerCase()})` : ''}.` };
+    m = /^(.+?) Goal(?: \((\d+)\))?/.exec(t); const who = m ? m[1] : n1; const nb = m && m[2] ? +m[2] : null;
+    const as = /assists: (.+)$/.exec(t); const al = as && !/^none/i.test(as[1]) ? as[1].split(/, (?=[^,]+\(\d+\))/).map(x => x.replace(/\s*\(\d+\)\s*$/, '').trim()).filter(Boolean) : [];
+    const sit = p.st === 'power-play' ? ' en supériorité numérique' : p.st === 'short-handed' ? ' en infériorité numérique' : p.st === 'empty-net' || p.en ? ' dans la cage vide' : '';
+    return { sc: 1, t: `But ${mxDe(who)}${tm ? ` (${tm.short})` : ''}${sh ? ` sur ${sh[2]}` : ''}${sit}${nb ? `, son ${nb === 1 ? '1er' : nb + 'e'} de la saison` : ''}. ${al.length ? `Passe${al.length > 1 ? 's' : ''} ${al.map(mxDe).join(' et ')}.` : 'Sans passe.'}` };
+  }
+  if (p.ty === 'Shot') { if (!sh) return null; m = / saved by (.+)$/.exec(t);
+    return so ? { t: `Tir au but ${mxDe(n1)}, arrêté${m ? ' par ' + m[1] : ''}.` } : { t: `${sh[1]} ${mxDe(n1)}${tm ? ` (${tm.short})` : ''}, arrêté${m ? ' par ' + m[1] : ''}.` }; }
+  if (p.ty === 'Missed') { if (/Bank Attempt/i.test(t)) return null; const ms = NH_MISS.find(([re]) => re.test(t)); if (!ms) return null;
+    return so ? { t: `Tir au but ${mxDe(n1)}, ${ms[1]}.` } : { t: `${sh ? sh[1] : 'Tir'} ${mxDe(n1)}${tm ? ` (${tm.short})` : ''}, ${ms[1]}.` }; }
+  if (p.ty === 'Blocked') { m = /^(.+?) shot blocked by (.+)$/.exec(t); if (!m) return null; return { t: `Tir ${mxDe(m[1])} contré par ${m[2]}${tm ? ` (${tm.short})` : ''}.` }; }
+  if (p.ty === 'Face Off') { m = /^(.+?) faceoff won against (.+)$/.exec(t); if (!m) return null; return { t: `Engagement gagné par ${m[1]}${tm ? ` (${tm.short})` : ''} contre ${m[2]}.` }; }
+  if (p.ty === 'Hit') { m = /^(.+?) hit (.+)$/.exec(t); if (!m) return null; return { t: `Mise en échec ${mxDe(m[1])}${tm ? ` (${tm.short})` : ''} sur ${m[2]}.` }; }
+  if (p.ty === 'Giveaway') { m = /^Giveaway by (.+)$/.exec(t); if (!m) return null; return { t: `Palet perdu par ${m[1]}${tm ? ` (${tm.short})` : ''}.` }; }
+  if (p.ty === 'Takeaway') { m = /^Takeaway by (.+)$/.exec(t); if (!m) return null; return { t: `Palet récupéré par ${m[1]}${tm ? ` (${tm.short})` : ''}.` }; }
+  if (p.ty === 'Stoppage') { const tmo = /^Timeout - (Home|Visitor)$/.exec(t); if (tmo) { const tt = tmo[1] === 'Home' ? g.home : g.away; return { t: `Temps mort de ${tt.short}.` }; }
+    const f = NH_STOP[t]; return f ? { t: f + '.' } : null; }
+  if (p.pm > 0) { const fr = nhPenFr(p.ty, t); if (!fr) return null; const sv = / served by (.+)$/.exec(t); const vs = / against (.+?)(?: served by .+)?$/.exec(t);
+    const dur = `${p.pm} min`; const dbl = /double minor/i.test(t) ? ', double pénalité mineure' : '';
+    if (/bench/i.test(p.pt) || !w.length || /^too many men/i.test(t)) return { pen: 1, t: `Pénalité de banc${tm ? ` contre ${tm.short}` : ''} (${dur}) : ${fr}${sv ? `, purgée par ${sv[1]}` : ''}.` };
+    if (/misconduct/i.test(p.pt)) return { pen: 1, t: `${nhCap(fr)} pour ${n1}${tm ? ` (${tm.short})` : ''} (${dur}).` };
+    return { pen: 1, t: `Pénalité contre ${n1}${tm ? ` (${tm.short})` : ''} (${dur}) : ${fr}${dbl}${vs ? ` sur ${vs[1]}` : ''}${sv ? `, purgée par ${sv[1]}` : ''}.` };
+  }
+  return null;
+}
+
+/* ---------- onglet Match ---------- */
+// en ce moment (pendant le match) : la période, la situation déduite des pénalités, les tirs de la période et la dernière action
+function nhNow(g, j, ps) {
+  if (g.state !== 'in' || !ps.length) return '';
+  const last = ps[ps.length - 1]; const per = last.per; const now = last.sec; const so = last.pk === 'so';
+  const pp = so ? null : nhPP(g, j, ps, now); const loc = s => esc(bkLoc(g, j, s));
+  const sit = so ? 'Tirs au but' : !pp ? 'Égalité numérique, 5 contre 5' : pp.even ? `${pp.n} contre ${pp.n}` : `Supériorité numérique pour ${loc(pp.s)}, ${pp.me} contre ${pp.them}`;
+  const sub = pp && !pp.even ? `${nhMs(pp.left)} de pénalité à jouer` : '';
+  const [L, R] = amSides(g); const sc = s => ps.filter(p => p.per === per && p.ss === s && (p.k === 'on' || p.k === 'goal')).length;
+  const ls = L === g.home ? 'h' : 'a', rs = ls === 'h' ? 'a' : 'h';
+  const f = ps.slice().reverse().map(p => ({ p, f: nhFr(g, j, p) })).find(x => x.f && !x.f.mk);
+  return bx('nh-n', 'En ce moment', '<span class="pill live">En direct</span>', `<div class="nfsh">${pp && !pp.even ? logo((pp.s === 'h' ? g.home : g.away).logo, (pp.s === 'h' ? g.home : g.away).abbr) : ''}<div><b>${sit}</b><small>${esc(nhCap(nhPerName(per, last.pdv)))}${last.lab && !so ? ` · dernière action à ${esc(last.lab)}` : ''}${sub ? ' · ' + esc(sub) : ''}</small></div></div>` +
+    (so ? '' : `<p class="nfsd">Tirs cadrés dans cette période : ${esc(L.short)} ${sc(ls)}, ${esc(R.short)} ${sc(rs)}.</p>`) +
+    (f ? `<p class="nfsl"><small>Dernière action · ${esc(f.p.lab)}</small>${esc(f.f.t)}</p>` : '') +
+    `<p class="bxs">D’après l’action par action d’ESPN. La situation est déduite par FanSight des pénalités et des buts : elle peut différer de quelques secondes de celle de la patinoire.</p>`, 'amb');
+}
+// pression : les tentatives de tir de chaque équipe par tranche de 5 minutes (cadrées, non cadrées, contrées), les buts en points
+function nhPressure(g, j, ps) {
+  const at = ps.filter(p => p.ss && p.k && p.pk !== 'so'); if (at.length < 10) return '';
+  const maxPer = Math.max(3, ...at.map(p => p.per)); const T = nhEnd(ps, maxPer); const n = Math.ceil(T / 300);
+  const bins = Array.from({ length: n }, (_, i) => ({ a: i * 300, h: 0, aw: 0, gh: 0, ga: 0 }));
+  at.forEach(p => { const b = bins[Math.min(n - 1, Math.floor(p.sec / 300))]; if (p.ss === 'h') b.h++; else b.aw++; if (p.k === 'goal') { if (p.ss === 'h') b.gh++; else b.ga++; } });
+  const cur = g.state === 'in' ? ps[ps.length - 1].sec : null;
+  const W = 320, H = 132, mid = 66, gap = 2, bw = (W - gap * (n - 1)) / n;
+  const top = Math.max(6, ...bins.map(b => Math.max(b.h, b.aw))); const sc = v => v ? Math.max(2, v / top * (mid - 18)) : 0;
+  let s = `<svg class="mxch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Tentatives de tir de chaque équipe, par tranche de 5 minutes">`;
+  bins.forEach((b, i) => { const x = i * (bw + gap); if (i && b.a % 1200 === 0 && b.a <= 3600) s += `<line class="mxsep" x1="${(x - gap / 2).toFixed(1)}" x2="${(x - gap / 2).toFixed(1)}" y1="6" y2="${H - 6}"/>`;
+    if (cur != null && b.a > cur) return;
+    const hh = sc(b.h), ha = sc(b.aw);
+    if (hh) s += `<rect class="mxh" x="${x.toFixed(1)}" y="${(mid - 1 - hh).toFixed(1)}" width="${bw.toFixed(1)}" height="${hh.toFixed(1)}" rx="1.5"/>`;
+    if (ha) s += `<rect class="mxa" x="${x.toFixed(1)}" y="${mid + 1}" width="${bw.toFixed(1)}" height="${ha.toFixed(1)}" rx="1.5"/>`;
+    for (let k = 0; k < b.gh; k++) s += `<circle class="mxgl" cx="${(x + bw / 2).toFixed(1)}" cy="${(mid - 1 - hh - 6 - k * 9).toFixed(1)}" r="3.4"/>`;
+    for (let k = 0; k < b.ga; k++) s += `<circle class="mxgl" cx="${(x + bw / 2).toFixed(1)}" cy="${(mid + 1 + ha + 6 + k * 9).toFixed(1)}" r="3.4"/>`; });
+  s += `<line class="mxax" x1="0" x2="${W}" y1="${mid}" y2="${mid}"/>`;
+  if (cur != null) { const x = Math.min(W, cur / (n * 300) * (W + gap)); s += `<line class="mxnow" x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="4" y2="${H - 4}"/>`; }
+  s += `</svg>`;
+  const cols = []; for (let k = 1; k <= maxPer; k++) cols.push(k);
+  const tk = `<div class="bktk" style="grid-template-columns:${cols.map(k => (k <= 3 ? 1200 : ps.otLen) + 'fr').join(' ')}">${cols.map(k => `<span>${k <= 3 ? nhOrd(k) : maxPer > 4 ? 'P' + (k - 3) : 'Prol.'}</span>`).join('')}</div>`;
+  const H0 = g.home, A0 = g.away;
+  const legend = `<div class="mxlg"><span><i class="mxh"></i>${logo(H0.logo, H0.abbr)}${esc(H0.short)}</span><span><i class="mxa"></i>${logo(A0.logo, A0.abbr)}${esc(A0.short)}</span><span><i class="mxgl"></i>But</span></div>`;
+  return bx('nh-p', 'Pression', g.state === 'in' ? '<span class="pill live">En direct</span>' : '', legend + s + tk +
+    `<p class="bxs">Calcul FanSight d’après l’action par action d’ESPN : par tranche de 5 minutes, les tentatives de tir de chaque équipe, cadrées, non cadrées ou contrées. Au-dessus de l’axe ${esc(H0.short)}, en dessous ${esc(A0.short)}.</p>`, 'amb mxb');
+}
+// lecture du match : règles fixes, deux phrases au plus, chacune avec son chiffre
+function nhRead(g, j, ps) {
+  const out = []; const loc = s => esc(bkLoc(g, j, s)); const o = s => s === 'h' ? 'a' : 'h';
+  const fin = { h: +g.home.score || 0, a: +g.away.score || 0 }; const done = g.state === 'post';
+  const lead = s => fin[s] > fin[o(s)]; const goals = ps.filter(p => p.k === 'goal' && p.pk !== 'so' && p.ss);
+  // 1. la période qui a fait la différence : 2 buts d'écart ou plus, partie d'un match à un but d'écart au plus, gagnée par l'équipe qui mène au bout
+  let best = null; [1, 2, 3].forEach(n => { const bef = { h: 0, a: 0 }, inn = { h: 0, a: 0 }; goals.forEach(p => { if (p.per < n) bef[p.ss]++; else if (p.per === n) inn[p.ss]++; });
+    if (Math.abs(bef.h - bef.a) > 1) return; const s = inn.h > inn.a ? 'h' : 'a'; const d = inn[s] - inn[o(s)]; if (d >= 2 && lead(s) && (!best || d > best.d)) best = { n, s, d, x: inn[s], y: inn[o(s)] }; });
+  if (best) out.push(`${loc(best.s)} a fait la différence en ${nhPerName(best.n)} : ${mxPl(best.x, 'but', 'buts')} à ${best.y}.`);
+  // 2. le gardien qui a tenu : 30 arrêts et 93 % au moins, et son équipe gagne
+  const B = j && j.boxscore ? nhBox(j) : {}; if (done) { const gk = Object.values(B).filter(x => x.grp === 'goalies' && +x.SV >= 30 && +x.SA > 0 && +x.SV / +x.SA >= 0.93).find(x => { const s = x.tid === String(g.home.id) ? 'h' : 'a'; return lead(s); });
+    if (gk) out.push(`${esc(gk.a.displayName)} a arrêté ${gk.SV} tirs sur ${gk.SA} (${Math.round(+gk.SV / +gk.SA * 100)} %).`); }
+  // 3. les tentatives d'un côté, le score de l'autre : 58 % des tentatives ou plus (30 au moins en tout) sans gagner ni mener
+  const att = s => ps.filter(p => p.ss === s && p.k && p.pk !== 'so').length; const th = att('h'), ta = att('a');
+  if (th + ta >= 30) { const s = th >= ta ? 'h' : 'a'; const v = s === 'h' ? th : ta, w = s === 'h' ? ta : th; if (v / (v + w) >= 0.58 && !lead(s)) out.push(`${loc(s)} a tenté ${v} tirs contre ${w} (${Math.round(v / (v + w) * 100)} %), sans ${done ? 'gagner' : 'mener'}.`); }
+  // 4. la supériorité numérique : 2 buts ou plus
+  const ppg = s => goals.filter(p => p.ss === s && p.st === 'power-play').length; const Bx = mxBox(g, j);
+  ['h', 'a'].forEach(s => { const n = ppg(s); if (n >= 2) { const opp = Bx && mxNum((s === 'h' ? Bx.h : Bx.a).powerPlayOpportunities); out.push(`${loc(s)} a marqué ${n} buts en supériorité numérique${opp ? `, sur ${mxPl(opp, 'occasion', 'occasions')}` : ''}.`); } });
+  // 5. après le match : les tirs au but, sinon le but de la victoire (celui qui donne au vainqueur un but de plus que le total final du perdant)
+  if (done && fin.h !== fin.a) { const w = fin.h > fin.a ? 'h' : 'a'; const so = ps.filter(p => p.pk === 'so' && p.ss && (p.k === 'goal' || p.k === 'on' || p.k === 'miss'));
+    if (so.length) { const r = s => [so.filter(p => p.ss === s && p.k === 'goal').length, so.filter(p => p.ss === s).length]; const x = r(w), y = r(o(w));
+      out.push(`${loc(w)} l’emporte aux tirs au but : ${x[0]} sur ${x[1]}, contre ${y[0]} sur ${y[1]} pour ${loc(o(w))}.`); }
+    else { const gw = goals.filter(p => p.ss === w)[fin[o(w)]]; if (gw) { const m = /^(.+?) Goal/.exec(gw.t); const who = m ? m[1] : (gw.who[0] || {}).n;
+      if (who) out.push(`Le but de la victoire est celui ${mxDe(esc(who))}, ${nhEn(gw)} à ${esc(gw.lab)} : le ${fin[o(w)] + 1 === 1 ? '1er' : fin[o(w)] + 1 + 'e'} but de ${loc(w)}.`); } } }
+  if (!out.length) return '';
+  return bx('nh-r', 'Lecture FanSight', '', out.slice(0, 2).map(t => `<p class="mxrd">${t}</p>`).join('') + '<p class="bxs">Écrit par FanSight à partir des chiffres du match, selon des règles fixes : la période gagnée de deux buts ou plus quand l’écart était d’un but au plus, le gardien vainqueur à 30 arrêts et 93 % au moins, 58 % des tentatives de tir sans gagner, deux buts ou plus en supériorité numérique ; après le match, les tirs au but ou le but de la victoire.</p>', 'amb');
+}
+function nhRowPP(l, a, b) { const f = (g, o) => { const x = mxNum(g), y = mxNum(o); return x == null || y == null ? null : [x, y]; }; const x = f(a[0], a[1]), y = f(b[0], b[1]); if (!x || !y) return null;
+  const pc = v => v[1] ? Math.round(v[0] / v[1] * 100) : 0; return { l, a: esc(`${x[0]}/${x[1]}` + (x[1] ? `\u00a0·\u00a0${pc(x)}\u00a0%` : '')), b: esc(`${y[0]}/${y[1]}` + (y[1] ? `\u00a0·\u00a0${pc(y)}\u00a0%` : '')), va: pc(x), vb: pc(y), max: 100 }; }
+function nhRowFo(l, a, b) { const x = mxNum(a[0]), y = mxNum(b[0]); if (x == null || y == null) return null; const px = mxNum(a[1]), py = mxNum(b[1]);
+  return { l, a: esc(`${x}` + (px != null ? `\u00a0·\u00a0${Math.round(px)}\u00a0%` : '')), b: esc(`${y}` + (py != null ? `\u00a0·\u00a0${Math.round(py)}\u00a0%` : '')), va: x, vb: y }; }
+function nhKey(g, j, ps) {
+  const B = mxBox(g, j); const att = s => ps.filter(p => p.ss === s && p.k && p.pk !== 'so').length; const sog = s => ps.filter(p => p.ss === s && (p.k === 'on' || p.k === 'goal') && p.pk !== 'so').length;
+  const A = B ? B.a : {}, H = B ? B.h : {};
+  const rows = [mxRow('Tirs cadrés', A.shotsTotal != null ? A.shotsTotal : sog('a'), H.shotsTotal != null ? H.shotsTotal : sog('h')), ps.length ? mxRow('Tentatives de tir', att('a'), att('h')) : null,
+    B && nhRowFo('Engagements gagnés', [A.faceoffsWon, A.faceoffPercent], [H.faceoffsWon, H.faceoffPercent]), B && nhRowPP('Supériorité numérique', [A.powerPlayGoals, A.powerPlayOpportunities], [H.powerPlayGoals, H.powerPlayOpportunities]),
+    B && mxRow('Mises en échec', A.hits, H.hits), B && mxRow('Minutes de pénalité', A.penaltyMinutes, H.penaltyMinutes, { low: true })];
+  const body = mxCmp(g, rows); return body ? bx('nh-k', 'En chiffres', '', body + '<p class="bxs">Statistiques d’ESPN. Tentatives de tir : cadrés, non cadrés et contrés, comptés par FanSight dans l’action par action. Supériorité numérique : buts sur occasions.</p>', 'amb') : '';
+}
+// les chiffres du match d'un joueur, présentés comme les Joueurs clés : 5 cases
+const nhCells = (x, hi) => { const gk = x.grp === 'goalies';
+  const C = gk ? [['SV', 'ARRÊTS'], ['SA', 'TIRS'], ['SV%', '%'], ['GA', 'BUTS ENC.'], ['TOI', 'TEMPS']] : [['G', 'BUTS'], ['A', 'PASSES'], ['PTS', 'POINTS'], ['S', 'TIRS'], ['TOI', 'TEMPS']];
+  const v = k => k === 'PTS' ? (mxNum(x.G) != null && mxNum(x.A) != null ? String(+x.G + +x.A) : '') : k === 'SV%' ? (mxNum(x['SV%']) != null ? amF(mxNum(x['SV%']) * 100, 1) : '') : x[k] != null ? String(x[k]) : '';
+  return C.map(([k, l]) => `<span class="${k === hi ? 'hi' : ''}"><b>${esc(v(k) || '–')}</b><small>${l}</small></span>`).join(''); };
+const nhTeamOf = (g, tid) => String(tid) === String(g.home.id) ? g.home : String(tid) === String(g.away.id) ? g.away : null;
+function nhKp(g, x, em, hi) { const a = x.a; const t = nhTeamOf(g, x.tid);
+  return `<div class="amkp">${face(a.headshot, a.displayName, '', t ? logo(t.logo, t.abbr, 'bd') : '')}<div class="amkt"><b>${esc(a.displayName)}</b><small>${esc([a.jersey ? 'n° ' + a.jersey : '', amPos('hockey', a.position)].filter(Boolean).join(' · '))}</small><em>${esc(em)}</em></div><div class="amks">${nhCells(x, hi)}</div></div>`; }
+function nhStars(g, j) {
+  if (!j) return '';
+  const cs = ((((j && j.header) || {}).competitions) || [])[0]; const fa = (cs && cs.status && cs.status.featuredAthletes) || []; const B = nhBox(j);
+  const rows = [['firstStar', '1re étoile'], ['secondStar', '2e étoile'], ['thirdStar', '3e étoile']].map(([k, l]) => { const f = fa.find(x => x.name === k); const id = f && String((f.athlete && f.athlete.id) || f.playerId || '');
+    const x = id && B[id]; if (!x) return ''; return nhKp(g, x, l, x.grp === 'goalies' ? 'SV' : 'PTS'); }).join('');
+  return rows ? bx('nh-s', 'Les trois étoiles', '', rows + '<p class="bxs">Les trois étoiles du match d’après ESPN, avec leurs chiffres du match.</p>', 'amb') : '';
+}
+function nhGoalies(g, j) {
+  if (!j) return '';
+  const B = nhBox(j); const cs = ((((j && j.header) || {}).competitions) || [])[0]; const fa = (cs && cs.status && cs.status.featuredAthletes) || [];
+  const wl = id => { const f = fa.find(x => /Goalie$/.test(x.name || '') && String((x.athlete && x.athlete.id) || x.playerId) === id); return f ? (f.name === 'winningGoalie' ? 'Gardien vainqueur' : 'Gardien battu') : 'Gardien'; };
+  const rows = amSides(g).flatMap(t => Object.values(B).filter(x => x.grp === 'goalies' && x.tid === String(t.id) && nhClk(x.TOI) > 0)).map(x => nhKp(g, x, wl(String(x.a.id)), 'SV')).join('');
+  return rows ? bx('nh-g', 'Les gardiens', '', rows + '<p class="bxs">Feuille de match d’ESPN. BUTS ENC. : buts encaissés.</p>', 'amb') : '';
+}
+// temps forts en miroir : l'équipe de l'extérieur à gauche, celle qui reçoit à droite, comme l'en-tête ; buts, pénalités, tirs au but
+function nhTimeline(g, j, ps) {
+  const [L, R] = amSides(g); const ls = L === g.home ? 'h' : 'a'; const rows = []; let prev = 0, soH = 0, soA = 0;
+  ps.forEach(p => { const isG = p.k === 'goal', isPen = p.pm > 0 && p.sd, isSo = p.pk === 'so' && (p.k === 'goal' || p.k === 'on' || p.k === 'miss') && p.sd;
+    if (!isG && !isPen && !isSo) return;
+    if (p.per !== prev) { rows.push(`<div class="mxmk">${esc(nhCap(nhPerName(p.per, p.pdv)))}</div>`); prev = p.per; }
+    const t = p.t, w = p.who; let b = '', s = '', k = 'nf', c = '', ctr = esc(p.pk === 'so' ? '' : p.lab);
+    if (isSo) { if (p.k === 'goal') { if (p.sd === 'h') soH++; else soA++; } b = nhLead(t, w[0] && w[0].n) || (w[0] && w[0].n) || ''; s = p.k === 'goal' ? 'Tir au but réussi' : p.k === 'on' ? 'Tir au but arrêté' : 'Tir au but manqué'; k = p.k === 'goal' ? 'goal' : 'nf';
+      c = `<b>${esc(ls === 'a' ? `${soA}–${soH}` : `${soH}–${soA}`)}</b>`; ctr = 'TAB'; }
+    else if (isG) { const m = /^(.+?) Goal/.exec(t); b = m ? m[1] : (w[0] && w[0].n) || 'But'; const as = /assists: (.+)$/.exec(t);
+      const al = as && !/^none/i.test(as[1]) ? as[1].split(/, (?=[^,]+\(\d+\))/).map(x => x.replace(/\s*\(\d+\)\s*$/, '').trim()).filter(Boolean) : []; const sh = nhShot(t);
+      const sit = p.st === 'power-play' ? 'supériorité numérique' : p.st === 'short-handed' ? 'infériorité numérique' : p.st === 'empty-net' || p.en ? 'cage vide' : '';
+      s = [al.length ? 'Passe' + (al.length > 1 ? 's ' : ' ') + al.map(mxDe).join(' et ') : 'Sans passe', sh ? sh[1].toLowerCase() : '', sit].filter(Boolean).join(' · '); k = 'goal';
+      c = `<b>${esc(ls === 'a' ? `${p.as}–${p.hs}` : `${p.hs}–${p.as}`)}</b>`; }
+    else { const fr = nhPenFr(p.ty, t) || 'pénalité'; const bench = /bench/i.test(p.pt) || !w.length || /^too many men/i.test(t);
+      b = bench ? 'Pénalité de banc' : nhLead(t, w[0].n) || w[0].n; s = `${nhCap(fr)} · ${p.pm} min`; k = 'pen'; }
+    const cell = side => side !== p.sd ? '<div></div>' : `<div class="mxtc ${side === ls ? 'h' : 'a'} k-${k}"><span class="ic">${k === 'goal' ? MX_IC.goal : k === 'pen' ? NH_IC.pen : MX_IC.shot}</span><span class="tx"><b>${esc(b)}</b><small>${esc(s)}</small></span></div>`;
+    rows.push(`<div class="mxtl">${cell(ls)}<div class="mxtm"><span>${ctr}</span>${c}</div>${cell(ls === 'h' ? 'a' : 'h')}</div>`); });
+  if (!rows.some(r => /mxtl/.test(r))) return '';
+  return bx('nh-e', 'Temps forts', '', `<div class="mxth eyebrow"><span>${logo(L.logo, L.abbr)}${esc(L.short)}</span><span>${esc(R.short)}${logo(R.logo, R.abbr)}</span></div>` + rows.join('') +
+    `<p class="bxs">Chaque but, chaque pénalité et chaque tir au but, dans l’ordre du match, avec le temps de jeu écoulé dans la période et le score dans l’ordre de l’en-tête. D’après ESPN.</p>`, 'amb mxev');
+}
+const NH_IC = { pen: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h4"/></svg>' };
+function nhMatch(g, j) { const ps = nhPlays(g, j); return nhNow(g, j, ps) + nhPressure(g, j, ps) + nhRead(g, j, ps) + nhKey(g, j, ps) + nhStars(g, j) + nhGoalies(g, j) + nhTimeline(g, j, ps); }
+
+/* ---------- onglet Stats ---------- */
+// demi-patinoire de la NHL, en pieds : ligne bleue à 25, cercles d'engagement à 69 (rayon 15), ligne de but à 89, coin arrondi de 28
+function nhRink() {
+  return `<g class="ln"><path d="M0 -42.5H72A28 28 0 0 1 100 -14.5V14.5A28 28 0 0 1 72 42.5H0Z"/><line class="bl" x1="25" x2="25" y1="-42.5" y2="42.5"/><line class="gl" x1="89" x2="89" y1="-40.2" y2="40.2"/>` +
+    `<circle cx="69" cy="-22" r="15"/><circle cx="69" cy="22" r="15"/><circle class="dt" cx="69" cy="-22" r="1"/><circle class="dt" cx="69" cy="22" r="1"/><circle class="dt" cx="20" cy="-22" r="1"/><circle class="dt" cx="20" cy="22" r="1"/>` +
+    `<path class="cr" d="M89 -4A6 6 0 0 0 89 4Z"/><rect class="nt" x="89" y="-3" width="3.3" height="6"/><path class="zn" d="M89 -20A20 20 0 0 0 89 20"/></g>`;
+}
+const nhZone = p => Math.hypot(89 - p.nx, p.ny) <= 20 ? 'cl' : p.nx >= 25 ? 'oz' : 'nz';
+const NH_ZN = [['cl', 'Près de la cage'], ['oz', 'Reste de la zone'], ['nz', 'Au-delà de la ligne bleue']];
+function nhShots(g, j, ps) {
+  const loc = ps.filter(p => p.ss && (p.k === 'goal' || p.k === 'on' || p.k === 'miss') && p.nx != null); if (loc.length < 10) return '';
+  const all = ps.filter(p => p.ss && p.k && p.pk !== 'so').length;
+  const [tl, tr] = amSides(g); const sl = tl === g.home ? 'h' : 'a', sr = sl === 'a' ? 'h' : 'a';
+  const s = UI.bkt === sr ? sr : sl; const mine = loc.filter(p => p.ss === s);
+  const ord = { miss: 0, on: 1, goal: 2 };
+  let map = `<svg class="nhrk" viewBox="-1 -43.5 102 87" role="img" aria-label="Carte des tirs">` + nhRink();
+  mine.slice().sort((a, b) => ord[a.k] - ord[b.k]).forEach(p => { const x = Math.max(0.5, Math.min(99.5, p.nx)).toFixed(1), y = Math.max(-42, Math.min(42, p.ny)).toFixed(1);
+    map += p.k === 'goal' ? `<circle class="g" cx="${x}" cy="${y}" r="2"/><circle class="gr" cx="${x}" cy="${y}" r="3.3"/>` : p.k === 'on' ? `<circle class="m" cx="${x}" cy="${y}" r="1.5"/>` : `<circle class="x" cx="${x}" cy="${y}" r="1.4"/>`; });
+  map += `</svg>`;
+  const z = sd => { const o = {}; NH_ZN.forEach(([k]) => { o[k] = [0, 0]; }); loc.filter(p => p.ss === sd).forEach(p => { const k = nhZone(p); o[k][1]++; if (p.k === 'goal') o[k][0]++; }); return o; };
+  const zl = z(sl), zr = z(sr); const pc = v => v[1] ? Math.round(v[0] / v[1] * 100) : null;
+  const rows = NH_ZN.map(([k, l]) => { const x = zl[k], y = zr[k]; if (!x[1] && !y[1]) return null; const f = v => esc(`${mxPl(v[0], 'but', 'buts')} sur ${v[1]}`);
+    return { l, a: f(x), b: f(y), va: pc(x), vb: pc(y), max: 100 }; });
+  const seg = `<div class="lhseg" role="group" aria-label="Équipe"><button data-act="bk-t" data-k="${sl}" class="${s === sl ? 'on' : ''}" aria-pressed="${s === sl}">${esc(tl.short)}</button><button data-act="bk-t" data-k="${sr}" class="${s === sr ? 'on' : ''}" aria-pressed="${s === sr}">${esc(tr.short)}</button></div>`;
+  const gl = mine.filter(p => p.k === 'goal').length, on = mine.filter(p => p.k === 'on').length;
+  return bx('nh-c', 'Carte des tirs', '', `<div class="mxmh" style="margin-top:0">${seg}</div><div class="mxlg"><span><i class="nhg"></i>But</span><span><i class="bkm"></i>Arrêté</span><span><i class="bkx"></i>Non cadré</span><span>${mxPl(gl, 'but', 'buts')}, ${on} arrêtés, ${mine.length - gl - on} non cadrés</span></div>${map}` +
+    `<div class="mxmh"><b>Par zone</b></div>` + mxCmp(g, rows) +
+    `<p class="bxs">${loc.length} tirs situés par ESPN sur ${all} tentés, sans les tirs contrés (ESPN les place à l’endroit du contre) ni les tirs au but. Les équipes changent de côté à chaque période : FanSight ramène tous les tirs d’une équipe vers la même cage. Zones calculées par FanSight : près de la cage, à moins de 6 mètres ; le reste de la zone offensive, jusqu’à la ligne bleue ; au-delà.</p>`, 'amb');
+}
+function nhSpecial(g, j, ps) {
+  const B = mxBox(g, j); const A = B ? B.a : {}, H = B ? B.h : {}; const gl = (s, f) => ps.filter(p => p.k === 'goal' && p.ss === s && p.pk !== 'so' && f(p)).length;
+  const en = p => p.st === 'empty-net' || p.en;
+  const rows = [B && nhRowPP('Supériorité numérique', [A.powerPlayGoals, A.powerPlayOpportunities], [H.powerPlayGoals, H.powerPlayOpportunities]),
+    B ? mxRow('Buts en infériorité numérique', A.shortHandedGoals, H.shortHandedGoals) : ps.length ? mxRow('Buts en infériorité numérique', gl('a', p => p.st === 'short-handed'), gl('h', p => p.st === 'short-handed')) : null,
+    ps.length ? mxRow('Buts dans la cage vide', gl('a', en), gl('h', en)) : null,
+    ps.length ? mxRow('Buts à égalité numérique', gl('a', p => p.st === 'even-strength' && !en(p)), gl('h', p => p.st === 'even-strength' && !en(p))) : null];
+  const body = mxCmp(g, rows); return body ? bx('nh-sp', 'Situations spéciales', '', body + '<p class="bxs">Supériorité numérique : buts sur occasions, d’après ESPN. La situation de chaque but vient de l’action par action d’ESPN.</p>', 'amb') : '';
+}
+function nhTeam(g, j, ps) {
+  const B = mxBox(g, j); if (!B) return ''; const A = B.a, H = B.h; const c = (s, k) => ps.filter(p => p.ss === s && p.k === k && p.pk !== 'so').length;
+  const sv = s => { const X = Object.values(nhBox(j)).filter(x => x.grp === 'goalies' && x.tid === String((s === 'h' ? g.home : g.away).id)); const v = X.reduce((t, x) => t + (+x.SV || 0), 0), n = X.reduce((t, x) => t + (+x.SA || 0), 0); return n ? [v, n] : null; };
+  const sa = sv('a'), sh = sv('h');
+  const shots = mxCmp(g, [mxRow('Tirs cadrés', A.shotsTotal, H.shotsTotal), ps.length ? mxRow('Tirs non cadrés', c('a', 'miss'), c('h', 'miss')) : null, ps.length ? mxRow('Tirs contrés par l’adversaire', c('a', 'blk'), c('h', 'blk')) : null,
+    mxRow('Tirs adverses contrés', A.blockedShots, H.blockedShots), sa && sh ? { l: 'Arrêts du gardien', a: esc(`${sa[0]}\u00a0·\u00a0${amF(sa[0] / sa[1] * 100, 1)}\u00a0%`), b: esc(`${sh[0]}\u00a0·\u00a0${amF(sh[0] / sh[1] * 100, 1)}\u00a0%`), va: sa[0] / sa[1] * 100, vb: sh[0] / sh[1] * 100, max: 100 } : null]);
+  const puck = mxCmp(g, [nhRowFo('Engagements gagnés', [A.faceoffsWon, A.faceoffPercent], [H.faceoffsWon, H.faceoffPercent]), mxRow('Palets récupérés', A.takeaways, H.takeaways), mxRow('Palets perdus', A.giveaways, H.giveaways, { low: true })]);
+  const disc = mxCmp(g, [mxRow('Mises en échec', A.hits, H.hits), mxRow('Pénalités', A.penalties, H.penalties, { low: true }), mxRow('Minutes de pénalité', A.penaltyMinutes, H.penaltyMinutes, { low: true })]);
+  return (shots ? bx('nh-t', 'Tirs', '', shots + '<p class="bxs">Statistiques d’ESPN ; tirs non cadrés et contrés comptés par FanSight dans l’action par action.</p>', 'amb') : '') +
+    (puck ? bx('nh-pk', 'Engagements et palet', '', puck + '<p class="bxs">Statistiques d’ESPN.</p>', 'amb') : '') + (disc ? bx('nh-d', 'Discipline', '', disc + '<p class="bxs">Statistiques d’ESPN.</p>', 'amb') : '');
+}
+// par période : buts (en-tête d'ESPN) et tirs cadrés (action par action)
+function nhPer(g, j, ps) {
+  const [tl, tr] = amSides(g); const n = Math.max(tl.lines.length, tr.lines.length); if (!n) return '';
+  const sl = tl === g.home ? 'h' : 'a', sr = sl === 'h' ? 'a' : 'h'; const pdv = k => (ps.find(p => p.per === k) || {}).pdv;
+  const rows = []; for (let i = 0; i < n; i++) { if (nhKind(i + 1, pdv(i + 1)) === 'so') continue; const r = mxRow(nhCap(nhPerName(i + 1, pdv(i + 1))), tl.lines[i], tr.lines[i]); if (r) rows.push(r); }
+  const sog = (s, k) => ps.filter(p => p.per === k && p.ss === s && (p.k === 'on' || p.k === 'goal')).length;
+  const srows = nhPeriods(ps).filter(k => nhKind(k, pdv(k)) !== 'so').map(k => mxRow(nhCap(nhPerName(k, pdv(k))), sog(sl, k), sog(sr, k)));
+  const b1 = mxCmp(g, rows), b2 = ps.length ? mxCmp(g, srows) : '';
+  if (!b1 && !b2) return '';
+  return bx('nh-q', 'Par période', '', (b1 ? `<div class="mxmh" style="margin-top:0"><b>Buts</b></div>` + b1 : '') + (b2 ? `<div class="mxmh"><b>Tirs cadrés</b></div>` + b2 : '') + '<p class="bxs">Buts d’après ESPN ; tirs cadrés, buts compris, comptés par FanSight dans l’action par action.</p>', 'amb');
+}
+function nhStats(g, j) { const ps = nhPlays(g, j); return nhShots(g, j, ps) + nhSpecial(g, j, ps) + nhTeam(g, j, ps) + nhPer(g, j, ps); }
+
+/* ---------- onglet Joueurs : la feuille d'ESPN par rôle ---------- */
+const NH_SK = [['G', 'B'], ['A', 'A'], ['PTS', 'PTS'], ['+/-', '+/-'], ['S', 'TIRS'], ['TOI', 'TPS'], ['SHFT', 'PRÉS.'], ['FO', 'ENG.'], ['HT', 'M. ÉCH.'], ['BS', 'CTR'], ['TK', 'RÉC.'], ['GV', 'PERTES'], ['PIM', 'PÉN.']];
+const NH_GK = [['SV', 'ARR.'], ['SA', 'TIRS'], ['SV%', '%'], ['GA', 'BC'], ['TOI', 'TPS'], ['SO', 'TAB'], ['PIM', 'PÉN.']];
+function nhPlayers(g, j) {
+  const pl = j && j.boxscore && j.boxscore.players; if (!Array.isArray(pl) || !pl.length) return '';
+  const so = (j.plays || []).some(p => /SO/.test(String((p.period || {}).displayValue || '')));
+  return amSides(g).map(tm => {
+    const p = pl.find(x => x.team && String(x.team.id) === String(tm.id)); if (!p) return '';
+    const grp = n => (p.statistics || []).find(s => s.name === n);
+    const val = (o, k) => { if (k === 'PTS') return mxNum(o.G) != null && mxNum(o.A) != null ? String(+o.G + +o.A) : '';
+      if (k === 'FO') { const w = mxNum(o.FW), l = mxNum(o.FL); return w != null && l != null && w + l ? `${w}/${w + l}` : ''; }
+      if (k === 'SV%') return mxNum(o['SV%']) != null ? amF(mxNum(o['SV%']) * 100, 1) : ''; if (k === 'SO') return mxNum(o.SOSA) ? `${o.SOS}/${o.SOSA}` : '';
+      return o[k] != null && o[k] !== '' ? String(o[k]) : ''; };
+    const rowsOf = st => { const lab = (st.labels || []).map(x => String(x).toUpperCase());
+      return (st.athletes || []).filter(a => a.athlete).map(a => { const o = { a: a.athlete }; lab.forEach((l, i) => { o[l] = a.stats && a.stats[i]; }); return o; }); };
+    const part = (n, title, C) => { const st = grp(n); if (!st) return ''; let R = rowsOf(st); if (!R.length) return '';
+      if (n === 'goalies') R = R.filter(o => nhClk(o.TOI) > 0); else R.sort((x, y) => ((+y.G || 0) + (+y.A || 0)) - ((+x.G || 0) + (+x.A || 0)) || (+y.G || 0) - (+x.G || 0) || nhClk(y.TOI) - nhClk(x.TOI));
+      if (!R.length) return ''; const cols = C.filter(([k]) => k !== 'SO' || so);
+      const hi = n === 'goalies' ? 'SV' : 'PTS';
+      return `<div class="nfpg"><h3 class="eyebrow">${title}</h3><div class="bkpw"><table class="ptable nfpt"><thead><tr><th>Joueur</th>${cols.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${R.map(o => `<tr><td><span class="pn">${face(o.a.headshot, o.a.shortName || o.a.displayName, 'xs')}<span>${esc(o.a.shortName || o.a.displayName)}</span></span></td>${cols.map(([k]) => `<td${k === hi ? ' class="b"' : ''}>${esc(val(o, k) || '–')}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`; };
+    const parts = part('forwards', 'Attaquants', NH_SK) + part('defenses', 'Défenseurs', NH_SK) + part('goalies', 'Gardiens', NH_GK);
+    if (!parts) return '';
+    return bx('nh-j' + tm.id, `${logo(tm.logo, tm.abbr)}${esc(tm.short)}`, '', parts +
+      `<p class="bxs">B buts, A passes décisives, PTS points, +/- différence des buts marqués et encaissés sur la glace, TPS temps de jeu, PRÉS. présences sur la glace, ENG. engagements gagnés sur disputés, M. ÉCH. mises en échec, CTR tirs contrés, RÉC. palets récupérés, PERTES palets perdus, PÉN. minutes de pénalité, ARR. arrêts, BC buts encaissés${so ? ', TAB tirs au but arrêtés sur tentés' : ''}. Statistiques d’ESPN.</p>`, 'amb mxjt');
+  }).join('');
+}
+
+/* ---------- onglet Action par action ---------- */
+function nhPbp(g, j) {
+  const ps = nhPlays(g, j); if (!ps.length) return '';
+  const rows = ps.map(p => ({ p, f: nhFr(g, j, p) })).filter(r => r.f); if (!rows.length) return '';
+  const pers = nhPeriods(rows.map(r => r.p)); const q = pers.includes(UI.bkq) ? UI.bkq : 0; const only = UI.bkf === 'p';
+  const pdv = k => (ps.find(p => p.per === k) || {}).pdv; const nOt = pers.filter(k => nhKind(k, pdv(k)) === 'ot').length;
+  const lab = n => { const k = nhKind(n, pdv(n)); return k === 'so' ? 'TAB' : k === 'ot' ? (nOt > 1 ? 'Prol. ' + (n - 3) : 'Prol.') : nhOrd(n) + ' pér.'; };
+  const list = rows.filter(r => (!q || r.p.per === q) && (!only || r.f.sc || r.f.pen || r.f.mk)).reverse();
+  const seg1 = `<div class="lhseg" role="group" aria-label="Actions"><button data-act="bk-f" data-k="a" class="${only ? '' : 'on'}" aria-pressed="${!only}">Tout</button><button data-act="bk-f" data-k="p" class="${only ? 'on' : ''}" aria-pressed="${only}">Buts et pénalités</button></div>`;
+  const seg2 = `<div class="lhseg ncs" role="group" aria-label="Période"><button data-act="bk-q" data-k="0" class="${q ? '' : 'on'}" aria-pressed="${!q}">Tout le match</button>${pers.map(n => `<button data-act="bk-q" data-k="${n}" class="${q === n ? 'on' : ''}" aria-pressed="${q === n}">${lab(n)}</button>`).join('')}</div>`;
+  const aw = awayFirst(g); const sc = p => aw ? [[p.as, 'a'], [p.hs, 'h']] : [[p.hs, 'h'], [p.as, 'a']];
+  return `<div class="bkpf">${seg1}${seg2}</div>` + list.map(({ p, f }) => {
+    if (f.mk) return `<div class="mxmk"><span>${sc(p).map(x => x[0]).join('-')}</span>${esc(f.t)}</div>`;
+    const t = p.sd ? (p.sd === 'h' ? g.home : g.away) : null; const scored = f.sc && p.pk !== 'so';
+    return `<div class="bkp${f.sc ? ' sc' : ''}"><span class="mn">${esc(p.pk === 'so' ? 'TAB' : p.lab)}</span><span class="tm">${t ? logo(t.logo, t.abbr) : ''}</span><p>${esc(f.t)}</p><span class="s">${scored ? sc(p).map(([v, k]) => k === p.sd ? `<b>${v}</b>` : String(v)).join('-') : ''}</span></div>`;
+  }).join('') + `<p class="bxs" style="margin-top:16px">D’après l’action par action d’ESPN, réécrite en français par FanSight, avec le temps de jeu écoulé dans la période. Les actions qu’il ne sait pas dire sont laissées de côté. Scores dans l’ordre de l’en-tête.</p>`;
+}
+
 function cxHTML(g, j) {
   if (!j || g.state === 'pre') return '';
   cxLoad(g, j); const jx = cxSeries(g, j);
@@ -8685,20 +9047,20 @@ function renderMatch() {
   // avant le match : l'avant-match à la place du Résumé (demande n° 30), Compos dès que les compositions sont publiées
   if (g.state === 'pre' && UI.mtab === 'res') UI.mtab = 'pre'; else if (g.state !== 'pre' && UI.mtab === 'pre') UI.mtab = 'res';
   const noTable = LEAGUES[g.lk] && (LEAGUES[g.lk].cup === 'nat' || LEAGUES[g.lk].win); const hasLu = !!(j && (j.rosters || []).some(r => (r.roster || []).length));
-  const tabs = g.state === 'pre' ? [['pre', 'Avant-match']].concat(g.sport === 'soccer' && hasLu ? [['lineup', 'Compos']] : [], noTable ? [] : [['table', 'Classement']]) : g.sport === 'soccer' ? [['res', 'Match'], ['stats', 'Stats']].concat(j && Array.isArray(j.commentary) && j.commentary.length ? [['mpm', 'Minute par minute']] : [], mxAf(g) && mxAf(g).pl ? [['pl', 'Joueurs']] : [], [['lineup', 'Compos']], LEAGUES[g.lk] && LEAGUES[g.lk].cup === 'nat' ? [] : [['table', 'Classement']]) : g.sport === 'basketball' ? [['res', 'Match'], ['stats', 'Stats'], ['players', 'Joueurs']].concat(j && Array.isArray(j.plays) && j.plays.length ? [['pbp', 'Action par action']] : [], [['table', 'Classement']]) : g.sport === 'football' ? [['res', 'Match'], ['stats', 'Stats']].concat(j && j.boxscore && Array.isArray(j.boxscore.players) && j.boxscore.players.length ? [['players', 'Joueurs']] : [], nfDrives(g, j).length ? [['drv', 'Séries']] : [], [['table', 'Classement']]) : [['res', 'Résumé'], ['stats', 'Équipes'], ['table', 'Classement']];
+  const tabs = g.state === 'pre' ? [['pre', 'Avant-match']].concat(g.sport === 'soccer' && hasLu ? [['lineup', 'Compos']] : [], noTable ? [] : [['table', 'Classement']]) : g.sport === 'soccer' ? [['res', 'Match'], ['stats', 'Stats']].concat(j && Array.isArray(j.commentary) && j.commentary.length ? [['mpm', 'Minute par minute']] : [], mxAf(g) && mxAf(g).pl ? [['pl', 'Joueurs']] : [], [['lineup', 'Compos']], LEAGUES[g.lk] && LEAGUES[g.lk].cup === 'nat' ? [] : [['table', 'Classement']]) : g.sport === 'basketball' ? [['res', 'Match'], ['stats', 'Stats'], ['players', 'Joueurs']].concat(j && Array.isArray(j.plays) && j.plays.length ? [['pbp', 'Action par action']] : [], [['table', 'Classement']]) : g.sport === 'football' ? [['res', 'Match'], ['stats', 'Stats']].concat(j && j.boxscore && Array.isArray(j.boxscore.players) && j.boxscore.players.length ? [['players', 'Joueurs']] : [], nfDrives(g, j).length ? [['drv', 'Séries']] : [], [['table', 'Classement']]) : g.sport === 'hockey' ? [['res', 'Match'], ['stats', 'Stats']].concat(j && j.boxscore && Array.isArray(j.boxscore.players) && j.boxscore.players.length ? [['players', 'Joueurs']] : [], j && Array.isArray(j.plays) && j.plays.length ? [['pbp', 'Action par action']] : [], [['table', 'Classement']]) : [['res', 'Résumé'], ['stats', 'Équipes'], ['table', 'Classement']];
   if (!tabs.some(t => t[0] === UI.mtab)) UI.mtab = tabs[0][0];
   h += `<div class="chips hx mtabs">${tabs.map(([k, l]) => `<button class="chip ${UI.mtab === k ? 'on' : ''}" data-act="mtab" data-k="${k}" aria-pressed="${UI.mtab === k}">${l}</button>`).join('')}</div><div style="padding:8px 20px 0">`;
   let body = '';
   if (hide && UI.mtab !== 'lineup' && UI.mtab !== 'table') body = `<div class="empty" style="padding:32px 0 0"><b>Score masqué</b><span>Révèle le score pour voir le résumé et les statistiques.</span></div>`;
   else if (UI.mtab === 'pre') body = preHTML(g, j);
-  else if (UI.mtab === 'res') { body = g.sport === 'soccer' ? mxMatch(g, j) : g.sport === 'basketball' ? bkMatch(g, j) : g.sport === 'football' ? nfMatch(g, j) : leadersHTML(g, j); if (body || j) body = (body || '') + cxHTML(g, j); } // demande n° 60 : forme, confrontations et lieu
-  else if (UI.mtab === 'stats') body = g.sport === 'soccer' ? mxStats(g, j) : g.sport === 'basketball' ? bkStats(g, j) : g.sport === 'football' ? nfStats(g, j) : statsHTML(g, j);
-  else if (UI.mtab === 'pbp') body = bkPbp(g, j);
+  else if (UI.mtab === 'res') { body = g.sport === 'soccer' ? mxMatch(g, j) : g.sport === 'basketball' ? bkMatch(g, j) : g.sport === 'football' ? nfMatch(g, j) : g.sport === 'hockey' ? nhMatch(g, j) : leadersHTML(g, j); if (body || j) body = (body || '') + cxHTML(g, j); } // demande n° 60 : forme, confrontations et lieu
+  else if (UI.mtab === 'stats') body = g.sport === 'soccer' ? mxStats(g, j) : g.sport === 'basketball' ? bkStats(g, j) : g.sport === 'football' ? nfStats(g, j) : g.sport === 'hockey' ? nhStats(g, j) : statsHTML(g, j);
+  else if (UI.mtab === 'pbp') body = g.sport === 'hockey' ? nhPbp(g, j) : bkPbp(g, j);
   else if (UI.mtab === 'drv') body = nfSeries(g, j);
   else if (UI.mtab === 'mpm') body = mxMpm(g, j);
   else if (UI.mtab === 'pl') body = mxPlayers(g);
   else if (UI.mtab === 'lineup') body = lineupHTML(g, j);
-  else if (UI.mtab === 'players') body = hide ? '' : g.sport === 'basketball' ? bkPlayers(g, j) : g.sport === 'football' ? nfPlayers(g, j) : playersHTML(g, j);
+  else if (UI.mtab === 'players') body = hide ? '' : g.sport === 'basketball' ? bkPlayers(g, j) : g.sport === 'football' ? nfPlayers(g, j) : g.sport === 'hockey' ? nhPlayers(g, j) : playersHTML(g, j);
   else if (UI.mtab === 'table') body = standingsHTML(g, j);
   if (!body) body = !sm && !g.demo ? '<div class="skel"></div><div class="skel"></div><div class="skel"></div>' : `<div class="empty" style="padding:32px 0 0"><b>${g.state === 'pre' ? 'Disponible au coup d’envoi' : 'Pas encore de données'}</b><span>${g.demo ? 'Données de démonstration : le détail du match n’est pas disponible.' : 'ESPN publie ces informations pendant et après le match.'}</span></div>`;
   h += body + `</div>`;
