@@ -1515,6 +1515,37 @@ body.cmp .gmain>.days{top:var(--fixc,var(--fixh,0px))}
 .tnw .tx b{font-size:14px;font-weight:700;line-height:1.3}
 .tnw .tx small{font-size:11px;line-height:1.35;color:var(--mu)}
 .tnw .ptrv{flex:none}
+/* page d'un match de tennis (demande n° 67) : le score set par set, le set en cours en évidence, chiffres en Anton */
+.tnb{display:flex;flex-direction:column}
+.tnbh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 6px;font-size:11px;line-height:1.35;color:var(--mu)}
+.tnbh>span:first-child{min-width:0;overflow-wrap:anywhere}
+.tnbr{display:grid;grid-template-columns:minmax(0,1fr) repeat(var(--tnc),30px);gap:4px;align-items:center;padding:10px 0}
+.tnbr+.tnbr:not(.hd){border-top:1px solid var(--line2)}
+.tnbr.hd{padding:0}.tnbr.hd+.tnbr{border-top:0}
+.tnbr.hd .c{font-family:var(--sans);font-size:10px;font-weight:600;line-height:1.6;color:var(--mu)}
+.tnbr .c{position:relative;display:flex;align-items:center;justify-content:center;min-height:36px;border-radius:10px;font-family:var(--an);font-size:22px;line-height:1;color:var(--tx2);font-variant-numeric:tabular-nums}
+.tnbr .c.w{color:var(--tx)}
+.tnbr .c.cur{background:var(--s1);color:var(--tx)}
+.tnb.lv .tnbr:not(.hd) .c.cur{box-shadow:inset 0 -2px 0 var(--red)}
+.tnbr.hd .c{min-height:0}.tnbr.hd .c.cur{background:transparent;color:var(--tx)}
+.tnbr .c sup{position:absolute;top:3px;right:2px;font-family:var(--sans);font-size:9px;font-weight:600;color:var(--mu)}
+.tnbp{display:flex;align-items:center;gap:10px;min-width:0;width:100%;text-align:left;color:var(--tx)}
+.tnbp .ph.tnph{flex:none;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:var(--s1);font-size:12px;overflow:hidden}
+.tnbp .ph.tnph img{width:100%;height:100%;object-fit:cover;object-position:top}
+.tnbp .ph.tnph svg{width:18px;height:18px;fill:none;stroke:var(--mu);stroke-width:1.8}
+.tnbp .tx{display:flex;flex-direction:column;gap:3px;min-width:0}
+.tnbp b{font-size:14px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.tnbr.w .tnbp b{font-weight:700}.tnbr.l .tnbp b{color:var(--tx2)}
+.tnbp b i{font-style:normal;margin-right:5px;font-size:11px;font-weight:600;color:var(--mu)}
+.tnbp small{display:flex;align-items:center;gap:6px;font-size:11px;line-height:1.35;color:var(--mu)}
+.tnbp small .tnfl{flex:none;width:15px;height:10px}
+.tnwin{display:inline-block;margin:0 0 0 8px;padding:1px 6px;border-radius:8px;background:var(--s1);font-size:10px;font-weight:700;color:var(--tx2);vertical-align:1px}
+.tnsum{margin:12px 0 0;font-size:13px;line-height:1.45;color:var(--tx)}
+.tnb+.ptrv,.tnsum+.ptrv{display:flex;width:max-content;margin:12px auto 0}
+.tnhh{display:flex;align-items:baseline;justify-content:center;gap:12px;margin:0 0 12px;font-size:15px;color:var(--tx)}
+.tnhh b{font-weight:700}.tnhh span{color:var(--mu)}
+.tnh[data-act]{cursor:pointer}
+@media (max-width:359px){.tnbr{grid-template-columns:minmax(0,1fr) repeat(var(--tnc),24px);gap:3px}.tnbr .c{font-size:18px;min-height:32px}.tnbp .ph.tnph{width:32px;height:32px}.tnbp{gap:8px}}
 .lhtab.tn .lhr{grid-template-columns:22px 12px minmax(0,1fr) 52px}
 .lhr.tnr .n small{display:block;font-size:11px;font-weight:500;color:var(--mu)}
 .gbl.tnl .tnm{padding:12px 0}
@@ -11576,7 +11607,8 @@ function tnRow(m, ev, o = {}) {
   const st = m.state === 'in' ? '<span class="tnst lv"><span class="dot"></span>En direct</span>' : m.done ? `<span class="tnst">${hide ? 'Terminé' : esc(TN_ST[m.stn] || 'Terminé')}</span>`
     : m.stn === 'STATUS_CANCELED' ? '<span class="tnst">Annulé</span>' : `<span class="tnst">${m.tv ? esc(o.day ? `${cap1(relDay(m.date) || frDay(m.date, { weekday: 'short', day: 'numeric', month: 'short' }))} · ${fmtT(m.date)}` : fmtT(m.date)) : 'Horaire à venir'}</span>`;
   const lab = [o.ev ? ev.name : '', ev.rdLab[m.rd] || m.rd, o.court && m.court ? m.court : ''].filter(Boolean).join(' · ');
-  const head = o.ev ? `<button class="tnh" data-act="tn-ev" data-lk="${lk}" data-id="${ev.id}" data-r="${esc(m.rd)}"><span>${esc(lab)}</span>${st}</button>` : `<div class="tnh"><span>${esc(lab)}</span>${st}</div>`;
+  // l'en-tête ouvre la page du match (demande n° 67), dès que les deux joueurs sont connus
+  const head = !m.p.some(x => x.tbd) && m.stn !== 'STATUS_CANCELED' ? `<button class="tnh" data-act="tn-m" data-lk="${lk}" data-id="${esc(m.id)}"><span>${esc(lab)}</span>${st}</button>` : `<div class="tnh"><span>${esc(lab)}</span>${st}</div>`;
   const line = x => { const win = m.done && x.w && !hide, lose = m.done && !x.w && !hide;
     const sets = hide ? '' : x.sets.map(s => `<span class="s${s.w ? ' w' : ''}">${s.v == null ? '' : s.v}${s.tb != null && !s.w ? `<sup>${s.tb}</sup>` : ''}</span>`).join('');
     const at = x.tbd ? 'disabled' : `data-act="page-team" data-lk="${lk}" data-id="${esc(x.id)}" data-n="${esc(x.name)}"`;
@@ -11757,6 +11789,94 @@ function tnBio(lk, id) {
     TN.bio[id] = { dob, hand, ht, deb: a.debutYear ? String(a.debutYear) : '' }; const p = pgTop(); if (p && p.id === String(id)) renderPage(); }).catch(() => { TN.bio[id] = {}; });
 }
 
+/* ---------- la page d'un match (25 décembre 2026, demande n° 67) ----------
+   ESPN ne donne pour un match que les jeux de chaque set (et les points du jeu décisif une fois joué) : ni service, ni points du jeu, ni statistiques.
+   Le reste se lit dans les tournois chargés : le parcours de chacun, leurs rencontres, le match suivant du vainqueur. */
+const tnFind = (lk, id) => { for (const ev of Object.values(TN[lk].ev)) { const m = ev.ms.find(x => x.id === String(id)); if (m) return [m, ev]; } return [null, null]; };
+function openTnM(lk, id) { const [m, ev] = tnFind(lk, id); if (!m) return; UI.tnp = 0; pgPush({ kind: 'tnm', lk, id: String(id), ev: ev.id, tab: 'res' }); }
+// au meilleur des cinq sets dans le tableau masculin d'un Grand Chelem, de trois ailleurs
+const tnBo = ev => ev.major && ev.lk === 'atp' ? 5 : 3;
+// un set est gagné quand ESPN le marque, sinon d'après les jeux (6 avec deux d'écart, ou 7)
+const tnSetW = (a, b) => a.w || (a.v != null && b.v != null && ((a.v >= 6 && a.v - b.v >= 2) || (a.v === 7 && b.v >= 5)));
+function tnSets(m) {
+  const n = Math.max(m.p[0].sets.length, m.p[1].sets.length); const won = [0, 0]; let cur = -1;
+  for (let i = 0; i < n; i++) { const a = m.p[0].sets[i] || {}, b = m.p[1].sets[i] || {};
+    if (tnSetW(a, b)) won[0]++; else if (tnSetW(b, a)) won[1]++; else if (m.state === 'in' && (a.v != null || b.v != null)) cur = i; }
+  return { n, won, cur };
+}
+const tnNum = n => n === 1 ? '1er' : n + 'e';
+const tnSetsW = n => n === 1 ? 'un set' : n === 2 ? 'deux sets' : n === 3 ? 'trois sets' : n + ' sets';
+const tnLast = x => f1Last(x.name) || x.name;
+// une phrase sur l'état du match, d'après le score seulement
+function tnSum(m) {
+  const [a, b] = m.p; const s = tnSets(m);
+  if (m.done) { const w = m.p.find(x => x.w), l = m.p.find(x => !x.w); if (!w || !l) return 'Terminé';
+    if (m.stn === 'STATUS_WALKOVER') return `${tnLast(w)} passe au tour suivant : forfait de ${tnLast(l)}.`;
+    const sc = tnScore(m).replace(/ ab\.$/, ''); return m.stn === 'STATUS_RETIRED' ? `${tnLast(w)} l’emporte ${sc} sur abandon de ${tnLast(l)}.` : `${tnLast(w)} bat ${tnLast(l)} ${sc}.`; }
+  if (m.state !== 'in') return '';
+  const [x, y] = s.won; const lead = x > y ? a : y > x ? b : null;
+  const sets = lead ? `${tnLast(lead)} mène ${tnSetsW(Math.max(x, y))} à ${Math.min(x, y) === 0 ? 'zéro' : Math.min(x, y) === 1 ? 'un' : Math.min(x, y)}` : x ? `${x === 1 ? 'Un set' : tnSetsW(x)} partout` : '';
+  if (s.cur < 0) return sets ? sets + '.' : 'Le match a commencé.';
+  const ga = (a.sets[s.cur] || {}).v || 0, gb = (b.sets[s.cur] || {}).v || 0; const gl = ga > gb ? a : gb > ga ? b : null;
+  const games = `${tnNum(s.cur + 1)} set : ${Math.max(ga, gb)}-${Math.min(ga, gb)}${gl ? ' pour ' + tnLast(gl) : ''}`;
+  return (sets ? sets + ' · ' : '') + games + '.';
+}
+// le score set par set : une colonne par set, le set en cours en évidence
+function tnBoard(m, ev) {
+  const lk = ev.lk; const hide = tnMasked(m, lk); const s = tnSets(m); const cols = hide ? 0 : Math.max(s.n, m.state === 'pre' ? 0 : 1);
+  const st = m.state === 'in' ? `<span class="tnst lv"><span class="dot"></span>En direct${s.cur >= 0 ? ' · ' + tnNum(s.cur + 1) + ' set' : ''}</span>`
+    : m.done ? `<span class="tnst">${hide ? 'Terminé' : esc(TN_ST[m.stn] || 'Terminé')}</span>` : m.stn === 'STATUS_CANCELED' ? '<span class="tnst">Annulé</span>'
+    : `<span class="tnst">${m.tv ? esc(`${cap1(relDay(m.date) || frDay(m.date, { weekday: 'long', day: 'numeric', month: 'long' }))} · ${fmtT(m.date)}`) : 'Horaire à venir'}</span>`;
+  const head = `<div class="tnbh"><span>${esc([ev.rdLab[m.rd] || m.rd, m.court].filter(Boolean).join(' · '))}</span>${st}</div>`;
+  const nums = cols ? `<div class="tnbr hd"><span></span>${Array.from({ length: cols }, (_, i) => `<span class="c${i === s.cur ? ' cur' : ''}">${i + 1}</span>`).join('')}</div>` : '';
+  const line = (x, k) => { const r = tnRkOf(lk, x.id); const win = m.done && x.w && !hide, lose = m.done && !x.w && !hide;
+    const cells = Array.from({ length: cols }, (_, i) => { const v = x.sets[i] || {}, o = (m.p[1 - k].sets[i]) || {}; const sw = tnSetW(v, o);
+      return `<span class="c${i === s.cur ? ' cur' : ''}${sw ? ' w' : ''}">${v.v == null ? '' : v.v}${v.tb != null && !sw ? `<sup>${v.tb}</sup>` : ''}</span>`; }).join('');
+    const who = x.tbd ? `<span class="tnbp" aria-disabled="true">${face('', '', 'tnph')}<span class="tx"><b>À déterminer</b></span></span>`
+      : `<button class="tnbp" data-act="page-team" data-lk="${lk}" data-id="${esc(x.id)}" data-n="${esc(x.name)}">${face(r && r.hs ? tnHs(x.id) : '', x.name, 'tnph')}<span class="tx"><b>${x.seed ? `<i>${x.seed}</i>` : ''}${esc(x.name)}${win ? '<span class="tnwin">Vainqueur</span>' : ''}</b><small>${tnFlag(x.flag)}${esc([tnCty(x.flag, x.cty), r ? r.rk + (r.rk === 1 ? 're' : 'e') + ' mondial' + (lk === 'wta' ? 'e' : '') : ''].filter(Boolean).join(' · '))}</small></span></button>`;
+    return `<div class="tnbr${win ? ' w' : ''}${lose ? ' l' : ''}">${who}${cells}</div>`; };
+  const sum = hide ? '' : tnSum(m);
+  return `<div class="tnb${m.state === 'in' ? ' lv' : ''}" style="--tnc:${cols}">${head}${nums}${line(m.p[0], 0)}${line(m.p[1], 1)}</div>${sum ? `<p class="tnsum">${esc(sum)}</p>` : ''}${hide ? tnRev(m) : ''}${m.state === 'in' ? '<p class="zlnote">Le score d’ESPN, relu toutes les minutes. ESPN ne donne ni le service ni les points du jeu en cours.</p>' : ''}`;
+}
+// leurs rencontres dans les tournois chargés (les deux derniers mois au plus), sans ce match
+function tnH2H(lk, m) {
+  const a = m.p[0].id, b = m.p[1].id; const out = [];
+  Object.values(TN[lk].ev).forEach(ev => ev.ms.forEach(x => { if (x.id !== m.id && x.stn !== 'STATUS_CANCELED' && x.p.some(y => y.id === a) && x.p.some(y => y.id === b)) out.push([x, ev]); }));
+  return out.sort((x, y) => y[0].date - x[0].date);
+}
+const tnRdI = (ev, rd) => ev.rds.findIndex(r => r.k === rd);
+function tnMPage(p) {
+  const L = LEAGUES[p.lk]; const T = TN[p.lk]; const ev = T && T.ev[p.ev]; const m = ev && ev.ms.find(x => x.id === p.id);
+  if (!m) return pgHeader(p, { hc: '#1b1c1e', tile: '#ffffff', logo: L.logo, abbr: L.abbr, name: 'Match', sub: esc(L.name), stats: [], tabs: [['res', 'Match']] }) + `<div class="pgbody">${T.p || !T.at ? pgSkel() : pgEmpty()}</div>`;
+  const tabs = [['res', 'Match']].concat(m.p.some(x => x.tbd) ? [] : [['par', 'Parcours']]); if (!tabs.some(x => x[0] === p.tab)) p.tab = 'res';
+  const h = pgHeader(p, { hc: '#1b1c1e', tile: '#ffffff', logo: L.logo, abbr: L.abbr, name: ev.name, sub: `<button class="pglink" data-act="tn-ev" data-lk="${p.lk}" data-id="${ev.id}" data-r="${esc(m.rd)}">${esc(ev.rdLab[m.rd] || m.rd)}</button> · ${esc(L.name)}`, stats: [], tabs });
+  const hide = tnMasked(m, p.lk); let b = '';
+  if (p.tab === 'res') {
+    b += bx('tnmb', 'Le score', '', tnBoard(m, ev), 'tnbox');
+    // le vainqueur au tour suivant, dès qu'ESPN l'y a placé
+    const w = m.done && !hide && m.p.find(x => x.w); const nr = w ? ev.rds[tnRdI(ev, m.rd) + 1] : null;
+    const nx = nr && ev.ms.find(x => x.rd === nr.k && x.p.some(y => y.id === w.id));
+    if (nx) b += bx('tnmn', 'Au tour suivant', '', `<div class="tnl">${tnRow(nx, ev, { day: true, court: true })}</div>`, 'tnbox');
+    const hh = tnH2H(p.lk, m);
+    if (hh.length) { const dn = hh.filter(([x]) => x.done && x.p.some(y => y.w)); const mask = hh.some(([x, e]) => tnMasked(x, e.lk));
+      const wa = dn.filter(([x]) => x.p.find(y => y.w).id === m.p[0].id).length, wb = dn.length - wa;
+      const tally = dn.length && !mask ? `<p class="tnhh"><b>${esc(tnLast(m.p[0]))} ${wa}</b><span>–</span><b>${wb} ${esc(tnLast(m.p[1]))}</b></p>` : '';
+      b += bx('tnmh', 'Face-à-face', '', `${tally}<div class="tnl">${hh.slice(0, 5).map(([x, e]) => tnRow(x, e, { ev: true, day: true })).join('')}</div><p class="zlnote">Dans les tournois des deux derniers mois ; ESPN ne donne pas tout l’historique de leurs rencontres.</p>`, 'tnbox'); }
+    const rows = [['Tournoi', ev.name], ['Tour', ev.rdLab[m.rd] || m.rd], ['Court', m.court], ['Lieu', tnPlace(ev)], ['Date', m.tv ? `${cap1(frDay(m.date, { weekday: 'long', day: 'numeric', month: 'long' }))} · ${fmtT(m.date)}` : cap1(frDay(m.date, { weekday: 'long', day: 'numeric', month: 'long' }))],
+      ['Format', `Au meilleur des ${tnBo(ev) === 5 ? 'cinq' : 'trois'} sets`], ['Catégorie', ev.major ? 'Grand Chelem' : '']].filter(x => x[1]);
+    b += bx('tnmi', 'Le match', `<button class="bxp" data-act="tn-ev" data-lk="${p.lk}" data-id="${ev.id}" data-r="${esc(m.rd)}"><span>Le tournoi</span>${chevSvg()}</button>`, `<div class="f1fi">${rows.map(([k, v]) => `<span><small>${esc(k)}</small><b>${esc(v)}</b></span>`).join('')}</div>`, 'f1box');
+  } else {
+    const i = UI.tnp === 1 ? 1 : 0; const x = m.p[i]; const ri = tnRdI(ev, m.rd);
+    const seg = `<div class="lhseg" role="group" aria-label="Joueur">${m.p.map((y, k) => `<button data-act="tn-p" data-k="${k}" class="${k === i ? 'on' : ''}" aria-pressed="${k === i}">${esc(tnLast(y))}</button>`).join('')}</div>`;
+    const ms = ev.ms.filter(y => y.id !== m.id && y.stn !== 'STATUS_CANCELED' && tnRdI(ev, y.rd) < ri && y.p.some(z => z.id === x.id)).sort((a, c) => tnRdI(ev, a.rd) - tnRdI(ev, c.rd) || a.date - c.date);
+    const first = ms.length ? tnRdI(ev, ms[0].rd) : ri; const bye = first > 0 && ev.rds[0] && ev.rds[0].k !== 'Group Stage' && !ev.ms.some(y => y.rd === ev.rds[0].k && y.p.some(z => z.id === x.id));
+    const note = bye ? `<p class="zlnote">${p.lk === 'wta' ? 'Exemptée' : 'Exempté'} du ${esc(ev.rds[0].lab.toLowerCase())}.</p>` : '';
+    const body = ms.length ? `<div class="tnl">${ms.map(y => tnRow(y, ev, { day: true })).join('')}</div>` : `<p class="zlnote">C’est son premier match du tournoi.</p>`;
+    b = bx('tnmp', `Parcours dans le tournoi`, '', `${seg}${note}${body}`, 'tnbox');
+  }
+  return h + `<div class="pgbody">${b}</div>`;
+}
+
 /* ---------- Pour toi, onglet Matchs, premiers pas ---------- */
 // Pour toi : les matchs du jour de tes joueurs (sinon leur prochain match dans les 36 h)
 function tnPt() {
@@ -11779,7 +11899,7 @@ function tnNight() {
     Object.values(TN[lk].ev).forEach(ev => ev.ms.forEach(m => { if (!m.done || m.date < from || !m.p.some(x => my.has(x.id))) return;
       const hide = tnMasked(m, lk); const w = m.p.find(x => x.w), l = m.p.find(x => !x.w);
       const txt = hide ? 'Résultat masqué' : w && l ? `${f1Last(w.name) || w.name} bat ${f1Last(l.name) || l.name} ${tnScore(m)}` : 'Terminé';
-      out.push({ date: m.date, h: `<div class="ptr"><button class="f1sr dn" data-act="tn-ev" data-lk="${lk}" data-id="${ev.id}" data-r="${esc(m.rd)}"><span class="tx"><b>${esc(ev.name)} · ${esc(ev.rdLab[m.rd] || m.rd)}</b><small>${esc(txt)}</small></span><span class="f1st">${esc(cap1(relDay(m.date) || frDay(m.date, { weekday: 'short', day: 'numeric' })))}</span></button>${hide ? tnRev(m) : ''}</div>` }); })); });
+      out.push({ date: m.date, h: `<div class="ptr"><button class="f1sr dn" data-act="tn-m" data-lk="${lk}" data-id="${esc(m.id)}"><span class="tx"><b>${esc(ev.name)} · ${esc(ev.rdLab[m.rd] || m.rd)}</b><small>${esc(txt)}</small></span><span class="f1st">${esc(cap1(relDay(m.date) || frDay(m.date, { weekday: 'short', day: 'numeric' })))}</span></button>${hide ? tnRev(m) : ''}</div>` }); })); });
   return out;
 }
 // onglet Matchs : les matchs du jour d'un circuit, tes joueurs d'abord (huit au plus)
@@ -12140,7 +12260,7 @@ setInterval(async () => { if (document.hidden || UI.view !== 'home' || UI.comp =
   const ks = U.G.keys.filter(k => (s.got[k] || []).some(hot)); if (!ks.length) return;
   await Promise.all(ks.map(async k => { const x = s.slots.find(y => y.k === k); try { s.got[k] = (await slotEvents(lk, x, 8000, true)).map(ev => normGame(ev, lk)); s.got[k].forEach(g => { D.extra[g.id] = g; }); } catch (er) { } }));
   if (UI.view === 'home' && UI.comp === lk) renderHome(); }, 30000);
-function renderPage() { const p = pgTop(); if (!p) return; const fix = fsPatch($('#page-in'), $('#page'), p.kind === 'gp' ? f1GpPage(p) : p.kind === 'tnev' ? tnEvPage(p) : p.kind === 'mmev' ? mmEvPage(p) : p.kind === 'team' ? (isRace(p.lk) ? f1Person(p) : isTen(p.lk) ? tnPerson(p) : isMma(p.lk) ? mmPerson(p) : teamPage(p)) : isRace(p.lk) ? f1League(p) : isTen(p.lk) ? tnLeague(p) : isMma(p.lk) ? mmLeague(p) : leaguePage(p), p); seaAfterRender(p); mlFit('#page'); fix(); tmPlace(p); }
+function renderPage() { const p = pgTop(); if (!p) return; const fix = fsPatch($('#page-in'), $('#page'), p.kind === 'gp' ? f1GpPage(p) : p.kind === 'tnev' ? tnEvPage(p) : p.kind === 'tnm' ? tnMPage(p) : p.kind === 'mmev' ? mmEvPage(p) : p.kind === 'team' ? (isRace(p.lk) ? f1Person(p) : isTen(p.lk) ? tnPerson(p) : isMma(p.lk) ? mmPerson(p) : teamPage(p)) : isRace(p.lk) ? f1League(p) : isTen(p.lk) ? tnLeague(p) : isMma(p.lk) ? mmLeague(p) : leaguePage(p), p); seaAfterRender(p); mlFit('#page'); fix(); tmPlace(p); }
 
 /* =========================================================
    RANGEMENT AU DOIGT (rail, Mon espace, premiers pas)
@@ -12260,6 +12380,8 @@ document.addEventListener('click', e => {
     case 'f1-tab': openLeague('f1', k); break;
     case 'f1-rev': e.stopPropagation(); UI.revealed['f1:' + t.dataset.id] = true; f1Paint(); break;
     case 'tn-ev': e.stopPropagation(); openTnEv(t.dataset.lk, t.dataset.id, t.dataset.r); break;
+    case 'tn-m': e.stopPropagation(); openTnM(t.dataset.lk, t.dataset.id); break;
+    case 'tn-p': UI.tnp = k === '1' ? 1 : 0; renderPage(); break;
     case 'tn-tab': openLeague(t.dataset.lk, k); break;
     case 'tn-rev': e.stopPropagation(); UI.revealed['tn:' + t.dataset.id] = true; tnPaint(); break;
     case 'mm-ev': e.stopPropagation(); openMmEv(t.dataset.id); break;
@@ -12524,6 +12646,10 @@ function lgxInit() {
   setInterval(() => { if (document.hidden) return; const d = D.days[TODAY()]; if (d && d.games.some(g => g.state === 'in') && (UI.view === 'home' || UI.view === 'games')) loadDay(TODAY(), true).then(() => { reDay(); }); }, 30000);
   setInterval(() => { if (!document.hidden) syncNews(); }, 10 * MIN);
   setInterval(renderSyncLines, MIN);
+  // tennis en direct (demande n° 67) : le score relu toutes les minutes sur ses pages, l'accueil et Matchs
+  setInterval(() => { if (document.hidden) return; const p = pgTop(); const lks = new Set(); if (p && isTen(p.lk)) lks.add(p.lk);
+    if (UI.view === 'home' || UI.view === 'games') ['atp', 'wta'].forEach(lk => { if (tnFollowed(lk)) lks.add(lk); });
+    lks.forEach(lk => { if (tnLive(lk)) tnLoad(lk); }); }, 30000);
   setTimeout(() => checkUpdate(true), 15000);
   setInterval(() => { if (!document.hidden) checkUpdate(true); }, 30 * MIN);
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
