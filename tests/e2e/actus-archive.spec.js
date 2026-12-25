@@ -97,8 +97,9 @@ test('une actu sans photo prend l\'image de partage de son article ; une photo c
   await expect(card('does not load')).toHaveAttribute('src', 'https://a.espncdn.com/photo/2026/og-cassee.jpg', { timeout: 10000 });
   expect(asked).toContain('https://www.theguardian.com/football/2026/sans-photo');
   // la trouvaille est gardée : pas de seconde recherche après un rechargement
-  const og = await page.evaluate(() => JSON.parse(localStorage.getItem('sifflet.og')));
-  expect(og['https://www.theguardian.com/football/2026/sans-photo']).toBe('https://a.espncdn.com/photo/2026/og-sans.jpg');
+  // l'app l'écrit 800 ms après la dernière trouvaille (OG.saveT) : attendre l'écriture
+  await expect.poll(() => page.evaluate(() => (JSON.parse(localStorage.getItem('sifflet.og')) || {})['https://www.theguardian.com/football/2026/sans-photo']))
+    .toBe('https://a.espncdn.com/photo/2026/og-sans.jpg');
   const n = asked.length;
   await page.reload();
   await skipSplash(page);

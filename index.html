@@ -5358,7 +5358,9 @@ function normPrefs(v) {
   if ('fav' in o) { const f = strArr(o.fav); if (f) o.fav = f; else delete o.fav; }
   ['lastVisit'].forEach(k => { if (!Number.isFinite(o[k])) o[k] = 0; });
   if (!['auto', 'dark', 'light'].includes(o.theme)) o.theme = 'auto'; // apparence : Automatique suit l'iPhone
-  if ('svAt' in o && !Number.isFinite(o.svAt)) delete o.svAt; // dernière sauvegarde copiée ou envoyée (Mon espace)
+  if ('svAt' in o && !Number.isFinite(o.svAt)) delete o.svAt;
+  // calendrier des suivis : le code de l'adresse (22 caractères) et l'empreinte de la liste envoyée au Worker
+  if ('cal' in o) { if (isObj(o.cal) && /^[A-Za-z0-9_-]{22}$/.test(o.cal.id || '')) o.cal = { id: o.cal.id, sig: typeof o.cal.sig === 'string' ? o.cal.sig : null, at: Number.isFinite(o.cal.at) ? o.cal.at : 0 }; else delete o.cal; } // dernière sauvegarde copiée ou envoyée (Mon espace)
   if ('glass' in o && typeof o.glass !== 'boolean') delete o.glass; // verre animé de la capsule, actif sauf s'il est coupé
   // alertes : types (un type absent est actif), clubs coupés, cloches des matchs (6 h après le coup d'envoi au plus), abonnement de l'appareil
   Object.keys(DEF.alerts).forEach(k => { if (typeof o.alerts[k] !== 'boolean') o.alerts[k] = DEF.alerts[k]; });
@@ -6920,9 +6922,11 @@ function alPaint() {
   if (UI.match && $('#match').classList.contains('on')) { const g = findGame(UI.match), b = $('#match-in .mhead .albell'); if (g && b) b.outerHTML = alBellBtn(g); }
 }
 /* ouvrir le match d'une notification (?m=<id>) : il est d'aujourd'hui, de la veille ou du lendemain */
-async function alOpen(id) {
+async function alOpen(id, d) {
   if (!/^[\w.-]{1,40}$/.test(id || '')) return;
-  for (const o of [0, -1, 1]) { if (findGame(id)) break; await loadDay(ymd(dayOf(o))).catch(() => { }); }
+  // un événement du calendrier (?m=<id>&d=<AAAAMMJJ>, jour UTC du match) : d'abord ce jour-là et ses voisins
+  const near = /^\d{8}$/.test(d || '') ? [0, -1, 1].map(o => ymd(new Date(Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8) + o, 12)))) : [];
+  for (const k of near.concat([0, -1, 1].map(o => ymd(dayOf(o))))) { if (findGame(id)) break; await loadDay(k).catch(() => { }); }
   if (findGame(id)) { if (UI.item) closeReader(); while (PG.stack.length) pgBack(); closeSheet(); openMatch(id); }
 }
 function alAct(a, k, t) {
@@ -6939,8 +6943,8 @@ function alAct(a, k, t) {
 /* au démarrage : le lien d'une notification, l'abonnement revérifié (clé du Worker, accord retiré), les réglages renvoyés si besoin */
 function alBoot() {
   if (ALR.boot) return; ALR.boot = true;
-  const m = new URLSearchParams(location.search).get('m');
-  if (m) { try { history.replaceState(null, '', location.pathname); } catch (e) { } setTimeout(() => alOpen(m), 300); }
+  const q = new URLSearchParams(location.search), m = q.get('m'), md = q.get('d');
+  if (m) { try { history.replaceState(null, '', location.pathname); } catch (e) { } setTimeout(() => alOpen(m, md), 300); }
   if (!alCan()) return;
   navigator.serviceWorker.addEventListener('message', e => { const d = e.data; if (d && d.fs === 'open' && typeof d.u === 'string') { const q = /[?&]m=([\w.-]+)/.exec(d.u); if (q) alOpen(q[1]); } });
   document.addEventListener('click', () => { if (S.push) alQueue(); }); // suivis, mode sans spoiler : comparés à ce que le Worker a déjà
@@ -7019,6 +7023,7 @@ function renderMe() {
   { const A = ARC.items || [], kb = A.reduce((t, o) => t + (o.title || '').length + (o.desc || '').length + (o.link || '').length + (o.img || '').length + 120, 0) / 1024, first = A.length ? A[A.length - 1].date : 0;
     P.arc = `<section class="sec" style="padding-top:28px"><div class="shead"><span class="eyebrow">Gardée sur cet appareil</span><h2 class="h2">Archive des actus</h2><p>Chaque actu reçue est gardée, sans limite de durée, et rangée par jour dans l’onglet Actus des pages club et ligue. Seuls le texte et l’adresse de la photo sont gardés.</p></div><div class="prefl">Actus gardées<span>${ARC.items ? A.length.toLocaleString('fr-FR') : '…'}</span></div><div class="prefl">Place prise<span>${ARC.items ? (kb < 1024 ? Math.max(1, Math.round(kb)) + ' Ko' : (kb / 1024).toFixed(1).replace('.', ',') + ' Mo') : '…'}</span></div>${first ? `<div class="prefl">Depuis le<span>${esc(new Date(first).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }))}</span></div>` : ''}<div style="padding-top:16px"><button class="btn s line" data-act="arc-clear" ${A.length ? '' : 'disabled'}>Vider l’archive</button></div></section>`; }
   P.al = alSection();
+  P.cal = calSection();
   P.pref = `<section class="sec" style="padding-top:28px"><div class="shead"><span class="eyebrow">Réglages</span><h2 class="h2">Préférences</h2></div><div class="prefl">Fuseau horaire<span>${esc(Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local')}</span></div><div class="prefl">Format de l’heure<span class="seg" role="radiogroup" aria-label="Format de l’heure">${['24', '12'].map(v => { const on = (v === '12') === !!S.h12; return `<button class="pf ${on ? 'on' : ''}" role="radio" aria-checked="${on}" data-act="h12" data-k="${v}">${v} h</button>`; }).join('')}</span></div><label class="prefl">Apparence<select id="ctheme" class="psel" aria-label="Apparence">${[['auto', 'Automatique'], ['dark', 'Sombre'], ['light', 'Clair']].map(([v, l]) => `<option value="${v}" ${S.theme === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>${sw('glass', S.glass !== false, 'Verre animé', 'La barre du bas en verre qui déforme la page dessous, et la goutte qui suit ton doigt', 'glass')}<label class="prefl">À l’ouverture<select id="copen" class="psel" aria-label="Page d’accueil à l’ouverture">${[['all', 'Pour toi'], ['last', 'Dernière compétition vue']].concat(S.leagues.map(k => [k, LEAGUES[k].name])).map(([v, l]) => `<option value="${v}" ${(S.compOpen || 'all') === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label><button class="prefl" style="width:100%" data-act="ob-open">Revoir les premiers pas<span>${svg('chev', 'chev')}</span></button><button class="prefl" style="width:100%" data-act="reset">Réinitialiser l’app<span>${svg('chev', 'chev')}</span></button></section>`;
   P.info = `<section class="note" style="margin-top:28px">${svg('info')}<span><b style="color:var(--tx);display:block;margin-bottom:4px">D’où viennent les données</b>Scores et calendrier : ESPN, données publiques non officielles. Actus : flux des médias cités, avec lien vers l’article d’origine. Si ESPN ne répond pas, des données de démonstration s’affichent avec le badge Démo.<br><span style="color:var(--mu)">FanSight · version 0.3</span></span></section><div style="height:28px"></div>`;
   const k = UI.meP && P[UI.meP] ? UI.meP : null, v = $('#v-me');
@@ -7026,12 +7031,89 @@ function renderMe() {
   else h += prof + '<div class="megap"></div>' + ME_G.map(g => `<div class="megp">${g.map(x => { const st = meSt(x); return `<button class="mer" data-act="me-go" data-k="${x}"><span>${ME_T[x]}</span>${st ? `<small>${esc(st)}</small>` : ''}${svg('chev', 'chev')}</button>`; }).join('')}</div>`).join('') + '<div style="height:28px"></div>';
   v.classList.toggle('mesub', !!k); v.innerHTML = h; fixLayout(v);
 }
+/* ---- Calendrier des suivis (demande n° 72, partie 2) ----
+   Les matchs des suivis dans le calendrier du téléphone, par un abonnement que le calendrier relit tout seul. L'adresse
+   est fixe : un code de 22 caractères tiré au hasard (S.cal.id), servi par le Worker (GET /cal/<code>.ics) ; le Worker garde
+   la liste des suivis de ce code (calList), que l'app lui renvoie 2 s après chaque toucher quand elle a changé (calQueue,
+   empreinte S.cal.sig). Ni nom ni compte. « Couper l'adresse » vide le calendrier (POST /cal/del) et oublie le code. */
+const CAL_US = { nba: 'nba', wnba: 'wnba', 'mens-college-basketball': 'ncaa', nfl: 'nfl', nhl: 'nhl', mlb: 'mlb' };
+const CALQ = { t: 0, busy: false };
+// ce qui passe dans le calendrier, dans l'ordre des favoris : { code, n, s } (20 au plus, comme le Worker)
+function calItems() {
+  const out = [], seen = new Set();
+  const add = (code, n, s) => { if (!seen.has(code) && out.length < 20) { seen.add(code); out.push({ code, n, s }); } };
+  const f1 = () => add('f1', 'Formule 1', 'Qualifications, sprint et course de chaque Grand Prix');
+  (S.fav || []).forEach(f => {
+    const k = f.slice(2);
+    if (f[0] === 'L') { if (k === 'f1') f1(); else if (k === 'ufc') add('ufc', 'UFC', 'Tous les galas'); return; }
+    const T = TEAMS[k], L = T && LEAGUES[T.l]; if (!L || isPaK(k) || isTenK(k)) return;
+    if (isRaceK(k)) return f1();
+    const id = String(T.espn || ''); if (!/^\d{1,10}$/.test(id)) return;
+    if (isMmaK(k)) add('mm' + id, T.name, 'Ses galas de l’UFC');
+    else if (L.sport === 'soccer') add('s' + id, T.name, 'Toutes ses compétitions');
+    else if (CAL_US[L.lg]) add(CAL_US[L.lg] + '.' + id, T.name, 'Saison et playoffs');
+  });
+  return out;
+}
+const calList = () => calItems().map(x => x.code).join('~');
+const calUrl = (id, web) => (web ? OWN_PROXY.replace(/^https:/, 'webcal:') : OWN_PROXY) + '/cal/' + id + '.ics';
+function calNewId() { const b = crypto.getRandomValues(new Uint8Array(16)); return btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+async function calPost(path, body) {
+  const r = await fetch(OWN_PROXY + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error('calendrier ' + r.status);
+}
+// la liste des suivis envoyée au Worker si elle a changé ; sans suivi, le calendrier est vidé (le code reste)
+async function calSync(force) {
+  if (!S.cal) return; const c = calList();
+  if (!force && c === S.cal.sig) return;
+  if (c) await calPost('/cal/set', { id: S.cal.id, c }); else await calPost('/cal/del', { id: S.cal.id });
+  if (S.cal) { S.cal.sig = c; S.cal.at = now(); save(); }
+}
+const calQueue = () => { if (!S.cal) return; clearTimeout(CALQ.t); CALQ.t = setTimeout(() => calSync().catch(() => { }), 2000); };
+function calBoot() {
+  document.addEventListener('click', () => { if (S.cal) calQueue(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && S.cal) calQueue(); });
+  calQueue();
+}
+// avant de s'abonner ou de copier : un code connu du Worker avec la liste à jour
+async function calEnsure() {
+  if (!calList()) { toast('Suis d’abord un club, la F1 ou un combattant'); return false; }
+  const fresh = !S.cal; if (fresh) S.cal = { id: calNewId(), sig: null, at: 0 };
+  try { await calSync(fresh); return true; }
+  catch (e) { if (fresh) delete S.cal; save(); toast('Le calendrier ne répond pas, réessaie plus tard'); return !fresh; }
+}
+function calSection() {
+  const it = calItems(), on = !!S.cal, dis = CALQ.busy ? ' disabled' : '';
+  const out = [S.clubs.some(isTenK) || S.leagues.some(k => isTen(k)) ? 'Le tennis : l’horaire d’un match n’est connu que la veille.' : '', S.clubs.some(isPaK) ? 'Tes joueurs : seulement à travers leur club, s’il est suivi.' : ''].filter(Boolean);
+  let h = `<section class="sec" id="cal-sec" style="padding-top:28px"><div class="shead"><span class="eyebrow">Dans le calendrier du téléphone</span><h2 class="h2">Calendrier</h2><p>Les matchs de tes suivis dans l’app Calendrier de l’iPhone, à l’heure de l’appareil. Elle relit l’adresse toute seule : un horaire changé ou un tour de coupe ajouté y apparaît sans rien refaire.</p></div>`;
+  h += `<div class="alc">${on ? `<b><span class="dot ok"></span>Adresse créée</b><p>Si tu t’es abonné, rien à refaire : tes suivis y passent tout seuls.</p>` : ''}<div class="svrow"><button class="btn s" data-act="cal-sub"${dis}>${svg('cal')}S’abonner dans Calendrier</button><button class="btn s line" data-act="cal-copy"${dis}>Copier l’adresse</button></div><p style="margin:10px 0 0">L’adresse sert aussi dans Google Agenda ou sur un ordinateur.</p>${UI.calShow ? `<input class="svta" id="cal-out" readonly value="${esc(UI.calShow)}" aria-label="Adresse du calendrier" style="margin-top:10px;width:100%">` : ''}</div>`;
+  h += `<div class="eyebrow" style="padding:22px 0 4px">Dedans</div>${it.length ? it.map(x => `<div class="prefl"><span style="min-width:0;text-align:left"><b style="display:block;font-weight:600">${esc(x.n)}</b><small class="muted">${esc(x.s)}</small></span></div>`).join('') : '<p class="muted" style="font-size:13px;padding:6px 0">Aucun suivi à mettre dans le calendrier : suis un club, la F1, l’UFC ou un combattant.</p>'}`;
+  if (out.length) h += `<div class="eyebrow" style="padding:22px 0 4px">Pas dedans</div>${out.map(x => `<p class="muted" style="font-size:13px;padding:4px 0;margin:0">${x}</p>`).join('')}`;
+  h += `<div style="padding-top:18px;font-size:13px;line-height:1.5;color:var(--tx2)"><p style="margin:0 0 8px"><b style="color:var(--tx)">Sans les scores.</b> Rien ne gâche un match regardé en différé.</p><p style="margin:0 0 8px"><b style="color:var(--tx)">Tes suivis à jour.</b> Un club ajouté ou retiré dans FanSight passe dans le calendrier à sa relecture suivante, sans t’abonner de nouveau.</p><p style="margin:0 0 8px"><b style="color:var(--tx)">Ni nom ni compte.</b> L’adresse est un code tiré au hasard ; le Worker de FanSight ne garde que la liste de tes suivis.</p><p style="margin:0"><b style="color:var(--tx)">Pour arrêter :</b> dans Calendrier, touche Calendriers, le i à côté de FanSight, puis Supprimer le calendrier.${on ? ' Ou ici, ci-dessous.' : ''}</p></div>`;
+  if (on) h += `<div style="padding-top:16px"><button class="btn s line" data-act="cal-off"${dis}>Couper l’adresse</button></div>`;
+  return h + `<p class="muted" style="font-size:12px;padding-top:14px">Horaires et lieux : ESPN, relus toutes les 6 heures. Diffuseur habituel en France quand l’app le connaît.</p></section>`;
+}
+// l'adresse webcal:// ouvre l'app Calendrier, qui propose de s'abonner
+function calNav(u) { location.href = u; }
+async function calAct(a) {
+  if (CALQ.busy) return; CALQ.busy = true; renderMe();
+  try {
+    if (a === 'cal-sub') { if (await calEnsure()) calNav(calUrl(S.cal.id, true)); }
+    else if (a === 'cal-copy') {
+      if (await calEnsure()) { const u = calUrl(S.cal.id); try { await navigator.clipboard.writeText(u); UI.calShow = ''; toast('Adresse copiée'); } catch (e) { UI.calShow = u; } }
+    } else if (a === 'cal-off' && S.cal) {
+      try { await calPost('/cal/del', { id: S.cal.id }); delete S.cal; UI.calShow = ''; save(); toast('Adresse coupée : le calendrier se vide à sa prochaine relecture'); }
+      catch (e) { toast('Le calendrier ne répond pas, réessaie plus tard'); }
+    }
+  } finally { CALQ.busy = false; if (UI.view === 'me') renderMe(); }
+}
 /* Mon espace (demande n° 65) : la page d'accueil en lignes, chaque réglage dans sa page (retour arrière, geste du bord, Échap) */
-const ME_T = { fav: 'Mes favoris', al: 'Alertes', spo: 'Mode sans spoiler', pref: 'Préférences', src: 'Sources de lecture', sv: 'Sauvegarde', arc: 'Archive des actus', info: 'À propos' };
-const ME_G = [['fav', 'al', 'spo'], ['pref', 'src'], ['sv', 'arc'], ['info']];
+const ME_T = { fav: 'Mes favoris', al: 'Alertes', cal: 'Calendrier', spo: 'Mode sans spoiler', pref: 'Préférences', src: 'Sources de lecture', sv: 'Sauvegarde', arc: 'Archive des actus', info: 'À propos' };
+const ME_G = [['fav', 'al', 'cal', 'spo'], ['pref', 'src'], ['sv', 'arc'], ['info']];
 function meSt(k) {
   if (k === 'fav') { const n = S.fav.length; return n ? `${n} suivi${n > 1 ? 's' : ''}` : 'Aucun'; }
   if (k === 'al') return ({ ok: 'Actives', inst: 'À activer', safari: 'App à installer', old: 'iOS à mettre à jour', none: 'Indisponibles', no: 'Refusées' })[alState()] || '';
+  if (k === 'cal') { const n = calItems().length; return n ? `${n} suivi${n > 1 ? 's' : ''}` : 'Aucun suivi'; }
   if (k === 'spo') { const n = S.clubs.concat(S.leagues).filter(x => S.spoiler[x]).length; return n ? `${n} masqué${n > 1 ? 's' : ''}` : 'Aucun'; }
   if (k === 'pref') return `${({ dark: 'Sombre', light: 'Clair' })[S.theme] || 'Automatique'} · ${S.h12 ? 12 : 24} h`;
   if (k === 'src') { const a = allSources(), n = a.filter(x => !S.off[x.id]).length; return `${n} sur ${a.length} active${n > 1 ? 's' : ''}`; }
@@ -13049,6 +13131,7 @@ document.addEventListener('click', e => {
     case 'add': { const kind = t.dataset.kind; setFav(S.fav.concat((kind === 'club' ? 'C:' : 'L:') + k)); closeSheet(); renderAll(); toast(`${(kind === 'club' ? TEAMS[k] : LEAGUES[k]).name} ajouté`); syncNews(); break; }
     case 'sw': S.alerts[k] = !S.alerts[k]; save(); renderMe(); break;
     case 'al-ask': case 'al-stop': case 'al-test': case 'al-t': case 'al-c': case 'al-bell': case 'al-m': alAct(a, k, t); break;
+    case 'cal-sub': case 'cal-copy': case 'cal-off': calAct(a); break;
     case 'spo': S.spoiler[k] = !S.spoiler[k]; save(); renderMe(); break;
     case 'h12': S.h12 = k === '12'; save(); renderAll(); break;
     case 'glass': S.glass = S.glass === false; save(); lgxSync(); renderMe(); break;
@@ -13249,7 +13332,7 @@ function lgxInit() {
   loadDay(TODAY()).then(() => { renderHome(); setTimeout(hide, Math.max(0, minT - (now() - t0))); [-1, 1].forEach(o => loadDay(ymd(dayOf(o))).then(() => { reDay(); })); });
   setTimeout(hide, 5000);
   syncNews();
-  alBoot();
+  alBoot(); calBoot();
   [...new Set(Object.values(S.xteams).filter(e => e && e.thin).map(e => e.l))].forEach(lk => loadLeagueTeams(lk));
   setInterval(() => { if (document.hidden) return; const d = D.days[TODAY()]; if (d && d.games.some(g => g.state === 'in') && (UI.view === 'home' || UI.view === 'games')) loadDay(TODAY(), true).then(() => { reDay(); }); }, 30000);
   setInterval(() => { if (!document.hidden) syncNews(); }, 10 * MIN);

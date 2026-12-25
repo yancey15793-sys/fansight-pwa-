@@ -87,5 +87,24 @@ ok(!/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(html.replace(/<script[\s\S]*?
 const wr = read('wrangler.toml');
 ok(/^name = "fansight-pwa"$/m.test(wr) && /^main = "worker.js"$/m.test(wr) && /^\[previews\]$/m.test(wr), 'wrangler.toml : nom, point d\'entrée et bloc [previews]');
 
+/* ---- calendrier des suivis : le Worker reprend les noms de l'app (demande n° 72, partie 2) ---- */
+{
+  const wk = read('worker.js');
+  const obj = (src, name) => { const m = new RegExp('const ' + name + ' = (\\{[\\s\\S]*?\\});\\n').exec(src); return m ? Function('return ' + m[1])() : null; };
+  const arr = (src, name) => { const m = new RegExp('const ' + name + ' = (\\[[\\s\\S]*?\\]\\]);\\n').exec(src); return m ? Function('return ' + m[1])() : null; };
+  // LEAGUES cite d'autres constantes (CDN…) : seuls le nom, le sport et le code d'ESPN de chaque ligne sont lus
+  const lm = /const LEAGUES = \{([\s\S]*?)\n\};\n/.exec(html), L = {};
+  for (const m of (lm ? lm[1] : '').matchAll(/^\s+'?([\w.-]+)'?:\s+\{ (?:par: '[\w.]+', )?name: (?:'((?:[^'\\]|\\.)+)'|"([^"]+)").*?sport: '(\w+)', lg: '([\w.-]+)'/gm)) L[m[1]] = { name: (m[2] || m[3]).replace(/\\(.)/g, '$1'), sport: m[4], lg: m[5] };
+  const CL = obj(wk, 'CAL_LG') || {};
+  const team = Object.values(L).filter(x => ['soccer', 'basketball', 'football', 'hockey', 'baseball'].includes(x.sport));
+  const bad = team.filter(x => CL[x.lg] !== x.name).map(x => x.lg + ' : ' + CL[x.lg] + ' ≠ ' + x.name);
+  ok(team.length > 30 && !bad.length, 'CAL_LG du Worker : le nom de l\'app pour chaque compétition des sports d\'équipe', bad.join(' ; '));
+  const tv = obj(html, 'TV_FR') || {}, ctv = obj(wk, 'CAL_TV') || {};
+  const badTv = Object.entries(tv).filter(([k, v]) => ctv[L[k] ? (L[k].sport === 'racing' || L[k].sport === 'mma' ? k : L[k].lg) : k] !== v).map(([k]) => k);
+  ok(Object.keys(tv).length > 5 && !badTv.length, 'CAL_TV du Worker : les diffuseurs de TV_FR', badTv.join(', '));
+  const g1 = arr(html, 'F1_GPN'), g2 = arr(wk, 'CAL_GP');
+  ok(!!g1 && !!g2 && JSON.stringify(g1.map(([r, t]) => [String(r), t])) === JSON.stringify(g2.map(([r, t]) => [String(r), t])), 'CAL_GP du Worker : les noms des Grands Prix de F1_GPN');
+}
+
 console.log(fails.length ? `\n${fails.length} vérification(s) en échec.` : '\nToutes les vérifications passent.');
 process.exit(fails.length ? 1 : 0);

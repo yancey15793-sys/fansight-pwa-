@@ -74,8 +74,8 @@ test.describe('iPad couché', () => {
     expect(await cols(page, '#v-news .tbucket+div>.nrow')).toBe(2);
     await go(page, 'me');
     await expect(page.locator('#v-me')).toHaveCSS('column-count', '2');
-    const xs = await page.locator('#v-me .megp').evaluateAll(b => b.map(x => Math.round(x.getBoundingClientRect().left)));
-    expect(new Set(xs).size).toBe(2); // les boîtes des réglages sur deux colonnes (demande n° 65)
+    // les boîtes des réglages sur deux colonnes (demande n° 65) ; le style vaut déjà avant que la vue soit affichée : attendre la mise en page
+    await expect.poll(() => page.locator('#v-me .megp').evaluateAll(b => new Set(b.map(x => Math.round(x.getBoundingClientRect().left))).size)).toBe(2);
     await page.locator('#v-me .mer[data-k="src"]').click();
     await expect(page.locator('#v-me')).toHaveCSS('column-count', 'auto'); // la page d'un réglage sur une colonne
     await page.locator('#v-me .mehd .gb').click();
