@@ -1,9 +1,12 @@
 import { test, expect, boot, homeReady } from '../support/fixtures.js';
 
-test('le splash affiche le F puis FANSIGHT', async ({ page }) => {
+test('le splash affiche le logo seul (disque FS), puis le trait et la signature', async ({ page }) => {
   await page.goto('/', { waitUntil: 'commit' });
-  await expect(page.locator('#splash .mono')).toHaveText('F');
-  expect((await page.locator('#splash').textContent()).replace(/\s+/g, '')).toContain('FANSIGHT');
+  const lg = page.locator('#splash svg.logo');
+  await expect(lg).toHaveAttribute('aria-label', 'FanSight');
+  await expect(lg.locator('path')).toHaveCount(2);
+  await expect(page.locator('#splash .mono, #splash .word')).toHaveCount(0);
+  await expect(page.locator('#splash .tag')).toHaveText('Scores · Actus · Direct');
   await expect(page).toHaveTitle('FanSight');
 });
 
