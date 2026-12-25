@@ -1487,6 +1487,15 @@ body.cmp .gmain>.days{top:var(--fixc,var(--fixh,0px))}
 .f1fi{display:flex;flex-direction:column}
 .f1fi span{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line2);font-size:13px}
 .f1fi span:last-child{border-bottom:0}.f1fi small{color:var(--mu);font-size:12px}.f1fi b{text-align:right;font-weight:600}
+[data-act="page-ath"]{cursor:pointer}
+.f1sts.pasts i{font-style:normal;font-size:11px;color:var(--mu);font-variant-numeric:tabular-nums}
+.bkpw .ptable.pal td,.bkpw .ptable.pal th{white-space:nowrap}.bkpw .ptable.pal td:first-child,.bkpw .ptable.pal th:first-child{min-width:64px}
+.bkpw .ptable.pasp td:first-child,.bkpw .ptable.pasp th:first-child{min-width:150px;white-space:normal}.bkpw .ptable.pasp{min-width:0}
+.bkpw .ptable.pagl td,.bkpw .ptable.pagl th{white-space:nowrap}.bkpw .ptable.pagl td:first-child,.bkpw .ptable.pagl th:first-child{min-width:64px}
+.pao{display:inline-flex;align-items:center;gap:6px}.pao .lg{width:20px;height:20px}
+.par{display:inline-block;min-width:16px;font-weight:700}.par.D{color:var(--mu)}
+.paay{margin:-6px 0 4px;font-size:12px;color:var(--mu);text-align:right}
+.panl{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;padding:6px 0}.pans{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:13px}.pans .lg{width:40px;height:40px}.pav{color:var(--mu)}
 .ptr>.f1sr{border-bottom:0;padding:0}
 .gbl.f1prog .f1sr{padding:8px 16px}
 /* Tennis (23 décembre 2026) : un match en deux lignes (drapeau, tête de série, nom, jeux de chaque set), le vainqueur en gras, le perdant en gris */
@@ -5876,10 +5885,10 @@ function arcLoad() {
   }) : []).then(a => { ARC.items = a; ARC.lp = null; return a; }));
 }
 function arcClear() { ARC.items = []; return arcOpen().then(db => db && new Promise(res => { const tx = db.transaction('news', 'readwrite'); tx.objectStore('news').clear(); tx.oncomplete = tx.onerror = () => res(); })); }
-const findNews = id => D.news.find(x => x.id === id) || lhNewsFind(id) || (ARC.items || []).find(x => x.id === id) || null;
+const findNews = id => D.news.find(x => x.id === id) || lhNewsFind(id) || paNewsFind(id) || (ARC.items || []).find(x => x.id === id) || null;
 // les actus d'une page club ou ligue : le direct (flux du moment) et l'archive, dédoublonnés, du plus récent au plus ancien
 function pageNews(p, d) {
-  const live = p.kind === 'league' ? lhPool(p.lk, true) : teamNews(p, d);
+  const live = p.kind === 'league' ? lhPool(p.lk, true) : teamNews(p, d).concat((d && d.more) || []);
   const arc = ARC.items ? (p.kind === 'league' ? newsFor('league', p.lk, ARC.items) : teamNews(p, d, ARC.items)) : [];
   const seen = new Set(), out = [];
   live.concat(arc).forEach(n => { if (n.demo && !D.newsDemo) return; const t = norm(n.title).trim(); if (seen.has(n.id) || seen.has(t)) return; seen.add(n.id); seen.add(t); out.push(n); });
@@ -6483,7 +6492,7 @@ function renderHome() {
     main += all.length ? bx('ptd', 'Les matchs', ptGo('games', 'Tous les matchs'), ptLines(all), 'ptday') : `<div class="empty"><b>Aucun match pour ce filtre</b><span>Élargis la recherche ou retire le filtre.</span>${f ? '<button class="btn s" data-act="filter-clear">Retirer le filtre</button>' : ''}</div>`;
   } else if (day) {
     const ng = nightGames(); const P = ptPlan();
-    main += ptToday(mine, new Set(ng.map(g => g.id))) + f1Pt() + tnPt() + mmPt() + ptNight(ng, (f1Followed() ? f1Night() : []).concat(tnNight(), mmNight())) + ptNews(P) + ptCar(P.clubs);
+    main += ptToday(mine, new Set(ng.map(g => g.id))) + f1Pt() + tnPt() + mmPt() + paPt() + ptNight(ng, (f1Followed() ? f1Night() : []).concat(tnNight(), mmNight(), paNight())) + ptNews(P) + ptCar(P.clubs);
     side = ptVids() + ptTable();
   }
   // sur grand écran, Vidéos et Classement passent dans la colonne de droite (comme les pages de compétition)
@@ -7117,7 +7126,7 @@ function leadersHTML(g, j) {
 function lineupHTML(g, j) {
   const rs = j && j.rosters; if (!Array.isArray(rs) || !rs.length) return '';
   return rs.map(r => { const t = r.team || {}; const tm = String(t.id) === g.home.id ? g.home : g.away; const st = (r.roster || []).filter(p => p.starter); if (!st.length) return '';
-    return `<div style="padding-top:18px"><div style="display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line)">${logo(tm.logo, tm.abbr)}<b style="font-size:14px">${esc(tm.short)}</b>${r.formation ? `<span class="pill" style="margin-left:auto">${esc(r.formation)}</span>` : ''}</div><div class="lineup">${st.map(p => `<div><i>${esc(p.jersey || '')}</i><span>${esc((p.athlete && (p.athlete.shortName || p.athlete.displayName)) || '')}</span></div>`).join('')}</div></div>`; }).join('');
+    return `<div style="padding-top:18px"><div style="display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line)">${logo(tm.logo, tm.abbr)}<b style="font-size:14px">${esc(tm.short)}</b>${r.formation ? `<span class="pill" style="margin-left:auto">${esc(r.formation)}</span>` : ''}</div><div class="lineup">${st.map(p => `<div${paTap(g.lk, p.athlete)}><i>${esc(p.jersey || '')}</i><span>${esc((p.athlete && (p.athlete.shortName || p.athlete.displayName)) || '')}</span></div>`).join('')}</div></div>`; }).join('');
 }
 function playersHTML(g, j) {
   const pl = j && j.boxscore && j.boxscore.players; if (!Array.isArray(pl) || !pl.length) return '';
@@ -7488,7 +7497,7 @@ function amKeySoc(g, j) {
     const m = /Matches:\s*(\d+)/.exec(l.displayValue || ''); const v = cat[2] && st[cat[2]] != null ? st[cat[2]] : (/^\d+$/.test(l.displayValue || '') ? l.displayValue : (/(\d+)\s*$/.exec(l.displayValue || '') || [])[1]);
     return { a: l.athlete, v, apps: st.APP || (m && m[1]) || '' }; };
   const card = (p, t, cat) => { if (!p) return `<div class="amp none"><span>–</span></div>`; const n = +p.v; const pos = amPos('soccer', p.a.position);
-    return `<div class="amp">${face(p.a.headshot, p.a.displayName, '', logo(t.logo, t.abbr, 'bd'))}<b class="nm">${esc(p.a.displayName)}</b><small>${esc([p.a.jersey ? 'n° ' + p.a.jersey : '', pos].filter(Boolean).join(' · '))}</small><span class="v">${esc(p.v || '–')}<em>${esc(n === 1 ? cat[3] : cat[4])}</em></span>${p.apps ? `<small>en ${esc(p.apps)} match${+p.apps > 1 ? 's' : ''}</small>` : ''}</div>`; };
+    return `<div class="amp"${paTap(g.lk, p.a)}>${face(p.a.headshot, p.a.displayName, '', logo(t.logo, t.abbr, 'bd'))}<b class="nm">${esc(p.a.displayName)}</b><small>${esc([p.a.jersey ? 'n° ' + p.a.jersey : '', pos].filter(Boolean).join(' · '))}</small><span class="v">${esc(p.v || '–')}<em>${esc(n === 1 ? cat[3] : cat[4])}</em></span>${p.apps ? `<small>en ${esc(p.apps)} match${+p.apps > 1 ? 's' : ''}</small>` : ''}</div>`; };
   const rows = CAT.map(cat => { const pa = one(a, cat), pb = one(b, cat); if (!pa && !pb) return '';
     return `<div class="amd"><span class="amdl">${esc(cat[1])}</span><div class="amdg">${card(pa, a, cat)}${card(pb, b, cat)}</div></div>`; }).join('');
   return rows ? bx('am-p', 'Joueurs clés', '', rows + `<p class="bxs">Saison en cours, toutes compétitions ESPN confondues</p>`, 'amb') : '';
@@ -7559,7 +7568,7 @@ function amKeyNba(g, j) {
   const ST = [['avgPoints', 'PTS', 'pointsPerGame'], ['avgRebounds', 'REB', 'reboundsPerGame'], ['avgAssists', 'AST', 'assistsPerGame'], ['avgSteals', 'STL'], ['avgBlocks', 'BLK']];
   const rows = ps.map(p => { const o = (AM.pl[g.lk + ':' + p.id] || {}).o || {};
     const cells = ST.map(s => { const v = o[s[0]] != null ? o[s[0]] : s[2] && p[s[2]] ? p[s[2]] : ''; return `<span class="${p.hi.includes(s[0]) ? 'hi' : ''}"><b>${esc(v ? String(v).replace('.', ',') : '–')}</b><small>${s[1]}</small></span>`; }).join('');
-    return `<div class="amkp">${face(p.a.headshot, p.a.displayName, '', logo(t.logo, t.abbr, 'bd'))}<div class="amkt"><b>${esc(p.a.displayName)}</b><small>${esc([p.a.jersey ? 'n° ' + p.a.jersey : '', amPos('basketball', p.a.position)].filter(Boolean).join(' · '))}</small><em>${esc(p.tags.join(' · '))}</em></div><div class="amks">${cells}</div></div>`; }).join('');
+    return `<div class="amkp"${paTap(g.lk, p.a)}>${face(p.a.headshot, p.a.displayName, '', logo(t.logo, t.abbr, 'bd'))}<div class="amkt"><b>${esc(p.a.displayName)}</b><small>${esc([p.a.jersey ? 'n° ' + p.a.jersey : '', amPos('basketball', p.a.position)].filter(Boolean).join(' · '))}</small><em>${esc(p.tags.join(' · '))}</em></div><div class="amks">${cells}</div></div>`; }).join('');
   return bx('am-p', 'Joueurs clés', seg, (rows || `<div class="lhempty"><span>Pas encore de joueurs clés pour cette équipe.</span></div>`) + `<p class="bxs">Moyennes par match en saison régulière : points, rebonds, passes, interceptions, contres</p>`, 'amb');
 }
 function amBasket(g, j) {
@@ -7572,7 +7581,7 @@ function amKeyGen(g, j) {
   const FR = { passingYards: 'Passe', rushingYards: 'Course', receivingYards: 'Réception', sacks: 'Sacks', totalTackles: 'Plaquages', goals: 'Buts', assists: 'Passes', points: 'Points', battingAverage: 'Moyenne au bâton', homeRuns: 'Coups de circuit', RBIs: 'Points produits', ERA: 'Moyenne de points mérités', wins: 'Victoires', strikeouts: 'Retraits sur prises' };
   const [a, b] = amSides(g); const names = []; [a, b].forEach(t => { const T = amTm(ld, t); ((T && T.leaders) || []).forEach(c => { if (!names.includes(c.name)) names.push(c.name); }); });
   const one = (t, nm) => { const T = amTm(ld, t); const c = T && (T.leaders || []).find(x => x.name === nm); const l = c && c.leaders && c.leaders[0]; return l && l.athlete ? { a: l.athlete, v: l.displayValue, cat: c.displayName } : null; };
-  const card = (p, t) => p ? `<div class="amp">${face(p.a.headshot, p.a.displayName, '', logo(t.logo, t.abbr, 'bd'))}<b class="nm">${esc(p.a.displayName)}</b><small>${esc([p.a.jersey ? 'n° ' + p.a.jersey : '', amPos(g.sport, p.a.position)].filter(Boolean).join(' · '))}</small><span class="v sm">${esc(p.v || '–')}</span></div>` : `<div class="amp none"><span>–</span></div>`;
+  const card = (p, t) => p ? `<div class="amp"${paTap(g.lk, p.a)}>${face(p.a.headshot, p.a.displayName, '', logo(t.logo, t.abbr, 'bd'))}<b class="nm">${esc(p.a.displayName)}</b><small>${esc([p.a.jersey ? 'n° ' + p.a.jersey : '', amPos(g.sport, p.a.position)].filter(Boolean).join(' · '))}</small><span class="v sm">${esc(p.v || '–')}</span></div>` : `<div class="amp none"><span>–</span></div>`;
   const rows = names.slice(0, 6).map(nm => { const pa = one(a, nm), pb = one(b, nm); if (!pa && !pb) return ''; return `<div class="amd"><span class="amdl">${esc(FR[nm] || (pa || pb).cat || nm)}</span><div class="amdg">${card(pa, a)}${card(pb, b)}</div></div>`; }).join('');
   return rows ? bx('am-p', 'Joueurs clés', '', rows + `<p class="bxs">Saison en cours, statistiques d’ESPN</p>`, 'amb') : '';
 }
@@ -8113,7 +8122,7 @@ function bkLead(g, j) {
     const a = l.athlete, b = box[String(a.id)] || {}; const ba = b.athlete || {}; const sv = s => { const ix = names.indexOf(s); return ix >= 0 && b.stats && b.stats[ix] != null && b.stats[ix] !== '' ? b.stats[ix] : s === CAT[k][1] ? l.displayValue : ''; };
     const cells = ST.map(s => `<span class="${s[0] === CAT[k][1] ? 'hi' : ''}"><b>${esc(sv(s[0]) || '–')}</b><small>${s[1]}</small></span>`).join('');
     const jer = a.jersey || ba.jersey, pos = a.position || ba.position;
-    return `<div class="amkp">${face(a.headshot || ba.headshot, a.displayName, '', logo(t.logo, t.abbr, 'bd'))}<div class="amkt"><b>${esc(a.displayName)}</b><small>${esc([jer ? 'n° ' + jer : '', amPos('basketball', pos)].filter(Boolean).join(' · '))}</small><em>${esc(CAT[k][0])}</em></div><div class="amks">${cells}</div></div>`; }).join('');
+    return `<div class="amkp"${paTap(g.lk, a)}>${face(a.headshot || ba.headshot, a.displayName, '', logo(t.logo, t.abbr, 'bd'))}<div class="amkt"><b>${esc(a.displayName)}</b><small>${esc([jer ? 'n° ' + jer : '', amPos('basketball', pos)].filter(Boolean).join(' · '))}</small><em>${esc(CAT[k][0])}</em></div><div class="amks">${cells}</div></div>`; }).join('');
   const seg = `<div class="lhseg" role="group" aria-label="Équipe">${sides.map((x, k) => `<button data-act="am-t" data-k="${k}" class="${k === i ? 'on' : ''}" aria-pressed="${k === i}">${esc(x.short || x.name)}</button>`).join('')}</div>`;
   return bx('bk-l', 'Meilleurs joueurs', seg, (rows || `<div class="lhempty"><span>Pas encore de meilleurs joueurs pour cette équipe.</span></div>`) + `<p class="bxs">Chiffres du match d’après ESPN : points, rebonds, passes décisives, interceptions, contres</p>`, 'amb');
 }
@@ -8211,7 +8220,7 @@ function bkPlayers(g, j) {
     const names = (st.names || st.labels || []).map(x => String(x).toUpperCase()); const cols = BK_COL.filter(c => names.includes(c[0]));
     const on = (st.athletes || []).filter(a => a.athlete && a.stats && a.stats.length && !a.didNotPlay); if (!on.length) return '';
     const cell = (v, k) => `<td${k === 'PTS' ? ' class="b"' : ''}>${esc(v == null || v === '' ? '–' : v)}</td>`;
-    const row = a => `<tr><td><span class="pn">${face(a.athlete.headshot, a.athlete.shortName || a.athlete.displayName, 'xs')}<span>${esc(a.athlete.shortName || a.athlete.displayName)}</span></span></td>${cols.map(c => cell(a.stats[names.indexOf(c[0])], c[0])).join('')}</tr>`;
+    const row = a => `<tr><td><span class="pn"${paTap(g.lk, a.athlete)}>${face(a.athlete.headshot, a.athlete.shortName || a.athlete.displayName, 'xs')}<span>${esc(a.athlete.shortName || a.athlete.displayName)}</span></span></td>${cols.map(c => cell(a.stats[names.indexOf(c[0])], c[0])).join('')}</tr>`;
     const grp = (lab, list) => list.length ? `<tr class="bkg"><td colspan="${cols.length + 1}">${lab}</td></tr>` + list.map(row).join('') : '';
     const tot = Array.isArray(st.totals) && st.totals.length === names.length ? `<tr class="bkt"><td>Équipe</td>${cols.map(c => cell(c[0] === 'MIN' || c[0] === '+/-' ? '' : st.totals[names.indexOf(c[0])], '')).join('')}</tr>` : '';
     const out = (st.athletes || []).filter(a => a.athlete && (a.didNotPlay || !(a.stats && a.stats.length)));
@@ -8556,7 +8565,7 @@ function nfLead(g, j) {
     const sv = s => { const ix = names.indexOf(s); return ix >= 0 && b.stats && b.stats[ix] != null && b.stats[ix] !== '' ? String(b.stats[ix]).replace('.', ',') : ''; };
     const cells = cols.map(s => `<span class="${s[0] === hi ? 'hi' : ''}"><b>${esc(sv(s[0]) || '–')}</b><small>${s[1]}</small></span>`).join('');
     const jer = a.jersey || ba.jersey, pos = a.position || ba.position;
-    return `<div class="amkp">${face(a.headshot || ba.headshot, a.displayName, '', logo(t.logo, t.abbr, 'bd'))}<div class="amkt"><b>${esc(a.displayName)}</b><small>${esc([jer ? 'n° ' + jer : '', amPos('football', pos)].filter(Boolean).join(' · '))}</small><em>${esc(lab)}</em></div><div class="amks nf4">${cells}</div></div>`; }).join('');
+    return `<div class="amkp"${paTap(g.lk, a)}>${face(a.headshot || ba.headshot, a.displayName, '', logo(t.logo, t.abbr, 'bd'))}<div class="amkt"><b>${esc(a.displayName)}</b><small>${esc([jer ? 'n° ' + jer : '', amPos('football', pos)].filter(Boolean).join(' · '))}</small><em>${esc(lab)}</em></div><div class="amks nf4">${cells}</div></div>`; }).join('');
   const seg = `<div class="lhseg" role="group" aria-label="Équipe">${sides.map((x, k) => `<button data-act="am-t" data-k="${k}" class="${k === i ? 'on' : ''}" aria-pressed="${k === i}">${esc(x.short || x.name)}</button>`).join('')}</div>`;
   return bx('nf-l', 'Meilleurs joueurs', seg, (rows || `<div class="lhempty"><span>Pas encore de meilleurs joueurs pour cette équipe.</span></div>`) + `<p class="bxs">Chiffres du match d’après ESPN. PERTES : plaquages derrière la ligne de mêlée.</p>`, 'amb');
 }
@@ -8634,7 +8643,7 @@ function nfPlayers(g, j) {
     const p = pl.find(x => x.team && String(x.team.id) === String(tm.id)); if (!p) return '';
     const parts = NF_PC.map(([k, lab, M]) => { const c = (p.statistics || []).find(x => x.name === k); if (!c || !(c.athletes || []).length) return '';
       const names = (c.labels || []).map(x => String(x).toUpperCase()); const cols = names.map((n, i) => [i, M[n]]).filter(x => x[1]); if (!cols.length) return '';
-      const row = a => `<tr><td><span class="pn">${face(a.athlete.headshot, a.athlete.shortName || a.athlete.displayName, 'xs')}<span>${esc(a.athlete.shortName || a.athlete.displayName)}</span></span></td>${cols.map(([i], x) => `<td${x === 1 && k !== 'defensive' || (k === 'defensive' && x === 0) ? ' class="b"' : ''}>${esc(a.stats && a.stats[i] != null && a.stats[i] !== '' ? String(a.stats[i]).replace(/(\d)\.(\d)/, '$1,$2') : '–')}</td>`).join('')}</tr>`;
+      const row = a => `<tr><td><span class="pn"${paTap(g.lk, a.athlete)}>${face(a.athlete.headshot, a.athlete.shortName || a.athlete.displayName, 'xs')}<span>${esc(a.athlete.shortName || a.athlete.displayName)}</span></span></td>${cols.map(([i], x) => `<td${x === 1 && k !== 'defensive' || (k === 'defensive' && x === 0) ? ' class="b"' : ''}>${esc(a.stats && a.stats[i] != null && a.stats[i] !== '' ? String(a.stats[i]).replace(/(\d)\.(\d)/, '$1,$2') : '–')}</td>`).join('')}</tr>`;
       return `<div class="nfpg"><h3 class="eyebrow">${lab}</h3><div class="bkpw"><table class="ptable nfpt"><thead><tr><th>Joueur</th>${cols.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${c.athletes.filter(a => a.athlete).map(row).join('')}</tbody></table></div></div>`; }).join('');
     if (!parts) return '';
     return bx('nf-j' + tm.id, `${logo(tm.logo, tm.abbr)}${esc(tm.short)}`, '', parts +
@@ -8923,7 +8932,7 @@ const nhCells = (x, hi) => { const gk = x.grp === 'goalies';
   return C.map(([k, l]) => `<span class="${k === hi ? 'hi' : ''}"><b>${esc(v(k) || '–')}</b><small>${l}</small></span>`).join(''); };
 const nhTeamOf = (g, tid) => String(tid) === String(g.home.id) ? g.home : String(tid) === String(g.away.id) ? g.away : null;
 function nhKp(g, x, em, hi) { const a = x.a; const t = nhTeamOf(g, x.tid);
-  return `<div class="amkp">${face(a.headshot, a.displayName, '', t ? logo(t.logo, t.abbr, 'bd') : '')}<div class="amkt"><b>${esc(a.displayName)}</b><small>${esc([a.jersey ? 'n° ' + a.jersey : '', amPos('hockey', a.position)].filter(Boolean).join(' · '))}</small><em>${esc(em)}</em></div><div class="amks">${nhCells(x, hi)}</div></div>`; }
+  return `<div class="amkp"${paTap(g.lk, a)}>${face(a.headshot, a.displayName, '', t ? logo(t.logo, t.abbr, 'bd') : '')}<div class="amkt"><b>${esc(a.displayName)}</b><small>${esc([a.jersey ? 'n° ' + a.jersey : '', amPos('hockey', a.position)].filter(Boolean).join(' · '))}</small><em>${esc(em)}</em></div><div class="amks">${nhCells(x, hi)}</div></div>`; }
 function nhStars(g, j) {
   if (!j) return '';
   const cs = ((((j && j.header) || {}).competitions) || [])[0]; const fa = (cs && cs.status && cs.status.featuredAthletes) || []; const B = nhBox(j);
@@ -9044,7 +9053,7 @@ function nhPlayers(g, j) {
       if (n === 'goalies') R = R.filter(o => nhClk(o.TOI) > 0); else R.sort((x, y) => ((+y.G || 0) + (+y.A || 0)) - ((+x.G || 0) + (+x.A || 0)) || (+y.G || 0) - (+x.G || 0) || nhClk(y.TOI) - nhClk(x.TOI));
       if (!R.length) return ''; const cols = C.filter(([k]) => k !== 'SO' || so);
       const hi = n === 'goalies' ? 'SV' : 'PTS';
-      return `<div class="nfpg"><h3 class="eyebrow">${title}</h3><div class="bkpw"><table class="ptable nfpt"><thead><tr><th>Joueur</th>${cols.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${R.map(o => `<tr><td><span class="pn">${face(o.a.headshot, o.a.shortName || o.a.displayName, 'xs')}<span>${esc(o.a.shortName || o.a.displayName)}</span></span></td>${cols.map(([k]) => `<td${k === hi ? ' class="b"' : ''}>${esc(val(o, k) || '–')}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`; };
+      return `<div class="nfpg"><h3 class="eyebrow">${title}</h3><div class="bkpw"><table class="ptable nfpt"><thead><tr><th>Joueur</th>${cols.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${R.map(o => `<tr><td><span class="pn"${paTap(g.lk, o.a)}>${face(o.a.headshot, o.a.shortName || o.a.displayName, 'xs')}<span>${esc(o.a.shortName || o.a.displayName)}</span></span></td>${cols.map(([k]) => `<td${k === hi ? ' class="b"' : ''}>${esc(val(o, k) || '–')}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`; };
     const parts = part('forwards', 'Attaquants', NH_SK) + part('defenses', 'Défenseurs', NH_SK) + part('goalies', 'Gardiens', NH_GK);
     if (!parts) return '';
     return bx('nh-j' + tm.id, `${logo(tm.logo, tm.abbr)}${esc(tm.short)}`, '', parts +
@@ -9302,7 +9311,7 @@ function mbPitchers(g, j) {
   const rows = L.map(([re, lab]) => { const f = fa.find(x => re.test(x.name || '')); const id = f && String((f.athlete && f.athlete.id) || f.playerId || ''); const x = id && B[id]; if (!x || !x.pitching) return '';
     const t = nhTeamOf(g, x.tid); const a = x.a; const rec = f.athlete && f.athlete.record ? `bilan ${f.athlete.record}` : '';
     const cells = MB_PC.map(([k, l]) => `<span class="${k === 'IP' ? 'hi' : ''}"><b>${esc(String(x.pitching[k] != null ? x.pitching[k] : '–').replace('.', ','))}</b><small>${l}</small></span>`).join('');
-    return `<div class="amkp">${face(a.headshot, a.displayName, '', t ? logo(t.logo, t.abbr, 'bd') : '')}<div class="amkt"><b>${esc(a.displayName)}</b><small>${esc([x.st ? 'Lanceur partant' : 'Releveur', rec].filter(Boolean).join(' · '))}</small><em>${esc(lab)}</em></div><div class="amks">${cells}</div></div>`; }).join('');
+    return `<div class="amkp"${paTap(g.lk, a)}>${face(a.headshot, a.displayName, '', t ? logo(t.logo, t.abbr, 'bd') : '')}<div class="amkt"><b>${esc(a.displayName)}</b><small>${esc([x.st ? 'Lanceur partant' : 'Releveur', rec].filter(Boolean).join(' · '))}</small><em>${esc(lab)}</em></div><div class="amks">${cells}</div></div>`; }).join('');
   return rows ? bx('mb-l', 'Les lanceurs du match', '', rows + '<p class="bxs">D’après ESPN : lanceurs crédités de la victoire, de la défaite et du sauvetage, avec leurs chiffres du match. Bilan de la saison.</p>', 'amb') : '';
 }
 // les points en miroir : l'équipe de l'extérieur à gauche, celle qui reçoit à droite, comme l'en-tête
@@ -9413,7 +9422,7 @@ function mbPlayers(g, j) {
     const part = (n, title, C, hi) => { const st = grp(n); if (!st) return ''; const R = rowsOf(st); if (!R.length) return '';
       return `<div class="nfpg"><h3 class="eyebrow">${title}</h3><div class="bkpw"><table class="ptable nfpt"><thead><tr><th>Joueur</th>${C.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${R.map(o => {
         const tag = n === 'batting' ? (MB_POSA[o.pos] || '') : dec(o.note);
-        return `<tr><td><span class="pn${n === 'batting' && !o.st ? ' mbsub' : ''}">${face(o.a.headshot, o.a.shortName || o.a.displayName, 'xs')}<span>${esc(o.a.shortName || o.a.displayName)}${tag ? ` <small class="mbtg">${esc(tag)}</small>` : ''}</span></span></td>${C.map(([k]) => `<td${k === hi ? ' class="b"' : ''}>${esc(o[k] != null && o[k] !== '' ? String(o[k]) : '–')}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div></div>`; };
+        return `<tr><td><span class="pn${n === 'batting' && !o.st ? ' mbsub' : ''}"${paTap(g.lk, o.a)}>${face(o.a.headshot, o.a.shortName || o.a.displayName, 'xs')}<span>${esc(o.a.shortName || o.a.displayName)}${tag ? ` <small class="mbtg">${esc(tag)}</small>` : ''}</span></span></td>${C.map(([k]) => `<td${k === hi ? ' class="b"' : ''}>${esc(o[k] != null && o[k] !== '' ? String(o[k]) : '–')}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div></div>`; };
     const parts = part('batting', 'Frappeurs', MB_BT, 'H') + part('pitching', 'Lanceurs', MB_PI, 'IP');
     if (!parts) return '';
     return bx('mb-j' + tm.id, `${logo(tm.logo, tm.abbr)}${esc(tm.short)}`, '', parts +
@@ -9813,6 +9822,7 @@ async function pgHist(lk) {
     try { const j = await getJSON(standUrl(LEAGUES[lk]) + '?season=' + (y - i), { timeout: 8000 }); D.standY[k] = { groups: standGroups(j), season: j.season || { year: y - i } }; } catch (er) { D.standY[k] = { groups: [], season: { year: y - i } }; } }));
 }
 async function pgLoad(p) {
+  if (p.kind === 'ath') return paLoad(p.lk, p.id); // un joueur : sa fiche et son aperçu ESPN
   if (isMma(p.lk)) return Promise.all([mmLoad(), lhLoad(p.lk)]); // UFC : les galas et les actus ESPN
   if (isTen(p.lk)) return Promise.all([tnLoad(p.lk), lhLoad(p.lk)]); // tennis : le circuit, ses tournois et ses actus ESPN
   if (isRace(p.lk)) return Promise.all([f1Load(), lhLoad(p.lk)]); // Formule 1 : un seul chargement pour toutes ses pages (et ses actus ESPN)
@@ -9903,7 +9913,7 @@ function teamKeys(p, gs) {
     else if (sp === 'basketball') { const k = BK[c.name]; if (!k) return ''; lab = k[0]; v = dv.replace('.', ','); u = k[1]; }
     else { lab = GEN[c.name] || c.displayName || c.name; v = dv; }
     const long = v.length > 7;
-    return `<div class="tkr">${face(a.headshot, a.displayName)}<div class="tkt"><small>${esc(lab)}</small><b>${esc(a.displayName)}</b><span>${esc([a.jersey ? 'n° ' + a.jersey : '', amPos(sp, a.position), sub].filter(Boolean).join(' · '))}</span>${long ? `<em>${esc(v)}</em>` : ''}</div>${long || !v ? '' : `<span class="tkv"><b>${esc(v)}</b>${u ? `<small>${esc(u)}</small>` : ''}</span>`}</div>`; }).join('');
+    return `<div class="tkr"${paTap(p.lk, a)}>${face(a.headshot, a.displayName)}<div class="tkt"><small>${esc(lab)}</small><b>${esc(a.displayName)}</b><span>${esc([a.jersey ? 'n° ' + a.jersey : '', amPos(sp, a.position), sub].filter(Boolean).join(' · '))}</span>${long ? `<em>${esc(v)}</em>` : ''}</div>${long || !v ? '' : `<span class="tkv"><b>${esc(v)}</b>${u ? `<small>${esc(u)}</small>` : ''}</span>`}</div>`; }).join('');
   return rows ? bx('tkp', 'Joueurs clés de la saison', '', rows + `<p class="bxs">${sp === 'soccer' ? 'Saison en cours, toutes compétitions ESPN confondues' : sp === 'basketball' ? 'Moyennes par match de la saison régulière' : 'Saison en cours'}, d’après ESPN</p>`, 'tkb') : '';
 }
 // dernière composition : le onze et sa formation en football, le cinq majeur en basket, sur un terrain (attaque en haut)
@@ -10162,7 +10172,7 @@ function teamSquad(p, d, col) {
     const nm = a.displayName || a.fullName || '', src = safe.url(hsUrl(a.headshot)), fl = sp === 'soccer' && a.flag && safe.url(a.flag.href), cty = a.citizenship || (a.flag && a.flag.alt) || '';
     const meta = [a.jersey ? `<b class="n">${esc(a.jersey)}</b>` : '', sp === 'soccer' && cty ? `${fl ? `<img class="fl" src="${esc(fl)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<span>${esc(COUNTRY_FR[cty] || cty)}</span>` : '',
       showPos && a.position && a.position.abbreviation ? `<span>${esc(a.position.abbreviation)}</span>` : '', sp !== 'soccer' && a.age ? `<span>${esc(a.age)} ans</span>` : ''].filter(Boolean).join('<span class="sd">·</span>');
-    return `<div class="sqrow"><span class="sqt ${lt ? 'lt' : ''}" style="background:${c}">${SIL}${src ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}</span><span class="sqx"><b>${esc(nm)}</b>${meta ? `<small>${meta}</small>` : ''}</span></div>`;
+    return `<div class="sqrow"${paTap(p.lk, a)}><span class="sqt ${lt ? 'lt' : ''}" style="background:${c}">${SIL}${src ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}</span><span class="sqx"><b>${esc(nm)}</b>${meta ? `<small>${meta}</small>` : ''}</span></div>`;
   };
   return groups.filter(g => g.items && g.items.length).map((g, i) => bx('sq' + i, esc(g.pos), '', `<div class="sql">${g.items.map(row).join('')}</div>`, 'sqb')).join('');
 }
@@ -11657,7 +11667,8 @@ const TN = { atp: { at: 0, lv: 0, p: null, ev: {}, rk: [], rkAt: 0, up: '', ok: 
 const isTen = lk => !!(LEAGUES[lk] && LEAGUES[lk].ten);
 const isTenK = k => !!(TEAMS[k] && isTen(TEAMS[k].l));
 // ni journées de l'accueil ni calendrier de club : la Formule 1 et le tennis passent par leur propre module
-const isSoloK = k => isRaceK(k) || isTenK(k) || isMmaK(k);
+const isPaK = k => !!(TEAMS[k] && TEAMS[k].pa); // un joueur suivi (demande n° 72)
+const isSoloK = k => isRaceK(k) || isTenK(k) || isMmaK(k) || isPaK(k);
 function tnM(c) {
   const st = (c.status && c.status.type) || {}; const rd = (c.round && c.round.displayName) || '';
   if (/Qualif/i.test(rd)) return null; // le tableau principal seulement
@@ -12606,7 +12617,247 @@ setInterval(async () => { if (document.hidden || UI.view !== 'home' || UI.comp =
   const ks = U.G.keys.filter(k => (s.got[k] || []).some(hot)); if (!ks.length) return;
   await Promise.all(ks.map(async k => { const x = s.slots.find(y => y.k === k); try { s.got[k] = (await slotEvents(lk, x, 8000, true)).map(ev => normGame(ev, lk)); s.got[k].forEach(g => { D.extra[g.id] = g; }); } catch (er) { } }));
   if (UI.view === 'home' && UI.comp === lk) renderHome(); }, 30000);
-function renderPage() { const p = pgTop(); if (!p) return; const fix = fsPatch($('#page-in'), $('#page'), p.kind === 'gp' ? f1GpPage(p) : p.kind === 'tnev' ? tnEvPage(p) : p.kind === 'tnm' ? tnMPage(p) : p.kind === 'mmev' ? mmEvPage(p) : p.kind === 'mmb' ? mmBPage(p) : p.kind === 'team' ? (isRace(p.lk) ? f1Person(p) : isTen(p.lk) ? tnPerson(p) : isMma(p.lk) ? mmPerson(p) : teamPage(p)) : isRace(p.lk) ? f1League(p) : isTen(p.lk) ? tnLeague(p) : isMma(p.lk) ? mmLeague(p) : leaguePage(p), p); seaAfterRender(p); mlFit('#page'); fix(); tmPlace(p); }
+/* ---------- la page d'un joueur (demande n° 72, partie 1) ----------
+   Football, NBA, WNBA, NCAA, NFL, NHL, MLB. Tout vient d'ESPN : la fiche (common/v3/.../athletes/{id}), l'aperçu (saison par
+   compétition, cinq derniers matchs, prochain match, distinctions, actus en anglais) et les matchs de la saison (gamelog).
+   Un joueur suivi est rangé comme un pilote (S.xteams, clé xpa…, pa: 1) : son numéro ESPN est dans « ath », jamais dans « espn »,
+   si bien qu'il n'est jamais pris pour un club (calendriers, classements, alertes) ; isSoloK l'écarte aussi. */
+const PA = {};
+const paK = (lk, id) => famOf(lk) + ':' + id;
+const paApi = (lk, id, x) => { const L = LEAGUES[lk]; return `https://site.api.espn.com/apis/common/v3/sports/${L.sport}/${L.lg}/athletes/${encodeURIComponent(id)}${x ? '/' + x : ''}`; };
+const paHs = a => { const h = a && a.headshot; const u = h && (h.href || h); return typeof u === 'string' ? safe.url(u) : ''; };
+function paKey(lk, id, seed) {
+  const key = ('xpa' + famOf(lk) + 'n' + String(id)).replace(/[^A-Za-z0-9]/g, ''); if (TEAMS[key] || XT[key]) return key;
+  const a = (PA[paK(lk, id)] || {}).a || {}; const name = a.displayName || (seed && seed.name) || ''; if (!name) return key;
+  const last = f1Last(name); const tm = a.team || {};
+  XT[key] = { name, abbr: (a.jersey ? String(a.jersey) : initials(name)).slice(0, 3), short: last, l: lk, espn: '', ath: String(id), tm: String(tm.id || ''), m: [],
+    kw: [name].concat(last.length >= 5 ? [last] : []), logo: paHs(a), col: safe.color('#' + (tm.color || '')) || safe.color(seed && seed.col) || '#2a2b2e', x: true, pa: 1 };
+  return key;
+}
+function openAth(lk, id, seed) {
+  if (!LEAGUES[lk] || !/^\d{1,12}$/.test(String(id || ''))) return;
+  const k0 = paKey(lk, id, seed); pgPush({ kind: 'ath', lk, id: String(id), ck: TEAMS[k0] ? k0 : null, tab: 'res', seed: seed || {} });
+}
+// les attributs qui rendent un joueur touchable (vignette de l'effectif, joueurs clés, meilleurs joueurs, feuille de match)
+const paTap = (lk, a) => { const id = a && String(a.id || ''); return lk && LEAGUES[lk] && /^\d{1,12}$/.test(id) ? ` data-act="page-ath" data-lk="${esc(lk)}" data-id="${esc(id)}" data-n="${esc(a.displayName || a.fullName || '')}" role="button" tabindex="0"` : ''; };
+// la fiche et l'aperçu ensemble, relus après 10 minutes ; les matchs de la saison à l'ouverture de l'onglet
+async function paLoad(lk, id) {
+  const k = paK(lk, id); const c = PA[k] = PA[k] || {}; if (c.p) return c.p; if (c.at && now() - c.at < 10 * MIN) return;
+  c.p = (async () => {
+    const [r1, r2] = await Promise.allSettled([getJSON(paApi(lk, id), { timeout: 8000 }), getJSON(paApi(lk, id, 'overview'), { timeout: 8000 })]);
+    const a = r1.status === 'fulfilled' && r1.value && r1.value.athlete; const ov = r2.status === 'fulfilled' ? r2.value : null;
+    if (a) c.a = a; if (ov) c.ov = ov; c.at = now() - (a ? 0 : 9 * MIN); c.err = !a && !c.a;
+    if (a) { const T = TEAMS[paKey(lk, id)]; const tm = a.team || {}; if (T && T.pa) { const col = safe.color('#' + (tm.color || '')); const hs = paHs(a); let dirty = false;
+      if (col && T.col !== col) { T.col = col; dirty = true; } if (hs && T.logo !== hs) { T.logo = hs; dirty = true; } if (tm.id && T.tm !== String(tm.id)) { T.tm = String(tm.id); dirty = true; }
+      if (dirty && S.xteams[paKey(lk, id)]) save(); } }
+  })().finally(() => { c.p = null; });
+  return c.p;
+}
+// le calendrier du club du joueur (sa ligue), une fois par page : ses derniers matchs ouvrent alors le centre de match
+function paSch(lk, id) {
+  const c = PA[paK(lk, id)]; const tid = c && c.a && c.a.team && String(c.a.team.id || ''); if (!tid || c.sch) return; c.sch = 1;
+  getJSON(`${espnBase(LEAGUES[lk])}/teams/${encodeURIComponent(tid)}/schedule`, { timeout: 8000 }).then(j => { let n = 0; ((j && j.events) || []).forEach(ev => { try { const g = normGame(ev, lk); if (g && g.id && !findGame(g.id)) { D.extra[g.id] = g; n++; } } catch (er) { } });
+    const p = pgTop(); if (n && p && p.kind === 'ath' && p.id === String(id)) renderPage(); }).catch(() => { c.sch = 0; });
+}
+function paGl(lk, id) {
+  const c = PA[paK(lk, id)] = PA[paK(lk, id)] || {}; if (c.glp || (c.glAt && now() - c.glAt < 10 * MIN)) return;
+  c.glp = getJSON(paApi(lk, id, 'gamelog'), { timeout: 8000 }).then(j => { c.gl = j; c.glAt = now(); }).catch(() => { c.glAt = now() - 9 * MIN; c.glErr = !c.gl; })
+    .finally(() => { c.glp = null; const p = pgTop(); if (p && p.kind === 'ath' && p.id === String(id)) renderPage(); });
+}
+// les noms des statistiques d'ESPN en français : [abréviation, nom] ; une statistique sans traduction garde l'abréviation d'ESPN et n'est pas dans la légende
+const PA_LB = {
+  'Starts': ['TIT.', 'titularisations'], 'Appearances': ['MJ', 'matchs joués'], 'Fouls Committed': ['FC', 'fautes commises'], 'Fouls Suffered': ['FS', 'fautes subies'], 'Yellow Cards': ['CJ', 'cartons jaunes'], 'Red Cards': ['CR', 'cartons rouges'],
+  'Total Goals': ['B', 'buts'], 'Goals': ['B', 'buts'], 'Assists': ['PD', 'passes décisives'], 'Shots': ['TIRS', 'tirs'], 'Shots On Goal': ['CAD.', 'tirs cadrés'], 'Shots On Target': ['CAD.', 'tirs cadrés'], 'Offsides': ['HJ', 'hors-jeu'],
+  'Saves': ['ARR.', 'arrêts'], 'Goals Conceded': ['BE', 'buts encaissés'], 'Goals Against': ['BE', 'buts encaissés'], 'Clean Sheets': ['CS', 'matchs sans encaisser'], 'Shutouts': ['BL.', 'blanchissages'],
+  'Games Played': ['MJ', 'matchs joués'], 'Minutes Per Game': ['MIN', 'minutes par match'], 'Minutes': ['MIN', 'minutes'], 'Points Per Game': ['PTS', 'points par match'], 'Points': ['PTS', 'points'],
+  'Rebounds Per Game': ['REB', 'rebonds par match'], 'Rebounds': ['REB', 'rebonds'], 'Assists Per Game': ['PD', 'passes décisives par match'], 'Steals Per Game': ['INT', 'interceptions par match'], 'Steals': ['INT', 'interceptions'],
+  'Blocks Per Game': ['CTR', 'contres par match'], 'Blocks': ['CTR', 'contres'], 'Turnovers Per Game': ['BP', 'balles perdues par match'], 'Turnovers': ['BP', 'balles perdues'], 'Fouls Per Game': ['F', 'fautes par match'], 'Fouls': ['F', 'fautes'], 'Personal Fouls': ['F', 'fautes'],
+  'Field Goal Percentage': ['TIRS %', 'adresse aux tirs'], '3-Point Field Goal Percentage': ['3 PTS %', 'adresse à 3 points'], 'Free Throw Percentage': ['LF %', 'adresse aux lancers francs'],
+  'Completions': ['RÉU.', 'passes réussies'], 'Passing Attempts': ['TENT.', 'passes tentées'], 'Completion Percentage': ['RÉU. %', 'réussite à la passe'], 'Passing Yards': ['YDS P.', 'yards à la passe'], 'Yards Per Pass Attempt': ['MOY. P.', 'yards par passe'],
+  'Passing Touchdowns': ['TD P.', 'touchdowns à la passe'], 'Interceptions': ['INT', 'interceptions'], 'Longest Pass': ['LONG. P.', 'plus longue passe'], 'Total Sacks': ['SACKS', 'sacks'], 'Sacks': ['SACKS', 'sacks'], 'Passer Rating': ['ÉVAL.', 'évaluation du passeur'],
+  'Rushing Attempts': ['COURSES', 'courses'], 'Rushing Yards': ['YDS C.', 'yards à la course'], 'Yards Per Rush Attempt': ['MOY. C.', 'yards par course'], 'Rushing Touchdowns': ['TD C.', 'touchdowns à la course'], 'Long Rushing': ['LONG. C.', 'plus longue course'],
+  'Receptions': ['REC.', 'réceptions'], 'Receiving Yards': ['YDS R.', 'yards à la réception'], 'Receiving Touchdowns': ['TD R.', 'touchdowns à la réception'], 'Receiving Targets': ['CIBL.', 'fois ciblé'], 'Total Tackles': ['PLAQ.', 'plaquages'],
+  'Plus/Minus Rating': ['+/-', 'plus-moins'], 'Plus/Minus': ['+/-', 'plus-moins'], 'Penalty Minutes': ['PÉN.', 'minutes de pénalité'], 'Power Play Goals': ['BSN', 'buts en supériorité numérique'], 'Power Play Assists': ['ASN', 'passes en supériorité numérique'],
+  'Short Handed Goals': ['BIN', 'buts en infériorité numérique'], 'Short Handed Assists': ['AIN', 'passes en infériorité numérique'], 'Game-Winning Goals': ['BV', 'buts de la victoire'], 'Time On Ice Per Game': ['TPS', 'temps de jeu par match'], 'Time On Ice': ['TPS', 'temps de jeu'],
+  'Shooting Percentage': ['TIRS %', 'réussite aux tirs'], 'Save Percentage': ['ARR. %', 'pourcentage d’arrêts'], 'Goals Against Average': ['MOY.', 'buts encaissés par match'], 'Wins': ['V', 'victoires'], 'Losses': ['D', 'défaites'],
+  'At Bats': ['AB', 'présences au bâton'], 'Runs': ['P', 'points marqués'], 'Hits': ['CS', 'coups sûrs'], 'Doubles': ['2B', 'doubles'], 'Triples': ['3B', 'triples'], 'Home Runs': ['CC', 'coups de circuit'], 'Runs Batted In': ['PP', 'points produits'],
+  'Walks': ['BB', 'buts sur balles'], 'Strikeouts': ['RP', 'retraits sur prises'], 'Batting Average': ['MOY.', 'moyenne au bâton'], 'Stolen Bases': ['BV', 'buts volés'], 'Innings Pitched': ['ML', 'manches lancées'], 'Earned Runs': ['PM', 'points mérités'],
+  'Earned Run Average': ['MPM', 'moyenne de points mérités'], 'Lineup': ['RÔLE', 'titulaire ou entré en jeu']
+};
+const paLb = (dn, ab) => PA_LB[dn] || null;
+// la saison en quatre tuiles : les statistiques que la fiche d'ESPN met en avant, avec leur rang dans la ligue
+const PA_SUM = { avgPoints: 'points par match', avgRebounds: 'rebonds par match', avgAssists: 'passes déc. par match', avgSteals: 'interceptions par match', avgBlocks: 'contres par match', fieldGoalPct: 'adresse aux tirs (%)',
+  threePointFieldGoalPct: 'adresse à 3 points (%)', freeThrowPct: 'lancers francs (%)', passingYards: 'yards à la passe', passingTouchdowns: 'touchdowns à la passe', interceptions: 'interceptions', adjQBR: 'QBR (ESPN)',
+  rushingYards: 'yards à la course', rushingTouchdowns: 'touchdowns à la course', receivingYards: 'yards à la réception', receptions: 'réceptions', receivingTouchdowns: 'touchdowns à la réception', totalTackles: 'plaquages', sacks: 'sacks',
+  goals: 'buts', assists: 'passes', points: 'points', plusMinus: 'plus-moins', avg: 'moyenne au bâton', homeRuns: 'coups de circuit', RBIs: 'points produits', OPS: 'OPS', ERA: 'moyenne de points mérités', wins: 'victoires', strikeouts: 'retraits sur prises',
+  WHIP: 'WHIP', savePct: 'pourcentage d’arrêts', goalsAgainstAverage: 'buts encaissés par match', totalGoals: 'buts', goalAssists: 'passes décisives', totalShots: 'tirs', 'starts-subIns': 'titularisations (entrées)', saves: 'arrêts', goalsConceded: 'buts encaissés', cleanSheet: 'matchs sans encaisser' };
+// les nombres d'ESPN à la française : 52.9 → 52,9 ; 3,550 → 3 550 (espace fine)
+const paNum = v => { const t = String(v == null ? '' : v); return /^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(t) ? t.replace(/,/g, '\u202f').replace('.', ',') : /^-?\d*\.\d+$/.test(t) ? t.replace('.', ',') : t; };
+const paRank = r => { const m = /^(Tied-)?(\d+)(st|nd|rd|th)$/.exec(String(r || '')); return m ? (m[1] ? 'ex aequo, ' : '') + mmOrd(+m[2]) : ''; };
+function paSum(a, sp) {
+  const ss = (a.statsSummary || {}).statistics || []; const tiles = ss.map(s => { const lab = PA_SUM[s.name]; if (!lab || s.displayValue == null || s.displayValue === '') return null;
+    const v = s.name === 'starts-subIns' ? String(s.displayValue).replace(/^(\d+)-(\d+)$/, '$1 ($2)') : paNum(s.displayValue); return [v, lab, paRank(s.rankDisplayValue)]; }).filter(Boolean);
+  if (!tiles.length) return '';
+  const t = String((a.statsSummary || {}).displayName || '').replace(/\s*Stats$/i, ''); const m = /^(\d{4}(?:-\d{2})?)\s+(.*)$/.exec(t);
+  const sea = m ? m[1] : ''; const what = m ? m[2] : t; const wf = /^season$/i.test(what) ? 'saison' : /regular season/i.test(what) ? 'saison régulière' : /post ?season/i.test(what) ? 'playoffs' : AM_COMP[what] || what;
+  return bx('pasu', 'Saison', '', `${sea || wf ? `<p class="bxsub">${esc([sea, wf].filter(Boolean).join(' · '))}</p>` : ''}<div class="f1sts pasts">${tiles.map(([v, l, r]) => `<span><b>${esc(v)}</b><small>${esc(l)}</small>${r ? `<i>${esc(r)}</i>` : ''}</span>`).join('')}</div>${tiles.some(x => x[2]) ? '<p class="zlnote">Rang dans la ligue, d’après ESPN.</p>' : ''}`, 'f1box');
+}
+// un tableau de statistiques : la première colonne, puis les colonnes d'ESPN traduites, et la légende de celles qui le sont
+function paTable(rows, labels, dns, o = {}) {
+  const cols = labels.map((ab, i) => { const fr = paLb(dns && dns[i], ab); return { i, ab: fr ? fr[0] : ab, nm: fr ? fr[1] : '' }; }).filter(c => !o.only || o.only.includes(labels[c.i]));
+  const leg = [...new Map(cols.filter(c => c.nm).map(c => [c.ab, c.nm])).entries()].map(([k, v]) => `${k} ${v}`).join(' · ');
+  const head = `<tr><th>${esc(o.first || '')}</th>${(o.pre || []).map(x => `<th>${esc(x)}</th>`).join('')}${cols.map(c => `<th>${esc(c.ab)}</th>`).join('')}</tr>`;
+  const body = rows.map(r => `<tr${r.tap || ''}><td>${r.first}</td>${(r.pre || []).map(x => `<td>${x}</td>`).join('')}${cols.map(c => `<td>${esc(r.hide ? '–' : paNum(r.st[c.i] == null || r.st[c.i] === '' ? '–' : r.st[c.i]))}</td>`).join('')}</tr>`).join('');
+  return `<div class="bkpw"><table class="ptable ${o.cls || ''}"><thead>${head}</thead><tbody>${body}</tbody></table></div>${leg ? `<p class="zlnote">${esc(leg)}</p>` : ''}`;
+}
+const PA_SPL = { 'Regular Season': 'Saison régulière', 'Postseason': 'Playoffs', 'Career': 'Carrière', 'Champions League': 'Ligue des champions', 'Europa League': 'Ligue Europa', 'Conference League': 'Ligue Conférence',
+  'Carabao Cup': 'Coupe de la Ligue anglaise', 'International Friendly': 'Matchs amicaux internationaux', 'Club Friendly': 'Matchs amicaux', 'UEFA Nations League': 'Ligue des nations', 'FIFA World Cup': 'Coupe du monde',
+  'UEFA European Championship': 'EURO', 'Copa America': 'Copa América', 'Africa Cup of Nations': 'Coupe d’Afrique des nations', 'Supercopa': 'Supercoupe d’Espagne', 'Trophée des Champions': 'Trophée des champions' };
+const paComp = n => { const s = String(n || '').replace(/^\d{4}(-\d{2,4})?\s+/, ''); return PA_SPL[s] || AM_COMP[s] || (/^FIFA World Cup Qualifying/.test(s) ? 'Qualifications à la Coupe du monde' : s); };
+// par compétition (football) ou saison régulière, playoffs et carrière (ailleurs)
+function paSplits(ov) {
+  const st = ov && ov.statistics; const sp = (st && st.splits || []).filter(s => !/projected|last \d+ games/i.test(s.displayName || '') && Array.isArray(s.stats));
+  if (!sp.length || !Array.isArray(st.labels)) return '';
+  return bx('pasp', 'Statistiques', '', paTable(sp.map(s => ({ first: `<b>${esc(paComp(s.displayName))}</b>`, st: s.stats })), st.labels, st.displayNames, { first: '', cls: 'pasp' }), 'pabox');
+}
+// un match de l'historique d'ESPN : date, adversaire, résultat vu du joueur ; masqué en mode sans spoiler (7 jours)
+function paHide(p, d) { if (UI.revealed['pa:' + p.id] || !d || now() - d > 7 * DAY) return false; const tid = String((((PA[paK(p.lk, p.id)] || {}).a || {}).team || {}).id || ''); const tk = tid ? catClub(p.lk, tid) : null;
+  return !!(S.spoiler[p.lk] || (p.ck && S.spoiler[p.ck]) || (tk && S.spoiler[tk])); }
+function paGame(p, e) {
+  const d = Date.parse(e.gameDate) || 0; const hide = paHide(p, d); const o = e.opponent || {}; const at = e.atVs === '@';
+  const mine = String((e.team && e.team.id) || (((PA[paK(p.lk, p.id)] || {}).a || {}).team || {}).id || '');
+  const ms = String(e.homeTeamId) === mine ? e.homeTeamScore : e.awayTeamScore, os = String(e.homeTeamId) === mine ? e.awayTeamScore : e.homeTeamScore;
+  const rs = { W: 'V', L: 'D', D: 'N', T: 'N' }[e.gameResult] || '';
+  const g = findGame(e.id); const tap = g ? ` data-act="match" data-id="${esc(e.id)}" role="button" tabindex="0"` : '';
+  return { d, hide, tap, first: `<span class="pag">${esc(frDay(d, { day: 'numeric', month: 'short' }))}</span>`,
+    pre: [`<span class="pao">${esc(at ? 'à' : 'c.')} ${logo(safe.url(o.logo || ''), o.abbreviation)}<span>${esc(o.abbreviation || o.displayName || '')}</span></span>`, hide ? '–' : rs && ms !== undefined ? `<b class="par ${rs}">${rs}</b> ${esc(ms + '-' + os)}` : esc(e.score || '')] };
+}
+const PA_KEYS = { soccer: ['APP', 'G', 'A', 'SHOT', 'SOG', 'SV', 'GA'], basketball: ['MIN', 'PTS', 'REB', 'AST'], hockey: ['G', 'A', 'PTS', 'TOI/G', 'SV', 'GA', 'SV%'], baseball: ['AB', 'H', 'HR', 'RBI', 'IP', 'ER', 'K', 'SO'], football: ['YDS', 'TD', 'INT', 'REC', 'CAR', 'TOT', 'SACK'] };
+function paLast(p, ov, sp) {
+  const gl = ov && ov.gameLog; const gs = (gl && gl.statistics) || []; const G = gs[0]; const evs = (gl && gl.events) || {}; if (!G || !Array.isArray(G.events) || !G.events.length) return '';
+  const keys = PA_KEYS[sp] || []; const only = G.labels.filter(l => keys.includes(l)).slice(0, 5);
+  const rows = G.events.map(x => { const e = evs[x.eventId] || { id: x.eventId }; const r = paGame(p, Object.assign({ id: x.eventId }, e));
+    const st = x.stats.map(v => v === 'Started' ? 'Titulaire' : v === 'Sub' ? 'Entré' : v); return Object.assign(r, { st }); }).sort((a, b) => b.d - a.d);
+  const dn = (G.displayNames || []).map((n, i) => G.labels[i] === 'APP' ? 'Lineup' : n);
+  const hid = rows.some(r => r.hide);
+  return bx('pals', 'Derniers matchs', `<button class="bxp" data-act="pg-tab" data-k="games"><span>Tout voir</span>${chevSvg()}</button>`, paTable(rows, G.labels, dn, { only: only.length ? only : null, pre: ['Adv.', 'Rés.'], cls: 'nfpt pal' })
+    + (hid ? `<button class="btn s" data-act="pa-rev" data-id="${esc(p.id)}">Révéler les résultats</button>` : ''), 'pabox');
+}
+// le prochain match, d'après l'aperçu d'ESPN (le match de son club, avec la salle) ; il ouvre le centre de match quand l'app le connaît
+function paNext(p, ov) {
+  const ng = ov && ov.nextGame; if (!ng || !/next/i.test(ng.displayName || '')) return ''; const e = ng.league && (ng.league.events || [])[0]; if (!e) return '';
+  const d = Date.parse(e.date) || 0; if (!d || d < now() - 4 * HOUR) return ''; const cs = e.competitors || []; const H = cs.find(c => c.homeAway === 'home') || cs[0], A = cs.find(c => c.homeAway === 'away') || cs[1]; if (!H || !A) return '';
+  const g = findGame(e.id); if (g) return bx('panx', g.state === 'in' ? 'En direct' : 'Prochain match', '', `${mline(g)}${e.location ? `<p class="vn">${esc(e.location)}</p>` : ''}`, 'tnx');
+  const side = c => `<span class="pans">${logo(safe.url(c.logo || ''), c.abbreviation)}<b>${esc(c.displayName || c.abbreviation || '')}</b></span>`;
+  const comp = ng.league.shortName || ng.league.name || ''; const cf = AM_COMP[comp] || (LEAGUES[p.lk] && LEAGUES[p.lk].name) || comp;
+  return bx('panx', 'Prochain match', '', `<p class="bxsub">${esc([cf, frDay(d, { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' + fmtT(d)].filter(Boolean).join(' · '))}</p><div class="panl">${side(awayFirst({ sport: LEAGUES[p.lk].sport }) ? A : H)}<span class="pav">–</span>${side(awayFirst({ sport: LEAGUES[p.lk].sport }) ? H : A)}</div>${e.location ? `<p class="vn">${esc(e.location)}</p>` : ''}`, 'tnx');
+}
+// les distinctions d'ESPN, en français quand le nom se traduit ; sinon le nom d'ESPN (un trophée garde son nom)
+const PA_AW = [[/^MVP$|^NFL MVP$|^NBA MVP$|^WNBA MVP$/, 'Meilleur joueur de la saison (MVP)'], [/^Finals MVP$/, 'MVP des finales'], [/^Super Bowl MVP$/, 'MVP du Super Bowl'], [/^World Series MVP$/, 'MVP de la Série mondiale'],
+  [/^NLCS MVP$/, 'MVP de la finale de la Ligue nationale'], [/^ALCS MVP$/, 'MVP de la finale de la Ligue américaine'], [/^NBA (Eastern|Western) Conference Finals MVP$/, (m, x) => `MVP de la finale de la conférence ${x === 'Eastern' ? 'Est' : 'Ouest'}`],
+  [/^All-(NBA|WNBA|MLB|NHL) (1st|2nd|3rd) Team$/, (m, l, n) => `Équipe type de la ${l} (${n === '1st' ? '1re' : n === '2nd' ? '2e' : '3e'})`], [/^All-Rookie (1st|2nd) Team$/, (m, n) => `Équipe type des recrues (${n === '1st' ? '1re' : '2e'})`], [/^All-Rookie Team$/, 'Équipe type des recrues'],
+  [/^(NBA |WNBA |NFL |AL |NL )?Rookie of the Year$/, 'Recrue de l’année'], [/Defensive Player of the Year$/, 'Défenseur de l’année'], [/Offensive Player of the Year$/, 'Joueur offensif de l’année'], [/^Sixth (Man|Player) of the Year$/, 'Meilleur sixième homme'],
+  [/^Most Improved Player$/, 'Meilleure progression'], [/^First All-Star Team$/, 'Première équipe d’étoiles'], [/^Second All-Star Team$/, 'Deuxième équipe d’étoiles'], [/^Silver Slugger$/, 'Bâton d’argent'], [/^Gold Glove$/, 'Gant doré'],
+  [/^(AL |NL )?Cy Young( Award)?$/, 'Trophée Cy-Young'], [/^Hank Aaron Award$/, 'Prix Hank-Aaron'], [/^Pro Bowl$/, 'Pro Bowl'], [/^Art Ross Trophy$/, 'Trophée Art-Ross'], [/^Hart Memorial Trophy$/, 'Trophée Hart'], [/^Ted Lindsay Award$/, 'Trophée Ted-Lindsay'],
+  [/^Conn Smythe Trophy$/, 'Trophée Conn-Smythe'], [/^Maurice Richard Trophy$/, 'Trophée Maurice-Richard'], [/^Vezina Trophy$/, 'Trophée Vézina'], [/^James Norris Memorial Trophy$|^Norris Trophy$/, 'Trophée James-Norris'], [/^Calder Memorial Trophy$|^Calder Trophy$/, 'Trophée Calder']];
+const paAw = n => { for (const [re, fr] of PA_AW) { const m = re.exec(n); if (m) return typeof fr === 'function' ? fr(...m) : fr; } return n; };
+function paAwards(ov) {
+  const aw = ((ov && ov.awards) || []).filter(x => x && x.name && Array.isArray(x.seasons)); if (!aw.length) return '';
+  const rows = aw.slice(0, 12).map(x => { const n = x.seasons.length; return `<span><small>${esc(paAw(x.name))}</small><b>${esc(n > 1 ? n + ' fois' : x.seasons[0] || '')}</b></span>${n > 1 ? `<p class="paay">${esc(x.seasons.slice(0, 8).join(', ') + (n > 8 ? '…' : ''))}</p>` : ''}`; }).join('');
+  return bx('paaw', 'Distinctions', '', `<div class="f1fi paaw">${rows}</div><p class="zlnote">D’après ESPN.</p>`, 'f1box');
+}
+// la fiche : né le, à, nationalité, taille et poids (convertis), poste, numéro, draft, université, saison
+const paCm = s => { const m = /(\d+)'\s*(\d+)/.exec(s || ''); return m ? Math.round((+m[1] * 12 + +m[2]) * 2.54) + ' cm' : ''; };
+const paKg = s => { const m = /([\d.]+)\s*lbs/.exec(s || ''); return m ? Math.round(+m[1] * 0.4536) + ' kg' : ''; };
+const paDob = s => { const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s || ''); return m ? new Date(+m[3], +m[2] - 1, +m[1]).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : ''; };
+const paCty = s => { const v = String(s || ''); const i = v.lastIndexOf(', '); if (i < 0) return COUNTRY_FR[v] || v; const c = v.slice(i + 2); return v.slice(0, i) + ', ' + (COUNTRY_FR[c] || c); };
+const paDraft = s => { const m = /^(\d{4}): Rd (\d+), Pk (\d+)(?: \((\w+)\))?$/.exec(s || ''); return m ? `${m[1]}, ${mmOrd(+m[2])} tour, ${mmOrd(+m[3])} choix${m[4] ? ' (' + m[4] + ')' : ''}` : ''; };
+const PA_BT = { Left: 'à gauche', Right: 'à droite', Switch: 'des deux côtés', Both: 'des deux côtés' };
+const paBt = s => { const m = /^(\w+)\/(\w+)$/.exec(s || ''); return m && PA_BT[m[1]] && PA_BT[m[2]] ? `Frappe ${PA_BT[m[1]]}, lance ${PA_BT[m[2]]}` : ''; };
+function paFiche(a, sp) {
+  const exp = /^(\d+)(st|nd|rd|th) Season$/.exec(a.displayExperience || ''); const cit = a.citizenship || (a.flag && a.flag.alt) || '';
+  const rows = [['Poste', amPos(sp, a.position)], ['Numéro', a.jersey ? 'n° ' + a.jersey : ''], ['Nationalité', COUNTRY_FR[cit] || cit], ['Né le', paDob(a.displayDOB)], ['À', a.displayBirthPlace ? paCty(a.displayBirthPlace) : ''],
+    ['Âge', a.age ? a.age + ' ans' : ''], ['Taille', paCm(a.displayHeight)], ['Poids', paKg(a.displayWeight)], ['Au bâton et au lancer', paBt(a.displayBatsThrows)], ['Draft', paDraft(a.displayDraft)],
+    ['Université', (a.college && a.college.name) || ''], ['Expérience', exp ? mmOrd(+exp[1]) + ' saison' : '']].filter(x => x[1]);
+  return rows.length ? bx('pafi', 'Fiche', '', `<div class="f1fi">${rows.map(([k, v]) => `<span><small>${esc(k)}</small><b>${esc(v)}</b></span>`).join('')}</div>`, 'f1box') : '';
+}
+// les actus ESPN du joueur (en anglais), ajoutées à celles des flux qui le nomment
+function paNews(p) {
+  const c = PA[paK(p.lk, p.id)] || {}; if (c.news) return c.news; const L = LEAGUES[p.lk];
+  c.news = (((c.ov && c.ov.news) || [])).map(a => { const link = (a.links && a.links.web && a.links.web.href) || '';
+    return { id: hash(link || a.headline || ''), title: a.headline || '', link: https(link), date: Date.parse(a.published) || 0, desc: (a.description || '').slice(0, 280), img: https((a.images && a.images[0] && a.images[0].url) || ''), src: 'ESPN', sport: L.sport, lgKey: p.lk, teamKey: null, cat: ESPN_TY[a.type] || '', ety: a.type || '' }; })
+    .filter(n => n.title && n.link);
+  if (c.news.length) arcPut(c.news);
+  return c.news;
+}
+const paNewsFind = id => { for (const k in PA) { const n = (PA[k].news || []).find(x => x.id === id); if (n) return n; } return null; };
+function paGames(p, sp) {
+  const c = PA[paK(p.lk, p.id)] || {}; paGl(p.lk, p.id); const j = c.gl; if (!j) return c.glErr ? '' : pgSkel();
+  const evs = j.events || {}; const out = [];
+  (j.seasonTypes || []).forEach(t => { const ids = [].concat(...(t.categories || []).map(x => x.events || [])); if (!ids.length) return;
+    const rows = ids.map(x => Object.assign(paGame(p, Object.assign({ id: x.eventId }, evs[x.eventId] || {})), { st: x.stats || [] })).sort((a, b) => b.d - a.d);
+    const nm = paComp(t.displayName);
+    out.push(bx('pag' + out.length, esc(nm || 'Saison'), '', paTable(rows, j.labels || [], j.displayNames, { pre: ['Adv.', 'Rés.'], cls: 'pagl' }), 'pabox')); });
+  if (!out.length) return '';
+  const soc = sp === 'soccer' ? '<p class="zlnote">ESPN ne donne les matchs que d’une compétition à la fois : celle du championnat.</p>' : '';
+  return out.join('') + soc + (out.length && Object.values(evs).some(e => paHide(p, Date.parse(e.gameDate))) ? `<button class="btn s" data-act="pa-rev" data-id="${esc(p.id)}">Révéler les résultats</button>` : '');
+}
+function paPage(p) {
+  const L = LEAGUES[p.lk]; const sp = L.sport; const c = PA[paK(p.lk, p.id)] || {}; const a = c.a || {}; const sd = p.seed || {}; const T = p.ck ? TEAMS[p.ck] : null;
+  const name = a.displayName || (T && T.name) || sd.name || ''; const tm = a.team || {}; const col = safe.color('#' + (tm.color || '')) || (T && T.col) || '#2a2b2e';
+  const fol = !!(p.ck && S.fav.includes('C:' + p.ck)); const cit = a.citizenship || (a.flag && a.flag.alt) || '';
+  const tlk = tm.id ? (catClub(p.lk, String(tm.id)) ? TEAMS[catClub(p.lk, String(tm.id))].l : p.lk) : '';
+  const club = tm.id ? `<button class="pglink" data-act="page-team" data-lk="${esc(tlk)}" data-id="${esc(String(tm.id))}" data-n="${esc(tm.displayName || '')}" data-abbr="${esc(tm.abbreviation || '')}" data-logo="${esc(safe.url(((tm.logos || [])[0] || {}).href || tm.logo || ''))}">${esc(tm.displayName || tm.name || '')}</button>` : '';
+  const sub = [amPos(sp, a.position), COUNTRY_FR[cit] || cit].filter(Boolean).map(esc).join(' · ');
+  const stats = [a.jersey ? ['n° ' + a.jersey, 'numéro'] : null, a.age ? [String(a.age), 'ans'] : null, paCm(a.displayHeight) ? [paCm(a.displayHeight), 'taille'] : null].filter(Boolean);
+  const h = pgHeader(p, { hc: col, tile: '#ffffff', logo: paHs(a), abbr: initials(name), name, sub: sub + (sub && club ? ' · ' : '') + club, stats,
+    followable: !!name, spoOk: false, fol, folLab: p.lk === 'wnba' ? 'Suivie' : 'Suivi', tabs: [['res', 'Aperçu'], ['games', 'Matchs'], ['news', 'Actus']] });
+  let b = ''; if (c.a) paSch(p.lk, p.id);
+  if (!c.a && (c.p || !c.at)) b = pgSkel();
+  else if (p.tab === 'news') b = newsFeed(p, { info: { name }, more: paNews(p) });
+  else if (p.tab === 'games') b = paGames(p, sp);
+  else if (c.a) {
+    b = paNext(p, c.ov) + paSum(a, sp) + paLast(p, c.ov, sp) + paSplits(c.ov) + paAwards(c.ov) + paFiche(a, sp);
+    const ns = teamNews(p, { info: { name } }).concat(paNews(p)).sort((x, y) => (y.date || 0) - (x.date || 0)).filter((n, i, l) => l.findIndex(m => norm(m.title) === norm(n.title)) === i).slice(0, 3);
+    if (ns.length) b += bx('paan', 'Dernières actus', `<button class="bxp" data-act="pg-tab" data-k="news"><span>Tout voir</span>${chevSvg()}</button>`, `<div class="lht2">${ns.map(lhRow).join('')}</div>`, 'news');
+  }
+  return h + `<div class="pgbody">${b || pgEmpty()}</div>`;
+}
+/* Pour toi : tes joueurs suivis, leur dernier match (leurs chiffres et le score, masqués en mode sans spoiler) et le prochain ;
+   Pendant ta nuit : le match d'un joueur fini depuis ta visite. Tout vient de l'aperçu d'ESPN, relu après 10 minutes. */
+const paMine = () => S.clubs.filter(isPaK);
+function paLastOf(lk, id) {
+  const ov = (PA[paK(lk, id)] || {}).ov; const gl = ov && ov.gameLog; const G = gl && (gl.statistics || [])[0]; if (!G || !Array.isArray(G.events)) return null;
+  const evs = gl.events || {}; let best = null;
+  G.events.forEach(x => { const e = evs[x.eventId]; const d = e && Date.parse(e.gameDate); if (d && (!best || d > best.d)) best = { d, e: Object.assign({ id: x.eventId }, e), st: x.stats || [] }; });
+  if (!best) return null; const sp = LEAGUES[lk].sport; const keys = PA_KEYS[sp] || [];
+  const bits = []; keys.forEach(l => { const i = G.labels.indexOf(l); const w = PA_PT[l]; if (i < 0 || !w || bits.length >= 3) return; const v = best.st[i]; if (v == null || v === '' || v === '0' || v === '-' || v === '0.0') return;
+    bits.push(paNum(v) + ' ' + (/^1(\.0)?$/.test(String(v)) ? w[0] : w[1])); });
+  best.txt = bits.join(', '); return best;
+}
+const PA_PT = { G: ['but', 'buts'], A: ['passe déc.', 'passes déc.'], SHOT: ['tir', 'tirs'], SOG: ['tir cadré', 'tirs cadrés'], SV: ['arrêt', 'arrêts'], GA: ['but encaissé', 'buts encaissés'],
+  PTS: ['point', 'points'], REB: ['rebond', 'rebonds'], AST: ['passe déc.', 'passes déc.'], H: ['coup sûr', 'coups sûrs'], HR: ['circuit', 'circuits'], RBI: ['point produit', 'points produits'], IP: ['manche lancée', 'manches lancées'], K: ['retrait', 'retraits'], SO: ['retrait', 'retraits'],
+  YDS: ['yard', 'yards'], TD: ['touchdown', 'touchdowns'], INT: ['interception', 'interceptions'], REC: ['réception', 'réceptions'], TOT: ['plaquage', 'plaquages'], SACK: ['sack', 'sacks'] };
+function paRowPt(k, o = {}) {
+  const T = TEAMS[k]; const p = { lk: T.l, id: T.ath, ck: k }; const had = !!(PA[paK(T.l, T.ath)] || {}).ov; paLoad(T.l, T.ath).then(() => { if (!had && (PA[paK(T.l, T.ath)] || {}).ov && UI.view === 'home' && UI.comp === 'all' && !pgTop()) renderHome(); }); const c = PA[paK(T.l, T.ath)] || {};
+  const L = paLastOf(T.l, T.ath); const ng = c.ov && c.ov.nextGame; const ne = ng && /next/i.test(ng.displayName || '') && ng.league && (ng.league.events || [])[0];
+  const nd = ne && Date.parse(ne.date); const tmId = String(((c.a || {}).team || {}).id || T.tm || '');
+  let next = ''; if (nd && nd > now() - 3 * HOUR && nd - now() < 7 * DAY) { const op = (ne.competitors || []).find(x => String(x.id) !== tmId) || {}; const home = ((ne.competitors || []).find(x => String(x.id) === tmId) || {}).homeAway === 'home';
+    next = `${frDay(nd, { weekday: 'short', day: 'numeric', month: 'short' })}, ${fmtT(nd)} · ${home ? 'c.' : 'à'} ${op.abbreviation || op.displayName || ''}`; }
+  let last = ''; if (L && (!o.from || L.d >= o.from)) { const r = paGame(p, L.e); const e = L.e; const mine = String((e.team && e.team.id) || tmId);
+    const ms = String(e.homeTeamId) === mine ? e.homeTeamScore : e.awayTeamScore, os = String(e.homeTeamId) === mine ? e.awayTeamScore : e.homeTeamScore; const rs = { W: 'V', L: 'D', D: 'N', T: 'N' }[e.gameResult] || '';
+    last = r.hide ? 'Résultat masqué' : [(e.atVs === '@' ? 'à ' : 'c. ') + ((e.opponent || {}).abbreviation || ''), rs && ms !== undefined ? rs + ' ' + ms + '-' + os : '', L.txt].filter(Boolean).join(' · ');
+    last = frDay(L.d, { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + last; }
+  if (o.from) return L && L.d >= o.from ? { date: L.d, h: `<div class="ptr"><button class="f1sr dn" data-act="page-ath" data-lk="${esc(T.l)}" data-id="${esc(T.ath)}"><span class="tx"><b>${esc(T.name)}</b><small>${esc(last)}</small></span></button></div>` } : null;
+  if (!last && !next) return '';
+  return `<button class="f1sr" data-act="page-ath" data-lk="${esc(T.l)}" data-id="${esc(T.ath)}">${face(T.logo, T.name, 'xs')}<span class="tx"><b>${esc(T.name)}</b>${last ? `<small>${esc(last)}</small>` : ''}${next ? `<small>Prochain : ${esc(next)}</small>` : ''}</span></button>`;
+}
+function paPt() {
+  const ks = paMine(); if (!ks.length) return ''; const rows = ks.slice(0, 8).map(k => paRowPt(k)).filter(Boolean); if (!rows.length) return '';
+  return bx('ptpa', 'Tes joueurs', '', `<div class="tnl">${rows.join('')}</div>`, 'tnbox');
+}
+function paNight() { const from = Math.max(PREV_VISIT - 3 * HOUR, now() - 36 * HOUR); return paMine().map(k => paRowPt(k, { from })).filter(Boolean); }
+function renderPage() { const p = pgTop(); if (!p) return; const fix = fsPatch($('#page-in'), $('#page'), p.kind === 'ath' ? paPage(p) : p.kind === 'gp' ? f1GpPage(p) : p.kind === 'tnev' ? tnEvPage(p) : p.kind === 'tnm' ? tnMPage(p) : p.kind === 'mmev' ? mmEvPage(p) : p.kind === 'mmb' ? mmBPage(p) : p.kind === 'team' ? (isRace(p.lk) ? f1Person(p) : isTen(p.lk) ? tnPerson(p) : isMma(p.lk) ? mmPerson(p) : teamPage(p)) : isRace(p.lk) ? f1League(p) : isTen(p.lk) ? tnLeague(p) : isMma(p.lk) ? mmLeague(p) : leaguePage(p), p); seaAfterRender(p); mlFit('#page'); fix(); tmPlace(p); }
 
 /* =========================================================
    RANGEMENT AU DOIGT (rail, Mon espace, premiers pas)
@@ -12669,11 +12920,13 @@ document.addEventListener('click', e => {
   FS_TAP = t; try { switch (a) {
     case 'rail-done': UI.railEdit = false; renderHome(); break;
     case 'go': UI.railEdit = false; if (UI.item) closeReader(); if (UI.match) closeMatch(); while (PG.stack.length) pgBack(); closeSheet(); go(t.dataset.v); break;
-    case 'filter': if (t.dataset.kind === 'club') { const T = TEAMS[k]; if (T) openTeam(T.l, T.espn); } else openLeague(k); break;
+    case 'filter': if (t.dataset.kind === 'club') { const T = TEAMS[k]; if (T && T.pa) openAth(T.l, T.ath); else if (T) openTeam(T.l, T.espn); } else openLeague(k); break;
     case 'ptcar-go': { const r = $('#v-home .ptrk'); const pn = r && [...r.children].find(x => x.dataset.k === k); if (!pn) break; UI.ptCar = k;
       r.scrollTo({ left: pn.offsetLeft - r.children[0].offsetLeft, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); break; }
-    case 'pt-club': { const T = TEAMS[k]; if (T) { openTeam(T.l, T.espn); const p = pgTop(); if (p) { p.tab = 'news'; renderPage(); } } break; }
+    case 'pt-club': { const T = TEAMS[k]; if (T) { if (T.pa) openAth(T.l, T.ath); else openTeam(T.l, T.espn); const p = pgTop(); if (p) { p.tab = 'news'; renderPage(); } } break; }
     case 'pt-lg': { UI.ptLg = k; const el = $('#v-home .pttab'); if (el) { el.outerHTML = ptTable(); lhFit(); } break; }
+    case 'page-ath': e.stopPropagation(); if (t.dataset.id) openAth(t.dataset.lk, t.dataset.id, { name: t.dataset.n || '' }); break;
+    case 'pa-rev': UI.revealed['pa:' + t.dataset.id] = 1; renderPage(); break;
     case 'page-team': e.stopPropagation(); if (t.dataset.id) openTeam(t.dataset.lk, t.dataset.id, { name: t.dataset.n || '', logo: t.dataset.logo || '', abbr: t.dataset.abbr || '' }); break;
     case 'page-league': e.stopPropagation(); openLeague(k); break;
     case 'pg-back': pgBack(); break;
@@ -12702,15 +12955,16 @@ document.addEventListener('click', e => {
     case 'pg-slv': { const p = pgTop(); if (!p) break; const c = D.standL[p.lk + ':' + k]; if (c && !c.p && !c.groups.length) delete D.standL[p.lk + ':' + k]; p.slv = k; renderPage(); break; }
     case 'pg-tab': { const p = pgTop(); if (!p) break; pgKeep(); const pg = $('#page'), y0 = pg.scrollTop, st = fsStick(pg, pg.querySelector('#page-in nav.tabs')); const y = p.ys[k]; p.tab = k; p.placed = y != null; FS_TAP = false; const to = y != null ? y : k !== 'matchs' ? Math.min(y0, st) : null; $('#page-in').style.minHeight = to ? (to + pg.clientHeight) + 'px' : ''; renderPage(); if (to != null) pg.scrollTop = to; break; } // demande n° 61 : plus de retour tout en haut
     case 'pg-day': { const p = pgTop(); if (!p) break; p.day = +t.dataset.o; renderPage(); loadDay(ymd(dayOf(p.day))).then(() => { if (pgTop() === p) renderPage(); }); break; }
-    case 'pg-retry': { const p = pgTop(); if (!p) break; if (isRace(p.lk)) { f1Load(true); renderPage(); break; } if (isTen(p.lk)) { tnLoad(p.lk, true); renderPage(); break; } if (isMma(p.lk)) { mmLoad(true); renderPage(); break; } delete D.team[p.lk + ':' + p.id]; delete D.stand[p.lk]; delete D.sea[p.lk]; delete D.lteamsErr[p.lk]; if (p.kind === 'league' && !(D.lteams[p.lk] || []).length) delete D.lteams[p.lk]; p.placed = false; renderPage(); pgLoad(p).then(() => { if (pgTop() === p) renderPage(); }); break; }
+    case 'pg-retry': { const p = pgTop(); if (!p) break; if (p.kind === 'ath') { const c = PA[paK(p.lk, p.id)]; if (c) { c.at = 0; c.err = false; } paLoad(p.lk, p.id).then(() => { if (pgTop() === p) renderPage(); }); renderPage(); break; } if (isRace(p.lk)) { f1Load(true); renderPage(); break; } if (isTen(p.lk)) { tnLoad(p.lk, true); renderPage(); break; } if (isMma(p.lk)) { mmLoad(true); renderPage(); break; } delete D.team[p.lk + ':' + p.id]; delete D.stand[p.lk]; delete D.sea[p.lk]; delete D.lteamsErr[p.lk]; if (p.kind === 'league' && !(D.lteams[p.lk] || []).length) delete D.lteams[p.lk]; p.placed = false; renderPage(); pgLoad(p).then(() => { if (pgTop() === p) renderPage(); }); break; }
     case 'pg-follow': { const p = pgTop(); if (!p) break;
       if (p.kind === 'team' && isMma(p.lk) && !p.ck) { const k2 = mmKey(p.id, p.seed); if (!XT[k2] && !TEAMS[k2]) break; if (!TEAMS[k2]) addXTeam(k2, XT[k2]); p.ck = k2; }
       if (p.kind === 'team' && isTen(p.lk) && !p.ck) { const k2 = tnKey(p.id, p.lk, p.seed); if (!XT[k2] && !TEAMS[k2]) break; if (!TEAMS[k2]) addXTeam(k2, XT[k2]); p.ck = k2; }
       if (p.kind === 'team' && isRace(p.lk) && !p.ck) { const k2 = f1Key(p.id, p.seed); if (!XT[k2] && !TEAMS[k2]) break; if (!TEAMS[k2]) addXTeam(k2, XT[k2]); p.ck = k2; }
+      if (p.kind === 'ath' && !p.ck) { const k2 = paKey(p.lk, p.id, p.seed); if (!XT[k2] && !TEAMS[k2]) break; if (!TEAMS[k2]) addXTeam(k2, XT[k2]); p.ck = k2; }
       if (p.kind === 'team' && !p.ck) { const d0 = D.team[p.lk + ':' + p.id]; const src = (d0 && d0.info) || { id: p.id, displayName: p.seed.name, abbreviation: p.seed.abbr, logos: p.seed.logo ? [{ href: p.seed.logo }] : [] }; const r0 = teamEntry(p.lk, src); addXTeam(r0.key, r0.e); p.ck = r0.key; }
-      const id = p.kind === 'team' ? 'C:' + p.ck : 'L:' + p.lk;
-      if (S.fav.includes(id)) { if (S.fav.length <= 1) { toast('Garde au moins un suivi'); break; } setFav(S.fav.filter(x => x !== id)); if (p.kind === 'team') dropXTeam(p.ck); toast('Suivi retiré'); }
-      else { if (p.kind === 'team' && TEAMS[p.ck] && TEAMS[p.ck].x) S.xteams[p.ck] = TEAMS[p.ck]; setFav(S.fav.concat(id)); toast('Ajouté à tes favoris'); syncNews(); }
+      const pers = p.kind === 'team' || p.kind === 'ath'; const id = pers ? 'C:' + p.ck : 'L:' + p.lk;
+      if (S.fav.includes(id)) { if (S.fav.length <= 1) { toast('Garde au moins un suivi'); break; } setFav(S.fav.filter(x => x !== id)); if (pers) dropXTeam(p.ck); toast('Suivi retiré'); }
+      else { if (pers && TEAMS[p.ck] && TEAMS[p.ck].x) S.xteams[p.ck] = TEAMS[p.ck]; setFav(S.fav.concat(id)); toast('Ajouté à tes favoris'); syncNews(); }
       renderView(UI.view); renderPage(); break; }
     case 'lg-tog': { const p = pgTop(); const r0 = ((p && D.lteams[p.lk]) || []).find(x => x.key === t.dataset.key); if (!r0) break; const id = 'C:' + r0.key;
       if (S.fav.includes(id)) { if (S.fav.length <= 1) { toast('Garde au moins un suivi'); break; } setFav(S.fav.filter(x => x !== id)); dropXTeam(r0.key); toast(`${r0.e.name} retiré`); }
@@ -12821,6 +13075,8 @@ document.addEventListener('input', e => { if (e.target.id === 'obq') { OB.q = e.
 // sur l'accueil, le calendrier ouvre l'onglet Matchs au jour choisi
 $('#datepick').addEventListener('change', e => { const v = e.target.value; if (!v) return; const d = new Date(v + 'T12:00:00'); const o = Math.round((d - dayOf(0)) / DAY); if (UI.view === 'home') { UI.day = o; go('games'); loadDay(ymd(dayOf(o))).then(() => { if (UI.day === o) reDay(); }); } else changeDay(o); });
 window.addEventListener('popstate', () => { if (UI.skipPop) { UI.skipPop--; return; } const top = UI.layers[UI.layers.length - 1]; if (top === 'page') pgBack(true); else if (top === 'me') meBack(true); else if (top === 'reader') closeReader(true); else if (top === 'match') closeMatch(true); });
+// un joueur ou un match touchable qui n'est pas un bouton (ligne de tableau, vignette) s'ouvre aussi au clavier
+document.addEventListener('keydown', e => { const t = e.target; if ((e.key === 'Enter' || e.key === ' ') && t && t.matches && t.matches('[data-act][role="button"]:not(button)')) { e.preventDefault(); t.click(); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#cmenu')) { const f = $('#cmenu').dataset.g; closeCompMenu(); const b = $(`.comps .spt.mg[data-g="${f}"]`); if (b) b.focus(); } else if ($('#sheet').classList.contains('on')) closeSheet(); else { const top = UI.layers[UI.layers.length - 1]; if (top === 'page') pgBack(); else if (top === 'me') meBack(); else if (top === 'reader') closeReader(); else if (top === 'match') closeMatch(); else if (top === 'story') closeStory(); } } });
 /* Le réseau revient : on recharge tout de suite les scores et les actus */
 addEventListener('online', () => { loadDay(UI.view === 'home' ? TODAY() : ymd(dayOf(UI.day)), true).then(() => { reDay(); }); if (D.newsOff || now() - D.newsAt > 5 * MIN) syncNews(); });
