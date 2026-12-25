@@ -161,11 +161,11 @@ for (const width of [320, 390]) test(`Aperçu du club à ${width} px : joueurs c
   await page.evaluate(() => openTeam('pl', '364'));
   const box = t => page.locator('#page .lbx', { has: page.locator('.bxh h2', { hasText: t }) });
   await expect(box('Dernier onze')).toHaveCount(1, { timeout: 15000 });
-  await expect(box('Palmarès')).toHaveCount(1, { timeout: 15000 });
-  // ordre : Prochain match, Forme, Joueurs clés, Dernier onze, … et le Palmarès en dernière boîte, avant la fiche du club
+  // ordre : Prochain match, Forme, Joueurs clés, Dernier onze ; le Palmarès a son onglet depuis la demande n° 70
   const T = await page.locator('#page .lbx .bxh h2').allTextContents();
   expect(T.slice(0, 4)).toEqual(['Prochain match', 'Forme', 'Joueurs clés de la saison', 'Dernier onze']);
-  expect(T.indexOf('Palmarès')).toBe(T.length - 1);
+  await expect(page.locator('#page .tabs [data-k="palm"]')).toHaveText('Palmarès', { timeout: 15000 });
+  expect(T).not.toContain('Palmarès');
   const kp = box('Joueurs clés de la saison');
   await expect(kp.locator('.tkt small')).toHaveText(['Meilleur buteur', 'Meilleur passeur', 'Gardien']);
   await expect(kp.locator('.tkr').first()).toContainText('Alexander Isak'); await expect(kp.locator('.tkr').first().locator('.tkv')).toHaveText('7buts');
@@ -178,7 +178,8 @@ for (const width of [320, 390]) test(`Aperçu du club à ${width} px : joueurs c
   await expect(xi.locator('.xip', { hasText: 'Salah' }).locator('.xib')).toHaveText('2');
   await expect(xi.locator('.xip', { hasText: 'Gakpo' }).locator('.xib svg')).toHaveCount(1);
   await expect(xi.locator('.bxsub')).toContainText('Premier League');
-  // palmarès : Wikidata, le club de football parmi les résultats de la recherche
+  // palmarès : Wikidata, le club de football parmi les résultats de la recherche ; dans son onglet
+  await page.locator('#page .tabs [data-k="palm"]').click();
   // (la fiche du club et le SPARQL réunis, chaque saison comptée une fois ; la finale compte pour sa saison ; nom en français, sinon en anglais)
   const pm = box('Palmarès');
   // l'ordre : la Ligue des champions, puis le championnat, puis les coupes ; chaque saison gagnée, la plus récente en tête
@@ -200,6 +201,7 @@ test('sans résumé ni Wikidata, les boîtes disparaissent ; en mode sans spoile
   await expect(page.locator('#page .lbx .bxh h2').first()).toBeVisible({ timeout: 15000 });
   await page.waitForTimeout(1500);
   await expect(page.locator('#page .lbx', { has: page.locator('.bxh h2', { hasText: /Joueurs clés|Dernier onze|Palmarès/ }) })).toHaveCount(0);
+  await expect(page.locator('#page .tabs [data-k="palm"]')).toHaveCount(0);
   sum = LIVSUM;
   await page.evaluate(() => { S.spoiler.liv = true; Object.keys(D.summary).forEach(k => delete D.summary[k]); renderPage(); });
   const xi = page.locator('#page .lbx', { has: page.locator('.bxh h2', { hasText: 'Dernier onze' }) });
@@ -213,6 +215,7 @@ test('palmarès : la fiche Wikidata du club suffit sans le service SPARQL, et un
   // l'entrée « rien trouvé » de la première version, gardée un jour : relue de zéro
   await boot(page, { ls: { 'sifflet.palm': { 'pl:364': { at: Date.now(), miss: 1 } } } });
   await page.evaluate(() => openTeam('pl', '364'));
+  await page.locator('#page .tabs [data-k="palm"]').click({ timeout: 15000 });
   const pm = page.locator('#page .lbx', { has: page.locator('.bxh h2', { hasText: 'Palmarès' }) });
   await expect(pm).toHaveCount(1, { timeout: 15000 });
   await expect(pm.locator('.pmr b')).toHaveText(['Ligue des champions de l’UEFA', 'Premier League']);
@@ -229,6 +232,7 @@ test('palmarès : rien trouvé, la boîte disparaît et Wikidata est redemandé 
   await page.evaluate(() => openTeam('pl', '364'));
   await expect.poll(() => page.evaluate(() => (JSON.parse(localStorage.getItem('sifflet.palm') || '{}')['pl:364'] || {}).miss), { timeout: 15000 }).toBe(1);
   await expect(page.locator('#page .lbx', { has: page.locator('.bxh h2', { hasText: 'Palmarès' }) })).toHaveCount(0);
+  await expect(page.locator('#page .tabs [data-k="palm"]')).toHaveCount(0);
   const n = calls.length; expect(n).toBe(2); // le nom, puis le nom suivi de FC
   await page.evaluate(() => renderPage()); await page.waitForTimeout(300); expect(calls.length).toBe(n);
   await page.evaluate(() => { const o = JSON.parse(localStorage.getItem('sifflet.palm')); o['pl:364'].at -= 11 * 60000; localStorage.setItem('sifflet.palm', JSON.stringify(o)); D.palm['pl:364'].at -= 11 * 60000; renderPage(); });

@@ -10013,7 +10013,7 @@ function palGet(p, name) {
     D.palm[key] = out; const s2 = palStore(); s2[key] = out; const ks = Object.keys(s2);
     if (ks.length > 100) ks.sort((a, b) => (s2[a].at || 0) - (s2[b].at || 0)).slice(0, ks.length - 100).forEach(k => delete s2[k]);
     try { localStorage.setItem(PALM_KEY, JSON.stringify(s2)); } catch (er) { }
-    if (pgTop() === p && p.tab === 'res') renderPage();
+    if (pgTop() === p && out.rows) renderPage(); // l'onglet Palmarès apparaît (demande n° 70)
   })();
   return null;
 }
@@ -10223,11 +10223,15 @@ function teamPage(p) {
   const parts = rec ? rec.split('-').length : 0;
   const recLab = L.sport === 'soccer' ? 'V-N-D' : L.sport === 'hockey' && parts === 3 ? 'V-D-P' : parts === 3 ? 'V-D-N' : 'V-D';
   const stats = [pos ? [ordFr(+pos[1]), 'au classement'] : null, rec ? [rec, recLab] : null, (L.sport === 'soccer' || L.sport === 'hockey') && pts ? [pts, 'points'] : null].filter(Boolean);
+  // demande n° 70 : le palmarès a son onglet, montré une fois les titres lus sur Wikidata (lecture lancée à l'ouverture de la page)
+  const palN = (info && info.displayName) || (T && T.name) || ''; const pc = palGet(p, palN); const pal = !!(pc && !pc.miss && pc.rows && pc.rows.length);
+  if (p.tab === 'palm' && !pal) p.tab = 'res';
   let h = pgHeader(p, { hc, tile: (T && T.col) || '#ffffff', logo: lgo, abbr, name, sub: `<button class="pglink" data-act="page-league" data-k="${p.lk}">${esc(L.name)}</button> · ${esc(SPORT_FR[L.sport])}`, stats,
     followable: !!(T || info || sd.name), spoOk: !!(T && S.fav.includes('C:' + p.ck)), fol: T && S.fav.includes('C:' + p.ck), folLab: 'Suivi', spo: T && S.spoiler[p.ck],
-    tabs: [['res', 'Aperçu'], ['news', 'Actus'], ['matchs', 'Matchs'], ['table', 'Classement'], ['squad', 'Effectif']] });
+    tabs: [['res', 'Aperçu'], ['news', 'Actus'], ['matchs', 'Matchs'], ['table', 'Classement'], ['squad', 'Effectif']].concat(pal ? [['palm', 'Palmarès']] : []) });
   let b = '';
-  if (!d) b = pgSkel();
+  if (p.tab === 'palm') b = teamPalm(p, palN);
+  else if (!d) b = pgSkel();
   else if (p.tab === 'res') b = teamOverview(p, d, T, info);
   else if (p.tab === 'matchs') b = teamCal(p, d); else if (p.tab === 'table') b = standTab(p, p.id);
   else if (p.tab === 'squad') b = teamSquad(p, d, hc);
@@ -10290,7 +10294,6 @@ function teamOverview(p, d, T, info) {
   }
   const venue = (gs.find(g => g.home.id === p.id && g.venue) || {}).venue;
   const fiche = [['Ville', info && info.location], ['Stade', venue], ['Fondation', T && T.fd ? String(T.fd) : ''], ['Ligue', L.name + ' · ' + SPORT_FR[L.sport]]].filter(x => x[1]);
-  b += teamPalm(p, (info && info.displayName) || (T && T.name) || '');
   if (fiche.length) b += `<div class="pgsec eyebrow">Fiche du club</div>${fiche.map(([k, v]) => `<div class="frow2"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}`;
   // demande n° 34 : l'image de l'article en vignette, cherchée sur la page de l'article quand le flux n'en donne pas
   const ns = teamNews(p, d).slice(0, 3); if (ns.length) { setTimeout(() => ogQueue(ns), 0); b += `<div class="pgsec eyebrow">Dernières actus</div>${ns.map(n => rowN(n, { th: true })).join('')}`; }
