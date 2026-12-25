@@ -456,6 +456,22 @@ img{display:block}
 .prof{margin:20px 20px 0;padding:20px;background:var(--box);box-shadow:inset 0 0 0 1px var(--boxl);border-radius:24px;display:flex;align-items:center;gap:16px}
 .prof .av{width:64px;height:64px;border-radius:50%;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;flex:none}
 .prof b{display:block;font-size:17px;font-weight:600}.prof small{display:block;font-size:11px;color:var(--tx2);margin-top:4px}
+/* Mon espace en lignes (demande n° 65) : une ligne par réglage, chaque réglage dans sa page */
+.megp{margin:12px 20px 0;background:var(--box);box-shadow:inset 0 0 0 1px var(--boxl);border-radius:20px;overflow:hidden;break-inside:avoid}
+.megap{height:4px}
+@media (min-width:768px) and (min-height:500px){#v-me .megap{column-span:all;height:16px}#v-me .megp{margin:0 20px 12px}}
+.mer{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:0 14px 0 18px;text-align:left;font-size:15px;font-weight:600;color:var(--tx)}
+.mer+.mer::before{content:'';position:absolute;top:0;left:18px;right:0;height:1px;background:var(--line2)}
+.mer>span{flex:1;min-width:0}
+.mer small{flex:none;max-width:52%;font-size:12px;font-weight:500;color:var(--tx2);text-align:right}
+.mer .chev{flex:none}
+.mehd .gb{width:40px;height:40px;border-radius:50%;background:var(--s1);box-shadow:inset 0 0 0 1px var(--line2);color:var(--tx);display:flex;align-items:center;justify-content:center;flex:none}
+.mehd .gb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mehd .mett{flex:1;min-width:0;margin:0;text-align:center;font:700 15px/1.2 var(--sans)}
+.mehd .mesp{width:40px;flex:none}
+.mesw>.sec:first-child{padding-top:16px}
+#v-me.on.mesub{column-count:auto}
+#v-me.mesub .mesw{max-width:760px;margin:0 auto}
 .shead{padding-bottom:12px;border-bottom:1px solid var(--line)}
 .shead p{margin:6px 0 0;font-size:11px;line-height:1.45;color:var(--mu)}
 .orow{display:grid;grid-template-columns:24px 30px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:68px;border-bottom:1px solid var(--line)}
@@ -5989,7 +6005,8 @@ function renderNav() {
   $('#nav').innerHTML = Object.keys(VIEWS).map(v => `<button data-act="go" data-v="${v}" class="${UI.view === v ? 'on' : ''}" ${UI.view === v ? 'aria-current="page"' : ''}>${svg(NAVI[v])}${VIEWS[v]}</button>`).join('');
 }
 function go(v) {
-  if (UI.view === v) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  if (UI.view === v) { if (v === 'me' && UI.meP) { meBack(); return; } window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  if (UI.meP) meBack();
   // demande n° 34 : chaque vue retrouve sa position quand on y revient (toucher la vue affichée remonte toujours en haut)
   UI.vY = UI.vY || {}; UI.vY[UI.view] = window.scrollY;
   UI.view = v; $$('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
@@ -6509,14 +6526,15 @@ const STANDALONE = !!(navigator.standalone || (window.matchMedia && matchMedia('
   if (!STANDALONE) return;
   let sw = null;
   document.addEventListener('touchstart', e => { const t = e.touches[0]; if (e.touches.length !== 1 || t.clientX > 24 || DRAG) return; const top = UI.layers[UI.layers.length - 1]; if (!top) return;
-    sw = { el: top === 'page' ? $('#page') : top === 'match' ? $('#match') : $('#reader'), top, x0: t.clientX, y0: t.clientY, dx: 0, t0: now(), on: false }; }, { passive: true });
+    const el = top === 'page' ? $('#page') : top === 'match' ? $('#match') : top === 'me' ? $('#v-me .mesw') : $('#reader'); if (!el) return;
+    sw = { el, top, x0: t.clientX, y0: t.clientY, dx: 0, t0: now(), on: false }; }, { passive: true });
   document.addEventListener('touchmove', e => { if (!sw) return; const t = e.touches[0]; const dx = t.clientX - sw.x0, dy = t.clientY - sw.y0;
     if (!sw.on) { if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { sw = null; return; } if (dx < 10) return; sw.on = true; sw.el.style.transition = 'none'; }
     e.preventDefault(); sw.dx = Math.max(0, dx); sw.el.style.transform = `translateX(${sw.dx}px)`; }, { passive: false });
   const end = () => { if (!sw) return; const s = sw; sw = null; if (!s.on) return; const w = s.el.offsetWidth || 1; const v = s.dx / Math.max(1, now() - s.t0);
     s.el.style.transition = 'transform .22s var(--ease)';
     if (s.dx > w * 0.33 || v > 0.6) { s.el.style.transform = `translateX(${w}px)`;
-      setTimeout(() => { s.el.style.transition = 'none'; s.el.style.transform = ''; if (s.top === 'page') pgBack(); else if (s.top === 'match') closeMatch(); else closeReader(); requestAnimationFrame(() => requestAnimationFrame(() => { s.el.style.transition = ''; })); }, 220); }
+      setTimeout(() => { s.el.style.transition = 'none'; s.el.style.transform = ''; if (s.top === 'page') pgBack(); else if (s.top === 'match') closeMatch(); else if (s.top === 'me') meBack(); else closeReader(); requestAnimationFrame(() => requestAnimationFrame(() => { s.el.style.transition = ''; })); }, 220); }
     else { s.el.style.transform = ''; setTimeout(() => { s.el.style.transition = ''; }, 240); } };
   document.addEventListener('touchend', end); document.addEventListener('touchcancel', end);
 })();
@@ -6907,23 +6925,46 @@ function svApply() {
 }
 function renderMe() {
   const srcs = allSources();
-  let h = `<div class="vfix"><div class="vin"><header class="top"><div class="brand"><h1>Mon espace</h1></div></header></div></div><div class="vspace"></div>`;
-  h += `<section class="prof"><div class="av">${svg('me')}</div><div style="min-width:0"><b>Ton espace</b><small>${S.clubs.length} club${S.clubs.length > 1 ? 's' : ''} · ${S.leagues.length} ligue${S.leagues.length > 1 ? 's' : ''} suivis</small><small style="color:var(--mu)">Tes réglages restent sur cet appareil.</small></div></section>`;
-  h += `<section class="sec"><div class="shead"><span class="eyebrow">Dans cet ordre partout</span><h2 class="h2">Mes favoris</h2><p>Glisse la poignée pour mélanger clubs et ligues comme tu veux. Cet ordre range le rail de l’accueil, les pilules et Le tour de tes clubs d’Actus. Sur l’accueil, un appui long sur une tuile permet aussi de ranger.</p></div>${favRows()}<button class="addl" data-act="sheet" data-kind="club"><span>${svg('plus')}</span>Suivre un club</button><button class="addl" data-act="sheet" data-kind="league"><span>${svg('plus')}</span>Suivre une ligue</button></section>`;
-  h += `<section class="sec" style="padding-top:28px"><div class="shead"><span class="eyebrow">Pour regarder en différé</span><h2 class="h2">Mode sans spoiler</h2><p>Les scores restent masqués jusqu’à ce que tu les révèles.</p></div>${S.clubs.map(k => sw(k, S.spoiler[k], esc(TEAMS[k].name), '', 'spo')).join('')}${S.leagues.map(k => sw(k, S.spoiler[k], esc(LEAGUES[k].name), 'Toute la ligue, même hors de tes clubs', 'spo')).join('')}</section>`;
-  h += `<section class="sec" style="padding-top:28px"><div class="shead"><span class="eyebrow">Synchronisées en continu</span><h2 class="h2">Sources de lecture</h2><p>Flux publics des médias, relus toutes les 10 minutes. Une source qui ne répond pas est simplement ignorée.</p></div>`;
-  h += srcs.map(s => { const st = D.src[s.id] || {}; const off = !!S.off[s.id]; const cls = off ? 'wait' : st.state === 'ok' ? 'ok' : st.state === 'ko' ? 'ko' : 'wait';
+  const P = {}; let h = `<div class="vfix"><div class="vin"><header class="top"><div class="brand"><h1>Mon espace</h1></div></header></div></div><div class="vspace"></div>`;
+  const prof = `<section class="prof"><div class="av">${svg('me')}</div><div style="min-width:0"><b>Ton espace</b><small>${S.clubs.length} club${S.clubs.length > 1 ? 's' : ''} · ${S.leagues.length} ligue${S.leagues.length > 1 ? 's' : ''} suivis</small><small style="color:var(--mu)">Tes réglages restent sur cet appareil.</small></div></section>`;
+  P.fav = `<section class="sec"><div class="shead"><span class="eyebrow">Dans cet ordre partout</span><h2 class="h2">Mes favoris</h2><p>Glisse la poignée pour mélanger clubs et ligues comme tu veux. Cet ordre range le rail de l’accueil, les pilules et Le tour de tes clubs d’Actus. Sur l’accueil, un appui long sur une tuile permet aussi de ranger.</p></div>${favRows()}<button class="addl" data-act="sheet" data-kind="club"><span>${svg('plus')}</span>Suivre un club</button><button class="addl" data-act="sheet" data-kind="league"><span>${svg('plus')}</span>Suivre une ligue</button></section>`;
+  P.spo = `<section class="sec" style="padding-top:28px"><div class="shead"><span class="eyebrow">Pour regarder en différé</span><h2 class="h2">Mode sans spoiler</h2><p>Les scores restent masqués jusqu’à ce que tu les révèles.</p></div>${S.clubs.map(k => sw(k, S.spoiler[k], esc(TEAMS[k].name), '', 'spo')).join('')}${S.leagues.map(k => sw(k, S.spoiler[k], esc(LEAGUES[k].name), 'Toute la ligue, même hors de tes clubs', 'spo')).join('')}</section>`;
+  P.src = `<section class="sec" style="padding-top:28px"><div class="shead"><span class="eyebrow">Synchronisées en continu</span><h2 class="h2">Sources de lecture</h2><p>Flux publics des médias, relus toutes les 10 minutes. Une source qui ne répond pas est simplement ignorée.</p></div>`;
+  P.src += srcs.map(s => { const st = D.src[s.id] || {}; const off = !!S.off[s.id]; const cls = off ? 'wait' : st.state === 'ok' ? 'ok' : st.state === 'ko' ? 'ko' : 'wait';
     const txt = off ? 'Désactivée' : st.state === 'ok' ? `${st.n} articles · ${ago(st.at)}` : st.state === 'ko' ? 'Ne répond pas' : D.syncing ? 'Synchronisation…' : 'En attente';
     return `<div class="srcrow"><div style="min-width:0"><b><span class="dot ${cls}"></span>${esc(s.name)} · ${esc(s.label)} <span class="pill" style="height:20px;padding:0 8px;font-size:11px">${s.lang}</span></b><small>${txt}</small></div><button class="sw" style="width:auto;min-height:0;border:0;padding:0" role="switch" aria-checked="${!off}" aria-label="Activer ${esc(s.name)} ${esc(s.label)}" data-act="src" data-k="${s.id}"><span class="tg" aria-hidden="true"></span></button></div>`; }).join('');
-  h += `<div style="display:flex;gap:10px;padding-top:16px"><button class="btn s" data-act="sync">${svg('sync')}Synchroniser</button><span class="muted" data-sync style="display:flex;align-items:center;gap:8px;font-size:11px">${syncLine()}</span></div></section>`;
-  h += svSection();
+  P.src += `<div style="display:flex;gap:10px;padding-top:16px"><button class="btn s" data-act="sync">${svg('sync')}Synchroniser</button><span class="muted" data-sync style="display:flex;align-items:center;gap:8px;font-size:11px">${syncLine()}</span></div></section>`;
+  P.sv = svSection();
   if (!ARC.items) arcLoad().then(() => { if (UI.view === 'me') renderMe(); });
   { const A = ARC.items || [], kb = A.reduce((t, o) => t + (o.title || '').length + (o.desc || '').length + (o.link || '').length + (o.img || '').length + 120, 0) / 1024, first = A.length ? A[A.length - 1].date : 0;
-    h += `<section class="sec" style="padding-top:28px"><div class="shead"><span class="eyebrow">Gardée sur cet appareil</span><h2 class="h2">Archive des actus</h2><p>Chaque actu reçue est gardée, sans limite de durée, et rangée par jour dans l’onglet Actus des pages club et ligue. Seuls le texte et l’adresse de la photo sont gardés.</p></div><div class="prefl">Actus gardées<span>${ARC.items ? A.length.toLocaleString('fr-FR') : '…'}</span></div><div class="prefl">Place prise<span>${ARC.items ? (kb < 1024 ? Math.max(1, Math.round(kb)) + ' Ko' : (kb / 1024).toFixed(1).replace('.', ',') + ' Mo') : '…'}</span></div>${first ? `<div class="prefl">Depuis le<span>${esc(new Date(first).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }))}</span></div>` : ''}<div style="padding-top:16px"><button class="btn s line" data-act="arc-clear" ${A.length ? '' : 'disabled'}>Vider l’archive</button></div></section>`; }
-  h += alSection();
-  h += `<section class="sec" style="padding-top:28px"><div class="shead"><span class="eyebrow">Réglages</span><h2 class="h2">Préférences</h2></div><div class="prefl">Fuseau horaire<span>${esc(Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local')}</span></div><div class="prefl">Format de l’heure<span class="seg" role="radiogroup" aria-label="Format de l’heure">${['24', '12'].map(v => { const on = (v === '12') === !!S.h12; return `<button class="pf ${on ? 'on' : ''}" role="radio" aria-checked="${on}" data-act="h12" data-k="${v}">${v} h</button>`; }).join('')}</span></div><label class="prefl">Apparence<select id="ctheme" class="psel" aria-label="Apparence">${[['auto', 'Automatique'], ['dark', 'Sombre'], ['light', 'Clair']].map(([v, l]) => `<option value="${v}" ${S.theme === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>${sw('glass', S.glass !== false, 'Verre animé', 'La barre du bas en verre qui déforme la page dessous, et la goutte qui suit ton doigt', 'glass')}<label class="prefl">À l’ouverture<select id="copen" class="psel" aria-label="Page d’accueil à l’ouverture">${[['all', 'Pour toi'], ['last', 'Dernière compétition vue']].concat(S.leagues.map(k => [k, LEAGUES[k].name])).map(([v, l]) => `<option value="${v}" ${(S.compOpen || 'all') === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label><button class="prefl" style="width:100%" data-act="ob-open">Revoir les premiers pas<span>${svg('chev', 'chev')}</span></button><button class="prefl" style="width:100%" data-act="reset">Réinitialiser l’app<span>${svg('chev', 'chev')}</span></button></section>`;
-  h += `<section class="note" style="margin-top:28px">${svg('info')}<span><b style="color:var(--tx);display:block;margin-bottom:4px">D’où viennent les données</b>Scores et calendrier : ESPN, données publiques non officielles. Actus : flux des médias cités, avec lien vers l’article d’origine. Si ESPN ne répond pas, des données de démonstration s’affichent avec le badge Démo.<br><span style="color:var(--mu)">FanSight · version 0.3</span></span></section><div style="height:28px"></div>`;
-  $('#v-me').innerHTML = h; fixLayout($('#v-me'));
+    P.arc = `<section class="sec" style="padding-top:28px"><div class="shead"><span class="eyebrow">Gardée sur cet appareil</span><h2 class="h2">Archive des actus</h2><p>Chaque actu reçue est gardée, sans limite de durée, et rangée par jour dans l’onglet Actus des pages club et ligue. Seuls le texte et l’adresse de la photo sont gardés.</p></div><div class="prefl">Actus gardées<span>${ARC.items ? A.length.toLocaleString('fr-FR') : '…'}</span></div><div class="prefl">Place prise<span>${ARC.items ? (kb < 1024 ? Math.max(1, Math.round(kb)) + ' Ko' : (kb / 1024).toFixed(1).replace('.', ',') + ' Mo') : '…'}</span></div>${first ? `<div class="prefl">Depuis le<span>${esc(new Date(first).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }))}</span></div>` : ''}<div style="padding-top:16px"><button class="btn s line" data-act="arc-clear" ${A.length ? '' : 'disabled'}>Vider l’archive</button></div></section>`; }
+  P.al = alSection();
+  P.pref = `<section class="sec" style="padding-top:28px"><div class="shead"><span class="eyebrow">Réglages</span><h2 class="h2">Préférences</h2></div><div class="prefl">Fuseau horaire<span>${esc(Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local')}</span></div><div class="prefl">Format de l’heure<span class="seg" role="radiogroup" aria-label="Format de l’heure">${['24', '12'].map(v => { const on = (v === '12') === !!S.h12; return `<button class="pf ${on ? 'on' : ''}" role="radio" aria-checked="${on}" data-act="h12" data-k="${v}">${v} h</button>`; }).join('')}</span></div><label class="prefl">Apparence<select id="ctheme" class="psel" aria-label="Apparence">${[['auto', 'Automatique'], ['dark', 'Sombre'], ['light', 'Clair']].map(([v, l]) => `<option value="${v}" ${S.theme === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>${sw('glass', S.glass !== false, 'Verre animé', 'La barre du bas en verre qui déforme la page dessous, et la goutte qui suit ton doigt', 'glass')}<label class="prefl">À l’ouverture<select id="copen" class="psel" aria-label="Page d’accueil à l’ouverture">${[['all', 'Pour toi'], ['last', 'Dernière compétition vue']].concat(S.leagues.map(k => [k, LEAGUES[k].name])).map(([v, l]) => `<option value="${v}" ${(S.compOpen || 'all') === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label><button class="prefl" style="width:100%" data-act="ob-open">Revoir les premiers pas<span>${svg('chev', 'chev')}</span></button><button class="prefl" style="width:100%" data-act="reset">Réinitialiser l’app<span>${svg('chev', 'chev')}</span></button></section>`;
+  P.info = `<section class="note" style="margin-top:28px">${svg('info')}<span><b style="color:var(--tx);display:block;margin-bottom:4px">D’où viennent les données</b>Scores et calendrier : ESPN, données publiques non officielles. Actus : flux des médias cités, avec lien vers l’article d’origine. Si ESPN ne répond pas, des données de démonstration s’affichent avec le badge Démo.<br><span style="color:var(--mu)">FanSight · version 0.3</span></span></section><div style="height:28px"></div>`;
+  const k = UI.meP && P[UI.meP] ? UI.meP : null, v = $('#v-me');
+  if (k) h = `<div class="vfix"><div class="vin"><header class="top mehd"><button class="gb" data-act="me-back" aria-label="Retour à Mon espace">${svg('back')}</button><h1 class="mett">${ME_T[k]}</h1><span class="mesp"></span></header></div></div><div class="vspace"></div><div class="mesw">${P[k].replace(/<h2 class="h2">[^<]*<\/h2>/, '')}</div>`;
+  else h += prof + '<div class="megap"></div>' + ME_G.map(g => `<div class="megp">${g.map(x => { const st = meSt(x); return `<button class="mer" data-act="me-go" data-k="${x}"><span>${ME_T[x]}</span>${st ? `<small>${esc(st)}</small>` : ''}${svg('chev', 'chev')}</button>`; }).join('')}</div>`).join('') + '<div style="height:28px"></div>';
+  v.classList.toggle('mesub', !!k); v.innerHTML = h; fixLayout(v);
+}
+/* Mon espace (demande n° 65) : la page d'accueil en lignes, chaque réglage dans sa page (retour arrière, geste du bord, Échap) */
+const ME_T = { fav: 'Mes favoris', al: 'Alertes', spo: 'Mode sans spoiler', pref: 'Préférences', src: 'Sources de lecture', sv: 'Sauvegarde', arc: 'Archive des actus', info: 'À propos' };
+const ME_G = [['fav', 'al', 'spo'], ['pref', 'src'], ['sv', 'arc'], ['info']];
+function meSt(k) {
+  if (k === 'fav') { const n = S.fav.length; return n ? `${n} suivi${n > 1 ? 's' : ''}` : 'Aucun'; }
+  if (k === 'al') return ({ ok: 'Actives', inst: 'À activer', safari: 'App à installer', old: 'iOS à mettre à jour', none: 'Indisponibles', no: 'Refusées' })[alState()] || '';
+  if (k === 'spo') { const n = S.clubs.concat(S.leagues).filter(x => S.spoiler[x]).length; return n ? `${n} masqué${n > 1 ? 's' : ''}` : 'Aucun'; }
+  if (k === 'pref') return `${({ dark: 'Sombre', light: 'Clair' })[S.theme] || 'Automatique'} · ${S.h12 ? 12 : 24} h`;
+  if (k === 'src') { const a = allSources(), n = a.filter(x => !S.off[x.id]).length; return `${n} sur ${a.length} active${n > 1 ? 's' : ''}`; }
+  if (k === 'sv') return S.svAt ? 'Le ' + new Date(S.svAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : 'Jamais';
+  if (k === 'arc') { const n = ARC.items ? ARC.items.length : -1; return n < 0 ? '' : n ? `${n.toLocaleString('fr-FR')} actu${n > 1 ? 's' : ''}` : 'Vide'; }
+  if (k === 'info') return 'Version 0.3';
+  return '';
+}
+function meOpen(k) { if (!ME_T[k] || UI.meP) return; UI.meY = window.scrollY; UI.meP = k; layerOpen('me'); history.pushState({ o: 'me' }, ''); renderMe(); window.scrollTo(0, 0); }
+function meBack(fromPop) {
+  if (!UI.meP) return; UI.meP = null; layerClose('me');
+  if (!fromPop) { UI.skipPop = (UI.skipPop || 0) + 1; history.back(); }
+  if (UI.view === 'me') { renderMe(); window.scrollTo(0, UI.meY || 0); }
 }
 function openSheet(kind) {
   const list = kind === 'club' ? Object.keys(TEAMS).filter(k => !S.clubs.includes(k)) : LEAGUE_ORDER.filter(k => !S.leagues.includes(k));
@@ -12170,6 +12211,8 @@ document.addEventListener('click', e => {
     case 'page-team': e.stopPropagation(); if (t.dataset.id) openTeam(t.dataset.lk, t.dataset.id, { name: t.dataset.n || '', logo: t.dataset.logo || '', abbr: t.dataset.abbr || '' }); break;
     case 'page-league': e.stopPropagation(); openLeague(k); break;
     case 'pg-back': pgBack(); break;
+    case 'me-go': meOpen(t.dataset.k); break;
+    case 'me-back': meBack(); break;
     case 'md-step': { const p = pgTop(); if (!p || t.disabled) break; mdStep(p, t.dataset.dir); break; }
     case 'md-go': { const p = pgTop(); if (!p || !k || k === p.mdk) break; const s = D.sea[p.lk]; const a = s.slots.findIndex(x => x.k === p.mdk), b = s.slots.findIndex(x => x.k === k); p.mdk = k; p.mdAnim = t.dataset.dir || (b > a ? 'r' : 'l'); mdPaint(p); break; }
     case 'md-retry': { const p = pgTop(); if (!p) break; if (p.mdTry) delete p.mdTry[p.mdk]; renderPage(); break; }
@@ -12303,8 +12346,8 @@ document.addEventListener('change', e => { if (e.target.id === 'ctheme') { const
 document.addEventListener('input', e => { if (e.target.id === 'obq') { OB.q = e.target.value; obUpdate(); return; } if (e.target.id === 'q') { UI.query = e.target.value; UI._focusQ = true; renderHome(); } });
 // sur l'accueil, le calendrier ouvre l'onglet Matchs au jour choisi
 $('#datepick').addEventListener('change', e => { const v = e.target.value; if (!v) return; const d = new Date(v + 'T12:00:00'); const o = Math.round((d - dayOf(0)) / DAY); if (UI.view === 'home') { UI.day = o; go('games'); loadDay(ymd(dayOf(o))).then(() => { if (UI.day === o) reDay(); }); } else changeDay(o); });
-window.addEventListener('popstate', () => { if (UI.skipPop) { UI.skipPop--; return; } const top = UI.layers[UI.layers.length - 1]; if (top === 'page') pgBack(true); else if (top === 'reader') closeReader(true); else if (top === 'match') closeMatch(true); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#cmenu')) { const f = $('#cmenu').dataset.g; closeCompMenu(); const b = $(`.comps .spt.mg[data-g="${f}"]`); if (b) b.focus(); } else if ($('#sheet').classList.contains('on')) closeSheet(); else { const top = UI.layers[UI.layers.length - 1]; if (top === 'page') pgBack(); else if (top === 'reader') closeReader(); else if (top === 'match') closeMatch(); else if (top === 'story') closeStory(); } } });
+window.addEventListener('popstate', () => { if (UI.skipPop) { UI.skipPop--; return; } const top = UI.layers[UI.layers.length - 1]; if (top === 'page') pgBack(true); else if (top === 'me') meBack(true); else if (top === 'reader') closeReader(true); else if (top === 'match') closeMatch(true); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#cmenu')) { const f = $('#cmenu').dataset.g; closeCompMenu(); const b = $(`.comps .spt.mg[data-g="${f}"]`); if (b) b.focus(); } else if ($('#sheet').classList.contains('on')) closeSheet(); else { const top = UI.layers[UI.layers.length - 1]; if (top === 'page') pgBack(); else if (top === 'me') meBack(); else if (top === 'reader') closeReader(); else if (top === 'match') closeMatch(); else if (top === 'story') closeStory(); } } });
 /* Le réseau revient : on recharge tout de suite les scores et les actus */
 addEventListener('online', () => { loadDay(UI.view === 'home' ? TODAY() : ymd(dayOf(UI.day)), true).then(() => { reDay(); }); if (D.newsOff || now() - D.newsAt > 5 * MIN) syncNews(); });
 /* ---------- nouvelle version : empreinte du code (CSS et JS en ligne) comparée à celle en ligne ---------- */
