@@ -1459,6 +1459,10 @@ body.cmp .gmain>.days{top:var(--fixc,var(--fixh,0px))}
 .lhr.f1r .z{align-self:stretch;margin:6px 0;border-radius:2px;background:var(--line2)}
 .lhr.f1r.hd .z{background:transparent}
 .lhr.f1r .n small{display:block;font-size:11px;font-weight:500;color:var(--mu)}
+.lhtab.f1.lv .lhr{grid-template-columns:3px 20px 14px minmax(0,1fr) 44px}
+.lhtab.f1.lv .mv.dn{color:var(--mu)}
+.f1gq b{font-weight:700;color:var(--tx2);font-variant-numeric:tabular-nums}
+.f1gq b.up{color:var(--tx)}.f1gq b.dn{color:var(--mu)}
 .lhr .n .ph.f1ps{flex:none;width:32px;height:32px;border-radius:50%;background:var(--s1);font-size:10px}
 .lhr .n .ph.f1ps img{width:100%;height:100%;object-fit:cover;object-position:top}
 .f1cts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -11120,13 +11124,13 @@ const F1_CITY = { Florida: 'Miami', Nevada: 'Las Vegas', Stavelot: 'Spa' };
 const F1_ISO = { Australia: 'AU', China: 'CN', Japan: 'JP', Bahrain: 'BH', Malaysia: 'MY', Singapore: 'SG', Qatar: 'QA', 'United Arab Emirates': 'AE', Britain: 'GB', Brazil: 'BR' };
 // sigle d'une écurie (ESPN donne des codes internes : « LP » pour Mercedes)
 const F1_AB = { 'Red Bull': 'RBR', 'Racing Bulls': 'RB', 'Aston Martin': 'AMR', McLaren: 'MCL', Mercedes: 'MER', Ferrari: 'FER', Williams: 'WIL', Alpine: 'ALP', Haas: 'HAA', Audi: 'AUD', Cadillac: 'CAD' };
-const F1 = { at: 0, p: null, gp: [], dr: [], ct: [], tm: {}, own: {}, sy: 0, ok: false, bio: {}, wx: {}, gab: {} };
+const F1 = { at: 0, p: null, gp: [], dr: [], ct: [], tm: {}, own: {}, sy: 0, ok: false, bio: {}, wx: {}, gab: {}, mv: {} };
 const isRace = lk => !!(LEAGUES[lk] && LEAGUES[lk].race);
 const isRaceK = k => !!(TEAMS[k] && isRace(TEAMS[k].l));
 // une séance d'ESPN, son ordre d'arrivée (order) et son état
 function f1Ses(c) {
   const st = (c.status && c.status.type) || {}; const t = (c.type && c.type.abbreviation) || '';
-  return { id: safe.id(c.id), t, lab: (F1_SES[t] || [t])[0], sh: (F1_SES[t] || [t, t])[1], date: Date.parse(c.date || c.startDate) || 0, state: st.state || 'pre', done: !!st.completed, cx: /CANCEL|POSTPON/.test(st.name || ''),
+  return { id: safe.id(c.id), t, lab: (F1_SES[t] || [t])[0], sh: (F1_SES[t] || [t, t])[1], date: Date.parse(c.date || c.startDate) || 0, state: st.state || 'pre', done: !!st.completed, cx: /CANCEL|POSTPON/.test(st.name || ''), lap: Math.max(0, Math.round(+((c.status || {}).period) || 0)),
     tv: c.broadcast || '', res: (c.competitors || []).map(x => { const a = x.athlete || {}; const fl = a.flag || {};
       return { id: String(x.id || ''), pos: +x.order || 0, w: !!x.winner, name: a.displayName || a.fullName || '', short: a.shortName || '', flag: safe.url(fl.href || ''), cty: fl.alt || '' }; })
       .filter(x => x.id && x.pos).sort((a, b) => a.pos - b.pos) };
@@ -11136,6 +11140,13 @@ function f1GP(ev) {
   const race = ses.find(s => s.t === 'Race');
   return { id: safe.id(ev.id), en: ev.name || '', name: f1Name(ev.name), date: Date.parse(ev.date) || 0, end: Date.parse(ev.endDate) || 0, year: (ev.season && ev.season.year) || new Date(Date.parse(ev.date) || 0).getFullYear(),
     circuit: ci.fullName || '', city: ad.city || '', country: ad.country || '', ses, race, sprint: ses.some(s => s.t === 'SR'), cx: !!(race && race.cx) };
+}
+// les places gagnées ou perdues depuis la lecture précédente, pour une séance en direct : gardées tant que l'ordre ne change pas
+function f1Moves(o, g) {
+  if (!o) return; g.ses.forEach(s => { if (s.state !== 'in' || !s.res.length) { delete F1.mv[s.id]; return; }
+    const os = o.ses.find(x => x.id === s.id); if (!os || !os.res.length) return;
+    const was = new Map(os.res.map(x => [x.id, x.pos])); if (s.res.every(x => was.get(x.id) === x.pos)) return;
+    const d = {}; s.res.forEach(x => { const w = was.get(x.id); if (w) d[x.id] = w - x.pos; }); F1.mv[s.id] = d; });
 }
 // les années à lire : la saison en cours, la précédente en janvier et février (ses derniers résultats), la suivante à partir d'octobre
 function f1Years() { const d = new Date(now()); const y = d.getFullYear(); return d.getMonth() < 2 ? [y - 1, y] : d.getMonth() >= 9 ? [y, y + 1] : [y]; }
@@ -11147,7 +11158,7 @@ async function f1Load(force) {
   const rr = () => { f1Paint(); };
   F1.p = (async () => {
     const cal = Promise.all(f1Years().map(y => getJSON(`${B}/scoreboard?dates=${y}`, { timeout: 12000 }).then(j => (j.events || []).map(f1GP)).catch(() => null)))
-      .then(rs => { const ok = rs.filter(Boolean); if (!ok.length) return; const m = new Map(); F1.gp.forEach(g => m.set(g.id, g)); ok.flat().forEach(g => m.set(g.id, g)); F1.gp = [...m.values()].filter(g => g.date).sort((a, b) => a.date - b.date); F1.ok = true; });
+      .then(rs => { const ok = rs.filter(Boolean); if (!ok.length) return; const m = new Map(); F1.gp.forEach(g => m.set(g.id, g)); ok.flat().forEach(g => { f1Moves(m.get(g.id), g); m.set(g.id, g); }); F1.gp = [...m.values()].filter(g => g.date).sort((a, b) => a.date - b.date); F1.ok = true; });
     const st = getJSON(standUrl(L), { timeout: 12000 }).then(j => {
       const [Dr, Ct] = (j.children || []).map(c => (c.standings && c.standings.entries) || []);
       const pg = e => { const o = {}; (e.stats || []).forEach(s => { if (s.id && s.displayValue !== '' && s.displayValue !== '-' && isFinite(+s.displayValue)) o[String(s.id)] = +s.displayValue; }); return o; };
@@ -11354,11 +11365,13 @@ function f1League(p) {
 }
 
 /* ---------- un Grand Prix : le programme, puis un onglet par séance jouée ---------- */
-function openGP(id, t) { const g = F1.gp.find(x => x.id === String(id)); pgPush({ kind: 'gp', lk: 'f1', id: String(id), tab: t && g && g.ses.some(s => s.t === t && s.done) ? t : 'prog' }); }
+const f1On = s => s.state === 'in' && !s.cx && s.res.length > 0; // une séance en direct qui a déjà un ordre
+function openGP(id, t) { const g = F1.gp.find(x => x.id === String(id)); const lv = g && g.ses.find(f1On);
+  pgPush({ kind: 'gp', lk: 'f1', id: String(id), tab: t && g && g.ses.some(s => s.t === t && (s.done || f1On(s))) ? t : t ? 'prog' : lv ? lv.t : 'prog' }); }
 function f1GpPage(p) {
   const L = LEAGUES.f1; const g = F1.gp.find(x => x.id === p.id);
   if (!g) return pgHeader(p, { hc: L.col, tile: '#ffffff', logo: L.logo, abbr: L.abbr, name: 'Grand Prix', sub: esc(L.name), stats: [], tabs: [['prog', 'Programme']] }) + `<div class="pgbody">${F1.p || !F1.at ? pgSkel() : pgEmpty()}</div>`;
-  const tabs = [['prog', 'Programme']].concat(F1_TAB.filter(t => g.ses.some(s => s.t === t && s.done && s.res.length)).map(t => [t, F1_SES[t][1] === 'Qualif.' ? 'Qualifications' : F1_SES[t][1]]));
+  const tabs = [['prog', 'Programme']].concat(F1_TAB.filter(t => g.ses.some(s => s.t === t && ((s.done && s.res.length) || f1On(s)))).map(t => [t, F1_SES[t][1] === 'Qualif.' ? 'Qualifications' : F1_SES[t][1]]));
   if (!tabs.some(x => x[0] === p.tab)) p.tab = 'prog';
   const r = f1Round(g);
   let h = pgHeader(p, { hc: L.col, tile: '#ffffff', logo: L.logo, abbr: L.abbr, name: g.name, sub: `<button class="pglink" data-act="page-league" data-k="f1">${esc(L.name)}</button>${r ? ' · Manche ' + r : ''} · ${esc(f1Span(g))}`, stats: [], tabs });
@@ -11373,6 +11386,7 @@ function f1GpPage(p) {
 }
 // le classement d'une séance : la place, le pilote, son écurie ; à la course et au sprint, les points du week-end d'après le classement du championnat
 function f1Class(g, s) {
+  if (f1On(s)) return f1LiveClass(g, s);
   const sub = `<p class="bxsub">${esc(f1When(s))}</p>`;
   if (f1Masked(s)) return bx('f1cl', esc(s.lab), '', sub + `<p class="f1hd">${svg('eye')}<span>Classement masqué : mode sans spoiler.</span></p>${f1Rev(s)}`, 'f1box');
   const my = f1My(); const pts = s.t === 'Race';
@@ -11381,6 +11395,22 @@ function f1Class(g, s) {
   const head = `<div class="lhr f1r hd"><span class="z"></span><span class="p">#</span><span class="n">Pilote</span><span class="c">${pts ? 'Pts' : ''}</span></div>`;
   const note = pts ? '<p class="zlnote">Pts : les points du week-end (sprint compris), d’après le classement du championnat. ESPN ne donne ni les temps ni les écarts.</p>' : '<p class="zlnote">ESPN ne donne ni les temps ni les écarts.</p>';
   return bx('f1cl', esc(s.lab), '', `${sub}<div class="lhtab f1">${head}${rows}</div>${note}`, 'tab');
+}
+// la séance de référence d'une course : les qualifications (du sprint pour le sprint)
+const F1_REF = { Race: 'Qual', SR: 'SS' };
+/* le classement d'une séance en direct : l'ordre d'ESPN relu toutes les 30 s, le tour à la course et au sprint,
+   les places gagnées ou perdues depuis la lecture précédente, et depuis les qualifications (pas la vraie grille, qu'ESPN ne donne pas) */
+function f1LiveClass(g, s) {
+  const my = f1My(); const mv = F1.mv[s.id] || {}; const rf = F1_REF[s.t] && g.ses.find(x => x.t === F1_REF[s.t] && x.done && x.res.length);
+  const q = rf ? new Map(rf.res.map(x => [x.id, x.pos])) : null; const race = !!F1_REF[s.t];
+  const st = `<div class="tnbh"><span>${esc(f1When(s))}</span><span class="tnst lv"><span class="dot"></span>En direct${race && s.lap ? ' · Tour ' + s.lap : ''}</span></div>`;
+  const mk = d => d > 0 ? `<span class="mv up" aria-label="Gagne ${d} place${d > 1 ? 's' : ''}">${svg('up', '')}</span>` : d < 0 ? `<span class="mv dn" aria-label="Perd ${-d} place${d < -1 ? 's' : ''}">${svg('down', '')}</span>` : '<span class="mv"></span>';
+  const gq = id => { const w = q && q.get(id); if (!w) return ''; const d = w - (s.res.find(x => x.id === id) || {}).pos; return d > 0 ? `<b class="up">+${d}</b>` : d < 0 ? `<b class="dn">−${-d}</b>` : '<b>=</b>'; };
+  const rows = s.res.map(x => { const t = f1Team(x.id); const c = t ? f1Col(t.id) : '';
+    return `<button class="lhr f1r ${my.has(x.id) ? 'me' : ''} ${x.pos === 1 ? 'ld' : ''}" data-act="page-team" data-lk="f1" data-id="${esc(x.id)}" data-n="${esc(x.name)}"><span class="z" style="${c ? 'background:' + c : ''}"></span><span class="p">${x.pos}</span>${mk(mv[x.id] || 0)}<span class="n">${face(f1Hs(x.id), x.name, 'f1ps')}<span><b>${esc(x.name)}</b><small>${esc(t ? t.name : f1Cty(x.cty))}</small></span></span><span class="c f1gq">${q ? gq(x.id) : ''}</span></button>`; }).join('');
+  const head = `<div class="lhr f1r hd"><span class="z"></span><span class="p">#</span><span class="mv"></span><span class="n">Pilote</span><span class="c">${q ? (s.t === 'SR' ? 'Q. sp.' : 'Qualif.') : ''}</span></div>`;
+  const note = `<p class="zlnote">L’ordre et le tour d’ESPN, relus toutes les 30 secondes. Flèches : les places gagnées ou perdues depuis la lecture précédente.${q ? ` ${s.t === 'SR' ? 'Q. sp.' : 'Qualif.'} : les places gagnées depuis ${s.t === 'SR' ? 'les qualifications du sprint' : 'les qualifications'}, calcul FanSight ; ce n’est pas la grille de départ (ESPN ne donne ni les pénalités ni les départs des stands).` : ''} ESPN ne donne ni les temps, ni les écarts, ni les arrêts aux stands.</p>`;
+  return bx('f1cl', esc(s.lab), '', `${st}<div class="lhtab f1 lv">${head}${rows}</div>${note}`, 'tab');
 }
 // la météo au départ de la course (Open-Meteo), à 15 jours au plus
 function f1WxBox(g) {
@@ -12280,6 +12310,9 @@ function mmBPage(p) {
 // en direct : le tableau du jour relu toutes les minutes (mmLoad le limite) sur les pages de l'UFC, l'accueil et Matchs
 setInterval(() => { if (document.hidden || !mmLive()) return; const p = pgTop();
   if ((p && isMma(p.lk)) || ((UI.view === 'home' || UI.view === 'games') && mmFollowed())) mmLoad(); }, 30000);
+// Formule 1 : pendant une séance, le classement relu toutes les 30 s sur les pages de la F1, l'accueil et Matchs
+setInterval(() => { if (document.hidden || !f1Live()) return; const p = pgTop();
+  if ((p && (isRace(p.lk) || p.kind === 'gp')) || ((UI.view === 'home' || UI.view === 'games') && f1Followed())) f1Load(); }, 30000);
 
 /* ---------- Pour toi, onglet Matchs, premiers pas ---------- */
 // Pour toi : les combats de tes combattants dans les sept jours (et le combat principal un soir de gala si tu suis l'UFC)
