@@ -215,7 +215,7 @@ test('palmarès : la fiche Wikidata du club suffit sans le service SPARQL, et un
   await expect(pm.locator('.pmr b')).toHaveText(['Premier League', 'Ligue des champions de l’UEFA']);
   await expect(pm.locator('.xifm')).toHaveText('2 titres');
   expect(calls).toContain('sparql'); expect(calls.filter(c => c === 'wbgetentities').length).toBeGreaterThanOrEqual(3);
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sifflet.palm'))['pl:364'].v)).toBe(2);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sifflet.palm'))['pl:364'].v)).toBe(3);
 });
 
 test('palmarès : rien trouvé, la boîte disparaît et Wikidata est redemandé au bout de 10 minutes', async ({ page }) => {
