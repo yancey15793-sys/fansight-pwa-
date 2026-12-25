@@ -155,6 +155,24 @@
   "type": "font/woff2",
   "cors": true
  },
+ "https://site.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/3112335": {
+  "f": "f95be4c4f8a6c092.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/3112335/gamelog": {
+  "f": "5aa562bd437b91f6.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/3112335/overview": {
+  "f": "345552a44316cc36.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/common/v3/sports/mma/ufc/athletes/4705658": {
   "f": "0d69f1e6d7ebdb34.json",
   "status": 200,
@@ -169,6 +187,24 @@
  },
  "https://site.api.espn.com/apis/common/v3/sports/racing/f1/athletes/868": {
   "f": "a0291f09161fcb3a.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/common/v3/sports/soccer/eng.1/athletes/303748": {
+  "f": "0c25473e3ee6abe2.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/common/v3/sports/soccer/eng.1/athletes/303748/gamelog": {
+  "f": "379288510d919fb2.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/common/v3/sports/soccer/eng.1/athletes/303748/overview": {
+  "f": "ef6188c4fc158bed.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
@@ -515,8 +551,26 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910148": {
+  "f": "da878561a0b2c406.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910152": {
   "f": "552b8d8624752233.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910184": {
+  "f": "c8615706003f6060.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/13/schedule": {
+  "f": "614b0648f92acdb3.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
@@ -583,6 +637,12 @@
  },
  "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/6/schedule": {
   "f": "d4ad0664d407d87c.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/7/schedule": {
+  "f": "9c139cf737c0cb1f.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
