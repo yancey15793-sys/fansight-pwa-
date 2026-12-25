@@ -386,6 +386,14 @@ img{display:block}
 .pmr div{min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.3}
 .pmr b{font-size:13px;font-weight:600}
 .pmr small{font-size:11px;color:var(--mu)}
+.pmlg{flex:none;position:relative;width:32px;height:32px;border-radius:9px;background:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
+.pmlg svg{width:18px;height:18px;fill:none;stroke:#8a8b90;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.pmr:has(.pmy){align-items:flex-start}
+.pmy{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.pmy span,.pmmo{font:600 11px/16px var(--sans);padding:2px 7px;border-radius:999px;background:var(--s1);color:var(--tx2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pmy span:first-child{background:var(--tx);color:var(--bg)}
+.pmmo{border:0;background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--mu);cursor:pointer;min-height:20px}
+.pmlg img{position:absolute;inset:4px;width:24px;height:24px;object-fit:contain;background:#fff}
 @media (max-width:359px){.xip .ph{width:40px;height:40px}.xin{font-size:10.5px}.xipt{padding-left:2px;padding-right:2px}}
 .lhleg+.zlnote{margin-top:8px}
 .sqb{margin-top:16px}
@@ -9933,13 +9941,20 @@ function teamXI(p, gs, d) {
 // palmarès : les saisons que le club a gagnées, d'après Wikidata (comme la capacité des stades : appels directs, jamais par les relais)
 const PALM_KEY = 'sifflet.palm';
 // v : format des entrées ; une entrée d'un autre format (celles de la première version, demande n° 34) est relue de zéro
-const PALM_V = 2;
+const PALM_V = 3; // 3 : chaque compétition garde son numéro Wikidata, son nom anglais et son logo (demande n° 70)
 const PALM_RX = { soccer: /football|soccer/i, basketball: /basketball/i, hockey: /hockey/i, football: /american football|national football league/i, baseball: /baseball/i };
 function palStore() { try { const o = JSON.parse(localStorage.getItem(PALM_KEY) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
 // lecture des fiches Wikidata (wbgetentities, 50 par appel), comme pour la capacité des stades
 const WD_API = 'https://www.wikidata.org/w/api.php?format=json&origin=*&';
 const wdIds = (e, pr) => ((e && e.claims && e.claims[pr]) || []).filter(c => c && c.rank !== 'deprecated').map(c => { const v = c.mainsnak && c.mainsnak.datavalue && c.mainsnak.datavalue.value; return v && v.id; }).filter(x => /^Q\d+$/.test(x || ''));
-const wdYear = e => { for (const pr of ['P585', 'P582', 'P580']) { const c = ((e && e.claims && e.claims[pr]) || [])[0]; const v = c && c.mainsnak && c.mainsnak.datavalue && c.mainsnak.datavalue.value; const m = v && /^\+?(\d{4})-/.exec(String(v.time || '')); if (m) return +m[1]; } return 0; };
+const wdEn = e => String((e && e.labels && e.labels.en && e.labels.en.value) || '').slice(0, 80);
+// une propriété texte (le nom d'un fichier de Wikimedia Commons pour le logo, P154) : le rang préféré, sinon la dernière
+const wdStr = (e, pr) => { const cs = ((e && e.claims && e.claims[pr]) || []).filter(c => c && c.rank !== 'deprecated' && c.mainsnak && typeof (c.mainsnak.datavalue || {}).value === 'string');
+  const c = cs.find(x => x.rank === 'preferred') || cs[cs.length - 1]; return c ? String(c.mainsnak.datavalue.value).slice(0, 200) : ''; };
+// la saison d'une victoire : « 2018-19 » quand elle court sur deux années (début P580, fin P582), sinon l'année (P585, P582 ou P580) ; k : l'année pour le tri
+const wdSea = (b, f, t) => ({ k: t || f || b || 0, l: b && f && f === b + 1 ? b + '-' + String(f).slice(2) : String(t || f || b || '') });
+const wdY1 = (e, pr) => { const c = ((e && e.claims && e.claims[pr]) || [])[0]; const v = c && c.mainsnak && c.mainsnak.datavalue && c.mainsnak.datavalue.value; const m = v && /^\+?(\d{4})-/.exec(String(v.time || '')); return m ? +m[1] : 0; };
+const wdSeaE = e => wdSea(wdY1(e, 'P580'), wdY1(e, 'P582'), wdY1(e, 'P585'));
 const wdLabel = e => { const l = (e && e.labels) || {}; return String((l.fr && l.fr.value) || (l.en && l.en.value) || '').slice(0, 80); };
 async function wdGet(ids, props) {
   const out = {};
@@ -9976,21 +9991,21 @@ function palGet(p, name) {
           const vic = [...new Set(wdIds((await wdGet([q], 'claims'))[q], 'P2522'))].slice(0, 300);
           if (vic.length) {
             const ve = await wdGet(vic, 'claims'); const par = new Map();
-            vic.forEach(id => { const e = ve[id]; const cp = wdIds(e, 'P3450')[0]; if (cp) won.set(id, { c: cp, y: wdYear(e) }); else { const pp = wdIds(e, 'P361')[0]; if (pp) par.set(id, { pp, y: wdYear(e) }); } });
-            if (par.size) { const pe = await wdGet([...new Set([...par.values()].map(x => x.pp))], 'claims'); par.forEach(x => { const e = pe[x.pp]; const cp = wdIds(e, 'P3450')[0]; if (cp && !won.has(x.pp)) won.set(x.pp, { c: cp, y: wdYear(e) || x.y }); }); }
+            vic.forEach(id => { const e = ve[id]; const cp = wdIds(e, 'P3450')[0]; if (cp) won.set(id, { c: cp, ...wdSeaE(e) }); else { const pp = wdIds(e, 'P361')[0]; if (pp) par.set(id, { pp, s: wdSeaE(e) }); } });
+            if (par.size) { const pe = await wdGet([...new Set([...par.values()].map(x => x.pp))], 'claims'); par.forEach(x => { const e = pe[x.pp]; const cp = wdIds(e, 'P3450')[0]; if (cp && !won.has(x.pp)) { const sa = wdSeaE(e); won.set(x.pp, { c: cp, ...(sa.k ? sa : x.s) }); } }); }
           }
         } catch (er) { }
         // 2. les saisons dont il est le vainqueur (P1346), par le service SPARQL, en complément
         try {
-          const sq = `SELECT ?s ?c (MAX(?yy) AS ?y) WHERE { ?s wdt:P1346 wd:${q}; wdt:P3450 ?c. OPTIONAL { ?s wdt:P582 ?e } OPTIONAL { ?s wdt:P585 ?t } OPTIONAL { ?s wdt:P580 ?b } BIND(YEAR(COALESCE(?e, ?t, ?b)) AS ?yy) } GROUP BY ?s ?c LIMIT 500`;
+          const sq = `SELECT ?s ?c (MAX(YEAR(?b)) AS ?b1) (MAX(YEAR(?e)) AS ?e1) (MAX(YEAR(?t)) AS ?t1) WHERE { ?s wdt:P1346 wd:${q}; wdt:P3450 ?c. OPTIONAL { ?s wdt:P582 ?e } OPTIONAL { ?s wdt:P585 ?t } OPTIONAL { ?s wdt:P580 ?b } } GROUP BY ?s ?c LIMIT 500`;
           const r = JSON.parse(await fetchT('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(sq), 12000));
           const qid = u => (/(Q\d+)$/.exec(String(u || '')) || [])[1] || '';
-          ((r && r.results && r.results.bindings) || []).forEach(b => { const s = qid(b.s && b.s.value), cp = qid(b.c && b.c.value); if (s && cp && !won.has(s)) won.set(s, { c: cp, y: +((b.y || {}).value) || 0 }); });
+          ((r && r.results && r.results.bindings) || []).forEach(b => { const s = qid(b.s && b.s.value), cp = qid(b.c && b.c.value); const yv = k => +((b[k] || {}).value) || 0; if (s && cp && !won.has(s)) won.set(s, { c: cp, ...wdSea(yv('b1'), yv('e1'), yv('t1') || yv('y')) }); });
         } catch (er) { }
         if (won.size) {
-          const by = new Map(); won.forEach(x => { const g = by.get(x.c) || { n: 0, y: 0 }; g.n++; g.y = Math.max(g.y, x.y || 0); by.set(x.c, g); });
-          const le = await wdGet([...by.keys()].slice(0, 100), 'labels');
-          const rows = [...by].map(([cp, g]) => ({ c: wdLabel(le[cp]), n: g.n, y: g.y })).filter(x => x.c && x.n > 0).sort((a, b) => b.n - a.n || b.y - a.y).slice(0, 20);
+          const by = new Map(); won.forEach(x => { const g = by.get(x.c) || { n: 0, y: 0, s: [] }; g.n++; g.y = Math.max(g.y, x.k || 0); if (x.l) g.s.push(x); by.set(x.c, g); });
+          const le = await wdGet([...by.keys()].slice(0, 100), 'labels%7Cclaims');
+          const rows = [...by].map(([cp, g]) => ({ c: wdLabel(le[cp]), n: g.n, y: g.y, q: cp, en: wdEn(le[cp]), lg: wdStr(le[cp], 'P154'), ys: [...new Set(g.s.sort((a, b) => b.k - a.k).map(x => x.l))].slice(0, 80) })).filter(x => x.c && x.n > 0).sort((a, b) => b.n - a.n || b.y - a.y).slice(0, 20);
           if (rows.length) out = { v: PALM_V, at: now(), q, rows };
         }
       }
@@ -9998,14 +10013,53 @@ function palGet(p, name) {
     D.palm[key] = out; const s2 = palStore(); s2[key] = out; const ks = Object.keys(s2);
     if (ks.length > 100) ks.sort((a, b) => (s2[a].at || 0) - (s2[b].at || 0)).slice(0, ks.length - 100).forEach(k => delete s2[k]);
     try { localStorage.setItem(PALM_KEY, JSON.stringify(s2)); } catch (er) { }
-    if (pgTop() === p && p.tab === 'res') renderPage();
+    if (pgTop() === p && out.rows) renderPage(); // l'onglet Palmarès apparaît (demande n° 70)
   })();
   return null;
+}
+/* le logo d'un trophée (demande n° 70) : celui d'ESPN quand la compétition est dans le catalogue (d'après son nom anglais
+   ou français sur Wikidata), sinon le logo de la compétition sur Wikidata (fichier de Wikimedia Commons, P154), sinon une coupe */
+const PALM_LK = { 'premier league': 'pl', 'championnat d angleterre de football': 'pl', 'la liga': 'll', 'championnat d espagne de football': 'll', 'ligue 1': 'l1', 'championnat de france de football': 'l1',
+  'serie a': 'sa', 'championnat d italie de football': 'sa', 'bundesliga': 'bl', 'championnat d allemagne de football': 'bl', 'eredivisie': 'ere', 'primeira liga': 'lpt',
+  'uefa champions league': 'ucl', 'ligue des champions de l uefa': 'ucl', 'uefa europa league': 'uel', 'ligue europa': 'uel', 'uefa conference league': 'uecl', 'uefa europa conference league': 'uecl',
+  'coupe de france de football': 'cdf', 'coupe de france': 'cdf', 'fa cup': 'fac', 'coupe d angleterre de football': 'fac', 'efl cup': 'efl', 'football league cup': 'efl', 'coupe de la ligue anglaise de football': 'efl',
+  'copa del rey': 'cdr', 'coupe d espagne de football': 'cdr', 'dfb-pokal': 'dfb', 'coupe d allemagne de football': 'dfb', 'coppa italia': 'cit', 'coupe d italie de football': 'cit',
+  'trophee des champions': 'tdc', 'fa community shield': 'ccs', 'supercopa de espana': 'sce', 'supercoupe d espagne de football': 'sce', 'dfl-supercup': 'sca', 'supercoupe d allemagne de football': 'sca',
+  'supercoppa italiana': 'sci', 'supercoupe d italie de football': 'sci', 'uefa super cup': 'sue', 'supercoupe de l uefa': 'sue', 'fifa intercontinental cup': 'fci',
+  'fifa world cup': 'wc', 'coupe du monde de football': 'wc', 'uefa european championship': 'euro', 'championnat d europe de football': 'euro', 'uefa nations league': 'unl', 'ligue des nations de l uefa': 'unl', 'copa america': 'copa',
+  'national basketball association': 'nba', 'nba finals': 'nba', 'women s national basketball association': 'wnba', 'wnba finals': 'wnba', 'national football league': 'nfl', 'super bowl': 'nfl',
+  'major league baseball': 'mlb', 'world series': 'mlb', 'national hockey league': 'nhl', 'stanley cup': 'nhl', 'coupe stanley': 'nhl' };
+const palKey = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['’]/g, ' ').replace(/\s+/g, ' ').trim();
+const PALM_CUP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M9 20h6M10 17h4"/></svg>';
+function palLogo(x) {
+  const lk = PALM_LK[palKey(x.en)] || PALM_LK[palKey(x.c)]; const L = lk && LEAGUES[lk];
+  const src = L && L.logo ? safe.url(L.logo) : x.lg ? safe.url('https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(String(x.lg).replace(/ /g, '_')) + '?width=96') : '';
+  return `<span class="pmlg">${PALM_CUP}${src ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>`;
+}
+/* l'ordre du palmarès (demande n° 70) : la Ligue des champions (la Coupe du monde pour une sélection), puis le championnat,
+   puis les coupes internationales, puis les coupes nationales ; dans chaque groupe, le plus de titres d'abord */
+function palGrp(x) {
+  const k = PALM_LK[palKey(x.en)] || PALM_LK[palKey(x.c)]; const L = k && LEAGUES[k]; const t = palKey((x.c || '') + ' | ' + (x.en || ''));
+  if (k === 'ucl' || k === 'wc' || /champions league|ligue des champions|coupe des clubs champions|european cup|fifa world cup|coupe du monde de football/.test(t)) return 0;
+  if (L ? !L.cup : /championnat|division|premier league|serie a|bundesliga|liga|eredivisie|ligue 1/.test(t) && !/coupe|cup|super|troph|shield|europ|monde|world/.test(t)) return 1;
+  if (L ? L.cup === 'eu' || L.sup === 'int' || L.nat : /uefa|fifa|europ|intercontinental|coupe des coupes|cup winners|club world|monde|conference|intertoto|fairs|libertadores|concacaf|copa america/.test(t)) return 2;
+  return 3;
+}
+// dans un groupe de coupes, les supercoupes (un match par an) passent après les coupes
+const palSup = x => { const k = PALM_LK[palKey(x.en)] || PALM_LK[palKey(x.c)]; return (k && LEAGUES[k].sup) || /super|shield|trophee des champions/.test(palKey((x.c || '') + ' | ' + (x.en || ''))) ? 1 : 0; };
+// les saisons gagnées, la plus récente en tête ; au-delà de six, un bouton les montre toutes
+const PALM_SHOW = 6;
+function palYears(p, x) {
+  const ys = x.ys || []; if (!ys.length) return '';
+  const k = 'pm:' + p.lk + ':' + p.id + ':' + (x.q || x.c); const all = !!UI.expand[k]; const sh = all ? ys : ys.slice(0, PALM_SHOW);
+  const more = ys.length > PALM_SHOW ? `<button class="pmmo" data-act="pm-more" data-k="${esc(k)}" aria-expanded="${all}">${all ? 'Réduire' : '+ ' + (ys.length - PALM_SHOW)}</button>` : '';
+  return `<span class="pmy">${sh.map(y => `<span>${esc(y)}</span>`).join('')}${more}</span>`;
 }
 function teamPalm(p, name) {
   const c = palGet(p, name); if (!c || c.miss || !c.rows) return '';
   const tot = c.rows.reduce((s, x) => s + x.n, 0);
-  const rows = c.rows.map(x => `<div class="pmr"><span class="pmn">${x.n}</span><div><b>${esc(x.c)}</b>${x.y ? `<small>Dernier titre : ${x.y}</small>` : ''}</div></div>`).join('');
+  const ord = c.rows.map(x => ({ x, g: palGrp(x), u: palSup(x) })).sort((a, b) => a.g - b.g || a.u - b.u || b.x.n - a.x.n || (b.x.y || 0) - (a.x.y || 0)).map(o => o.x);
+  const rows = ord.map(x => `<div class="pmr"><span class="pmn">${x.n}</span>${palLogo(x)}<div><b>${esc(x.c)}</b>${(x.ys || []).length ? palYears(p, x) : x.y ? `<small>Dernier titre : ${x.y}</small>` : ''}</div></div>`).join('');
   return bx('tpm', 'Palmarès', `<span class="xifm">${tot} titre${tot > 1 ? 's' : ''}</span>`, rows + '<p class="bxs">Saisons remportées d’après Wikidata, qui peut être incomplet</p>', 'tpb');
 }
 // Calendrier du club (demande n° 33). Football : un mois à la fois, toutes compétitions (le calendrier ESPN d'un club
@@ -10169,11 +10223,15 @@ function teamPage(p) {
   const parts = rec ? rec.split('-').length : 0;
   const recLab = L.sport === 'soccer' ? 'V-N-D' : L.sport === 'hockey' && parts === 3 ? 'V-D-P' : parts === 3 ? 'V-D-N' : 'V-D';
   const stats = [pos ? [ordFr(+pos[1]), 'au classement'] : null, rec ? [rec, recLab] : null, (L.sport === 'soccer' || L.sport === 'hockey') && pts ? [pts, 'points'] : null].filter(Boolean);
+  // demande n° 70 : le palmarès a son onglet, montré une fois les titres lus sur Wikidata (lecture lancée à l'ouverture de la page)
+  const palN = (info && info.displayName) || (T && T.name) || ''; const pc = palGet(p, palN); const pal = !!(pc && !pc.miss && pc.rows && pc.rows.length);
+  if (p.tab === 'palm' && !pal) p.tab = 'res';
   let h = pgHeader(p, { hc, tile: (T && T.col) || '#ffffff', logo: lgo, abbr, name, sub: `<button class="pglink" data-act="page-league" data-k="${p.lk}">${esc(L.name)}</button> · ${esc(SPORT_FR[L.sport])}`, stats,
     followable: !!(T || info || sd.name), spoOk: !!(T && S.fav.includes('C:' + p.ck)), fol: T && S.fav.includes('C:' + p.ck), folLab: 'Suivi', spo: T && S.spoiler[p.ck],
-    tabs: [['res', 'Aperçu'], ['news', 'Actus'], ['matchs', 'Matchs'], ['table', 'Classement'], ['squad', 'Effectif']] });
+    tabs: [['res', 'Aperçu'], ['news', 'Actus'], ['matchs', 'Matchs'], ['table', 'Classement'], ['squad', 'Effectif']].concat(pal ? [['palm', 'Palmarès']] : []) });
   let b = '';
-  if (!d) b = pgSkel();
+  if (p.tab === 'palm') b = teamPalm(p, palN);
+  else if (!d) b = pgSkel();
   else if (p.tab === 'res') b = teamOverview(p, d, T, info);
   else if (p.tab === 'matchs') b = teamCal(p, d); else if (p.tab === 'table') b = standTab(p, p.id);
   else if (p.tab === 'squad') b = teamSquad(p, d, hc);
@@ -10236,7 +10294,6 @@ function teamOverview(p, d, T, info) {
   }
   const venue = (gs.find(g => g.home.id === p.id && g.venue) || {}).venue;
   const fiche = [['Ville', info && info.location], ['Stade', venue], ['Fondation', T && T.fd ? String(T.fd) : ''], ['Ligue', L.name + ' · ' + SPORT_FR[L.sport]]].filter(x => x[1]);
-  b += teamPalm(p, (info && info.displayName) || (T && T.name) || '');
   if (fiche.length) b += `<div class="pgsec eyebrow">Fiche du club</div>${fiche.map(([k, v]) => `<div class="frow2"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}`;
   // demande n° 34 : l'image de l'article en vignette, cherchée sur la page de l'article quand le flux n'en donne pas
   const ns = teamNews(p, d).slice(0, 3); if (ns.length) { setTimeout(() => ogQueue(ns), 0); b += `<div class="pgsec eyebrow">Dernières actus</div>${ns.map(n => rowN(n, { th: true })).join('')}`; }
@@ -12512,6 +12569,7 @@ document.addEventListener('click', e => {
     case 'filter-clear': UI.filter = null; renderHome(); break;
     case 'day': fsGo($('#v-' + UI.view), () => changeDay(+t.dataset.o)); break;
     case 'g-league': openLeague(k, 'matchs'); break;
+    case 'pm-more': { const k2 = t.dataset.k; if (!k2) break; UI.expand[k2] = !UI.expand[k2]; renderPage(); break; }
     case 'f1-gp': e.stopPropagation(); openGP(t.dataset.id || k, t.dataset.t); break;
     case 'f1-tab': openLeague('f1', k); break;
     case 'f1-rev': e.stopPropagation(); UI.revealed['f1:' + t.dataset.id] = true; f1Paint(); break;
