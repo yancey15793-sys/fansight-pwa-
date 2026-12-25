@@ -863,8 +863,20 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard?dates=20241217-20251216": {
+  "f": "1982c6366a488230.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard?dates=20251217-20260619": {
   "f": "a10cfdbf840c6e90.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard?dates=20251217-20261214": {
+  "f": "48b5c0e999ec0db0.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
