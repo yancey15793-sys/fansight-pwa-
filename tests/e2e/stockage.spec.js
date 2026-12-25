@@ -37,10 +37,11 @@ test('ancien stockage sans fav : les suivis sont repris, clubs puis ligues', asy
   expect(await page.evaluate(() => S.fav)).toEqual(['C:liv', 'C:psg', 'L:nba']);
 });
 
-test('stockage illisible : l\'app démarre avec les suivis par défaut', async ({ page }) => {
+test('stockage illisible : l\'app démarre sans aucun suivi et rouvre les premiers pas', async ({ page }) => {
   await boot(page);
   await relaunch(page, { [STORE]: '{pas du json' });
-  expect(await page.evaluate(() => S.fav)).toEqual(['C:liv', 'C:nyk', 'C:rma', 'L:pl', 'L:nba', 'L:ll']);
+  expect(await page.evaluate(() => S.fav)).toEqual([]); // aucun suivi d'office (25 décembre 2026)
+  await expect(page.locator('#onb')).toBeVisible();
 });
 
 test('stockage aux types faux : l\'app démarre, chaque écran s\'ouvre, rien ne plante', async ({ page }) => {
@@ -48,7 +49,7 @@ test('stockage aux types faux : l\'app démarre, chaque écran s\'ouvre, rien ne
   const bad = { onboarded: true, spo0: 1, fav: 'C:liv', clubs: 'liv', leagues: null, spoiler: null, read: null, off: [], alerts: 'x', lastVisit: 'abc', briefRead: {}, stSeen: 3, flip: 'x', xteams: [] };
   await relaunch(page, { [STORE]: JSON.stringify(bad) });
   const s = await page.evaluate(() => ({ fav: S.fav, types: ['spoiler', 'read', 'off', 'alerts', 'xteams'].map(k => S[k] && typeof S[k] === 'object' && !Array.isArray(S[k])), lv: typeof S.lastVisit, old: ['briefRead', 'stSeen', 'flip'].filter(k => k in S) }));
-  expect(s.fav).toEqual(['C:liv', 'C:nyk', 'C:rma', 'L:pl', 'L:nba', 'L:ll']);
+  expect(s.fav).toEqual([]); // clubs et ligues illisibles : aucun suivi, plus de suivis d'office
   expect(s.types).toEqual([true, true, true, true, true]);
   expect(s.lv).toBe('number');
   expect(s.old, 'briefing, histoires et cartes retirés (demande n° 31)').toEqual([]);
@@ -105,7 +106,7 @@ test('remise à zéro : toutes les clés et tous les caches de FanSight, rien d\
   }));
   expect(r.keys).toEqual([]);
   expect(r.onboarded).toBe(false);
-  expect(r.fav).toEqual(['C:liv', 'C:nyk', 'C:rma', 'L:pl', 'L:nba', 'L:ll']);
+  expect(r.fav).toEqual([]); // aucun suivi d'office après la remise à zéro
   expect(r.carnet).toBe('garde');
   expect(r.caches).toEqual(['autre-app']);
 });

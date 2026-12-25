@@ -5224,7 +5224,7 @@ function allSources() {
 /* ---------- stockage local ---------- */
 const KEY = 'sifflet.v1';
 const DEF = {
-  clubs: ['liv', 'nyk', 'rma'], leagues: ['pl', 'nba', 'll'],
+  clubs: [], leagues: [], // aucun suivi d'office (25 décembre 2026) : seuls ceux choisis dans les premiers pas
   alerts: { kick: true, goal: true, red: true, end: true, lineup: false, news: true, night: true },
   spoiler: {}, read: {}, off: {}, lastVisit: 0, name: '', onboarded: false, xteams: {}
 };
@@ -6326,7 +6326,7 @@ function renderGames() {
   else if (!games.length && !sb.length) h += `<div class="empty"><b>Aucun match ce jour-là</b><span>Choisis un autre jour dans la barre au-dessus.</span></div>`;
   else if (!games.length) h += `<div class="gsec"><span class="eyebrow">${esc(lab)}</span></div>${sbM + sbR}`;
   else {
-    h += `<section class="sec" aria-labelledby="gf"><div class="sechead"><div><span class="eyebrow">${esc(lab)}</span><h2 class="h2" id="gf">Tes favoris</h2></div><span class="count">${fav.length} match${fav.length > 1 ? 's' : ''}</span></div>${fav.length ? `<div class="tmlist">${fav.map(g => mrow(g)).join('')}</div>` : '<p class="gnone">Aucun match de tes clubs ce jour-là.</p>'}</section>`;
+    h += `<section class="sec" aria-labelledby="gf"><div class="sechead"><div><span class="eyebrow">${esc(lab)}</span><h2 class="h2" id="gf">Tes favoris</h2></div><span class="count">${fav.length} match${fav.length > 1 ? 's' : ''}</span></div>${fav.length ? `<div class="tmlist">${fav.map(g => mrow(g)).join('')}</div>` : (S.fav.length ? '<p class="gnone">Aucun match de tes clubs ce jour-là.</p>' : '<p class="gnone">Tu ne suis encore aucun club ni aucune ligue.</p>')}</section>`;
     if (mineL.length || sbM) h += `<div class="gsec"><span class="eyebrow">Tes compétitions</span></div>${mineL.map(box).join('')}${sbM}`;
     if (rest.length || sbR) h += `<div class="gsec"><span class="eyebrow">Toutes les compétitions</span></div>${rest.map(box).join('')}${sbR}`;
   }
@@ -6364,7 +6364,8 @@ function renderHome() {
   if (home) { vidLoad(); ptStandLoad();
     if (!D.nxP && S.clubs.some(k => TEAMS[k] && TEAMS[k].espn && !isSoloK(k) && (!D.nx[k] || now() - D.nx[k].at > 15 * MIN))) D.nxP = loadNext().finally(() => { D.nxP = null; if (UI.view === 'home' && UI.comp === 'all') renderHome(); }); }
   let main = '', side = '';
-  if (day && day.off) main += offEmpty(false);
+  if (!S.fav.length && !f && !q) main += `<div class="empty"><b>Tu ne suis encore rien</b><span>Choisis tes clubs, tes ligues, tes pilotes ou tes joueurs : ton accueil se remplira de leurs matchs et de leurs actus.</span><button class="btn s" data-act="ob-open">Choisir mes suivis</button></div>`;
+  else if (day && day.off) main += offEmpty(false);
   else if (day && (f || q)) {
     // recherche ou filtre : tous les matchs qui correspondent, en lignes
     const all = mine.concat(others).sort((a, b) => a.date - b.date);
