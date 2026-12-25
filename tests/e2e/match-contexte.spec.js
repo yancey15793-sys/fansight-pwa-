@@ -73,11 +73,13 @@ test('NBA terminé : forme lue dans le calendrier, avant ce match, série de la 
   expect(errs).toEqual([]);
 });
 
-test('NHL terminé : meilleurs joueurs, puis forme, dernière confrontation de la saison et patinoire', async ({ page }) => {
+test('NHL terminé : l’onglet Match du hockey (demande n° 63), puis forme, dernière confrontation de la saison et patinoire', async ({ page }) => {
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   await open(page, NHL, { width: 320 });
   expect((await boxes(page)).slice(-3)).toEqual(['Forme', 'Dernière confrontation', 'La patinoire']);
-  await expect(page.locator('#match .ev.ld').first()).toBeVisible();
+  // résumé réduit à l'en-tête (ni actions ni feuille) : les boîtes du hockey qui n'en ont pas besoin, plus l'ancien Résumé et ses meilleurs joueurs
+  expect((await boxes(page))[0]).toBe('En chiffres');
+  await expect(page.locator('#match .ev.ld')).toHaveCount(0);
   const c = box(page, 'Dernière confrontation');
   await expect(c).toContainText('13 décembre 2026'); // 14 décembre en UTC, le 13 au soir en Guadeloupe (fuseau des tests)
   await expect(c).toContainText('mène la série de la saison 1-0');
