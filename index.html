@@ -1568,6 +1568,31 @@ body.cmp .gmain>.days{top:var(--fixc,var(--fixh,0px))}
 .tnp.mmp .nm .mmw{display:inline-block;margin:0 0 0 8px;padding:1px 6px;border-radius:8px;background:var(--s1);font-size:10px;font-weight:700;color:var(--tx2);vertical-align:1px}
 .tnm.mmb>.mmr{padding-left:28px}
 @media (max-width:359px){.mmf .ph.mmph{width:68px;height:68px}}
+/* page d'un combat (demande n° 68) : l'affiche, les rounds en barre (celui en cours souligné de rouge), les cartons des juges et le face-à-face en trois colonnes */
+.mmbd .mmvs{margin-top:10px}
+.mmcd{display:flex;justify-content:center;margin:6px 0 0}
+.mmbd .mmcd{font-size:12px;font-weight:700;color:var(--tx)}
+.mmrd{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;margin:16px 0 0}
+.mmrd span{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10px;font-weight:600;line-height:1;color:var(--mu)}
+.mmrd span::before{content:"";align-self:stretch;height:6px;border-radius:3px;background:var(--s1)}
+.mmrd span.on::before{background:var(--tx2)}
+.mmrd span.fin::before{background:var(--tx)}.mmrd span.fin,.mmrd span.cur{color:var(--tx)}
+.mmrd span.cur::before{background:var(--s1);box-shadow:inset 0 -2px 0 var(--red)}
+.mmjc{display:flex;flex-direction:column}
+.mmjr{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;padding:8px 0}
+.mmjr+.mmjr{border-top:1px solid var(--line2)}.mmjr.hd{padding-top:0}
+.mmjr span{font-size:12px;color:var(--mu)}
+.mmjr b{text-align:center;font-family:var(--an);font-size:22px;font-weight:400;line-height:1;color:var(--tx2);font-variant-numeric:tabular-nums}
+.mmjr b.w{color:var(--tx)}
+.mmjr.hd b{font-family:var(--sans);font-size:12px;font-weight:700;line-height:1.3;color:var(--tx);overflow-wrap:anywhere}
+.mmtp{display:flex;flex-direction:column}
+.mmtr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);gap:8px;align-items:center;padding:9px 0}
+.mmtr+.mmtr{border-top:1px solid var(--line2)}.mmtr.hd{padding-top:0}
+.mmtr b{font-size:13px;font-weight:600;line-height:1.3;color:var(--tx);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.mmtr b:last-child{text-align:right}
+.mmtr span{text-align:center;font-size:11px;line-height:1.3;color:var(--mu)}
+.mmtr.hd b{font-weight:700}
+@media (max-width:359px){.mmjr{grid-template-columns:52px minmax(0,1fr) minmax(0,1fr)}.mmjr b{font-size:18px}.mmtr b{font-size:12px}}
 
 /* Liquid Glass (repris de Carnet) : voile sombre, flou, reflet sur le pourtour, ombres internes. Barre du bas en capsule flottante, en-têtes fixes, barre « Nouvelle version », feuilles, barre et boutons du lecteur, boutons ronds des pages club et ligue. Les cartes d'articles restent sans verre. */
 :root{--lg-fill:color-mix(in srgb,var(--bg) 60%,transparent);--lg-bar:color-mix(in srgb,var(--bg) 72%,transparent);--lg-pop:color-mix(in srgb,var(--s1) 78%,transparent);--lg-hi:rgba(255,255,255,.42);--lg-lo:rgba(255,255,255,.06);--lg-in:rgba(255,255,255,.16);--lg-lens:rgba(255,255,255,.12);--lg-sh:0 14px 36px -10px rgba(0,0,0,.7),0 0 0 .5px rgba(0,0,0,.5);--lg-blur:blur(14px) saturate(1.9);--lg-edge:inset 0 1px 1px var(--lg-in),inset 0 -1px 1px color-mix(in srgb,var(--lg-in) 40%,transparent)}
@@ -12020,7 +12045,8 @@ function mmRow(b, ev, o = {}) {
   const st = mmBLive(b) ? `<span class="tnst lv"><span class="dot"></span>${b.rd ? esc(mmOrd(b.rd) + ' round') : 'En direct'}</span>` : b.done ? `<span class="tnst">${b.stn === 'STATUS_CANCELED' ? 'Annulé' : 'Terminé'}</span>`
     : o.day ? `<span class="tnst">${esc(cap1(relDay(b.date) || frDay(b.date, { weekday: 'short', day: 'numeric', month: 'short' })))}</span>` : '<span class="tnst"></span>'; // ESPN donne la même heure à tous les combats d'un gala : seulement le jour
   const lab = [o.ev ? ev.t : '', mmLabel(b), mmWc(b.wc), b.rds === 5 ? '5 rounds' : ''].filter(Boolean).join(' · ');
-  const head = o.ev ? `<button class="tnh" data-act="mm-ev" data-id="${ev.id}"><span>${esc(lab)}</span>${st}</button>` : `<div class="tnh"><span>${esc(lab)}</span>${st}</div>`;
+  // l'en-tête ouvre la page du combat (demande n° 68)
+  const head = b.stn !== 'STATUS_CANCELED' ? `<button class="tnh" data-act="mm-b" data-id="${esc(b.id)}"><span>${esc(lab)}</span>${st}</button>` : `<div class="tnh"><span>${esc(lab)}</span>${st}</div>`;
   const line = x => { const win = b.done && x.w && !hide, lose = b.done && !x.w && !hide && b.p.some(y => y.w);
     return `<button class="tnp mmp${win ? ' w' : ''}${lose ? ' l' : ''}${my.has(x.id) ? ' me' : ''}" data-act="page-team" data-lk="ufc" data-id="${esc(x.id)}" data-n="${esc(x.name)}">${tnFlag(x.flag)}<span class="nm">${esc(x.name)}${win ? '<i class="mmw">Vainqueur</i>' : ''}</span><span class="rc">${b.done ? '' : esc(x.rec)}</span></button>`; }; // le bilan d'ESPN est celui d'aujourd'hui : seulement avant le combat
   const res = r ? `<p class="mmr"><b>${esc(r.lab)}</b>${r.when ? ` · ${esc(r.when)}` : ''}</p>` : '';
@@ -12120,7 +12146,7 @@ function mmEvPage(p) {
   } else {
     const mn = mmMain(ev); const my = mmMy(); const lv = mmEvLive(ev);
     if (!done && ev.date > now()) b += bx('mmi0', 'Avant le gala', '', `<div class="f1cd">${esc(mmIn(ev.date))}</div><p class="bxsub">${esc(mmDay(ev.date) + ' · ' + fmtT(ev.date))}</p>`, 'f1box');
-    if (mn) b += bx('mmi1', 'Combat principal', '', mmVs(mn, ev), 'mmbox');
+    if (mn) b += bx('mmi1', 'Combat principal', `<button class="bxp" data-act="mm-b" data-id="${esc(mn.id)}"><span>Le combat</span>${chevSvg()}</button>`, mmVs(mn, ev), 'mmbox');
     const rest = ev.bs.filter(x => x !== mn).reverse(); const dn = ev.bs.filter(x => x.done).length;
     const mine = rest.filter(x => x.p.some(y => my.has(y.id))); const oth = rest.filter(x => !mine.includes(x));
     if (rest.length) b += bx('mmi2', 'La carte', '', `<p class="bxsub">${lv ? '<span class="tag lv"><span class="dot"></span>En direct</span> · ' : ''}${ev.bs.length} combat${ev.bs.length > 1 ? 's' : ''}${dn && dn < ev.bs.length ? ` · ${dn} terminé${dn > 1 ? 's' : ''}` : ''}</p><div class="tnl">${mine.concat(oth).map(x => mmRow(x, ev)).join('')}</div><p class="zlnote">Du combat co-principal au premier combat de la soirée. ESPN ne sépare pas la carte principale des préliminaires.</p>`, 'tnbox');
@@ -12174,9 +12200,86 @@ function mmBio(id) {
     const won = v => { const q = /^(\d+)-(\d+)$/.exec(v); return q ? `${q[1]} victoire${+q[1] > 1 ? 's' : ''}, ${+q[2] ? q[2] + ' défaite' + (+q[2] > 1 ? 's' : '') : 'aucune défaite'}` : ''; };
     const wc = (a.weightClass && a.weightClass.text) || '';
     MM.bio[id] = { name: a.displayName || '', nick: a.nickname || '', dob, age: +a.age || 0, ht, reach, wt, stance: MM_ST[(a.stance && a.stance.text) || ''] || '', club: (a.association && a.association.name) || '',
-      wc: wc ? mmWc(wc) : '', rec: sv('wins-losses-draws'), ko: won(sv('tkos-tkoLosses')), sub: won(sv('submissions-submissionLosses')), flag: safe.url((a.flag && a.flag.href) || ''), cit: a.citizenship || '' };
-    const p = pgTop(); if (p && p.id === String(id)) renderPage(); }).catch(() => { MM.bio[id] = {}; });
+      wc: wc ? mmWc(wc) : '', rec: sv('wins-losses-draws'), ko: won(sv('tkos-tkoLosses')), sub: won(sv('submissions-submissionLosses')), kor: sv('tkos-tkoLosses'), sur: sv('submissions-submissionLosses'), flag: safe.url((a.flag && a.flag.href) || ''), cit: a.citizenship || '' };
+    const p = pgTop(); if (p && (p.id === String(id) || p.kind === 'mmb')) renderPage(); }).catch(() => { MM.bio[id] = {}; });
 }
+
+/* ---------- la page d'un combat (demande n° 68) : le round et le temps en direct, l'issue et les cartons des juges, le face-à-face des fiches, leurs derniers combats ---------- */
+const mmFind = id => { for (const ev of mmEvs()) { const b = ev.bs.find(x => x.id === String(id)); if (b) return [b, ev]; } return [null, null]; };
+function openMmB(id) { const [b, ev] = mmFind(id); if (!b) return; UI.mmp = 0; pgPush({ kind: 'mmb', lk: 'ufc', id: String(id), ev: ev.id, tab: 'res' }); }
+const mmLastN = x => f1Last(x.name) || x.name;
+const MM_NUM = ['', 'un', 'deux', 'trois'];
+// les rounds : ceux qui sont joués, celui en cours (en direct), celui de la fin avant la limite
+function mmRounds(b, hide) {
+  const n = b.rds || 3; const lv = mmBLive(b); const fin = b.done && !hide && (b.how === 'ko' || b.how === 'sub') ? b.rd : 0;
+  const upto = lv ? b.rd - 1 : b.done && !hide ? (fin || b.rd || n) : 0;
+  const cell = i => `<span class="${i <= upto ? 'on' : ''}${lv && i === b.rd ? ' cur' : ''}${fin && i === fin ? ' fin' : ''}">${i}</span>`;
+  return `<div class="mmrd" style="--n:${n}" aria-label="${n} rounds">${Array.from({ length: n }, (_, i) => cell(i + 1)).join('')}</div>`;
+}
+function mmBoard(b, ev) {
+  const hide = mmMasked(b); const lv = mmBLive(b);
+  const st = lv ? `<span class="tnst lv"><span class="dot"></span>En direct${b.rd ? ' · ' + esc(mmOrd(b.rd) + ' round' + (b.clk ? ', ' + b.clk : '')) : ''}</span>`
+    : b.done ? `<span class="tnst">${b.stn === 'STATUS_CANCELED' ? 'Annulé' : 'Terminé'}</span>`
+    : `<span class="tnst">${esc(mmDay(ev.date) + (ev.bs.some(x => x.tv) ? ' · ' + fmtT(ev.date) : ''))}</span>`;
+  const head = `<div class="tnbh"><span>${esc(mmLabel(b) || mmWc(b.wc))}</span>${st}</div>`;
+  const cd = !b.done && !lv && ev.date > now() ? `<p class="mmcd">${esc(mmIn(ev.date))}</p>` : '';
+  const note = lv ? '<p class="zlnote">Le round et le temps d’ESPN, relus toutes les minutes. ESPN ne donne ni les coups ni les amenées au sol de chaque combattant.</p>'
+    : !b.done ? '<p class="zlnote">ESPN donne la même heure à tous les combats d’un gala : celle du début de la soirée.</p>' : '';
+  return `<div class="mmbd${lv ? ' lv' : ''}">${head}${cd}${mmVs(b, ev)}${b.stn === 'STATUS_CANCELED' ? '' : mmRounds(b, hide)}</div>${note}`;
+}
+// les cartons des trois juges, vus des deux combattants, et ce qu'ils disent
+function mmCards(b) {
+  const A = b.p[0], B = b.p[1]; if (!A.sc.length || A.sc.length !== B.sc.length) return '';
+  const rows = A.sc.map((v, i) => [v, B.sc[i]]);
+  const rw = rows.map(([x, y], i) => `<div class="mmjr"><span>Juge ${i + 1}</span><b class="${x > y ? 'w' : ''}">${x}</b><b class="${y > x ? 'w' : ''}">${y}</b></div>`).join('');
+  const na = rows.filter(([x, y]) => x > y).length, nb = rows.filter(([x, y]) => y > x).length, eq = rows.length - na - nb;
+  const [hi, nh, lo] = na >= nb ? [A, na, nb] : [B, nb, na]; const n = rows.length;
+  const say = !nh ? `Les ${MM_NUM[n] || n} juges voient un match nul.`
+    : nh === n ? `Les ${MM_NUM[n] || n} juges donnent la victoire à ${mmLastN(hi)}.`
+    : `${cap1(MM_NUM[nh] || String(nh))} juge${nh > 1 ? 's' : ''} pour ${mmLastN(hi)}, ${lo ? `${MM_NUM[lo] || lo} pour ${mmLastN(hi === A ? B : A)}` : ''}${lo && eq ? ', ' : ''}${eq ? `${MM_NUM[eq] || eq} voit un match nul` : ''}.`;
+  const top = b.rds * 10;
+  return `<div class="mmjc"><div class="mmjr hd"><span></span><b>${esc(mmLastN(A))}</b><b>${esc(mmLastN(B))}</b></div>${rw}</div><p class="tnsum">${esc(say)}</p><p class="zlnote">Cartons sur ${top} points (${b.rds} rounds, 10 points au vainqueur de chaque round). ESPN ne donne ni le nom des juges ni leurs cartons round par round.</p>`;
+}
+// le face-à-face des fiches ESPN ; le bilan d'aujourd'hui, caché en mode sans spoiler
+function mmTape(b) {
+  const [A, B] = b.p; const ba = MM.bio[A.id] || {}, bb = MM.bio[B.id] || {}; const hide = mmMasked(b);
+  const wn = v => { const q = /^(\d+)-/.exec(v || ''); return q ? q[1] : ''; };
+  const rows = [hide ? null : ['Bilan', ba.rec, bb.rec], hide ? null : ['Victoires par KO/TKO', wn(ba.kor), wn(bb.kor)], hide ? null : ['Victoires par soumission', wn(ba.sur), wn(bb.sur)],
+    ['Âge', ba.age ? ba.age + ' ans' : '', bb.age ? bb.age + ' ans' : ''], ['Taille', ba.ht, bb.ht], ['Allonge', ba.reach, bb.reach], ['Garde', ba.stance, bb.stance],
+    ['Pays', tnCty(A.flag || ba.flag, A.cty || ba.cit), tnCty(B.flag || bb.flag, B.cty || bb.cit)], ['Club', ba.club, bb.club]].filter(r => r && (r[1] || r[2]));
+  if (rows.filter(r => r[0] !== 'Pays').length < 2) return '';
+  return `<div class="mmtp"><div class="mmtr hd"><b>${esc(mmLastN(A))}</b><span></span><b>${esc(mmLastN(B))}</b></div>${rows.map(([k, x, y]) => `<div class="mmtr"><b>${esc(x || '–')}</b><span>${esc(k)}</span><b>${esc(y || '–')}</b></div>`).join('')}</div><p class="zlnote">D’après la fiche ESPN de chacun${hide ? '' : ', bilans d’aujourd’hui'}.</p>`;
+}
+function mmBPage(p) {
+  const L = LEAGUES.ufc; const [b, ev] = mmFind(p.id);
+  if (!b) return pgHeader(p, { hc: L.col, tile: '#ffffff', logo: L.logo, abbr: L.abbr, name: 'Combat', sub: esc(L.name), stats: [], tabs: [['res', 'Combat']] }) + `<div class="pgbody">${MM.p || !MM.at ? pgSkel() : pgEmpty()}</div>`;
+  const tabs = [['res', 'Combat'], ['par', 'Derniers combats']]; if (!tabs.some(x => x[0] === p.tab)) p.tab = 'res';
+  const h = pgHeader(p, { hc: L.col, tile: '#ffffff', logo: L.logo, abbr: L.abbr, name: ev.t, sub: `<button class="pglink" data-act="mm-ev" data-id="${ev.id}">${esc(ev.sub || 'La carte')}</button> · ${esc(L.name)}`, stats: [], tabs });
+  b.p.forEach(x => { if (!MM.bio[x.id]) mmBio(x.id); });
+  const before = x => mmBoutsOf(x.id).filter(([y]) => y.id !== b.id && y.done && y.date < b.date);
+  if (MM.ok && !MM.old && b.p.some(x => before(x).length < 3)) mmOld().then(() => { if (pgTop() === p) renderPage(); });
+  const hide = mmMasked(b); let o = '';
+  if (p.tab === 'res') {
+    o += bx('mmbb', 'Le combat', '', mmBoard(b, ev), 'mmbox');
+    const r = b.done && !hide && mmRes(b); const jc = r && /Décision|Match nul/.test(r.lab) ? mmCards(b) : '';
+    if (jc) o += bx('mmbj', 'Les cartons des juges', '', jc, 'tnbox');
+    const tp = mmTape(b); if (tp) o += bx('mmbf', 'Face-à-face', '', tp, 'tnbox');
+    const n = ev.bs.length; const place = b.main ? 'Combat principal' : b.co ? 'Combat co-principal' : `${mmOrd(b.pos + 1)} combat de la soirée sur ${n}`;
+    const rows = [['Gala', [ev.t, ev.sub].filter(Boolean).join(' · ')], ['Sur la carte', place], ['Catégorie', mmWc(b.wc)], ['Format', `${b.rds} rounds de 5 minutes`],
+      ['Date', `${mmDay(ev.date)} ${new Date(ev.date).getFullYear()}`], ['Début du gala', ev.bs.some(x => x.tv) ? fmtT(ev.date) : ''], ['Salle', ev.venue], ['Lieu', mmPlace(ev)], ['Diffuseur habituel en France', TV_FR.ufc || '']].filter(x => x[1]);
+    o += bx('mmbi', 'Le combat en bref', `<button class="bxp" data-act="mm-ev" data-id="${ev.id}"><span>Le gala</span>${chevSvg()}</button>`, `<div class="f1fi">${rows.map(([k, v]) => `<span><small>${esc(k)}</small><b>${esc(v)}</b></span>`).join('')}</div>`, 'f1box');
+  } else {
+    const i = UI.mmp === 1 ? 1 : 0; const x = b.p[i];
+    const seg = `<div class="lhseg" role="group" aria-label="Combattant">${b.p.map((y, k) => `<button data-act="mm-p" data-k="${k}" class="${k === i ? 'on' : ''}" aria-pressed="${k === i}">${esc(mmLastN(y))}</button>`).join('')}</div>`;
+    const ls = before(x).sort((a, c) => c[0].date - a[0].date).slice(0, 5);
+    const body = ls.length ? `<div class="tnl">${ls.map(([y, e]) => mmRow(y, e, { ev: true, day: true })).join('')}</div>` : `<p class="zlnote">Aucun autre combat à l’UFC dans la dernière année.</p>`;
+    o = bx('mmbp', 'Avant ce combat', '', `${seg}${body}${ls.length ? '<p class="zlnote">À l’UFC, dans les galas de la dernière année ; ESPN ne donne pas toute sa carrière.</p>' : ''}`, 'tnbox');
+  }
+  return h + `<div class="pgbody">${o}</div>`;
+}
+// en direct : le tableau du jour relu toutes les minutes (mmLoad le limite) sur les pages de l'UFC, l'accueil et Matchs
+setInterval(() => { if (document.hidden || !mmLive()) return; const p = pgTop();
+  if ((p && isMma(p.lk)) || ((UI.view === 'home' || UI.view === 'games') && mmFollowed())) mmLoad(); }, 30000);
 
 /* ---------- Pour toi, onglet Matchs, premiers pas ---------- */
 // Pour toi : les combats de tes combattants dans les sept jours (et le combat principal un soir de gala si tu suis l'UFC)
@@ -12196,7 +12299,7 @@ function mmNight() {
   mmEvs().forEach(ev => ev.bs.forEach(b => { if (!b.done || ev.date < from - 8 * HOUR || !(b.p.some(x => my.has(x.id)) || (S.leagues.includes('ufc') && b.main))) return;
     const hide = mmMasked(b); const r = mmRes(b); const w = b.p.find(x => x.w), l = b.p.find(x => !x.w);
     const txt = hide ? 'Résultat masqué' : w && l ? `${f1Last(w.name) || w.name} bat ${f1Last(l.name) || l.name}${r ? ' · ' + r.lab : ''}` : r ? r.lab : 'Terminé';
-    out.push({ date: Math.max(b.date, ev.date), h: `<div class="ptr"><button class="f1sr dn" data-act="mm-ev" data-id="${ev.id}"><span class="tx"><b>${esc(ev.t)} · ${esc(mmLabel(b) || mmWc(b.wc))}</b><small>${esc(txt)}</small></span><span class="f1st">${esc(cap1(relDay(ev.date) || frDay(ev.date, { weekday: 'short', day: 'numeric' })))}</span></button>${hide ? mmRev(b) : ''}</div>` }); }));
+    out.push({ date: Math.max(b.date, ev.date), h: `<div class="ptr"><button class="f1sr dn" data-act="mm-b" data-id="${esc(b.id)}"><span class="tx"><b>${esc(ev.t)} · ${esc(mmLabel(b) || mmWc(b.wc))}</b><small>${esc(txt)}</small></span><span class="f1st">${esc(cap1(relDay(ev.date) || frDay(ev.date, { weekday: 'short', day: 'numeric' })))}</span></button>${hide ? mmRev(b) : ''}</div>` }); }));
   return out;
 }
 // onglet Matchs : le gala du jour, du combat principal au premier, tes combattants d'abord (huit au plus)
@@ -12260,7 +12363,7 @@ setInterval(async () => { if (document.hidden || UI.view !== 'home' || UI.comp =
   const ks = U.G.keys.filter(k => (s.got[k] || []).some(hot)); if (!ks.length) return;
   await Promise.all(ks.map(async k => { const x = s.slots.find(y => y.k === k); try { s.got[k] = (await slotEvents(lk, x, 8000, true)).map(ev => normGame(ev, lk)); s.got[k].forEach(g => { D.extra[g.id] = g; }); } catch (er) { } }));
   if (UI.view === 'home' && UI.comp === lk) renderHome(); }, 30000);
-function renderPage() { const p = pgTop(); if (!p) return; const fix = fsPatch($('#page-in'), $('#page'), p.kind === 'gp' ? f1GpPage(p) : p.kind === 'tnev' ? tnEvPage(p) : p.kind === 'tnm' ? tnMPage(p) : p.kind === 'mmev' ? mmEvPage(p) : p.kind === 'team' ? (isRace(p.lk) ? f1Person(p) : isTen(p.lk) ? tnPerson(p) : isMma(p.lk) ? mmPerson(p) : teamPage(p)) : isRace(p.lk) ? f1League(p) : isTen(p.lk) ? tnLeague(p) : isMma(p.lk) ? mmLeague(p) : leaguePage(p), p); seaAfterRender(p); mlFit('#page'); fix(); tmPlace(p); }
+function renderPage() { const p = pgTop(); if (!p) return; const fix = fsPatch($('#page-in'), $('#page'), p.kind === 'gp' ? f1GpPage(p) : p.kind === 'tnev' ? tnEvPage(p) : p.kind === 'tnm' ? tnMPage(p) : p.kind === 'mmev' ? mmEvPage(p) : p.kind === 'mmb' ? mmBPage(p) : p.kind === 'team' ? (isRace(p.lk) ? f1Person(p) : isTen(p.lk) ? tnPerson(p) : isMma(p.lk) ? mmPerson(p) : teamPage(p)) : isRace(p.lk) ? f1League(p) : isTen(p.lk) ? tnLeague(p) : isMma(p.lk) ? mmLeague(p) : leaguePage(p), p); seaAfterRender(p); mlFit('#page'); fix(); tmPlace(p); }
 
 /* =========================================================
    RANGEMENT AU DOIGT (rail, Mon espace, premiers pas)
@@ -12385,6 +12488,8 @@ document.addEventListener('click', e => {
     case 'tn-tab': openLeague(t.dataset.lk, k); break;
     case 'tn-rev': e.stopPropagation(); UI.revealed['tn:' + t.dataset.id] = true; tnPaint(); break;
     case 'mm-ev': e.stopPropagation(); openMmEv(t.dataset.id); break;
+    case 'mm-b': e.stopPropagation(); openMmB(t.dataset.id); break;
+    case 'mm-p': UI.mmp = k === '1' ? 1 : 0; renderPage(); break;
     case 'mm-tab': openLeague('ufc', k); break;
     case 'mm-rev': e.stopPropagation(); UI.revealed['mm:' + t.dataset.id] = true; mmPaint(); break;
     case 'search': UI.searchOn = !UI.searchOn; if (!UI.searchOn) UI.query = ''; UI._focusQ = UI.searchOn; renderHome(); break;
