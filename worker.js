@@ -18,7 +18,9 @@
      réponses valides) : correspondance nom → club 30 jours, effectif 7 jours.
    - GET /?afm=1&d=<AAAA-MM-JJ>&k=<coup d'envoi, secondes>&h=<club qui reçoit>&a=<club qui se déplace> : l'xG, les tirs
      dans et hors de la surface et les notes des joueurs d'un match chez API-Football, pour le centre de match. Gardés
-     dans le Durable Object (voir « Centre de match » plus bas). */
+     dans le Durable Object (voir « Centre de match » plus bas).
+   - GET /cal.ics?c=<suivis> : le calendrier des suivis en iCalendar, pour l'abonnement du téléphone, sans Origin
+     (voir « Calendrier » plus bas). */
 
 const ORIGINS = ['https://yancey15793-sys.github.io'];
 // bbc : plus de flux BBC depuis le 21 décembre 2026, mais les articles gardés dans l'archive s'ouvrent encore dans le lecteur
@@ -344,6 +346,7 @@ export class Alerts {
     try {
       if (p === '/key') return Response.json({ key: (await this.vapid()).pub });
       if (p === '/afm') return Response.json(await this.afm(u.searchParams));
+      if (p === '/cal') { const txt = await this.cal(u.searchParams.get('c')); return txt == null ? new Response('Liste de suivis invalide', { status: 400 }) : new Response(txt, { headers: { 'Content-Type': 'text/calendar; charset=utf-8' } }); }
       if (p === '/tick') { if (!(await this.st.getAlarm()) && (await this.st.list({ prefix: 's:', limit: 1 })).size) await this.st.setAlarm(this.now() + 1000); return Response.json({ ok: true }); }
       const o = await req.json().catch(() => null);
       if (p === '/sub') {
@@ -458,6 +461,22 @@ export class Alerts {
     const list = (await afGet('/fixtures?date=' + d, key, {})).filter(f => f && f.fixture && f.teams).map(afmSlim);
     await this.st.put(k, { at: t, list }); return list;
   }
+  /* le calendrier d'une liste de suivis (voir « Calendrier ») */
+  async cal(c) {
+    const o = calParse(c); if (!o) return null;
+    const t = this.now(); let budget = CAL.BUDGET; const data = { tm: [], f1: [], mm: [] };
+    for (const s of calSources(o, t)) {
+      const key = 'cs:' + s.u.slice(AL_ESPN.length); let rec = await this.st.get(key);
+      if ((!rec || t - rec.at > CAL.TTL) && budget > 0) {
+        budget--;
+        try { const r = await fetch(s.u, { headers: { 'Accept': 'application/json' } }); rec = r.ok ? { at: t, ev: calShape(s, await r.json()) } : { at: t - CAL.TTL + CAL.FAIL, ev: rec ? rec.ev : [] }; }
+        catch (e) { rec = { at: t - CAL.TTL + CAL.FAIL, ev: rec ? rec.ev : [] }; }
+        await this.st.put(key, rec);
+      }
+      if (rec) data[s.k].push(...rec.ev);
+    }
+    return calText(calItems(o, data, t), t);
+  }
   async afm(qs) {
     const d = String(qs.get('d') || ''), k = +qs.get('k'), h = afNorm(qs.get('h')).slice(0, 60), a = afNorm(qs.get('a')).slice(0, 60);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !(k > 1e9 && k < 1e10) || h.length < 2 || a.length < 2) return { ok: false, why: 'demande invalide' };
@@ -488,6 +507,163 @@ export class Alerts {
     } catch (e) { return od || { ok: false, why: String(e && e.message || e).slice(0, 120) }; }
   }
 }
+/* ---- Calendrier (demande n° 72, partie 2) ----
+   GET /cal.ics?c=<suivis> : les matchs des suivis en iCalendar (RFC 5545), pour l'abonnement du calendrier du téléphone,
+   qui relit l'adresse tout seul. Rien d'autre que la liste des suivis : ni nom, ni compte. Pas d'Origin (le calendrier de
+   l'iPhone n'en envoie pas) ; seules des données publiques d'ESPN en sortent.
+   Suivis, séparés par « ~ » (20 au plus) : s<id> un club ou une sélection de football (toutes ses compétitions, d'après
+   soccer/all) ; nba.<id>, wnba.<id>, ncaa.<id>, nfl.<id>, nhl.<id>, mlb.<id> un club des autres sports (saison et playoffs) ;
+   f1 les Grands Prix (qualifications, sprint, course) ; ufc tous les galas ; mm<id> les galas d'un combattant.
+   Les calendriers d'ESPN sont gardés 6 h dans le Durable Object (un échec : 30 min), 40 lectures au plus par demande ;
+   la réponse 30 min dans le cache de Cloudflare. Aucun score : le calendrier ne gâche rien (mode sans spoiler). */
+const CAL = { TTL: 6 * 3600e3, FAIL: 30 * 60e3, BUDGET: 40, MAX: 20, PAST: 14 * 86400e3, AHEAD: 400 * 86400e3, CACHE: 1800 };
+const CAL_APP = 'https://yancey15793-sys.github.io/fansight-pwa-/';
+const CAL_US = { nba: ['basketball', 'nba'], wnba: ['basketball', 'wnba'], ncaa: ['basketball', 'mens-college-basketball'], nfl: ['football', 'nfl'], nhl: ['hockey', 'nhl'], mlb: ['baseball', 'mlb'] };
+// noms des compétitions comme dans l'app (LEAGUES d'index.html, vérifiés par tests/static.mjs)
+const CAL_LG = { 'eng.1': 'Premier League', 'esp.1': 'Liga', 'fra.1': 'Ligue 1', 'uefa.champions': 'Ligue des champions', 'ita.1': 'Serie A', 'ger.1': 'Bundesliga', 'ned.1': 'Eredivisie', 'por.1': 'Liga Portugal',
+  'nba': 'NBA', 'wnba': 'WNBA', 'mens-college-basketball': 'NCAA', 'uefa.europa': 'Ligue Europa', 'uefa.europa.conf': 'Ligue Conférence', 'fifa.world': 'Coupe du monde', 'uefa.nations': 'Ligue des nations',
+  'conmebol.america': 'Copa América', 'fifa.friendly': 'Matchs amicaux', 'fifa.worldq.uefa': 'Éliminatoires de la Coupe du monde, Europe', 'fifa.worldq.conmebol': 'Éliminatoires de la Coupe du monde, Amérique du Sud',
+  'fifa.worldq.concacaf': 'Éliminatoires de la Coupe du monde, Amérique du Nord et centrale', 'fifa.worldq.caf': 'Éliminatoires de la Coupe du monde, Afrique', 'fifa.worldq.afc': 'Éliminatoires de la Coupe du monde, Asie',
+  'fifa.worldq.ofc': 'Éliminatoires de la Coupe du monde, Océanie', 'uefa.euroq': 'Éliminatoires de l’EURO', 'uefa.euro': 'EURO', 'fra.coupe_de_france': 'Coupe de France', 'eng.fa': 'FA Cup',
+  'eng.league_cup': 'Coupe de la Ligue anglaise', 'esp.copa_del_rey': 'Copa del Rey', 'ger.dfb_pokal': 'Coupe d’Allemagne', 'ita.coppa_italia': 'Coupe d’Italie', 'fra.super_cup': 'Trophée des champions',
+  'eng.charity': 'Community Shield', 'esp.super_cup': 'Supercoupe d’Espagne', 'ger.super_cup': 'Supercoupe d’Allemagne', 'ita.super_cup': 'Supercoupe d’Italie', 'uefa.super_cup': 'Supercoupe de l’UEFA',
+  'fifa.intercontinental_cup': 'Coupe intercontinentale', 'club.friendly': 'Match amical', 'nfl': 'NFL', 'mlb': 'MLB', 'nhl': 'NHL' };
+// diffuseur habituel en France (TV_FR d'index.html)
+const CAL_TV = { 'eng.1': 'Canal+', 'esp.1': 'beIN Sports', 'fra.1': 'Ligue 1+ et beIN Sports', 'uefa.champions': 'Canal+', 'uefa.europa': 'Canal+', 'uefa.europa.conf': 'Canal+', nba: 'beIN Sports et NBA League Pass',
+  nfl: 'beIN Sports et NFL Game Pass (DAZN)', nhl: 'NHL.tv', f1: 'Canal+', ufc: 'RMC Sport' };
+const CAL_LEN = { soccer: 2, basketball: 2.5, football: 3.5, hockey: 2.5, baseball: 3 }; // durée d'un match, en heures
+// Grands Prix en français, sans le sponsor (F1_GPN d'index.html)
+const CAL_GP = [[/Bahrain Grand Prix in Malaysia/, 'de Bahreïn, en Malaisie'], [/Abu Dhabi/, 'd’Abou Dhabi'], [/Las Vegas/, 'de Las Vegas'], [/S[ãa]o Paulo/, 'de São Paulo'], [/Mexico City/, 'de Mexico'],
+  [/United States/, 'des États-Unis'], [/Barcelona/, 'de Barcelone-Catalogne'], [/Emilia/, 'd’Émilie-Romagne'], [/Australian/, 'd’Australie'], [/Chinese/, 'de Chine'], [/Japanese/, 'du Japon'],
+  [/Saudi Arabian/, 'd’Arabie saoudite'], [/Bahrain/, 'de Bahreïn'], [/Miami/, 'de Miami'], [/Canadian/, 'du Canada'], [/Monaco/, 'de Monaco'], [/Spanish/, 'd’Espagne'], [/Austrian/, 'd’Autriche'],
+  [/British/, 'de Grande-Bretagne'], [/Belgian/, 'de Belgique'], [/Hungarian/, 'de Hongrie'], [/Dutch/, 'des Pays-Bas'], [/Italian/, 'd’Italie'], [/Azerbaijan/, 'd’Azerbaïdjan'], [/Singapore/, 'de Singapour'],
+  [/Portuguese/, 'du Portugal'], [/Turkish/, 'de Turquie'], [/Malaysian/, 'de Malaisie'], [/French/, 'de France'], [/German/, 'd’Allemagne'], [/Qatar Grand Prix$/, 'du Qatar']];
+const calGp = en => { for (const [re, fr] of CAL_GP) if (re.test(en || '')) return 'Grand Prix ' + fr; return en || 'Grand Prix'; };
+const CAL_SES = { Qual: ['Qualifications', 1], SS: ['Qualifications du sprint', 1], SR: ['Sprint', 1], Race: ['Course', 2] }; // les essais libres n'y sont pas
+
+/* la liste des suivis de l'adresse, ou null si elle est mal formée */
+function calParse(c) {
+  const items = String(c || '').split('~').filter(Boolean);
+  if (!items.length || items.length > CAL.MAX) return null;
+  const o = { teams: [], f1: false, ufc: false, mm: [] };
+  for (const x of items) {
+    let m;
+    if (x === 'f1') o.f1 = true;
+    else if (x === 'ufc') o.ufc = true;
+    else if ((m = /^mm(\d{1,10})$/.exec(x))) o.mm.push(m[1]);
+    else if ((m = /^s(\d{1,10})$/.exec(x))) o.teams.push({ sp: 'soccer', lg: 'all', id: m[1] });
+    else if ((m = /^([a-z]{3,4})\.(\d{1,10})$/.exec(x)) && CAL_US[m[1]]) o.teams.push({ sp: CAL_US[m[1]][0], lg: CAL_US[m[1]][1], id: m[2] });
+    else return null;
+  }
+  return o;
+}
+/* les adresses ESPN à lire pour cette liste */
+function calSources(o, t) {
+  const y = new Date(t).getUTCFullYear(), out = [];
+  o.teams.forEach(r => {
+    const base = `${AL_ESPN}${r.sp}/${r.lg}/teams/${r.id}/schedule`;
+    if (r.sp === 'soccer') out.push({ k: 'tm', r, u: base }, { k: 'tm', r, u: base + '?fixture=true' });
+    else out.push({ k: 'tm', r, u: base }, { k: 'tm', r, u: base + '?seasontype=3' });
+  });
+  if (o.f1) [y, y + 1].forEach(yy => out.push({ k: 'f1', u: `${AL_ESPN}racing/f1/scoreboard?dates=${yy}` }));
+  if (o.ufc || o.mm.length) { const d = x => new Date(x).toISOString().slice(0, 10).replace(/-/g, ''); out.push({ k: 'mm', u: `${AL_ESPN}mma/ufc/scoreboard?dates=${d(t - CAL.PAST)}-${d(t + 180 * 86400e3)}` }); }
+  return out;
+}
+const calStat = c => { const n = c && c.status && c.status.type && c.status.type.name || ''; return /POSTPONED/.test(n) ? 'ppd' : /CANCEL/.test(n) ? 'can' : ''; };
+const calVen = v => v ? [v.fullName, v.address && v.address.city].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(', ') : '';
+/* une réponse d'ESPN réduite à ce que le calendrier montre */
+function calShape(s, j) {
+  const ev = j && Array.isArray(j.events) ? j.events : [];
+  if (s.k === 'tm') return ev.map(e => {
+    const c = (e.competitions || [])[0] || {}, cs = c.competitors || [];
+    const side = h => { const x = cs.find(q => q.homeAway === h) || {}, tm = x.team || {}; return { n: s.r.sp === 'soccer' ? tm.displayName || tm.shortDisplayName || '' : tm.shortDisplayName || tm.displayName || '', id: String(tm.id || x.id || '') }; };
+    return { u: 'espn-' + e.id, id: String(e.id), sp: s.r.sp, lg: (e.league && e.league.slug) || s.r.lg, ln: (e.league && e.league.name) || '', d: Date.parse(e.date) || 0, tv: c.timeValid !== false,
+      st: calStat(c), h: side('home'), a: side('away'), v: calVen(c.venue), wk: e.week && e.week.number && s.r.lg === 'nfl' ? e.week.number : 0, po: e.seasonType && e.seasonType.type === 3 ? 1 : 0 };
+  }).filter(g => g.d && g.h.n && g.a.n);
+  if (s.k === 'f1') { const out = []; ev.forEach(e => (e.competitions || []).forEach(c => { const ty = c.type && c.type.abbreviation, S = CAL_SES[ty]; if (!S) return;
+    out.push({ u: 'f1-' + c.id, d: Date.parse(c.date) || 0, len: S[1], t: calGp(e.name) + ' · ' + S[0], v: calVen(e.circuit), st: calStat(c) }); })); return out.filter(x => x.d); }
+  if (s.k === 'mm') return ev.map(e => {
+    const cs = e.competitions || [], last = cs[cs.length - 1] || {}, m = /^(.*?):\s*(.+)$/.exec(e.name || '');
+    const t = m ? m[1].trim() + ' · ' + m[2].replace(/\s+vs\.?\s+/gi, ' vs ').trim() : (e.name || 'UFC');
+    const bouts = cs.map((c, i) => ({ f: (c.competitors || []).map(x => ({ id: String(x.id || (x.athlete && x.athlete.id) || ''), n: (x.athlete && x.athlete.displayName) || '' })), main: i === cs.length - 1 }));
+    return { u: 'ufc-' + e.id, d: Date.parse(e.date) || 0, end: Date.parse(last.date) || 0, t, v: calVen((e.venues || [])[0] || last.venue), st: calStat(last), b: bouts };
+  }).filter(x => x.d);
+  return [];
+}
+/* texte iCalendar : échappement, lignes pliées à 75 octets, fins de ligne CRLF */
+const calEsc = s => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+function calFold(line) {
+  const enc = new TextEncoder(); if (enc.encode(line).length <= 75) return line;
+  const out = []; let cur = '', n = 0;
+  for (const ch of line) { const b = enc.encode(ch).length; if (n + b > (out.length ? 74 : 75)) { out.push(cur); cur = ''; n = 0; } cur += ch; n += b; }
+  out.push(cur); return out.join('\r\n ');
+}
+const calDt = t => new Date(t).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+const calDay = t => new Date(t).toISOString().slice(0, 10).replace(/-/g, '');
+const calYmd = t => calDay(t);
+function calEvent(x, stamp) {
+  const L = ['BEGIN:VEVENT', 'UID:' + x.u + '@fansight', 'DTSTAMP:' + stamp];
+  if (x.allDay) L.push('DTSTART;VALUE=DATE:' + calDay(x.d), 'DTEND;VALUE=DATE:' + calDay(x.d + 86400e3));
+  else L.push('DTSTART:' + calDt(x.d), 'DTEND:' + calDt(x.e));
+  const pre = x.st === 'ppd' ? 'Reporté · ' : x.st === 'can' ? 'Annulé · ' : '';
+  L.push('SUMMARY:' + calEsc(pre + x.t));
+  if (x.v) L.push('LOCATION:' + calEsc(x.v));
+  if (x.desc) L.push('DESCRIPTION:' + calEsc(x.desc));
+  if (x.url) L.push('URL:' + x.url);
+  if (x.cat) L.push('CATEGORIES:' + calEsc(x.cat));
+  if (x.st === 'can') L.push('STATUS:CANCELLED');
+  L.push('TRANSP:TRANSPARENT', 'END:VEVENT');
+  return L.map(calFold).join('\r\n');
+}
+/* les événements du calendrier, du plus proche au plus lointain */
+function calItems(o, data, t) {
+  const seen = new Set(), out = [], lo = t - CAL.PAST, hi = t + CAL.AHEAD;
+  const push = x => { if (seen.has(x.u) || x.d < lo || x.d > hi) return; seen.add(x.u); out.push(x); };
+  data.tm.forEach(g => {
+    const comp = CAL_LG[g.lg] || g.ln || '', tv = CAL_TV[g.lg];
+    const t1 = g.sp === 'soccer' ? `${g.h.n} – ${g.a.n}` : `${g.a.n} – ${g.h.n}`; // comme dans l'app : en football le club qui reçoit d'abord
+    const desc = [[comp, g.wk ? `semaine ${g.wk}` : '', g.po ? 'playoffs' : ''].filter(Boolean).join(' · '), g.tv ? '' : 'Horaire à confirmer.', tv ? 'Diffuseur habituel en France : ' + tv + '.' : '',
+].filter(Boolean).join('\n');
+    push({ u: g.u, d: g.d, e: g.d + CAL_LEN[g.sp] * 3600e3, allDay: !g.tv, t: t1, v: g.v, desc, url: CAL_APP + '?m=' + g.id + '&d=' + calYmd(g.d), cat: comp, st: g.st });
+  });
+  data.f1.forEach(s => push({ u: s.u, d: s.d, e: s.d + s.len * 3600e3, t: s.t, v: s.v, desc: 'Formule 1.\nDiffuseur habituel en France : Canal+.', url: CAL_APP, cat: 'Formule 1', st: s.st }));
+  data.mm.forEach(g => {
+    const mine = g.b.filter(b => b.f.some(f => o.mm.includes(f.id)));
+    if (!o.ufc && !mine.length) return;
+    const main = g.b.find(b => b.main), vs = b => b.f.map(f => f.n).filter(Boolean).join(' contre ');
+    const desc = [main && vs(main) ? 'Combat principal : ' + vs(main) + '.' : '', ...mine.filter(b => !b.main).map(b => 'Ton combattant : ' + vs(b) + '.'),
+      mine.some(b => b.main) ? 'Ton combattant est au combat principal.' : '', 'Diffuseur habituel en France : RMC Sport.'].filter(Boolean).join('\n');
+    push({ u: g.u, d: g.d, e: Math.max(g.end, g.d) + 3600e3, t: g.t, v: g.v, desc, url: CAL_APP, cat: 'UFC', st: g.st });
+  });
+  return out.sort((a, b) => a.d - b.d);
+}
+function calText(items, t) {
+  const stamp = calDt(t);
+  const head = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//FanSight//Calendrier des suivis//FR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:FanSight',
+    'X-WR-CALDESC:' + calEsc('Les matchs de tes suivis dans FanSight, mis à jour tout seuls. Sans les scores.'), 'REFRESH-INTERVAL;VALUE=DURATION:PT6H', 'X-PUBLISHED-TTL:PT6H'];
+  return [...head.map(calFold), ...items.map(x => calEvent(x, stamp)), 'END:VCALENDAR'].join('\r\n') + '\r\n';
+}
+
+/* la route du calendrier : sans Origin (le calendrier du téléphone n'en envoie pas), CORS pour l'app seulement */
+async function calRoute(request, env, ctx) {
+  const origin = request.headers.get('Origin') || '', txt = { 'Content-Type': 'text/plain; charset=utf-8' };
+  if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Méthode non autorisée', { status: 405, headers: Object.assign({ Allow: 'GET, HEAD' }, txt) });
+  const c = new URL(request.url).searchParams.get('c') || '';
+  if (c.length > 400 || !calParse(c)) return new Response('Liste de suivis invalide', { status: 400, headers: txt });
+  if (!env || !env.ALERTS) return new Response('Calendrier indisponible', { status: 503, headers: txt });
+  const h = { 'Content-Type': 'text/calendar; charset=utf-8', 'Cache-Control': 'public, max-age=' + CAL.CACHE, 'Content-Disposition': 'inline; filename="fansight.ics"', 'X-Content-Type-Options': 'nosniff' };
+  if (ORIGINS.includes(origin)) Object.assign(h, { 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin' });
+  const cache = typeof caches !== 'undefined' ? caches.default : null, ck = new Request('https://cal.invalid/?c=' + encodeURIComponent(c));
+  let body = null; try { const hit = cache && await cache.match(ck); if (hit) body = await hit.text(); } catch (e) { }
+  if (body == null) {
+    const x = await env.ALERTS.get(env.ALERTS.idFromName('main')).fetch('https://alertes.invalid/cal?c=' + encodeURIComponent(c));
+    if (!x.ok) return new Response('Calendrier indisponible', { status: 502, headers: txt });
+    body = await x.text();
+    if (cache) { const put = cache.put(ck, new Response(body, { headers: { 'Content-Type': h['Content-Type'], 'Cache-Control': 'public, max-age=' + CAL.CACHE } })).catch(() => { }); if (ctx && ctx.waitUntil) ctx.waitUntil(put); }
+  }
+  return new Response(request.method === 'HEAD' ? null : body, { headers: h });
+}
+
 async function alRoute(request, env, origin, path) {
   const h = (r) => { const out = new Response(r.body, r); Object.entries(cors(origin, { 'Cache-Control': 'no-store' })).forEach(([k, v]) => out.headers.set(k, v)); return out; };
   if (!env || !env.ALERTS) return fail(503, 'Alertes indisponibles', origin);
@@ -508,7 +684,8 @@ const fail = (status, msg, origin) => new Response(msg, { status, headers: cors(
 export default {
   // filet de sécurité des alertes : toutes les 30 min, le Durable Object vérifie qu'un réveil est prévu
   async scheduled(event, env, ctx) { if (env && env.ALERTS) ctx.waitUntil(env.ALERTS.get(env.ALERTS.idFromName('main')).fetch('https://alertes.invalid/tick', { method: 'POST' })); },
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
+    if (new URL(request.url).pathname === '/cal.ics') return calRoute(request, env, ctx);
     const origin = request.headers.get('Origin') || '';
     if (!allowedOrigin(origin, new URL(request.url).hostname)) return fail(403, 'Origine non autorisée');
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(origin) });
