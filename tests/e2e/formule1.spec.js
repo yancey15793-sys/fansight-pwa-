@@ -119,3 +119,69 @@ test('à 320 px : aucun nom coupé dans les pages de la Formule 1', async ({ pag
   await page.evaluate(() => openLeague('f1')); await page.evaluate(() => { const p = pgTop(); p.tab = 'drivers'; renderPage(); });
   expect(await cut(page, '#page .lhr b')).toEqual([]);
 });
+
+// Demande n° 69 (25 décembre 2026) : le classement d'une séance en direct. ESPN donne l'ordre et, à la course, le tour
+// (status.period) ; l'app le relit toutes les 30 s. La course d'Abou Dhabi est remise au 33e tour dans la page.
+const live = page => page.evaluate(() => {
+  const g = F1.gp.filter(x => x.race && x.race.done && x.race.res.length).pop(); const r = g.race;
+  r.state = 'in'; r.done = false; r.lap = 33; [[1, 3], [5, 8], [10, 14]].forEach(([a, b]) => { const x = r.res[a - 1]; r.res[a - 1] = r.res[b - 1]; r.res[b - 1] = x; });
+  r.res.forEach((x, i) => { x.pos = i + 1; x.w = false; }); F1.at = Date.now() + 1e12; window.__g = g; return g.id; });
+// une lecture de plus : un tour de plus, Verstappen (4e) et Hadjar (5e) échangent leurs places
+const read = page => page.evaluate(() => { const g = window.__g, r = g.race; const o = { ses: g.ses.map(s => ({ id: s.id, res: s.res.map(x => ({ id: x.id, pos: x.pos })) })) };
+  r.lap++; const i = r.res.findIndex(x => x.id === '4665'); const x = r.res[i]; r.res[i] = r.res[i + 1]; r.res[i + 1] = x; r.res.forEach((y, k) => { y.pos = k + 1; }); f1Moves(o, g); f1Paint(); return i + 1; });
+
+test('une course en direct : le tour, l\'ordre, les places gagnées depuis les qualifications, puis les flèches d\'une lecture à l\'autre', async ({ page }) => {
+  await boot(page, { store: store() }); await homeReady(page); await open(page);
+  const id = await live(page);
+  await page.evaluate(id => openGP(id), id);
+  await expect(page.locator('#page nav.tabs [data-act="pg-tab"].on')).toHaveText('Course'); // ouverte d'office sur la séance en direct
+  const cl = page.locator('#page section[aria-labelledby="f1cl"]');
+  await expect(cl.locator('.tnst.lv')).toHaveText('En direct · Tour 33');
+  await expect(cl.locator('.lhr.hd .c')).toHaveText('Qualif.');
+  const exp = await page.evaluate(() => { const g = window.__g; const q = new Map(g.ses.find(s => s.t === 'Qual').res.map(x => [x.id, x.pos]));
+    return g.race.res.map(x => { const w = q.get(x.id); if (!w) return ''; const d = w - x.pos; return d > 0 ? '+' + d : d < 0 ? '−' + -d : '='; }); });
+  await expect(cl.locator('.lhr:not(.hd) .f1gq')).toHaveText(exp);
+  await expect(cl.locator('.lhr.me')).toContainText('Max Verstappen');
+  await expect(cl.locator('.lhr:not(.hd) .mv svg')).toHaveCount(0); // première lecture : pas encore de flèche
+  await expect(cl.locator('.zlnote')).toContainText('relus toutes les 30 secondes');
+  await expect(cl.locator('.zlnote')).toContainText('ce n’est pas la grille de départ');
+  const at = await read(page);
+  await expect(cl.locator('.tnst.lv')).toHaveText('En direct · Tour 34');
+  await expect(cl.locator('.lhr:not(.hd)').nth(at - 1).locator('.mv.up')).toHaveAttribute('aria-label', 'Gagne 1 place');
+  await expect(cl.locator('.lhr:not(.hd)').nth(at).locator('.mv.dn')).toHaveAttribute('aria-label', 'Perd 1 place');
+  await expect(cl.locator('.lhr:not(.hd)').nth(at)).toContainText('Max Verstappen');
+  await expect(cl.locator('.lhr:not(.hd) .mv svg')).toHaveCount(2);
+  // la même lecture relue : les flèches restent
+  await page.evaluate(() => { const g = window.__g; f1Moves({ ses: g.ses.map(s => ({ id: s.id, res: s.res.map(x => ({ id: x.id, pos: x.pos })) })) }, g); f1Paint(); });
+  await expect(cl.locator('.lhr:not(.hd) .mv svg')).toHaveCount(2);
+  // le programme dit le direct, et une séance terminée garde son classement d'avant
+  await page.locator('#page nav.tabs [data-act="pg-tab"]', { hasText: 'Programme' }).click();
+  await expect(page.locator('#page section[aria-labelledby="f1gp"] .f1st.lv')).toHaveText('En direct');
+  await page.locator('#page nav.tabs [data-act="pg-tab"]', { hasText: 'Qualifications' }).click();
+  await expect(cl.locator('.tnst')).toHaveCount(0);
+  await expect(cl.locator('.lhr:not(.hd)').first()).toContainText('Isack Hadjar');
+});
+
+test('des qualifications en direct : l\'ordre sans tour ni colonne des qualifications', async ({ page }) => {
+  await boot(page, { store: store() }); await homeReady(page); await open(page);
+  const id = await page.evaluate(() => { const g = F1.gp.filter(x => x.race && x.race.done && x.race.res.length).pop(); const q = g.ses.find(s => s.t === 'Qual');
+    q.state = 'in'; q.done = false; q.lap = 15; g.ses.filter(s => s.date > q.date).forEach(s => { s.state = 'pre'; s.done = false; s.res = []; }); F1.at = Date.now() + 1e12; return g.id; });
+  await page.evaluate(id => openGP(id), id);
+  await expect(page.locator('#page nav.tabs [data-act="pg-tab"].on')).toHaveText('Qualifications');
+  await expect(page.locator('#page nav.tabs [data-act="pg-tab"]', { hasText: 'Course' })).toHaveCount(0);
+  const cl = page.locator('#page section[aria-labelledby="f1cl"]');
+  await expect(cl.locator('.tnst.lv')).toHaveText('En direct');
+  await expect(cl.locator('.lhr.hd .c')).toHaveText('');
+  await expect(cl.locator('.zlnote')).not.toContainText('grille');
+  await expect(cl.locator('.lhr:not(.hd)').first()).toContainText('Isack Hadjar');
+});
+
+test('à 320 px : le classement en direct ne déborde pas, aucun nom coupé', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await boot(page, { store: store() }); await homeReady(page); await open(page);
+  const id = await live(page); await page.evaluate(id => openGP(id), id); await read(page);
+  await expect(page.locator('#page section[aria-labelledby="f1cl"] .mv svg')).toHaveCount(2);
+  expect(await cut(page, '#page .lhr b, #page h1')).toEqual([]);
+  await expect.poll(() => page.evaluate(() => Math.max(...[...document.querySelectorAll('#page .lbx')].map(e => e.getBoundingClientRect().right)))).toBeLessThanOrEqual(320);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
