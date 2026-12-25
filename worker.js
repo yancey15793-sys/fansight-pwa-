@@ -19,8 +19,8 @@
    - GET /?afm=1&d=<AAAA-MM-JJ>&k=<coup d'envoi, secondes>&h=<club qui reçoit>&a=<club qui se déplace> : l'xG, les tirs
      dans et hors de la surface et les notes des joueurs d'un match chez API-Football, pour le centre de match. Gardés
      dans le Durable Object (voir « Centre de match » plus bas).
-   - GET /cal.ics?c=<suivis> : le calendrier des suivis en iCalendar, pour l'abonnement du téléphone, sans Origin
-     (voir « Calendrier » plus bas). */
+   - GET /cal/<code>.ics : le calendrier des suivis en iCalendar, pour l'abonnement du téléphone, sans Origin ;
+     POST /cal/set et /cal/del : l'app y range ou y coupe la liste de ses suivis (voir « Calendrier » plus bas). */
 
 const ORIGINS = ['https://yancey15793-sys.github.io'];
 // bbc : plus de flux BBC depuis le 21 décembre 2026, mais les articles gardés dans l'archive s'ouvrent encore dans le lecteur
@@ -346,7 +346,19 @@ export class Alerts {
     try {
       if (p === '/key') return Response.json({ key: (await this.vapid()).pub });
       if (p === '/afm') return Response.json(await this.afm(u.searchParams));
-      if (p === '/cal') { const txt = await this.cal(u.searchParams.get('c')); return txt == null ? new Response('Liste de suivis invalide', { status: 400 }) : new Response(txt, { headers: { 'Content-Type': 'text/calendar; charset=utf-8' } }); }
+      if (p === '/cal') {
+        const id = u.searchParams.get('id') || '', rec = calId(id) ? await this.st.get('cl:' + id) : null;
+        if (!rec) return new Response('Adresse inconnue', { status: 404 });
+        const t = this.now(); return new Response(rec.off ? calText([], t) : await this.cal(rec.c), { headers: { 'Content-Type': 'text/calendar; charset=utf-8' } });
+      }
+      if (p === '/calset' || p === '/caldel') {
+        const o = await req.json().catch(() => null), id = o && o.id;
+        if (!calId(id) || (p === '/calset' && !(isStr(o.c, null, 400) && calParse(o.c)))) return new Response(JSON.stringify({ ok: false, why: 'invalide' }), { status: 400 });
+        const old = await this.st.get('cl:' + id);
+        if (!old && (await this.st.list({ prefix: 'cl:', limit: CAL.MAX_IDS })).size >= CAL.MAX_IDS) return new Response(JSON.stringify({ ok: false, why: 'plein' }), { status: 507 });
+        await this.st.put('cl:' + id, p === '/calset' ? { c: o.c, at: this.now() } : { off: 1, at: this.now() });
+        return Response.json({ ok: true });
+      }
       if (p === '/tick') { if (!(await this.st.getAlarm()) && (await this.st.list({ prefix: 's:', limit: 1 })).size) await this.st.setAlarm(this.now() + 1000); return Response.json({ ok: true }); }
       const o = await req.json().catch(() => null);
       if (p === '/sub') {
@@ -508,15 +520,18 @@ export class Alerts {
   }
 }
 /* ---- Calendrier (demande n° 72, partie 2) ----
-   GET /cal.ics?c=<suivis> : les matchs des suivis en iCalendar (RFC 5545), pour l'abonnement du calendrier du téléphone,
-   qui relit l'adresse tout seul. Rien d'autre que la liste des suivis : ni nom, ni compte. Pas d'Origin (le calendrier de
-   l'iPhone n'en envoie pas) ; seules des données publiques d'ESPN en sortent.
+   GET /cal/<code>.ics : les matchs des suivis en iCalendar (RFC 5545), pour l'abonnement du calendrier du téléphone,
+   qui relit l'adresse tout seul. Le code (22 caractères tirés au hasard par l'app) ne dit rien de personne : le Durable
+   Object garde pour lui la liste des suivis (« cl:<code> »), que l'app range et met à jour (POST /cal/set, avec l'Origin
+   de l'app) ou coupe (POST /cal/del : le calendrier se vide, l'adresse reste connue). 1 000 adresses au plus.
+   Pas d'Origin sur la lecture (le calendrier de l'iPhone n'en envoie pas) ; seules des données publiques d'ESPN en sortent.
    Suivis, séparés par « ~ » (20 au plus) : s<id> un club ou une sélection de football (toutes ses compétitions, d'après
    soccer/all) ; nba.<id>, wnba.<id>, ncaa.<id>, nfl.<id>, nhl.<id>, mlb.<id> un club des autres sports (saison et playoffs) ;
    f1 les Grands Prix (qualifications, sprint, course) ; ufc tous les galas ; mm<id> les galas d'un combattant.
-   Les calendriers d'ESPN sont gardés 6 h dans le Durable Object (un échec : 30 min), 40 lectures au plus par demande ;
-   la réponse 30 min dans le cache de Cloudflare. Aucun score : le calendrier ne gâche rien (mode sans spoiler). */
-const CAL = { TTL: 6 * 3600e3, FAIL: 30 * 60e3, BUDGET: 40, MAX: 20, PAST: 14 * 86400e3, AHEAD: 400 * 86400e3, CACHE: 1800 };
+   Les calendriers d'ESPN sont gardés 6 h dans le Durable Object (un échec : 30 min), 40 lectures au plus par demande.
+   Aucun score : le calendrier ne gâche rien (mode sans spoiler). */
+const CAL = { TTL: 6 * 3600e3, FAIL: 30 * 60e3, BUDGET: 40, MAX: 20, PAST: 14 * 86400e3, AHEAD: 400 * 86400e3, MAX_IDS: 1000 };
+const calId = v => typeof v === 'string' && /^[A-Za-z0-9_-]{22}$/.test(v);
 const CAL_APP = 'https://yancey15793-sys.github.io/fansight-pwa-/';
 const CAL_US = { nba: ['basketball', 'nba'], wnba: ['basketball', 'wnba'], ncaa: ['basketball', 'mens-college-basketball'], nfl: ['football', 'nfl'], nhl: ['hockey', 'nhl'], mlb: ['baseball', 'mlb'] };
 // noms des compétitions comme dans l'app (LEAGUES d'index.html, vérifiés par tests/static.mjs)
@@ -543,8 +558,8 @@ const CAL_SES = { Qual: ['Qualifications', 1], SS: ['Qualifications du sprint', 
 
 /* la liste des suivis de l'adresse, ou null si elle est mal formée */
 function calParse(c) {
-  const items = String(c || '').split('~').filter(Boolean);
-  if (!items.length || items.length > CAL.MAX) return null;
+  const items = String(c || '').split('~');
+  if (!c || items.length > CAL.MAX || items.some(x => !x)) return null;
   const o = { teams: [], f1: false, ufc: false, mm: [] };
   for (const x of items) {
     let m;
@@ -644,24 +659,28 @@ function calText(items, t) {
   return [...head.map(calFold), ...items.map(x => calEvent(x, stamp)), 'END:VCALENDAR'].join('\r\n') + '\r\n';
 }
 
-/* la route du calendrier : sans Origin (le calendrier du téléphone n'en envoie pas), CORS pour l'app seulement */
-async function calRoute(request, env, ctx) {
+/* la lecture du calendrier : sans Origin (le calendrier du téléphone n'en envoie pas), CORS pour l'app seulement ;
+   l'écriture (POST /cal/set, /cal/del) passe par la vérification de l'Origin, comme les alertes */
+async function calRoute(request, env, path) {
   const origin = request.headers.get('Origin') || '', txt = { 'Content-Type': 'text/plain; charset=utf-8' };
   if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Méthode non autorisée', { status: 405, headers: Object.assign({ Allow: 'GET, HEAD' }, txt) });
-  const c = new URL(request.url).searchParams.get('c') || '';
-  if (c.length > 400 || !calParse(c)) return new Response('Liste de suivis invalide', { status: 400, headers: txt });
+  const m = /^\/cal\/([A-Za-z0-9_-]{22})\.ics$/.exec(path);
+  if (!m) return new Response('Adresse inconnue', { status: 404, headers: txt });
   if (!env || !env.ALERTS) return new Response('Calendrier indisponible', { status: 503, headers: txt });
-  const h = { 'Content-Type': 'text/calendar; charset=utf-8', 'Cache-Control': 'public, max-age=' + CAL.CACHE, 'Content-Disposition': 'inline; filename="fansight.ics"', 'X-Content-Type-Options': 'nosniff' };
+  const x = await env.ALERTS.get(env.ALERTS.idFromName('main')).fetch('https://alertes.invalid/cal?id=' + m[1]);
+  if (x.status === 404) return new Response('Adresse inconnue', { status: 404, headers: txt });
+  if (!x.ok) return new Response('Calendrier indisponible', { status: 502, headers: txt });
+  const h = { 'Content-Type': 'text/calendar; charset=utf-8', 'Cache-Control': 'no-cache', 'Content-Disposition': 'inline; filename="fansight.ics"', 'X-Content-Type-Options': 'nosniff' };
   if (ORIGINS.includes(origin)) Object.assign(h, { 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin' });
-  const cache = typeof caches !== 'undefined' ? caches.default : null, ck = new Request('https://cal.invalid/?c=' + encodeURIComponent(c));
-  let body = null; try { const hit = cache && await cache.match(ck); if (hit) body = await hit.text(); } catch (e) { }
-  if (body == null) {
-    const x = await env.ALERTS.get(env.ALERTS.idFromName('main')).fetch('https://alertes.invalid/cal?c=' + encodeURIComponent(c));
-    if (!x.ok) return new Response('Calendrier indisponible', { status: 502, headers: txt });
-    body = await x.text();
-    if (cache) { const put = cache.put(ck, new Response(body, { headers: { 'Content-Type': h['Content-Type'], 'Cache-Control': 'public, max-age=' + CAL.CACHE } })).catch(() => { }); if (ctx && ctx.waitUntil) ctx.waitUntil(put); }
-  }
-  return new Response(request.method === 'HEAD' ? null : body, { headers: h });
+  return new Response(request.method === 'HEAD' ? null : await x.text(), { headers: h });
+}
+async function calSetRoute(request, env, origin, path) {
+  if (!env || !env.ALERTS) return fail(503, 'Calendrier indisponible', origin);
+  if (request.method !== 'POST') return fail(405, 'Méthode non autorisée', origin);
+  if (!/^application\/json\b/.test(request.headers.get('Content-Type') || '')) return fail(415, 'JSON attendu', origin);
+  const body = await request.text(); if (body.length > 1024) return fail(413, 'Trop lourd', origin);
+  const r = await env.ALERTS.get(env.ALERTS.idFromName('main')).fetch('https://alertes.invalid/' + (path === '/cal/set' ? 'calset' : 'caldel'), { method: 'POST', body, headers: { 'Content-Type': 'application/json' } });
+  const out = new Response(r.body, r); Object.entries(cors(origin, { 'Cache-Control': 'no-store', 'Content-Type': 'application/json' })).forEach(([k, v]) => out.headers.set(k, v)); return out;
 }
 
 async function alRoute(request, env, origin, path) {
@@ -685,12 +704,14 @@ export default {
   // filet de sécurité des alertes : toutes les 30 min, le Durable Object vérifie qu'un réveil est prévu
   async scheduled(event, env, ctx) { if (env && env.ALERTS) ctx.waitUntil(env.ALERTS.get(env.ALERTS.idFromName('main')).fetch('https://alertes.invalid/tick', { method: 'POST' })); },
   async fetch(request, env, ctx) {
-    if (new URL(request.url).pathname === '/cal.ics') return calRoute(request, env, ctx);
+    const cp = new URL(request.url).pathname;
+    if (cp.startsWith('/cal/') && cp.endsWith('.ics')) return calRoute(request, env, cp);
     const origin = request.headers.get('Origin') || '';
     if (!allowedOrigin(origin, new URL(request.url).hostname)) return fail(403, 'Origine non autorisée');
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(origin) });
     const path = new URL(request.url).pathname;
     if (path.startsWith('/push/')) return alRoute(request, env, origin, path);
+    if (path === '/cal/set' || path === '/cal/del') return calSetRoute(request, env, origin, path);
     if (request.method !== 'GET') return fail(405, 'Méthode non autorisée', origin);
 
     const qs = new URL(request.url).searchParams, raw = qs.get('url') || '', og = qs.get('og') === '1';

@@ -42,6 +42,8 @@ jobs:
         run: node alertes.test.mjs
       - name: Centre de match (xG et notes d'API-Football gardés par le Worker)
         run: node match.test.mjs
+      - name: Calendrier des suivis (iCalendar du Worker, vrais calendriers d'ESPN enregistrés)
+        run: node calendrier.test.mjs
       - name: App dans le navigateur (données figées)
         run: npx playwright test
       - name: Rapport en cas d'échec
