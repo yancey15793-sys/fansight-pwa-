@@ -1560,6 +1560,9 @@ body.cmp .gmain>.days{top:var(--fixc,var(--fixh,0px))}
 @media (max-width:359px){.tnbr{grid-template-columns:minmax(0,1fr) repeat(var(--tnc),24px);gap:3px}.tnbr .c{font-size:18px;min-height:32px}.tnbp .ph.tnph{width:32px;height:32px}.tnbp{gap:8px}}
 .lhtab.tn .lhr{grid-template-columns:22px 12px minmax(0,1fr) 52px}
 .lhr.tnr .n small{display:block;font-size:11px;font-weight:500;color:var(--mu)}
+.mrph{position:relative;flex:none;display:inline-flex}
+.lhr.mrr .n small i{font-style:normal;white-space:nowrap}
+.mrph .mrfl{position:absolute;left:-4px;bottom:-3px;width:16px;height:16px;object-fit:contain}
 .gbl.tnl .tnm{padding:12px 0}
 /* UFC (23 décembre 2026) : l'affiche du combat principal (deux photos face à face), puis les combats en deux lignes comme au tennis, l'issue dessous */
 .mmvs{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);align-items:start;gap:6px;margin:4px 0 0}
@@ -11499,16 +11502,49 @@ function f1Person(p) {
   const col = (t && f1Col(t.id)) || (T && T.col !== '#2a2b2e' && T.col) || '#1b1c1e';
   const me = ct ? t : d; const fol = !!(p.ck && S.fav.includes('C:' + p.ck));
   const stats = me && me.rk ? [[f1Pos(me.rk), 'au championnat'], [String(me.pts), 'points']] : [];
+  const pal = f1PalmRows(p.id, ct).length > 0; if (p.tab === 'palm' && !pal) p.tab = 'res';
   const subT = ct ? esc(L.name) : t ? `<button class="pglink" data-act="page-team" data-lk="f1" data-id="t${esc(t.id)}" data-n="${esc(t.name)}">${esc(t.name)}</button> · ${esc(L.name)}` : esc(L.name);
   let h = pgHeader(p, { hc: col, tile: '#ffffff', logo: ct ? '' : f1Hs2(p.id), abbr: ct ? f1Ab(name) : initials(name), name, sub: subT, stats,
-    followable: !!name, spoOk: fol, fol, folLab: 'Suivi', spo: p.ck && S.spoiler[p.ck], tabs: ct ? [['res', 'Aperçu'], ['news', 'Actus']] : [['res', 'Aperçu'], ['gps', 'Résultats'], ['news', 'Actus']] });
+    followable: !!name, spoOk: fol, fol, folLab: 'Suivi', spo: p.ck && S.spoiler[p.ck], tabs: (ct ? [['res', 'Aperçu'], ['news', 'Actus']] : [['res', 'Aperçu'], ['gps', 'Résultats'], ['news', 'Actus']]).concat(pal ? [['palm', 'Palmarès']] : []) });
   if (!ct && !F1.bio[p.id]) f1Bio(p.id);
   let b = '';
-  if (p.tab === 'news') b = newsFeed(p, { info: { name: ct ? name : f1Last(name) } });
+  if (p.tab === 'palm') b = f1Palm(p, ct);
+  else if (p.tab === 'news') b = newsFeed(p, { info: { name: ct ? name : f1Last(name) } });
   else if (!F1.ok && !F1.dr.length) b = F1.p || !F1.at ? pgSkel() : '';
   else if (p.tab === 'gps' && !ct) b = f1Results(p.id);
   else b = ct ? f1CtOverview(t) : f1DrOverview(p, d, t);
   return h + `<div class="pgbody">${b || pgEmpty()}</div>`;
+}
+/* Palmarès d'un pilote ou d'une écurie (demande n° 71). Pilotes : le champion et le vice-champion du monde de chaque saison,
+   d'après le classement final chez ESPN (relevé le 25 décembre 2026 pour 1950 à 2026, numéros ESPN). Écuries : la liste officielle
+   de la FIA de 1958 (premier championnat des constructeurs) à 2007, ESPN se trompant sur douze de ces saisons, puis ESPN.
+   Une saison terminée après la table s'ajoute d'après le classement chargé. */
+const F1_WDC = '1950:4821 1951:4820 1952:4845 1953:4845 1954:4820 1955:4820 1956:4820 1957:4820 1958:4934 1959:5033 1960:5033 1961:5080 1962:5084 1963:1113 1964:5135 1965:1113 1966:5033 1967:5215 1968:5084 1969:5212 1970:5206 1971:5212 1972:5253 1973:5212 1974:5253 1975:5269 1976:5285 1977:5269 1978:3487 1979:5277 1980:5319 1981:5364 1982:5362 1983:5364 1984:5269 1985:5377 1986:5377 1987:5364 1988:5408 1989:5377 1990:5408 1991:5408 1992:5381 1993:5377 1994:300 1995:300 1996:316 1997:295 1998:290 1999:290 2000:300 2001:300 2002:300 2003:300 2004:300 2005:348 2006:348 2007:337 2008:868 2009:312 2010:864 2011:864 2012:864 2013:864 2014:868 2015:868 2016:783 2017:868 2018:868 2019:868 2020:868 2021:4665 2022:4665 2023:4665 2024:4665 2025:5579 2026:5829';
+const F1_VICE = '1950:4820 1951:4845 1952:4821 1953:4820 1954:4849 1955:4893 1956:4893 1957:4893 1958:4893 1959:5049 1960:5083 1961:5065 1962:1113 1963:5084 1964:5084 1965:5084 1966:5135 1967:5033 1968:5212 1969:5229 1970:5229 1971:5248 1972:5212 1973:5253 1974:5249 1975:5253 1976:5269 1977:5277 1978:5248 1979:5352 1980:5364 1981:5271 1982:5361 1983:5377 1984:5377 1985:5392 1986:5381 1987:5381 1988:5377 1989:5408 1990:5377 1991:5381 1992:5348 1993:5408 1994:316 1995:316 1996:295 1997:300 1998:300 1999:291 2000:290 2001:304 2002:301 2003:337 2004:301 2005:337 2006:300 2007:868 2008:433 2009:864 2010:348 2011:312 2012:348 2013:348 2014:783 2015:783 2016:868 2017:864 2018:864 2019:4520 2020:4520 2021:868 2022:5498 2023:4472 2024:5579 2025:4665 2026:4665';
+const F1_WCC = '1958:106960 1959:106821 1960:106821 1961:106842 1962:106802 1963:106879 1964:106842 1965:106879 1966:106809 1967:106809 1968:106879 1969:106890 1970:106879 1971:106958 1972:106879 1973:106879 1974:106892 1975:106842 1976:106842 1977:106842 1978:106879 1979:106842 1980:106967 1981:106967 1982:106842 1983:106842 1984:106892 1985:106892 1986:106967 1987:106967 1988:106892 1989:106892 1990:106892 1991:106892 1992:106967 1993:106967 1994:106967 1995:106807 1996:106967 1997:106967 1998:106892 1999:106842 2000:106842 2001:106842 2002:106842 2003:106842 2004:106842 2005:106922 2006:106922 2007:106842 2008:106842 2009:106810 2010:106921 2011:106921 2012:106921 2013:106921 2014:106893 2015:106893 2016:106893 2017:106893 2018:106893 2019:106893 2020:106893 2021:106893 2022:106921 2023:106921 2024:106892 2025:106892 2026:106893';
+const F1_WCN = { 106922: { 2005: 'Renault', 2006: 'Renault' } }; // le nom de l'écurie l'année du titre, quand il a changé depuis
+const f1Tab = s => s.split(' ').map(x => x.split(':')).map(([y, id]) => [+y, id]);
+function f1Champs() {
+  const o = { d: f1Tab(F1_WDC), v: f1Tab(F1_VICE), c: f1Tab(F1_WCC) }; const y = F1.sy;
+  if (y && y > o.d[o.d.length - 1][0]) { const gs = F1.gp.filter(g => g.year === y && g.race); const fin = gs.length > 0 && gs.every(g => g.cx || g.race.cx || g.race.done);
+    if (fin && F1.dr.length > 1 && F1.dr[0].rk === 1 && F1.dr[1].rk === 2) { o.d.push([y, F1.dr[0].id]); o.v.push([y, F1.dr[1].id]); }
+    if (fin && F1.ct.length && F1.ct[0].rk === 1) o.c.push([y, F1.ct[0].id]); }
+  return o;
+}
+// les lignes du palmarès : [clé, titre, années de la plus récente à la plus ancienne]
+function f1PalmRows(id, ct) {
+  const k = String(id).replace(/^t/, ''); const C = f1Champs(); const ys = l => l.filter(x => x[1] === k).map(x => x[0]).sort((a, b) => b - a);
+  return (ct ? [['wcc', 'Champion du monde des constructeurs', ys(C.c)]] : [['wdc', 'Champion du monde', ys(C.d)], ['vice', 'Vice-champion du monde', ys(C.v)]]).filter(r => r[2].length);
+}
+function f1Palm(p, ct) {
+  const rs = f1PalmRows(p.id, ct); if (!rs.length) return ''; const L = LEAGUES.f1; const k = String(p.id).replace(/^t/, '');
+  const tile = `<span class="pmlg">${PALM_CUP}${L.logo ? `<img src="${esc(safe.url(L.logo))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>`;
+  const rows = rs.map(([q, t, ys]) => `<div class="pmr"><span class="pmn">${ys.length}</span>${tile}<div><b>${esc(t)}</b>${palYears(p, { q, ys: ys.map(String) })}</div></div>`).join('');
+  const tot = rs[0][0] === 'vice' ? 0 : rs[0][2].length;
+  const was = F1_WCN[k] ? Object.entries(F1_WCN[k]).reduce((m, [y, n]) => { (m[n] = m[n] || []).push(y); return m; }, {}) : {};
+  const wasT = ct ? Object.entries(was).map(([n, ys]) => `En ${ys.join(' et ')} sous le nom ${n}.`).join(' ') : '';
+  const src = ct ? 'De 1958, premier championnat des constructeurs, à 2007 : la liste officielle de la FIA. Depuis 2008 : le classement final chez ESPN.' : 'D’après le classement final de chaque saison chez ESPN, depuis 1950.';
+  return bx('f1pm', 'Palmarès', tot ? `<span class="xifm">${tot} titre${tot > 1 ? 's' : ''}</span>` : '', rows + (wasT ? `<p class="bxs">${esc(wasT)}</p>` : '') + `<p class="bxs">${esc(src)}</p>`, 'tpb');
 }
 // la place d'un pilote à une séance (0 : absent du classement)
 const f1PosOf = (s, id) => { const x = s && s.res.find(r => r.id === String(id)); return x ? x.pos : 0; };
@@ -12161,12 +12197,126 @@ function mmKey(id, seed) {
   return key;
 }
 
+/* ---------- le classement FanSight par points (demande n° 71) ----------
+   ESPN n'a qu'une copie de 2022 du classement officiel, voté par des journalistes : FanSight calcule le sien sur les combats de l'UFC
+   des 24 derniers mois. Une victoire rapporte 10 points, 4 de plus par KO/TKO ou soumission, 6 de plus en cinq rounds (combat principal
+   ou de championnat), et la moitié des points de l'adversaire battu (ceux qu'il a au classement : le calcul est refait huit fois pour
+   que chacun tienne compte des autres) ; un nul 3 points, une défaite aucun ; un combat de plus d'un an compte pour moitié.
+   La catégorie est celle du dernier combat hors poids de compromis. Deux ans de résultats pèsent environ 3 Mo chez ESPN : ils sont lus
+   une fois, gardés réduits sur l'appareil (sifflet.mmr, environ 150 Ko) et complétés ensuite des seuls galas nouveaux. */
+const MR = { p: null, at: 0, b: null, f: null, memo: null };
+const MR_KEY = 'sifflet.mmr'; const MR_V = 1;
+// les catégories, des plus lourdes aux plus légères, comme le classement de l'UFC
+const MR_DIV = { m: [['Heavyweight', 'Lourds'], ['Light Heavyweight', 'Mi-lourds'], ['Middleweight', 'Moyens'], ['Welterweight', 'Mi-moyens'], ['Lightweight', 'Légers'], ['Featherweight', 'Plumes'], ['Bantamweight', 'Coqs'], ['Flyweight', 'Mouches']],
+  f: [['W Featherweight', 'Plumes'], ['W Bantamweight', 'Coqs'], ['W Flyweight', 'Mouches'], ['W Strawweight', 'Pailles']] };
+const MR_TOP = 15;
+// un combat réduit : [date, gala, catégorie, façon, combattant 1, combattant 2, vainqueur, issue (w, d nul, n sans décision), cinq rounds]
+const mrOk = x => Array.isArray(x) && x.length === 9 && isFinite(x[0]) && /^\d{1,12}$/.test(String(x[1])) && typeof x[2] === 'string' && x[2].length < 40 && /^(ko|sub|dec|)$/.test(x[3])
+  && /^\d{1,12}$/.test(x[4]) && /^\d{1,12}$/.test(x[5]) && /^\d{0,12}$/.test(x[6]) && /^[wdn]$/.test(x[7]);
+function mrStore() {
+  try { const o = JSON.parse(localStorage.getItem(MR_KEY) || 'null'); if (!o || o.v !== MR_V || !Array.isArray(o.b) || !o.f || typeof o.f !== 'object') return null;
+    const f = {}; Object.entries(o.f).forEach(([id, a]) => { if (/^\d{1,12}$/.test(id) && Array.isArray(a) && typeof a[0] === 'string') f[id] = [a[0].slice(0, 80), safe.url(String(a[1] || '')), String(a[2] || '').slice(0, 60), /^[\d-]{1,14}$/.test(a[3] || '') ? a[3] : '', +a[4] || 0]; });
+    return { v: MR_V, to: +o.to || 0, b: o.b.filter(mrOk), f }; } catch (e) { return null; }
+}
+// les combats terminés d'un gala, et la fiche la plus récente de chaque combattant
+function mrPut(ev, m, f) {
+  ev.bs.forEach(b => { if (!b.done || b.stn === 'STATUS_CANCELED') return; const [a, c] = b.p; const w = b.p.find(x => x.w);
+    const r = w ? 'w' : a.sc.length && a.sc.length === c.sc.length ? 'd' : 'n';
+    m.set(ev.id + ':' + a.id + ':' + c.id, [b.date, ev.id, b.wc, b.how, a.id, c.id, w ? w.id : '', r, b.rds === 5 ? 1 : 0]);
+    b.p.forEach(x => { if (!f[x.id] || f[x.id][4] <= b.date) f[x.id] = [x.name, x.flag, x.cty, x.rec, b.date]; }); });
+}
+async function mrLoad() {
+  if (MR.p) return MR.p; if (MR.at && now() - MR.at < 6 * HOUR) return;
+  MR.p = (async () => {
+    const t = now(); const c = mrStore() || { v: MR_V, to: 0, b: [], f: {} };
+    // jusqu'à trois jours avant aujourd'hui : la suite vient de mmLoad ; ESPN refuse une plage de plus d'un an
+    const end = t - 3 * DAY; const from = Math.max(t - 730 * DAY, c.to ? c.to - 7 * DAY : 0); const rs = [];
+    for (let a = from; a < end; a += 365 * DAY) rs.push([a, Math.min(end, a + 364 * DAY)]);
+    const B = espnBase(LEAGUES.ufc); let ok = true;
+    const js = await Promise.all(rs.map(([a, z]) => getJSON(`${B}/scoreboard?dates=${d8(a)}-${d8(z)}`, { timeout: 20000 }).catch(() => { ok = false; return null; })));
+    const m = new Map(c.b.map(x => [x[1] + ':' + x[4] + ':' + x[5], x]));
+    js.forEach(j => j && (j.events || []).forEach(e => { const v = mmEv(e); if (v && v.id) mrPut(v, m, c.f); }));
+    c.b = [...m.values()].filter(x => x[0] >= t - 731 * DAY).sort((x, y) => x[0] - y[0]);
+    const used = new Set(); c.b.forEach(x => { used.add(x[4]); used.add(x[5]); }); c.f = Object.fromEntries(Object.entries(c.f).filter(([id]) => used.has(id)));
+    if (ok) c.to = end;
+    if (c.b.length) { MR.b = c.b; MR.f = c.f; MR.memo = null; try { localStorage.setItem(MR_KEY, JSON.stringify(c)); } catch (e) { } }
+    MR.at = ok ? now() : now() - 6 * HOUR + 10 * MIN; // un échec est réessayé dans 10 minutes
+  })().finally(() => { MR.p = null; mmPaint(); });
+  return MR.p;
+}
+// les points : voir plus haut
+function mrCalc(bs, t) {
+  const dv = {}, fem = {}, wins = {}, last = {}; let S = {};
+  bs.forEach(x => { [x[4], x[5]].forEach(i => { if (x[2] && !/catch/i.test(x[2])) dv[i] = x[2]; if (/^W\s/.test(x[2])) fem[i] = 1; last[i] = x[0]; }); if (x[7] === 'w') wins[x[6]] = (wins[x[6]] || 0) + 1; });
+  for (let it = 0; it < 8; it++) { const N = {};
+    bs.forEach(x => { const f = t - x[0] > 365 * DAY ? 0.5 : 1;
+      if (x[7] === 'w') { const l = x[6] === x[4] ? x[5] : x[4]; N[x[6]] = (N[x[6]] || 0) + f * (10 + (x[3] === 'ko' || x[3] === 'sub' ? 4 : 0) + (x[8] ? 6 : 0) + 0.5 * (S[l] || 0)); }
+      else if (x[7] === 'd') { N[x[4]] = (N[x[4]] || 0) + 3 * f; N[x[5]] = (N[x[5]] || 0) + 3 * f; } });
+    S = N; }
+  const ids = Object.keys(S).filter(i => S[i] > 0);
+  const ord = (a, b) => S[b] - S[a] || (wins[b] || 0) - (wins[a] || 0) || (last[b] || 0) - (last[a] || 0);
+  const L = { m: ids.filter(i => !fem[i]).sort(ord), f: ids.filter(i => fem[i]).sort(ord) };
+  MR_DIV.m.concat(MR_DIV.f).forEach(([k]) => { L[k] = ids.filter(i => dv[i] === k).sort(ord); });
+  return { S, dv, L };
+}
+// le classement, et celui d'avant le dernier gala (pour les flèches) ; en mode sans spoiler, sans les galas des 7 derniers jours
+function mrRank() {
+  if (!MR.b) return null; const spo = !!S.spoiler.ufc; const sig = [MR.at, MM.at, MM.lv, spo, Object.keys(S.spoiler).join()].join('|');
+  if (MR.memo && MR.memo.sig === sig) return MR.memo;
+  const t = now(); const m = new Map(MR.b.map(x => [x[1] + ':' + x[4] + ':' + x[5], x])); const f = Object.assign({}, MR.f);
+  Object.values(MM.ev).forEach(ev => mrPut(ev, m, f));
+  const hid = x => t - x[0] < 7 * DAY && (spo || S.spoiler['xmm' + x[4]] || S.spoiler['xmm' + x[5]]);
+  const bs = [...m.values()].filter(x => x[0] >= t - 730 * DAY && x[0] <= t && !hid(x)).sort((x, y) => x[0] - y[0]);
+  const lastEv = bs.length ? bs[bs.length - 1][1] : '';
+  const cur = mrCalc(bs, t), prev = mrCalc(bs.filter(x => x[1] !== lastEv), t);
+  return MR.memo = { sig, f, cur, prev, n: bs.length, cut: spo && bs.length < m.size };
+}
+const mrDivName = k => mmWc(k) || k;
+const mrListName = (g, d) => d ? mrDivName(d) : g === 'f' ? 'Toutes catégories · femmes' : 'Toutes catégories · hommes';
+const mrPos = (R, k, id) => { const i = (R.cur.L[k] || []).indexOf(String(id)); return i < 0 ? 0 : i + 1; };
+const mrFlag = u => { const c = tnCc(u); return c ? `<img class="mrfl" src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/countries/500/${c}.png&w=40&h=40" alt="" loading="lazy" decoding="async">` : ''; };
+// une ligne : rang, flèche, photo avec le drapeau, nom, pays et bilan (et la catégorie dans « toutes catégories »), points
+function mrRows(R, k, all) {
+  const list = R.cur.L[k] || []; const pv = R.prev.L[k] || []; const my = mmMy(); let rows = '', prev = -1;
+  list.forEach((id, i) => { if (!(all ? i < MR_TOP : i < 5) && !my.has(id)) return; if (prev >= 0 && i > prev + 1) rows += `<div class="lhgap" aria-hidden="true">···</div>`; prev = i;
+    const x = R.f[id] || []; const name = x[0] || ''; const j = pv.indexOf(id); const mv = j < 0 ? 0 : j - i;
+    const sub = [k === 'm' || k === 'f' ? mrDivName(R.cur.dv[id] || '') : '', tnCty(x[1] || '', x[2])].filter(Boolean).map(esc).concat(x[3] ? [`<i>${esc(x[3])}</i>`] : []).join(' · ');
+    rows += `<button class="lhr tnr mrr ${my.has(id) ? 'me' : ''} ${i === 0 ? 'ld' : ''}" data-act="page-team" data-lk="ufc" data-id="${esc(id)}" data-n="${esc(name)}"><span class="p">${i + 1}</span><span class="mv ${mv > 0 ? 'up' : mv < 0 ? 'dn' : ''}" aria-label="${mv > 0 ? 'Gagne ' + mv + ' place' + (mv > 1 ? 's' : '') : mv < 0 ? 'Perd ' + -mv + ' place' + (mv < -1 ? 's' : '') : j < 0 ? 'Entre au classement' : 'Même place'}">${mv > 0 ? svg('up', '') : mv < 0 ? svg('down', '') : ''}</span><span class="n"><span class="mrph">${face(mmHs(id), name, 'f1ps')}${mrFlag(x[1])}</span><span><b>${esc(name)}</b><small>${sub}</small></span></span><span class="c b">${Math.round(R.cur.S[id])}</span></button>`; });
+  return rows;
+}
+const mrHead = '<div class="lhr tnr hd"><span class="p">#</span><span class="mv"></span><span class="n">Combattant</span><span class="c">Pts</span></div>';
+const mrNote = R => `<p class="zlnote">Calcul FanSight, ce n’est pas le classement officiel de l’UFC. Sur les combats de l’UFC des 24 derniers mois chez ESPN${R && R.cut ? ', sans les galas des 7 derniers jours (mode sans spoiler)' : ''} : une victoire rapporte 10 points, 4 de plus par KO/TKO ou soumission, 6 de plus en cinq rounds (combat principal ou de championnat), et la moitié des points de l’adversaire battu ; un nul 3 points, une défaite aucun ; un combat de plus d’un an compte pour moitié. La catégorie est celle du dernier combat ; les flèches, les places gagnées ou perdues au dernier gala. Bilans d’ESPN.</p>`;
+// la boîte de la page de la compétition : les cinq premiers toutes catégories chez les hommes, et tes combattants
+function mrBox(lk) {
+  if (!MR.b && !MR.at) mrLoad(); const R = mrRank();
+  if (!R) return MR.p || !MR.at ? bx('mmr', 'Classement FanSight', '', '<div class="skel"></div><div class="skel"></div>') : '';
+  if (!(R.cur.L.m || []).length) return '';
+  return bx('mmr', 'Classement FanSight', bxPill('mm-tab', 'rank', 'Tout voir', 'aria-label="Tout le classement FanSight de l’UFC"'), `<p class="bxsub">Toutes catégories · hommes · calcul FanSight sur 24 mois</p><div class="lhtab tn">${mrHead}${mrRows(R, 'm', false)}</div>`, 'tab');
+}
+// l'onglet Classement de la page de l'UFC : hommes ou femmes, puis toutes catégories ou une catégorie
+function mrPage() {
+  if (!MR.b && !MR.at) mrLoad(); const R = mrRank(); if (!R) return MR.p || !MR.at ? pgSkel() : '';
+  const g = UI.mrG === 'f' ? 'f' : 'm'; const ds = MR_DIV[g].filter(([k]) => (R.cur.L[k] || []).length); let d = UI.mrD || '';
+  if (d && !ds.some(([k]) => k === d)) d = '';
+  const k = d || g; const list = R.cur.L[k] || [];
+  const row1 = [['m', 'Hommes'], ['f', 'Femmes']].map(([x, n]) => `<button data-act="mr-g" data-k="${x}" class="${x === g ? 'on' : ''}" aria-pressed="${x === g}">${n}</button>`).join('');
+  const row2 = [['', 'Toutes catégories']].concat(ds).map(([x, n]) => `<button data-act="mr-d" data-k="${esc(x)}" class="${x === d ? 'on' : ''}" aria-pressed="${x === d}" aria-label="${esc(x ? mrDivName(x) : 'Toutes catégories')}">${esc(n)}</button>`).join('');
+  return bx('mrp', 'Classement FanSight', '', `<div class="lhseg ncs" role="group" aria-label="Hommes ou femmes">${row1}</div><div class="lhseg ncs unl2" role="group" aria-label="Catégorie">${row2}</div><p class="bxsub">${esc(mrListName(g, d))} · ${Math.min(MR_TOP, list.length)} premiers</p><div class="lhtab tn">${mrHead}${mrRows(R, k, true)}</div>${mrNote(R)}`, 'tab');
+}
+// sur la page d'un combattant : son rang dans sa catégorie et toutes catégories, ses points
+function mrMine(id) {
+  const R = mrRank(); if (!R || !R.cur.S[id]) return '';
+  const d = R.cur.dv[id] || ''; const g = (R.cur.L.f || []).includes(String(id)) ? 'f' : 'm'; const a = d ? mrPos(R, d, id) : 0, b = mrPos(R, g, id);
+  const tiles = [a ? [mmOrd(a), mrDivName(d).toLowerCase()] : null, [mmOrd(b), 'toutes catégories'], [String(Math.round(R.cur.S[id])), 'points']].filter(Boolean);
+  return bx('mmrk', 'Classement FanSight', `<button class="bxp" data-act="mr-go" data-g="${g}" data-k="${esc(a && a <= MR_TOP ? d : '')}"><span>Le classement</span>${chevSvg()}</button>`, `<div class="f1sts">${tiles.map(([v, l]) => `<span><b>${esc(v)}</b><small>${esc(l)}</small></span>`).join('')}</div><p class="zlnote">Calcul FanSight sur les combats de l’UFC des 24 derniers mois ; ce n’est pas le classement officiel.</p>`, 'f1box');
+}
+
 /* ---------- page de la compétition (accueil) ---------- */
 function mmComp(lk) {
   if (!MM.ok && !MM.p) mmLoad();
-  const M = { head: mmHead, now: mmBox, last: mmLastBox, news: lhNews, next: mmNextBox };
-  const side = WIDE.matches ? ['next'] : [];
-  return `<div class="lhmain">${['head', 'now', 'last', 'news', 'next'].filter(m => !side.includes(m)).map(m => M[m](lk)).join('')}</div>${side.length ? `<aside class="lhside">${side.map(m => M[m](lk)).join('')}</aside>` : ''}`;
+  const M = { head: mmHead, now: mmBox, last: mmLastBox, rank: mrBox, news: lhNews, next: mmNextBox };
+  const side = WIDE.matches ? ['rank', 'next'] : [];
+  return `<div class="lhmain">${['head', 'now', 'last', 'rank', 'news', 'next'].filter(m => !side.includes(m)).map(m => M[m](lk)).join('')}</div>${side.length ? `<aside class="lhside">${side.map(m => M[m](lk)).join('')}</aside>` : ''}`;
 }
 function mmHead(lk) {
   const L = LEAGUES[lk]; const fol = S.leagues.includes(lk); const n = mmNextEvs().length;
@@ -12207,10 +12357,11 @@ function mmNextBox(lk) {
 function mmLeague(p) {
   const L = LEAGUES[p.lk];
   let h = pgHeader(p, { hc: L.col, tile: '#ffffff', logo: L.logo, abbr: L.abbr, name: L.name, sub: esc(L.sub), stats: [],
-    followable: true, spoOk: S.leagues.includes(p.lk), fol: S.leagues.includes(p.lk), folLab: 'Suivie', spo: S.spoiler[p.lk], tabs: [['cal', 'Calendrier'], ['news', 'Actus']] });
-  if (!['cal', 'news'].includes(p.tab)) p.tab = 'cal';
+    followable: true, spoOk: S.leagues.includes(p.lk), fol: S.leagues.includes(p.lk), folLab: 'Suivie', spo: S.spoiler[p.lk], tabs: [['cal', 'Calendrier'], ['rank', 'Classement'], ['news', 'Actus']] });
+  if (!['cal', 'rank', 'news'].includes(p.tab)) p.tab = 'cal';
   let b = '';
   if (p.tab === 'news') b = newsFeed(p, null);
+  else if (p.tab === 'rank') b = mrPage();
   else if (!MM.ok) b = MM.p || !MM.at ? pgSkel() : '';
   else { const on = mmEvs().filter(mmEvOn), nx = mmNextEvs(), ls = mmLastEvs();
     b = (on.length ? bx('mmc0', 'Ce soir', '', `<div class="f1cal">${on.map(mmCalRow).join('')}</div>`, 'f1box') : '')
@@ -12253,6 +12404,7 @@ function mmPerson(p) {
   let h = pgHeader(p, { hc: '#1b1c1e', tile: '#ffffff', logo: mmHs2(p.id), abbr: initials(name), name, sub: `${[cty, wc].filter(Boolean).map(esc).join(' · ')}${cty || wc ? ' · ' : ''}<button class="pglink" data-act="page-league" data-k="ufc">${esc(L.name)}</button>`, stats,
     followable: !!name, spoOk: fol, fol, folLab: 'Suivi', spo: p.ck && S.spoiler[p.ck], tabs: [['res', 'Aperçu'], ['news', 'Actus']] });
   if (!MM.bio[p.id]) mmBio(p.id);
+  if (!MR.b && !MR.at) mrLoad();
   if (MM.ok && !MM.old && mmBoutsOf(p.id).filter(([b]) => b.done).length < 3) mmOld().then(() => { const q = pgTop(); if (q === p) renderPage(); });
   let b = '';
   if (p.tab === 'news') b = newsFeed(p, { info: { name } });
@@ -12266,6 +12418,7 @@ function mmOverview(p, name, cty) {
   if (nx) b += bx('mmpn', mmBLive(nx[0]) ? 'En direct' : 'Prochain combat', '', `<div class="tnl">${mmRow(nx[0], nx[1], { ev: true, day: true })}</div>`, 'tnbox');
   const dn = all.filter(([m]) => m.done).sort((a, c) => c[0].date - a[0].date).slice(0, 5);
   if (dn.length) b += bx('mmpd', 'Derniers combats', '', `<div class="tnl">${dn.map(([m, ev]) => mmRow(m, ev, { ev: true, day: true })).join('')}</div><p class="zlnote">À l’UFC, dans les galas de la dernière année ; ESPN ne donne pas toute sa carrière.</p>`, 'tnbox');
+  b += mrMine(p.id);
   const bio = MM.bio[p.id] || {};
   const rows = [['Surnom', bio.nick ? '« ' + bio.nick + ' »' : ''], ['Pays', cty], ['Catégorie', bio.wc || ''], ['Bilan', bio.rec || ''], ['Par KO/TKO', bio.ko || ''], ['Par soumission', bio.sub || ''],
     ['Âge', bio.age ? bio.age + ' ans' : ''], ['Né le', bio.dob || ''], ['Taille', bio.ht || ''], ['Allonge', bio.reach || ''], ['Poids', bio.wt || ''], ['Garde', bio.stance || ''], ['Club', bio.club || '']].filter(x => x[1]);
@@ -12582,6 +12735,9 @@ document.addEventListener('click', e => {
     case 'mm-b': e.stopPropagation(); openMmB(t.dataset.id); break;
     case 'mm-p': UI.mmp = k === '1' ? 1 : 0; renderPage(); break;
     case 'mm-tab': openLeague('ufc', k); break;
+    case 'mr-g': UI.mrG = k === 'f' ? 'f' : 'm'; UI.mrD = ''; renderPage(); break;
+    case 'mr-d': UI.mrD = k || ''; renderPage(); break;
+    case 'mr-go': UI.mrG = t.dataset.g === 'f' ? 'f' : 'm'; UI.mrD = k || ''; openLeague('ufc', 'rank'); break;
     case 'mm-rev': e.stopPropagation(); UI.revealed['mm:' + t.dataset.id] = true; mmPaint(); break;
     case 'search': UI.searchOn = !UI.searchOn; if (!UI.searchOn) UI.query = ''; UI._focusQ = UI.searchOn; renderHome(); break;
     case 'cal': { const p = $('#datepick'); p.value = dayOf(UI.view === 'home' ? 0 : UI.day).toISOString().slice(0, 10); if (p.showPicker) { try { p.showPicker(); } catch (er) { p.click(); } } else p.click(); break; }
