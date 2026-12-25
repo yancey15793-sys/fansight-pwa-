@@ -10,6 +10,19 @@ test('le splash affiche le logo seul (disque FS), puis le trait et la signature'
   await expect(page).toHaveTitle('FanSight');
 });
 
+test('le splash est sur le vert sapin et dure 5 s, le manifeste aussi (demande n° 66)', async ({ page, request }) => {
+  const t0 = Date.now();
+  await page.goto('/', { waitUntil: 'commit' });
+  const sp = page.locator('#splash');
+  await expect(sp).toHaveCSS('background-color', 'rgb(21, 48, 42)');
+  await page.waitForTimeout(Math.max(0, 4200 - (Date.now() - t0)));
+  await expect(sp).not.toHaveClass(/out/);
+  await expect(sp).toHaveCount(0, { timeout: 8000 });
+  expect(Date.now() - t0).toBeGreaterThan(4900);
+  const m = await (await request.get('/manifest.webmanifest')).json();
+  expect(m.background_color).toBe('#15302a');
+});
+
 test('l\'accueil démarre avec les vrais matchs du jour, sans badge Démo', async ({ page }) => {
   await boot(page);
   await homeReady(page);
