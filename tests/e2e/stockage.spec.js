@@ -1,4 +1,4 @@
-import { test, expect, boot, FAVS, STORE } from '../support/fixtures.js';
+import { test, expect, boot, FAVS, STORE, meGo } from '../support/fixtures.js';
 
 // Phase 3 de l'audit (20 décembre 2026) : ce que l'app garde sur l'appareil. Aucun suivi perdu,
 // un démarrage sans erreur quel que soit l'état du stockage, une liste des actus lues bornée,
@@ -95,7 +95,7 @@ test('remise à zéro : toutes les clés et tous les caches de FanSight, rien d\
     await (await caches.open('fs-test-1')).put('/x', new Response('x')); await (await caches.open('autre-app')).put('/y', new Response('y'));
   });
   page.once('dialog', d => d.accept());
-  await page.locator('#nav [data-v="me"]').click();
+  await meGo(page, 'pref');
   await page.locator('[data-act="reset"]').click();
   await page.waitForLoadState('load');
   await expect(page.locator('#onb')).toBeVisible({ timeout: 10000 }); // premier lancement : les premiers pas reviennent

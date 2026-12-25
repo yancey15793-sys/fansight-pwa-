@@ -74,8 +74,12 @@ test.describe('iPad couché', () => {
     expect(await cols(page, '#v-news .tbucket+div>.nrow')).toBe(2);
     await go(page, 'me');
     await expect(page.locator('#v-me')).toHaveCSS('column-count', '2');
-    const [fav, al] = await page.evaluate(() => ['#v-me .favlist', '#al-sec'].map(s => { const b = document.querySelector(s).getBoundingClientRect(); return { x: b.left, w: b.width }; }));
-    expect(al.x).toBeGreaterThan(fav.x + fav.w - 1); // les favoris d'un côté, les alertes de l'autre
+    const xs = await page.locator('#v-me .megp').evaluateAll(b => b.map(x => Math.round(x.getBoundingClientRect().left)));
+    expect(new Set(xs).size).toBe(2); // les boîtes des réglages sur deux colonnes (demande n° 65)
+    await page.locator('#v-me .mer[data-k="src"]').click();
+    await expect(page.locator('#v-me')).toHaveCSS('column-count', 'auto'); // la page d'un réglage sur une colonne
+    await page.locator('#v-me .mehd .gb').click();
+    await expect(page.locator('#v-me .megp').first()).toBeVisible();
     await page.evaluate(() => openTeam('pl', TEAMS.liv.espn));
     await expect(page.locator('#page .pgc1 .lbx').first()).toBeVisible();
     await expect(page.locator('#page .pgc2 .sgrid')).toBeVisible();

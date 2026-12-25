@@ -1,19 +1,21 @@
-import { test, expect, boot, STORE } from '../support/fixtures.js';
+import { test, expect, boot, STORE, meGo } from '../support/fixtures.js';
 
 // Sauvegarde des réglages dans Mon espace (25 décembre 2026) : sur iPhone, supprimer l'app de l'écran d'accueil efface
 // son stockage. Un code « FANSIGHT1. » à copier rend ensuite les suivis et les réglages, sans l'abonnement aux alertes.
 const sec = page => page.locator('#v-me #me-sv');
-const openMe = async page => { await page.click('#nav [data-act="go"][data-v="me"]'); await expect(sec(page)).toBeVisible(); };
+const openMe = async page => { await meGo(page, 'sv'); await expect(sec(page)).toBeVisible(); };
 const START = { onboarded: true, spo0: 1, fav: ['C:liv', 'L:pl', 'C:nyk', 'L:nba'], clubs: ['liv', 'nyk'], leagues: ['pl', 'nba'], spoiler: { liv: true }, theme: 'dark', h12: true,
   push: { ep: 'https://push.example.test/abc', k: 'cle' }, read: { n1: 1 }, lastVisit: 1798000000000 };
 
 test('copier : le code contient les suivis et réglages, sans abonnement, actus lues ni dernière visite ; la date est gardée', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await boot(page, { store: START });
+  // dans la liste de Mon espace, juste avant l'archive des actus
+  await page.click('#nav [data-act="go"][data-v="me"]');
+  const ks = await page.locator('#v-me .mer').evaluateAll(b => b.map(x => x.dataset.k));
+  expect(ks.indexOf('sv')).toBe(ks.indexOf('arc') - 1);
+  await expect(page.locator('#v-me .mer[data-k="sv"] small')).toHaveText('Jamais');
   await openMe(page);
-  // juste avant l'archive des actus
-  const titles = await page.locator('#v-me section.sec .h2').allTextContents();
-  expect(titles.indexOf('Sauvegarde')).toBe(titles.indexOf('Archive des actus') - 1);
   await expect(sec(page).locator('.prefl').first()).toContainText('2 suivis et 2 compétitions');
   await expect(sec(page).locator('.prefl').nth(1)).toContainText('Jamais');
   await sec(page).locator('[data-act="sv-copy"]').click();

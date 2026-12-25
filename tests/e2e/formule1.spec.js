@@ -1,4 +1,4 @@
-import { test, expect, boot, homeReady } from '../support/fixtures.js';
+import { test, expect, boot, homeReady, meGo } from '../support/fixtures.js';
 
 // Formule 1 (23 décembre 2026, prototype validé) : une course n'a ni domicile ni extérieur. Ses données passent par F1
 // (calendrier ESPN des saisons 2026 et 2027 avec chaque séance, classements des pilotes et des constructeurs, couleurs
@@ -104,7 +104,7 @@ test('Pour toi, Matchs et premiers pas avec des pilotes suivis', async ({ page }
   await expect(page.locator('#v-home section[aria-labelledby="ptf1"]')).toHaveCount(0); // pas de Grand Prix cette semaine
   await page.evaluate(() => go('games')); await page.waitForTimeout(800);
   await expect(page.locator('#v-games h1')).toHaveText('Matchs');
-  await page.evaluate(() => go('me')); await page.locator('#v-me [data-act="ob-open"]').click();
+  await meGo(page, 'pref'); await page.locator('#v-me [data-act="ob-open"]').click();
   await page.locator('#onb [data-act="ob-tab"][data-k="racing"]').first().click();
   await expect(page.locator('#onb .ob-sec', { hasText: 'Pilotes · Formule 1' })).toHaveCount(1, { timeout: 15000 });
   await expect(page.locator('#onb .ob-sec', { hasText: 'Écuries · Formule 1' })).toHaveCount(1);

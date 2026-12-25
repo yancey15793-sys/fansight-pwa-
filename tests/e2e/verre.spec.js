@@ -1,4 +1,4 @@
-import { test, expect, boot, homeReady, STORE } from '../support/fixtures.js';
+import { test, expect, boot, homeReady, STORE, meGo } from '../support/fixtures.js';
 
 // Verre animé (23 décembre 2026, prototype validé) : la capsule du bas en verre React Bits (WebGL), posée sous les boutons,
 // et la goutte de verre clair qui suit le doigt d'un onglet à l'autre. Le verre CSS de la capsule ne s'efface (classe lgx)
@@ -84,7 +84,7 @@ test('sans WebGL 2 : la capsule garde son verre CSS et ses onglets, sans erreur'
 
 test('Mon espace : « Verre animé » actif par défaut, coupé il rend le verre CSS, gardé à la relance', async ({ page }) => {
   await boot(page); await homeReady(page); await lgx(page);
-  await page.evaluate(() => go('me'));
+  await meGo(page, 'pref');
   const sw = page.locator('#v-me button[data-act="glass"]');
   await expect(sw).toContainText('Verre animé'); await expect(sw).toHaveAttribute('aria-checked', 'true');
   await sw.click();
@@ -96,7 +96,7 @@ test('Mon espace : « Verre animé » actif par défaut, coupé il rend le verre
   // coupé, glisser le doigt ne fait pas apparaître la goutte
   const t = await tabs(page); await slide(page, t[0], t[2], 10);
   await expect(page.locator('#lgxd')).toBeHidden();
-  await page.evaluate(() => go('me'));
+  await meGo(page, 'pref');
   await page.locator('#v-me button[data-act="glass"]').click();
   await lgx(page);
   // une valeur illisible reprend la valeur par défaut

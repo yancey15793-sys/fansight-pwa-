@@ -1,4 +1,4 @@
-import { test, expect, boot, homeReady } from '../support/fixtures.js';
+import { test, expect, boot, homeReady, meGo } from '../support/fixtures.js';
 
 // Le format de l'heure est un vrai choix, 24 h par défaut ou 12 h, appliqué partout.
 const H24 = /^\d\d:\d\d$/, H12 = /^\d{1,2}:\d\d (AM|PM)$/;
@@ -10,11 +10,11 @@ const homeTimes = async page => {
   const home = await page.evaluate(() => [...document.querySelectorAll('#v-home .ptday .mln .sc')].map(e => e.textContent.trim()).filter(t => /^\d{1,2}:\d\d( [AP]M)?$/.test(t)));
   return rows.concat(home);
 };
-const meSection = (page, title) => page.locator('#v-me section.sec').filter({ has: page.locator('.h2', { hasText: title }) });
+const meSection = page => page.locator('#v-me .mesw section.sec');
 
 test('Mon espace : plus de ligne Langue (l\'app n\'existe qu\'en français)', async ({ page }) => {
   await boot(page);
-  await page.click('#nav [data-act="go"][data-v="me"]');
+  await meGo(page, 'pref');
   await expect(page.locator('#v-me .prefl', { hasText: 'Fuseau horaire' })).toHaveCount(1);
   await expect(page.locator('#v-me .prefl', { hasText: 'Langue' })).toHaveCount(0);
 });
@@ -26,11 +26,12 @@ test('format de l\'heure : 24 h par défaut, 12 h partout après un toucher, gar
   expect(t24.length, 'matchs à venir dans les données figées').toBeGreaterThan(0);
   t24.forEach(t => expect(t).toMatch(H24));
 
-  await page.click('#nav [data-act="go"][data-v="me"]');
-  const pr = meSection(page, 'Préférences');
+  await meGo(page, 'pref');
+  const pr = meSection(page);
   await expect(pr.locator('.seg .pf.on')).toHaveText('24 h');
   await pr.locator('[data-act="h12"][data-k="12"]').click();
   await expect(pr.locator('.seg .pf.on')).toHaveText('12 h');
+  await meGo(page, 'al');
   await expect(page.locator('#v-me .sw[data-k="night"] small')).toContainText('11:00 PM et 7:00 AM');
 
   await page.reload(); await homeReady(page);
@@ -45,8 +46,8 @@ test('format de l\'heure : 24 h par défaut, 12 h partout après un toucher, gar
 
   // retour en 24 h
   await page.evaluate(() => closeMatch());
-  await page.click('#nav [data-act="go"][data-v="me"]');
-  await meSection(page, 'Préférences').locator('[data-act="h12"][data-k="24"]').click();
+  await meGo(page, 'pref');
+  await meSection(page).locator('[data-act="h12"][data-k="24"]').click();
   await page.click('#nav [data-act="go"][data-v="home"]');
   (await homeTimes(page)).forEach(t => expect(t).toMatch(H24));
 });
@@ -60,8 +61,8 @@ test('apparence : Automatique suit l\'appareil, Clair et Sombre le forcent, gard
   expect(await theme(page)).toEqual({ t: 'light', m: '#f4f4f5', bg: 'rgb(244, 244, 245)' });
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect.poll(() => theme(page)).toEqual({ t: null, m: '#121315', bg: 'rgb(18, 19, 21)' }); // le changement de l'appareil est suivi aussitôt
-  await page.click('#nav [data-act="go"][data-v="me"]');
-  const sel = meSection(page, 'Préférences').locator('#ctheme');
+  await meGo(page, 'pref');
+  const sel = meSection(page).locator('#ctheme');
   await expect(sel).toHaveValue('auto');
   await sel.selectOption('light');
   await expect.poll(() => theme(page)).toMatchObject({ t: 'light', m: '#f4f4f5' });
@@ -69,8 +70,8 @@ test('apparence : Automatique suit l\'appareil, Clair et Sombre le forcent, gard
   expect(await page.evaluate(() => S.theme)).toBe('light');
   expect((await theme(page)).t).toBe('light'); // posé avant le premier affichage, malgré l'appareil en sombre
   await page.emulateMedia({ colorScheme: 'light' });
-  await page.click('#nav [data-act="go"][data-v="me"]');
-  await meSection(page, 'Préférences').locator('#ctheme').selectOption('dark');
+  await meGo(page, 'pref');
+  await meSection(page).locator('#ctheme').selectOption('dark');
   await expect.poll(() => theme(page)).toMatchObject({ t: null, m: '#121315' });
 });
 

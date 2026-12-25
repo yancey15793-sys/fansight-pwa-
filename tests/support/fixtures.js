@@ -39,4 +39,10 @@ export async function homeReady(page) {
   await page.waitForTimeout(300);
 }
 
+// Mon espace (demande n° 65) : la liste, puis la page d'un réglage (fav, al, spo, pref, src, sv, arc, info)
+export async function meGo(page, k) {
+  await page.click('#nav [data-act="go"][data-v="me"]'); // depuis une page de réglage, ramène à la liste
+  await page.locator(`#v-me .mer[data-k="${k}"]`).click();
+  await expect(page.locator('#v-me .mehd .mett')).toBeVisible();
+}
 export { expect };
