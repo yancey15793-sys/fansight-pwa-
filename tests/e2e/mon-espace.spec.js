@@ -82,7 +82,8 @@ test.describe('iPhone 320 px', () => {
     await page.evaluate(() => window.scrollTo(0, 180)); await page.waitForTimeout(150);
     const y = await page.evaluate(() => window.scrollY); expect(y).toBeGreaterThan(100);
     for (const k of KEYS) {
-      await page.locator(`#v-me .mer[data-k="${k}"]`).click();
+      // sans faire défiler : une ligne cachée sous l'en-tête fixe serait sinon remise en vue par Playwright (la place gardée n'aurait plus de sens)
+      await page.locator(`#v-me .mer[data-k="${k}"]`).dispatchEvent('click');
       await expect(page.locator('#v-me .mehd .mett')).toBeVisible();
       expect(await overflow(page), k).toBeLessThanOrEqual(0);
       await page.goBack();
