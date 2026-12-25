@@ -105,7 +105,7 @@ test('mode sans spoiler : le dernier gala masqué, puis révélé ; page complè
   await l.locator('[data-act="mm-rev"]').first().click();
   await expect(l.locator('.mmr').first()).toHaveText('KO/TKO · 1er round, 0:58');
   await page.evaluate(() => openLeague('ufc'));
-  await expect(page.locator('#page nav.tabs [data-act="pg-tab"]')).toHaveText(['Calendrier', 'Actus']);
+  await expect(page.locator('#page nav.tabs [data-act="pg-tab"]')).toHaveText(['Calendrier', 'Classement', 'Actus']);
   await expect(box(page, 'mmc1', '#page').locator('h2')).toHaveText('À venir');
   await expect(box(page, 'mmc2', '#page').locator('.f1sr').first()).toContainText('UFC 335 · Oliveira vs Lopes');
   await page.evaluate(() => { while (PG.stack.length) pgBack(); });

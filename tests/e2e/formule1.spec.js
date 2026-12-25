@@ -71,7 +71,7 @@ test('pilote et écurie : se suivent comme un club, forme, saison, résultats, p
   await page.evaluate(() => openTeam('f1', F1.dr.find(d => d.name === 'Lewis Hamilton').id));
   await expect(page.locator('#page h1').first()).toHaveText(/Lewis Hamilton/i);
   await expect(page.locator('#page .pghd')).toContainText('Ferrari');
-  await expect(page.locator('#page nav.tabs [data-act="pg-tab"]')).toHaveText(['Aperçu', 'Résultats', 'Actus']);
+  await expect(page.locator('#page nav.tabs [data-act="pg-tab"]')).toHaveText(['Aperçu', 'Résultats', 'Actus', 'Palmarès']);
   await expect(page.locator('#page section[aria-labelledby="f1fm"] .fc')).toHaveCount(5);
   await expect(page.locator('#page section[aria-labelledby="f1sa"] .f1sts b')).toHaveCount(4);
   await page.locator('#page [data-act="pg-follow"]').first().click();
