@@ -53,13 +53,13 @@ img{display:block}
 :root[data-theme="light"] .tg::after{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}
 
 /* ---------- splash ---------- */
-#splash{position:fixed;inset:0;z-index:100;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;transition:opacity .45s var(--ease),transform .6s var(--ease)}
+#splash{position:fixed;inset:0;z-index:100;background:#15302a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;transition:opacity .7s var(--ease),transform .9s var(--ease)}
 #splash.out{opacity:0;transform:scale(1.04);pointer-events:none}
-#splash .logo{width:132px;height:132px;opacity:0;transform:scale(.82);animation:rise .6s var(--ease) .05s forwards} /* logo de Yancey (disque FS), vectorisé d'après son fichier de 512 px */
+#splash .logo{width:132px;height:132px;opacity:0;transform:scale(.82);animation:rise 1.1s var(--ease) .15s forwards} /* logo de Yancey (disque FS), vectorisé d'après son fichier de 512 px */
 #splash .word{display:flex;font-family:var(--an);font-size:46px;line-height:1;letter-spacing:.06em;overflow:hidden;padding-bottom:4px}
 #splash .word span{display:inline-block;transform:translateY(105%);animation:up .55s var(--ease) forwards}
-#splash .bar{width:0;height:3px;background:var(--ac);animation:bar .5s var(--ease) .6s forwards}
-#splash .tag{font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--mu);opacity:0;animation:fade .4s ease .75s forwards}
+#splash .bar{width:0;height:3px;background:var(--ac);animation:bar .8s var(--ease) 1.2s forwards}
+#splash .tag{font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--mu);opacity:0;animation:fade .7s ease 1.8s forwards}
 @keyframes up{to{transform:none}}
 @keyframes rise{to{transform:none;opacity:1}}
 @keyframes bar{to{width:72px}}
@@ -12513,11 +12513,11 @@ function lgxInit() {
   lgxInit(); // verre animé de la capsule du bas
   if (!S.onboarded) obOpen(false);
   const splash = $('#splash'); const t0 = now();
-  let gone = false; const hide = () => { if (gone) return; gone = true; splash.classList.add('out'); setTimeout(() => splash.remove(), 650); };
+  let gone = false; const hide = () => { if (gone) return; gone = true; splash.classList.add('out'); setTimeout(() => splash.remove(), 950); };
   splash.addEventListener('click', hide);
-  const minT = matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 1700;
+  const minT = matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 5000;
   loadDay(TODAY()).then(() => { renderHome(); setTimeout(hide, Math.max(0, minT - (now() - t0))); [-1, 1].forEach(o => loadDay(ymd(dayOf(o))).then(() => { reDay(); })); });
-  setTimeout(hide, 3200);
+  setTimeout(hide, 5000);
   syncNews();
   alBoot();
   [...new Set(Object.values(S.xteams).filter(e => e && e.thin).map(e => e.l))].forEach(lk => loadLeagueTeams(lk));

@@ -1,4 +1,4 @@
-import { test, expect, boot, FAVS } from '../support/fixtures.js';
+import { test, expect, boot, FAVS, skipSplash } from '../support/fixtures.js';
 
 // Phase 1 de l'audit (20 décembre 2026) : aucun contenu venu d'un flux, d'ESPN ou d'un proxy ne doit
 // pouvoir exécuter du code ni faire charger quoi que ce soit en passant par le texte, une couleur, un lien
@@ -53,7 +53,7 @@ test('cache d\'actus ancien : un lien javascript: déjà gardé est écarté au 
   }, ['sifflet.news']);
   await page.route(/^https?:\/\/(?!localhost)/, r => r.abort('failed')); // aucune synchronisation ne vient remplacer le cache
   await page.reload();
-  await expect(page.locator('#splash')).toHaveCount(0, { timeout: 8000 });
+  await skipSplash(page);
   const cached = await page.evaluate(() => D.news.filter(n => /^n?ok/.test(n.id)).map(n => [n.id, n.link]));
   expect(cached).toEqual([['ok', 'https://www.basketusa.com/a']]);
 });

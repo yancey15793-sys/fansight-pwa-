@@ -1,4 +1,4 @@
-import { test, expect, boot, FAVS, meGo } from '../support/fixtures.js';
+import { test, expect, boot, FAVS, meGo, skipSplash } from '../support/fixtures.js';
 
 // Depuis le 21 décembre 2026 (demande n° 28) : l'onglet Actus des pages club et ligue vient en deuxième,
 // en cartes à la manière de l'app de la Premier League (photo 16:9, titre sur trois lignes au plus), rangées
@@ -62,7 +62,7 @@ test('l\'archive survit au rechargement (au-delà des 4 jours des actus) ; Mon e
   await boot(page, { ls: LS });
   await page.evaluate(async old => { await arcLoad(); await arcPut(old); }, OLD);
   await page.reload();
-  await expect(page.locator('#splash')).toHaveCount(0, { timeout: 8000 });
+  await skipSplash(page);
   await openNews(page);
   await page.locator('#page [data-act="pg-nmore"]').click();
   await expect(page.locator('#page .ncard', { hasText: 'story number 30,' })).toHaveCount(1); // onze jours avant
@@ -101,7 +101,7 @@ test('une actu sans photo prend l\'image de partage de son article ; une photo c
   expect(og['https://www.theguardian.com/football/2026/sans-photo']).toBe('https://a.espncdn.com/photo/2026/og-sans.jpg');
   const n = asked.length;
   await page.reload();
-  await expect(page.locator('#splash')).toHaveCount(0, { timeout: 8000 });
+  await skipSplash(page);
   await openNews(page);
   await expect(card('without a picture')).toHaveAttribute('src', 'https://a.espncdn.com/photo/2026/og-sans.jpg');
   expect(asked.filter(u => /sans-photo/.test(u)).length).toBe(asked.slice(0, n).filter(u => /sans-photo/.test(u)).length);
@@ -134,7 +134,7 @@ test('plus aucune actu ESPN en football : ni source, ni cache, ni archive ; ESPN
   await boot(page, { ls: { 'sifflet.news': { at: NOW - 600000, src: {}, items } } });
   await page.evaluate(async list => { await arcLoad(); await arcPut(list); }, [espn('a-pl', 'soccer'), espn('a-nba', 'basketball')]);
   await page.reload();
-  await expect(page.locator('#splash')).toHaveCount(0, { timeout: 8000 });
+  await skipSplash(page);
   const r = await page.evaluate(async () => {
     await arcLoad(); await new Promise(r => setTimeout(r, 300));
     const db = await arcOpen();

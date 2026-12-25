@@ -1,4 +1,4 @@
-import { test, expect, boot, homeReady, meGo } from '../support/fixtures.js';
+import { test, expect, boot, homeReady, meGo, skipSplash } from '../support/fixtures.js';
 
 // Le format de l'heure est un vrai choix, 24 h par défaut ou 12 h, appliqué partout.
 const H24 = /^\d\d:\d\d$/, H12 = /^\d{1,2}:\d\d (AM|PM)$/;
@@ -66,7 +66,7 @@ test('apparence : Automatique suit l\'appareil, Clair et Sombre le forcent, gard
   await expect(sel).toHaveValue('auto');
   await sel.selectOption('light');
   await expect.poll(() => theme(page)).toMatchObject({ t: 'light', m: '#f4f4f5' });
-  await page.reload(); await expect(page.locator('#splash')).toHaveCount(0, { timeout: 8000 });
+  await page.reload(); await skipSplash(page);
   expect(await page.evaluate(() => S.theme)).toBe('light');
   expect((await theme(page)).t).toBe('light'); // posé avant le premier affichage, malgré l'appareil en sombre
   await page.emulateMedia({ colorScheme: 'light' });

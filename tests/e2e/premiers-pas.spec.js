@@ -1,4 +1,4 @@
-import { test, expect, boot } from '../support/fixtures.js';
+import { test, expect, boot, skipSplash } from '../support/fixtures.js';
 
 test('au premier lancement, les premiers pas s\'ouvrent et l\'ordre des choix devient l\'ordre de l\'app', async ({ page }) => {
   await boot(page, { store: null });
@@ -49,7 +49,7 @@ test('« Plus tard » ferme les premiers pas sans aucun suivi ; Pour toi invite 
   await expect(page.locator('#ob-tray [data-act="ob-tog"]')).toHaveCount(0);
   // à la relance, l'app ne remet rien d'office et ne rouvre pas les premiers pas
   await page.locator('[data-act="ob-skip"]').click();
-  await page.reload(); await expect(page.locator('#splash')).toHaveCount(0, { timeout: 8000 });
+  await page.reload(); await skipSplash(page);
   await expect(page.locator('#onb')).not.toBeVisible();
   expect(await page.evaluate(() => S.fav)).toEqual([]);
 });

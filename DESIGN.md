@@ -194,13 +194,13 @@ Uniquement en SVG au trait (épaisseur 1,8, extrémités arrondies). Aucun emoji
 
 ## Splash
 
-- **Décor :** fond noir.
-- **Logo seul (depuis le 24 décembre 2026, variante C du prototype https://claude.ai/artifact/DCDYboXNEvuotE8zzA1kbU, « Logo seul ») :** le disque FS de Yancey, crème `#eae4d8`, 132 px, en SVG (vectorisé d'après son fichier de 512 px, deux tracés : la moitié F et la moitié S, 1,5 Ko), qui grandit de 82 % à sa taille en fondu (0,6 s, départ à 50 ms). Sans le mot FANSIGHT. 26 px entre le logo, le trait et la signature.
+- **Décor :** fond vert sapin `#15302a`, dans les deux thèmes (depuis le 25 décembre 2026, demande n° 66, d'après le vert du splash de The Athletic ; avant, fond noir).
+- **Logo seul (depuis le 24 décembre 2026, variante C du prototype https://claude.ai/artifact/DCDYboXNEvuotE8zzA1kbU, « Logo seul ») :** le disque FS de Yancey, crème `#eae4d8`, 132 px, en SVG (vectorisé d'après son fichier de 512 px, deux tracés : la moitié F et la moitié S, 1,5 Ko), qui grandit de 82 % à sa taille en fondu (1,1 s, départ à 0,15 s ; avant 0,6 s à 50 ms). Sans le mot FANSIGHT. 26 px entre le logo, le trait et la signature.
 - **Avant :** un F en Anton 82 px qui montait en fondu, puis FANSIGHT en Anton 46 px lettre par lettre (règles `.word` laissées en place).
-- **Trait Golden Rose :** 72 × 3 px (Golden Rose dans les deux thèmes, sur le noir du splash), il s'allonge à 0,6 s ; la signature paraît à 0,75 s.
+- **Trait Golden Rose :** 72 × 3 px (Golden Rose dans les deux thèmes, sur le noir du splash), sur le vert sapin du splash, il s'allonge de 1,2 à 2 s ; la signature paraît de 1,8 à 2,5 s (avant : 0,6 s et 0,75 s).
 - **Signature :** « Scores · Actus · Direct » en capitales grises.
-- **Sortie :** fondu avec un léger zoom.
-- **Timing :** 1,7 s au minimum. Un toucher le passe. Version courte si l'utilisateur a réduit les animations.
+- **Sortie :** fondu avec un léger zoom, en 0,9 s.
+- **Timing :** 5 s (avant, 1,7 s au minimum et 3,2 s au plus). Un toucher le passe. Version courte si l'utilisateur a réduit les animations.
 
 ## Icône d'app
 

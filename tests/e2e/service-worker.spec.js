@@ -1,4 +1,4 @@
-import { test, expect, boot, homeReady } from '../support/fixtures.js';
+import { test, expect, boot, homeReady, skipSplash } from '../support/fixtures.js';
 import { readFileSync } from 'node:fs';
 
 const V = /const V = '([^']+)'/.exec(readFileSync(new URL('../../sw.js', import.meta.url), 'utf8'))[1];
@@ -25,7 +25,7 @@ test('le service worker s\'installe, garde l\'app et ses icônes, puis rouvre l\
   await context.route(/.*/, r => r.abort('internetdisconnected'));
   await context.setOffline(true);
   await page.reload();
-  await expect(page.locator('#splash')).toHaveCount(0, { timeout: 15000 });
+  await skipSplash(page, 15000);
   await expect(page.locator('#v-home h1')).toHaveText('FanSight');
   await page.waitForFunction(() => { const d = D.days[ymd(dayOf(0))]; return d && d.games.length; }, null, { timeout: 20000 });
   await expect(page.locator('#v-home .brand .pill')).toHaveCount(0); // pas de démo : le dernier état connu

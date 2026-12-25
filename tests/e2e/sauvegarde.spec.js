@@ -1,4 +1,4 @@
-import { test, expect, boot, STORE, meGo } from '../support/fixtures.js';
+import { test, expect, boot, STORE, meGo, skipSplash } from '../support/fixtures.js';
 
 // Sauvegarde des réglages dans Mon espace (25 décembre 2026) : sur iPhone, supprimer l'app de l'écran d'accueil efface
 // son stockage. Un code « FANSIGHT1. » à copier rend ensuite les suivis et les réglages, sans l'abonnement aux alertes.
@@ -56,7 +56,7 @@ test('restaurer : un code abîmé ou étranger est refusé sans rien toucher ; u
   expect(await page.evaluate(() => S.clubs)).toEqual(['liv', 'nyk']);
   await fill(code);
   await Promise.all([page.waitForEvent('load'), sec(page).locator('[data-act="sv-apply"]').click()]);
-  await expect(page.locator('#splash')).toHaveCount(0, { timeout: 8000 });
+  await skipSplash(page);
   const s = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), STORE);
   expect(s.clubs).toEqual(['psg', 'bay']); expect(s.leagues).toEqual(['ucl', 'f1']); expect(s.theme).toBe('light'); expect(s.onboarded).toBe(true);
   expect(s.push).toEqual(START.push); // l'abonnement de cet appareil reste le sien
