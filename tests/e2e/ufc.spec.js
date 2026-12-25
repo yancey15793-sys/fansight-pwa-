@@ -143,3 +143,93 @@ test('à 320 px : aucun nom coupé dans les pages de l\'UFC', async ({ page }) =
   await page.evaluate(() => { while (PG.stack.length) pgBack(); openTeam('ufc', '4881999'); });
   expect(await cut(page, '#page .f1fi b, #page h1')).toEqual([]);
 });
+
+// Demande n° 68 (25 décembre 2026) : la page d'un combat, ouverte par l'en-tête de sa ligne ou la pilule du combat principal.
+// ESPN ne donne pendant un combat que le round et le temps ; après, l'issue et les cartons des trois juges.
+test('page d\'un combat fini avant la limite : l\'affiche, les rounds, le face-à-face, le combat en bref, les derniers combats', async ({ page }) => {
+  await boot(page, { store: store() }); await homeReady(page); await open(page);
+  await page.evaluate(id => openMmEv(id), await ufc335(page));
+  await box(page, 'mmi1', '#page').locator('[data-act="mm-b"]').click();
+  await expect(page.locator('#page nav.tabs [data-act="pg-tab"]')).toHaveText(['Combat', 'Derniers combats']);
+  await expect(page.locator('#page h1').first()).toHaveText('UFC 335');
+  const c = box(page, 'mmbb', '#page');
+  await expect(c.locator('.tnbh')).toContainText('Combat principal');
+  await expect(c.locator('.tnbh')).toContainText('Terminé');
+  await expect(c.locator('.mmf.w b')).toHaveText('Diego Lopes');
+  await expect(c.locator('.mmr')).toHaveText('Lopes l’emporte · KO/TKO · 1er round, 0:58');
+  await expect(c.locator('.mmrd span')).toHaveCount(5);
+  await expect(c.locator('.mmrd span.fin')).toHaveText('1');
+  await expect(c.locator('.mmrd span.on')).toHaveCount(1);
+  await expect(box(page, 'mmbj', '#page')).toHaveCount(0); // pas de cartons après un KO
+  const f = box(page, 'mmbf', '#page');
+  await expect(f.locator('.mmtr.hd b')).toHaveText(['Oliveira', 'Lopes']);
+  await expect(f.locator('.mmtr', { hasText: 'Bilan' })).toContainText(/\d+-\d+-\d+/);
+  await expect(f.locator('.mmtr', { hasText: 'Allonge' })).toContainText(/\d{3} cm/);
+  const i = box(page, 'mmbi', '#page');
+  await expect(i).toContainText('Combat principal');
+  await expect(i).toContainText('5 rounds de 5 minutes');
+  await expect(i).toContainText('T-Mobile Arena');
+  // les derniers combats de chacun avant celui-ci
+  await page.locator('#page [data-act="pg-tab"][data-k="par"]').click();
+  const p = box(page, 'mmbp', '#page');
+  await expect(p.locator('.lhseg button')).toHaveText(['Oliveira', 'Lopes']);
+  await p.locator('.lhseg button').nth(1).click();
+  await expect(p.locator('.lhseg button').nth(1)).toHaveAttribute('aria-pressed', 'true');
+  const exp = await page.evaluate(() => { const [b] = mmFind(pgTop().id); return mmBoutsOf(b.p[1].id).filter(([y]) => y.id !== b.id && y.done && y.date < b.date).length; });
+  if (exp) await expect(p.locator('.mmb')).toHaveCount(Math.min(exp, 5)); else await expect(p).toContainText('Aucun autre combat');
+});
+
+test('page d\'un combat à la décision : les cartons des trois juges et ce qu\'ils disent ; sans décision, pas de cartons', async ({ page }) => {
+  await boot(page, { store: store() }); await homeReady(page); await open(page);
+  await page.evaluate(id => openMmEv(id), await ufc335(page));
+  await box(page, 'mmi2', '#page').locator('.mmb', { hasText: 'Décision partagée' }).locator('.tnh').click();
+  await expect(page.locator('#page nav.tabs [data-act="pg-tab"].on')).toHaveText('Combat');
+  const exp = await page.evaluate(() => { const [b] = mmFind(pgTop().id); const w = b.p.find(x => x.w), l = b.p.find(x => !x.w); return [f1Last(w.name), f1Last(l.name)]; });
+  const j = box(page, 'mmbj', '#page');
+  await expect(j.locator('.mmjr:not(.hd)')).toHaveCount(3);
+  await expect(j.locator('.mmjr:not(.hd) b.w')).toHaveCount(3);
+  await expect(j.locator('.tnsum')).toHaveText(`Deux juges pour ${exp[0]}, un pour ${exp[1]}.`);
+  await expect(j).toContainText('Cartons sur 30 points');
+  await expect(box(page, 'mmbb', '#page').locator('.mmrd span.on')).toHaveCount(3);
+  await page.evaluate(id => { while (PG.stack.length) pgBack(true); openMmEv(id); }, await ufc335(page));
+  await box(page, 'mmi2', '#page').locator('.mmb', { hasText: 'Décision unanime' }).first().locator('.tnh').click();
+  await expect(box(page, 'mmbj', '#page').locator('.tnsum')).toHaveText(/^Les trois juges donnent la victoire à .+\.$/);
+  await page.evaluate(id => { while (PG.stack.length) pgBack(true); openMmEv(id); }, await ufc335(page));
+  await box(page, 'mmi2', '#page').locator('.mmb', { hasText: 'Sans décision' }).locator('.tnh').click();
+  await expect(box(page, 'mmbb', '#page').locator('.mmr')).toContainText('Sans décision');
+  await expect(box(page, 'mmbj', '#page')).toHaveCount(0);
+});
+
+test('page d\'un combat en direct (le co-principal d\'UFC 335 remis au 2e round), à venir, et en mode sans spoiler', async ({ page }) => {
+  await boot(page, { store: store() }); await homeReady(page); await open(page);
+  await page.evaluate(id => { const co = MM.ev[id].bs.find(b => b.co); Object.assign(co, { state: 'in', done: false, stn: 'STATUS_IN_PROGRESS', rd: 2, clk: '3:12', how: '' }); co.p.forEach(x => { x.w = false; x.sc = []; });
+    MM.at = MM.lv = Date.now() + 1e12; window.__co = co.id; openMmB(co.id); }, await ufc335(page));
+  const c = box(page, 'mmbb', '#page');
+  await expect(c.locator('.tnst.lv')).toHaveText('En direct · 2e round, 3:12');
+  await expect(c.locator('.mmrd span.cur')).toHaveText('2');
+  await expect(c.locator('.mmrd span.on')).toHaveCount(1);
+  await expect(page.locator('#page')).toContainText('relus toutes les minutes');
+  await expect(c.locator('.mmf small').first()).toHaveText(/^\d+-\d+-\d+ · /); // le bilan avant la fin du combat
+  // à venir : le jour du gala et le compte à rebours, pas de rounds joués
+  await page.evaluate(() => { while (PG.stack.length) pgBack(true); openMmB(mmMain(mmNextEvs()[0]).id); });
+  await expect(c.locator('.mmcd')).toHaveText(/Dans \d+ jours/);
+  await expect(c.locator('.mmrd span.on')).toHaveCount(0);
+  // mode sans spoiler : ni issue, ni rounds, ni bilans, puis « Révéler »
+  await page.evaluate(id => { while (PG.stack.length) pgBack(true); S.spoiler.ufc = true; openMmB(mmMain(MM.ev[id]).id); }, await ufc335(page));
+  await expect(c.locator('.mmr')).toHaveCount(0);
+  await expect(c.locator('.mmrd span.on')).toHaveCount(0);
+  await expect(box(page, 'mmbf', '#page')).not.toContainText('Bilan');
+  await c.locator('[data-act="mm-rev"]').click();
+  await expect(c.locator('.mmf.w b')).toHaveText('Diego Lopes');
+  await expect(box(page, 'mmbf', '#page')).toContainText('Bilan');
+});
+
+test('à 320 px : la page d\'un combat ne déborde pas, aucun nom coupé', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await boot(page, { store: store() }); await homeReady(page); await open(page);
+  await page.evaluate(id => openMmB(mmMain(MM.ev[id]).id), await ufc335(page));
+  await expect(box(page, 'mmbf', '#page').locator('.mmtr.hd')).toHaveCount(1);
+  expect(await cut(page, '#page .mmf b, #page .mmtr b, #page .mmjr b, #page h1, #page .f1fi b')).toEqual([]);
+  await expect.poll(() => page.evaluate(() => Math.max(...[...document.querySelectorAll('#page .lbx')].map(e => e.getBoundingClientRect().right)))).toBeLessThanOrEqual(320);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
