@@ -22,7 +22,7 @@ const cells = page => page.locator('#page .lbx').filter({ hasText: 'Le bilan' })
 
 test('l’onglet Saisons : entre Matchs et Classement, huit saisons puis les plus anciennes', async ({ page }) => {
   await openTab(page, 'pl', '364');
-  await expect(page.locator('#page nav.tabs [data-act="pg-tab"]')).toHaveText(['Aperçu', 'Actus', 'Matchs', 'Saisons', 'Classement', 'Effectif']);
+  await expect(page.locator('#page nav.tabs [data-act="pg-tab"]')).toHaveText(['Aperçu', 'Actus', 'Matchs', 'Saisons', 'Stats', 'Classement', 'Effectif']);
   await expect(page.locator('#page .ssr')).toHaveCount(8);
   await expect(row(page, '2026').locator('span').first()).toHaveText('2026-27En cours');
   await expect(row(page, '2023')).toHaveText('2023-243e82 pts');
