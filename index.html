@@ -1367,6 +1367,14 @@ button.hrow.ssr{width:100%;text-align:left;color:inherit;grid-template-columns:m
 .stbar.stbb{fill:var(--tx);opacity:1}
 .stbar.stbc{fill:none;stroke:var(--tx);stroke-width:1.2;opacity:1}
 .stcap{margin:10px 0 0;font-size:12px;line-height:1.4;color:var(--tx2)}
+.cdh{display:flex;align-items:center;gap:6px;margin:14px 0 0;font-size:12px;font-weight:600;color:var(--red)}
+.cdh .dot,.cdsc .dot{width:6px;height:6px;animation:pulse 1.2s ease-in-out infinite}
+.cdrow>span:first-child{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
+.cdmv{font-style:normal;font-size:9px;font-weight:600;color:var(--mu);letter-spacing:-.02em}
+.cdnm{display:flex;flex-direction:column;min-width:0;-webkit-hyphens:auto;hyphens:auto;overflow-wrap:anywhere}
+.cdsc{display:inline-flex;align-items:center;gap:4px;margin-top:2px;font-size:10px;font-weight:600;color:var(--red);font-variant-numeric:tabular-nums}
+.cdm{margin-top:12px}
+@media (prefers-reduced-motion:reduce){.cdh .dot,.cdsc .dot{animation:none}}
 .afw{margin:0;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;font-size:13px;line-height:1.4;color:var(--mu)}.afw b{color:var(--tx);font-weight:600}.afw span{font-size:11px;font-weight:500}
 .ptr .mln{padding:0}
 .ptrv{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:16px;background:var(--s1);font-size:12px;font-weight:600;color:var(--tx)}
@@ -7657,6 +7665,81 @@ function playersHTML(g, j) {
     if (!ath.length) return '';
     return `<div style="padding-top:18px"><div style="display:flex;align-items:center;gap:10px;padding-bottom:6px">${logo(tm.logo, tm.abbr)}<b style="font-size:14px">${esc(tm.short)}</b></div><table class="ptable"><thead><tr><th>Joueur</th><th>MIN</th><th>PTS</th><th>REB</th><th>PD</th></tr></thead><tbody>${ath.map(a => `<tr><td><span class="pn">${face(a.athlete && a.athlete.headshot, a.athlete && (a.athlete.shortName || a.athlete.displayName), 'xs')}<span>${esc(a.athlete && (a.athlete.shortName || a.athlete.displayName))}</span></span></td><td>${esc(a.stats[iM] || '')}</td><td><b>${esc(a.stats[iP] || '')}</b></td><td>${esc(a.stats[iR] || '')}</td><td>${esc(a.stats[iA] || '')}</td></tr>`).join('')}</tbody></table></div>`; }).join('');
 }
+/* ---------- le classement du centre de match (26 décembre 2026, demande n° 75) ----------
+   L'onglet Classement d'un match reprend le tableau de l'app (logos, zones, les deux équipes du match en avant)
+   au lieu du tableau figé qu'ESPN joint au match. En football, pendant les matchs du championnat, le classement
+   est recalculé avec les scores en cours (calcul FanSight) : 3 points la victoire, 1 le nul, puis la différence
+   de buts et les buts marqués ; une flèche dit les places gagnées ou perdues depuis le coup d'envoi.
+   Ailleurs (NBA, NFL, NHL, MLB), un match en cours ne compte pas : compter celui qui mène serait une projection. */
+const CD = { sb: {}, base: {}, tmr: 0 };
+// les matchs du jour du championnat (le tableau des scores d'ESPN), relus toutes les 30 secondes
+function cdLoad(lk, key) {
+  const k = lk + ':' + key; const c = CD.sb[k]; if (c && (c.p || now() - c.at < 30000)) return c.p || Promise.resolve(c);
+  const e = CD.sb[k] = Object.assign({ at: 0, games: [] }, c || {});
+  e.p = getJSON(`${espnBase(LEAGUES[lk])}/scoreboard?dates=${key}&limit=100`, { timeout: 8000 }).then(j => { e.games = (j.events || []).map(ev => normGame(ev, lk)); })
+    .catch(() => { }).then(() => { e.at = now(); e.p = null; return e; });
+  return e.p;
+}
+const cdN = (e, ks) => { const v = parseFloat(stv(e, ks)); return isFinite(v) ? v : 0; };
+// un match fini compte s'il a été vu en cours avec le classement d'avant (ESPN n'a pas encore ajouté ce match) ; jamais deux fois
+function cdCount(gm, e, id) {
+  const kb = gm.id + ':' + id; const gp = cdN(e, ['gamesPlayed', 'GP']);
+  if (gm.state === 'in') { if (!(kb in CD.base)) CD.base[kb] = gp; return true; }
+  return gm.state === 'post' && kb in CD.base && CD.base[kb] === gp;
+}
+// les lignes recalculées d'un groupe : { e, id, t, gp, gd, gf, pts, r0 (rang d'avant), r (rang), lv (le match en cours) }
+function cdRows(lk, gr, games) {
+  const rows = sortEntries(gr.entries).map((e, i) => { const t = e.team || {};
+    return { e, t, id: String(t.id || ''), gp: cdN(e, ['gamesPlayed', 'GP']), gd: cdN(e, ['pointDifferential', 'GD']), gf: cdN(e, ['pointsFor', 'F']), pts: cdN(e, ['points', 'P', 'PTS']), r0: +stv(e, ['rank']) || i + 1, lv: null }; });
+  const by = new Map(rows.map(r => [r.id, r])); let live = 0, done = 0;
+  games.forEach(gm => { const h = by.get(gm.home.id), a = by.get(gm.away.id); if (!h || !a || gm.home.score === '' || gm.away.score === '') return;
+    if (!cdCount(gm, h.e, h.id) || !cdCount(gm, a.e, a.id)) return;
+    const sh = +gm.home.score, sa = +gm.away.score; if (!isFinite(sh) || !isFinite(sa)) return; if (gm.state === 'in') live++; else done++;
+    [[h, sh, sa], [a, sa, sh]].forEach(([r, f, c]) => { r.gp++; r.gf += f; r.gd += f - c; r.pts += f > c ? 3 : f === c ? 1 : 0; if (gm.state === 'in') r.lv = gm; }); });
+  if (live || rows.some(r => r.gp !== cdN(r.e, ['gamesPlayed', 'GP']))) rows.sort((x, y) => y.pts - x.pts || y.gd - x.gd || y.gf - x.gf || x.r0 - y.r0);
+  rows.forEach((r, i) => { r.r = i + 1; });
+  return { rows, live, done };
+}
+// le tableau d'un groupe, sur le modèle de standHTML ; les zones suivent la place (celle qu'a ESPN à ce rang)
+function cdGroup(lk, gr, hl, games, name) {
+  const L = LEAGUES[lk]; const soc = L.sport === 'soccer', hoc = L.sport === 'hockey';
+  const zr = new Map(); gr.entries.forEach(e => { const z = zoneOf(lk, e); if (z) zr.set(+stv(e, ['rank']) || 0, z); });
+  const zs = new Map();
+  if (soc && !L.conf) {
+    const { rows, live, done } = cdRows(lk, gr, games);
+    const body = rows.map(r => { const zo = zr.get(r.r); if (zo) zs.set(zo.z, zo.l); const lgo = r.t.logos && r.t.logos[0] && r.t.logos[0].href; const mv = r.r0 - r.r;
+      const sc = r.lv ? `<small class="cdsc"><span class="dot"></span>${esc(r.lv.home.id === r.id ? `${r.lv.home.score}-${r.lv.away.score}` : `${r.lv.away.score}-${r.lv.home.score}`)}${r.lv.clock ? ' · ' + esc(r.lv.clock) : ''}</small>` : '';
+      return `<button class="strow cdrow ${hl.has(r.id) ? 'me' : ''} ${zo ? 'zk ' + zo.z : ''}" data-act="page-team" data-lk="${lk}" data-id="${esc(r.id)}" data-n="${esc(r.t.displayName || '')}" data-abbr="${esc(r.t.abbreviation || '')}" data-logo="${esc(lgo || '')}"><span>${r.r}${live && mv ? `<i class="cdmv" aria-label="${esc((mv > 0 ? 'gagne ' : 'perd ') + yrPl(Math.abs(mv), 'place', 'places'))}">${mv > 0 ? '▲' : '▼'}${Math.abs(mv)}</i>` : ''}</span><span class="n">${logo(lgo, r.t.abbreviation)}<span class="cdnm">${esc(r.t.displayName || r.t.name || '')}${sc}</span></span><span class="r">${r.gp}</span><span class="r">${r.gd > 0 ? '+' : ''}${r.gd}</span><span class="r">${r.pts}</span></button>`; }).join('');
+    return { live, done, html: `${name ? `<div class="pgsec eyebrow">${esc(name)}</div>` : ''}<div class="sthead"><span>#</span><span>Équipe</span><span class="r">J</span><span class="r">Diff.</span><span class="r">Pts</span></div>${body}${zoneLeg(zs)}` };
+  }
+  const cols = hoc ? [['V', ['wins', 'W']], ['D', ['losses', 'L']], ['Pts', ['points', 'PTS', 'P']]] : [['V', ['wins', 'W']], ['D', ['losses', 'L']], ['%', ['winPercent', 'PCT']]];
+  const body = sortEntries(gr.entries).map((x, i) => { const t = x.team || {}; const id = String(t.id || ''); const lgo = t.logos && t.logos[0] && t.logos[0].href; const zo = zoneOf(lk, x); if (zo) zs.set(zo.z, zo.l);
+    return `<button class="strow ${hl.has(id) ? 'me' : ''} ${zo ? 'zk ' + zo.z : ''}" data-act="page-team" data-lk="${lk}" data-id="${esc(id)}" data-n="${esc(t.displayName || '')}" data-abbr="${esc(t.abbreviation || '')}" data-logo="${esc(lgo || '')}"><span>${esc(stv(x, ['rank']) || stv(x, ['playoffSeed']) || String(i + 1))}</span><span class="n">${logo(lgo, t.abbreviation)}${esc(t.displayName || t.name || '')}</span>${cols.map(c => `<span class="r">${esc(stv(x, c[1]))}</span>`).join('')}</button>`; }).join('');
+  return { live: 0, done: 0, html: `${name ? `<div class="pgsec eyebrow">${esc(name)}</div>` : ''}<div class="sthead"><span>#</span><span>Équipe</span>${cols.map(c => `<span class="r">${c[0]}</span>`).join('')}</div>${body}${zoneLeg(zs)}` };
+}
+function cdTable(g, j) {
+  const L = LEAGUES[g.lk]; if (!L || L.conf) return standingsHTML(g, j);
+  const s = D.stand[g.lk]; if (!s || now() - s.at > (g.state === 'in' ? 2 * MIN : 10 * MIN)) pgStand(g.lk, !!s).then(() => { if (UI.match === g.id && UI.mtab === 'table') renderMatch(); });
+  if (!s) return '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+  const ids = [g.home.id, g.away.id]; const grs = s.groups.filter(gr => gr.entries.some(e => e.team && ids.includes(String(e.team.id))));
+  if (!grs.length) return standingsHTML(g, j); // une coupe à élimination : le tableau d'ESPN, s'il y en a un
+  // le mode sans spoiler : pas de classement en direct (il dirait les scores)
+  // (un club ou la ligue masqués : aucun score en cours n'entre dans le tableau)
+  const key = ymd(new Date(g.date)); const soc = L.sport === 'soccer'; let hide = masked(g) || !!S.spoiler[g.lk];
+  const sb = CD.sb[g.lk + ':' + key]; if (soc && !hide && (!sb || (!sb.p && now() - sb.at > 30000))) cdLoad(g.lk, key).then(() => { if (UI.match === g.id && UI.mtab === 'table') renderMatch(); });
+  // le match ouvert compte toujours, même avant que le tableau des scores du jour ne soit chargé
+  let games = soc && !hide ? (sb ? sb.games.filter(x => x.id !== g.id) : []).concat([findGame(g.id) || g]) : [];
+  if (games.some(x => x.state !== 'pre' && masked(x))) { hide = true; games = []; }
+  const hl = new Set(ids); const out = grs.map(gr => cdGroup(g.lk, gr, hl, games, grs.length > 1 || s.groups.length > 1 ? GROUP_FR[gr.name] || gr.name : ''));
+  const live = out.reduce((n, o) => n + o.live, 0), done = out.reduce((n, o) => n + o.done, 0);
+  // tant qu'un match du championnat est en cours, l'onglet se relit toutes les 30 secondes (le match ouvert peut être fini)
+  clearTimeout(CD.tmr); if (live) CD.tmr = setTimeout(() => { if (UI.match === g.id && UI.mtab === 'table') { cdLoad(g.lk, key).then(() => renderMatch()); } }, 30000);
+  const top = live ? `<p class="cdh"><span class="dot"></span>En direct · ${yrPl(live, 'match en cours', 'matchs en cours')}</p>` : '';
+  const meth = live ? `<p class="bxs cdm">Calcul FanSight d’après ESPN : le classement avec les scores en cours (3 points la victoire, 1 le nul ; à égalité, la différence de buts puis les buts marqués). Les flèches : les places gagnées ou perdues depuis le coup d’envoi.</p>`
+    : done ? `<p class="bxs cdm">Calcul FanSight d’après ESPN : le classement avec ${done > 1 ? `les ${done} matchs finis` : 'le match fini'} du jour, en attendant la mise à jour d’ESPN (3 points la victoire, 1 le nul).</p>`
+    : hide && soc ? `<p class="bxs cdm">Mode sans spoiler : le classement avant les matchs du jour, sans les scores en cours.</p>` : '';
+  return `<div class="cdt">${top}${out.map(o => o.html).join('')}${meth}</div>`;
+}
 function standingsHTML(g, j) {
   const grp = j && j.standings && j.standings.groups; if (!Array.isArray(grp) || !grp.length) return '';
   return grp.slice(0, 2).map(gr => { const en = (gr.standings && gr.standings.entries) || []; if (!en.length) return '';
@@ -10327,7 +10410,7 @@ function renderMatch() {
   else if (UI.mtab === 'pl') body = mxPlayers(g);
   else if (UI.mtab === 'lineup') body = lineupHTML(g, j);
   else if (UI.mtab === 'players') body = hide ? '' : g.sport === 'basketball' ? bkPlayers(g, j) : g.sport === 'football' ? nfPlayers(g, j) : g.sport === 'hockey' ? nhPlayers(g, j) : g.sport === 'baseball' ? mbPlayers(g, j) : playersHTML(g, j);
-  else if (UI.mtab === 'table') body = standingsHTML(g, j);
+  else if (UI.mtab === 'table') body = cdTable(g, j);
   if (!body) body = !sm && !g.demo ? '<div class="skel"></div><div class="skel"></div><div class="skel"></div>' : `<div class="empty" style="padding:32px 0 0"><b>${g.state === 'pre' ? 'Disponible au coup d’envoi' : 'Pas encore de données'}</b><span>${g.demo ? 'Données de démonstration : le détail du match n’est pas disponible.' : 'ESPN publie ces informations pendant et après le match.'}</span></div>`;
   h += body + `</div>`;
   fsPatch($('#match-in'), $('#match'), h, g.id)(); // demande n° 61 : seul ce qui change est remplacé, la vue reste en place
