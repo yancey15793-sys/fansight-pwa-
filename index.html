@@ -10858,6 +10858,14 @@ const TS_RD = { Final: 'Finale', Semifinals: 'Demi-finale', Quarterfinals: 'Quar
   'Fourth Round': '4e tour', 'Fifth Round': '5e tour', 'Sixth Round': '6e tour', 'Seventh Round': '7e tour', 'Eighth Round': '8e tour', 'Ninth Round': '9e tour', 'Round of 64': '32e de finale',
   'Third Place': 'Match pour la 3e place', 'Qualifying Rounds': 'Tours préliminaires', 'First Qualifying Round': '1er tour préliminaire', 'Second Qualifying Round': '2e tour préliminaire',
   'Third Qualifying Round': '3e tour préliminaire', Playoff: 'Barrage', 'Playoff Round': 'Barrage' };
+// les autres façons d'ESPN d'écrire un tour (« 3rd Round », « Second Round », « Quarterfinal ») ; un tour inconnu : rien
+const TS_ORD = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9 };
+function tsRd(n) {
+  n = String(n || '').trim(); if (TS_RD[n]) return TS_RD[n];
+  const m = /^(\d+)(?:st|nd|rd|th) (Qualifying )?Round$/i.exec(n) || /^(First|Second|Third|Fourth|Fifth|Sixth|Seventh|Eighth|Ninth) (Qualifying )?Round$/i.exec(n);
+  if (m) { const k = +m[1] || TS_ORD[m[1].toLowerCase()]; return (k === 1 ? '1er' : k + 'e') + (m[2] ? ' tour préliminaire' : ' tour'); }
+  return /^Quarter-?finals?$/i.test(n) ? 'Quart de finale' : /^Semi-?finals?$/i.test(n) ? 'Demi-finale' : /^Finals?$/i.test(n) ? 'Finale' : '';
+}
 const TS_NFL = { 1: 'Wild card', 2: 'Tour de division', 3: 'Finale de conférence', 5: 'Super Bowl' };
 const TS_FR = { 'club.friendly': 'Match amical', 'fifa.cwc': 'Coupe du monde des clubs' };
 function tsLoad(p, y) {
@@ -10871,7 +10879,7 @@ function tsLoad(p, y) {
     rs.forEach((r, i) => { if (r.status !== 'fulfilled' || !r.value) return; (r.value.events || []).forEach(ev => { try {
       const sl = (ev.league && ev.league.slug) || ''; const lk2 = soc ? TS_SLUG()[sl] || p.lk : p.lk; const g = normGame(ev, lk2);
       if (soc) { g.slug = sl; if (!TS_SLUG()[sl]) g.cn = TS_FR[sl] || AM_COMP[(ev.league && ev.league.name) || ''] || (ev.league && (ev.league.abbreviation || ev.league.name)) || ''; }
-      const rd = ev.seasonType && ev.seasonType.name; if (soc && rd && sl !== L.lg && sl !== 'club.friendly') g.rd2 = TS_RD[rd] || '';
+      const rd = ev.seasonType && ev.seasonType.name; if (soc && rd && sl !== L.lg && sl !== 'club.friendly') g.rd2 = tsRd(rd);
       if (ev.week && ev.week.number) g.wk = ev.week.number;
       if (i === 1) { g.po = true; g.rd2 = L.sport === 'football' ? TS_NFL[g.wk] || 'Playoffs' : 'Playoffs'; if (L.sport === 'football') { g.wkLab = TS_NFL[g.wk] || 'Playoffs'; g.wk = 0; } }
       if (!out.some(x => x.id === g.id)) { out.push(g); D.extra[g.id] = D.extra[g.id] || g; } } catch (er) { } }); });
