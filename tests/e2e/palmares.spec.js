@@ -39,7 +39,7 @@ const openPalm = async page => {
 test('l’onglet Palmarès : le dernier onglet, l’Aperçu sans palmarès, l’ordre des compétitions et les logos', async ({ page }) => {
   const calls = []; await route(page, calls); await boot(page); await openPalm(page);
   const tabs = await page.locator('#page .tabs [data-act="pg-tab"]').allTextContents();
-  expect(tabs).toEqual(['Aperçu', 'Actus', 'Matchs', 'Classement', 'Effectif', 'Palmarès']);
+  expect(tabs).toEqual(['Aperçu', 'Actus', 'Matchs', 'Saisons', 'Stats', 'Classement', 'Effectif', 'Palmarès']);
   await expect(page.locator('#page .tabs [data-k="palm"]')).toHaveAttribute('aria-pressed', 'true');
   const pm = box(page);
   await expect(pm.locator('.pmr b')).toHaveText(['Ligue des champions de l’UEFA', 'Football League First Division', 'Premier League', 'Coupe du monde des clubs de la FIFA',
