@@ -1329,6 +1329,15 @@ body.cmp .gmain>.days{top:var(--fixc,var(--fixh,0px))}
 .mpar svg{width:18px;height:18px;color:var(--mu)}
 .mpn0{margin-top:10px}
 @media (prefers-reduced-motion:reduce){.mpt,.mpt.fl .mps,.mpbt small .dot,.mphd .eyebrow .dot,.mpc .dot{animation:none}}
+.tvc{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;vertical-align:middle}
+.tvc i{font-style:normal;display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:7px;box-shadow:inset 0 0 0 1px var(--line);font-size:11px;font-weight:600;line-height:1;color:var(--tx);white-space:nowrap}
+.tvc i svg{display:block;height:13px;width:auto;fill:currentColor}
+.tvc i em{font-style:normal}
+.tvc.r{justify-content:flex-end}.tvc.c{justify-content:center}
+.tvl{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0 0}
+.tvl small{font-size:11px;color:var(--mu)}
+.amr b .tvc{margin-bottom:2px}
+.wktv small{display:block;margin-top:5px}
 .afw{margin:0;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;font-size:13px;line-height:1.4;color:var(--mu)}.afw b{color:var(--tx);font-weight:600}.afw span{font-size:11px;font-weight:500}
 .ptr .mln{padding:0}
 .ptrv{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:16px;background:var(--s1);font-size:12px;font-weight:600;color:var(--tx)}
@@ -6525,7 +6534,7 @@ function gStatus(g) {
   if (/POSTPONED|CANCELED|CANCELLED/.test(g.stName)) return { top: 'Reporté', sub: '', cls: 'fin' };
   if (g.state === 'pre') {
     const dt = g.date - now();
-    return { top: fmtT(g.date), sub: dt > 0 && dt < 3 * HOUR ? `Dans ${dt < HOUR ? Math.max(1, Math.round(dt / MIN)) + ' min' : Math.round(dt / HOUR) + ' h'}` : (g.tv || 'À venir'), cls: '' };
+    return { top: fmtT(g.date), sub: dt > 0 && dt < 3 * HOUR ? `Dans ${dt < HOUR ? Math.max(1, Math.round(dt / MIN)) + ' min' : Math.round(dt / HOUR) + ' h'}` : (TV_FR[g.lk] || 'À venir'), cls: '' };
   }
   if (g.state === 'in') {
     if (/HALFTIME/.test(g.stName)) return { top: 'Mi-temps', sub: '', cls: 'lv' };
@@ -7643,6 +7652,17 @@ const scoreW = s => +[...String(s)].reduce((n, c) => n + (c === '1' ? .67 : /\d/
 const AM = { sch: {}, h2h: {}, adv: {}, pl: {}, wx: {}, ven: {}, busy: {} };
 // diffuseur habituel en France (tenu à la main, saison 2026-2027 : à vérifier à chaque saison ; une ligue absente n'affiche rien)
 const TV_FR = { pl: 'Canal+', ll: 'beIN Sports', l1: 'Ligue 1+ et beIN Sports', l2: 'beIN Sports', mls: 'Apple TV', ucl: 'Canal+', uel: 'Canal+', uecl: 'Canal+', nba: 'beIN Sports et NBA League Pass', nfl: 'beIN Sports et NFL Game Pass (DAZN)', nhl: 'NHL.tv', f1: 'Canal+', ufc: 'RMC Sport' };
+// demande n° 74, partie 1 : les diffuseurs habituels en France en logos d'une seule couleur (blanc en sombre, noir en clair).
+// TV_FR garde la phrase ; TV_K dit quelles chaînes ; TV_CH leur nom et, s'il y en a un, leur logo (sinon le nom dans une pastille).
+const TV_CH = { canal: 'Canal+', bein: 'beIN Sports', l1p: 'Ligue 1+', apple: 'Apple TV', nbalp: 'NBA League Pass', nflgp: 'NFL Game Pass (DAZN)', dazn: 'DAZN', nhltv: 'NHL.tv', rmc: 'RMC Sport' };
+const TV_LOGO = {};
+const TV_K = { pl: ['canal'], ll: ['bein'], l1: ['l1p', 'bein'], l2: ['bein'], mls: ['apple'], ucl: ['canal'], uel: ['canal'], uecl: ['canal'], nba: ['bein', 'nbalp'], nfl: ['bein', 'nflgp'], nhl: ['nhltv'], f1: ['canal'], ufc: ['rmc'] };
+const tvLogo = k => k === 'nflgp' ? TV_LOGO.dazn : TV_LOGO[k];
+function tvChips(lk, cls = '') {
+  const ks = TV_K[lk]; if (!ks || !TV_FR[lk]) return '';
+  return `<span class="tvc ${cls}" role="img" aria-label="${esc('Diffuseur habituel en France : ' + TV_FR[lk])}">${ks.map(k => { const l = tvLogo(k);
+    return `<i class="${l ? 'lg' : 'tx'}" title="${esc(TV_CH[k])}">${l ? l + (k === 'nflgp' ? '<em>NFL Game Pass</em>' : '') : esc(TV_CH[k])}</i>`; }).join('')}</span>`;
+}
 const AM_POS = {
   soccer: { G: 'Gardien', D: 'Défenseur', M: 'Milieu', F: 'Attaquant' },
   basketball: { G: 'Arrière', F: 'Ailier', C: 'Pivot', PG: 'Meneur', SG: 'Arrière', SF: 'Ailier', PF: 'Ailier fort', 'G-F': 'Arrière-ailier', 'F-G': 'Ailier-arrière', 'F-C': 'Ailier-pivot', 'C-F': 'Pivot-ailier' },
@@ -7826,7 +7846,7 @@ function amKick(g, j) {
   const date = frDay(g.date, { weekday: 'long', day: 'numeric', month: 'long' }); const Dt = date.charAt(0).toUpperCase() + date.slice(1);
   const ph = amPhase(g, j); const tv = TV_FR[g.lk];
   const rows = amRow('Compétition', `${L.logo ? logo(L.logo, L.abbr, 'amlg') : ''}${esc(L.name)}`) + amRow(g.sport === 'soccer' ? 'Journée / phase' : 'Phase', ph ? esc(ph) : '') +
-    amRow(g.sport === 'soccer' ? 'Coup d’envoi' : 'Début', esc(Dt + ' · ' + fmtT(g.date))) + amRow('Diffusion', tv ? `${esc(tv)}<small>Diffuseur habituel en France</small>` : '');
+    amRow(g.sport === 'soccer' ? 'Coup d’envoi' : 'Début', esc(Dt + ' · ' + fmtT(g.date))) + amRow('Diffusion', tv ? `${tvChips(g.lk, 'r')}<small>Diffuseur habituel en France</small>` : '');
   return bx('am-k', '', '', `<div class="amk"><b class="n">${esc(big)}</b><span>${esc(cap)}</span></div>${rows}`, 'amb');
 }
 // MLS (demande n° 72, partie 3) : le tour des playoffs, d'après le slug de la saison d'ESPN (« eastern-conference-playoffs---round-one »)
@@ -10264,7 +10284,7 @@ function renderMatch() {
   h += hide ? `<div style="display:flex;flex-direction:column;align-items:center;gap:10px"><span class="vsb">– : –</span><button class="btn s" data-act="reveal" data-id="${g.id}">Révéler le score</button></div>`
     : played ? `<div class="big" style="--n:${scoreW(a.score + b.score)}"><span class="${la ? 'lose' : ''}">${esc(a.score)}</span><i>-</i><span class="${lb ? 'lose' : ''}">${esc(b.score)}</span></div>` : `<span class="vsb">VS</span>`;
   h += `${tmBtn(g, b, 'tl b', logo(b.logo, b.abbr, 'xl'))}<div class="nms">${[[a, 'a'], [b, 'b']].map(([t, c]) => tmBtn(g, t, 'nm ' + c, esc(t.short) + (t.rec ? `<small>${esc(t.rec)}</small>` : ''))).join('')}</div></div>`;
-  const sub = [g.venue, g.tv].filter(Boolean).join(' · '); if (sub) h += `<div class="sub">${esc(sub)}</div>`;
+  const sub = g.venue ? esc(g.venue) : ''; const tvh = g.state === 'pre' ? tvChips(g.lk, 'c') : ''; if (sub || tvh) h += `<div class="sub">${sub}${tvh ? `<div class="tvl">${tvh}</div>` : ''}</div>`;
   if (awayFirst(g) && !hide && a.lines.length) {
     const n = Math.max(a.lines.length, b.lines.length);
     const per = g.sport === 'hockey' ? ['Période', 3, i => i === 3 ? 'Prol.' : 'TAB'] : g.sport === 'baseball' ? ['Manche', 99, i => i + 1] : LEAGUES[g.lk].half ? ['Mi-temps', 2, i => 'P' + (i - 1)] : ['Quart-temps', 4, i => 'P' + (i - 3)];
@@ -12300,7 +12320,7 @@ function f1Box(lk) {
   const c = f1Count(g); const live = c && c.lv; const r = f1Round(g); const wk = g.ses[0] && g.ses[0].date - 4 * DAY < now();
   const sub = `<p class="bxsub">${live ? '<span class="tag lv"><span class="dot"></span>En direct</span> · ' : ''}${[r ? 'Manche ' + r : '', f1Span(g)].filter(Boolean).join(' · ')}</p><p class="f1nm">${esc(g.name)}</p>`;
   const cd = c ? `<div class="f1cd${live ? ' lv' : ''}">${esc(c.t)}</div>` : '';
-  const tv = TV_FR[lk] ? `<p class="f1tv">Diffuseur habituel en France : ${esc(TV_FR[lk])}</p>` : '';
+  const tv = TV_FR[lk] ? `<p class="f1tv tvl">${tvChips(lk, 'c')}<small>Diffuseur habituel en France</small></p>` : '';
   return bx('f1g', wk ? 'Ce week-end' : 'Prochain Grand Prix', bxPill('f1-gp', g.id, 'Programme', `data-id="${g.id}"`), `${sub}<p class="f1pl">${esc(f1Place(g))}</p>${cd}<div class="f1prog">${g.ses.map(s => f1SesRow(g, s)).join('')}</div>${tv}`, 'f1box');
 }
 // le dernier Grand Prix couru : le podium, la pole, le classement complet dans sa page
@@ -12395,7 +12415,7 @@ function f1GpPage(p) {
   let h = pgHeader(p, { hc: L.col, tile: '#ffffff', logo: L.logo, abbr: L.abbr, name: g.name, sub: `<button class="pglink" data-act="page-league" data-k="f1">${esc(L.name)}</button>${r ? ' · Manche ' + r : ''} · ${esc(f1Span(g))}`, stats: [], tabs });
   let b = '';
   if (p.tab === 'prog') {
-    const c = f1Count(g); const tv = TV_FR.f1 ? `<p class="f1tv">Diffuseur habituel en France : ${esc(TV_FR.f1)}</p>` : '';
+    const c = f1Count(g); const tv = TV_FR.f1 ? `<p class="f1tv tvl">${tvChips('f1', 'c')}<small>Diffuseur habituel en France</small></p>` : '';
     b += bx('f1gp', 'Programme', '', `${c ? `<div class="f1cd${c.lv ? ' lv' : ''}">${esc(c.t)}</div>` : ''}<div class="f1prog">${g.ses.map(s => f1SesRow(g, s)).join('')}</div>${tv}`, 'f1box');
     b += bx('f1ci', 'Le circuit', '', `<div class="f1ci"><b>${esc(g.circuit || g.name)}</b><span>${esc([F1_CITY[g.city] || g.city, f1Cty(g.country)].filter(Boolean).join(', '))}</span>${g.sprint ? '<span>Week-end avec sprint</span>' : ''}</div>`, 'f1box');
     b += f1WxBox(g);
@@ -13283,7 +13303,7 @@ function mmHead(lk) {
   <div class="lha"><button class="pgfollow ${fol ? '' : 'off'}" data-act="comp-fol" data-k="${lk}" aria-pressed="${fol}">${svg(fol ? 'Officiel' : 'plus')}${fol ? 'Suivie' : 'Suivre'}</button><button class="lhpg" data-act="page-league" data-k="${lk}">Page complète${svg('chev')}</button></div></header>`;
 }
 const mmEvHead = (ev, sub) => `<button class="tneh" data-act="mm-ev" data-id="${ev.id}"><span><b>${esc(ev.t)}${ev.sub ? ` · ${esc(ev.sub)}` : ''}</b><small>${esc(sub)}</small></span>${chevSvg()}</button>`;
-const mmTv = () => TV_FR.ufc ? `<p class="f1tv">Diffuseur habituel en France : ${esc(TV_FR.ufc)}</p>` : '';
+const mmTv = () => TV_FR.ufc ? `<p class="f1tv tvl">${tvChips('ufc', 'c')}<small>Diffuseur habituel en France</small></p>` : '';
 // ce soir ou le prochain gala : le compte à rebours, le lieu, le combat principal en affiche, le co-principal, la carte
 function mmBox(lk) {
   const T = MM; if (!T.ok) return T.p || !T.at ? bx('mmg', 'Prochain gala', '', '<div class="skel"></div><div class="skel"></div><div class="skel"></div>') : '';
@@ -13941,7 +13961,7 @@ function wkBody(lk, id, w, M) {
       h += `<div class="wkh sp"><span>Le classement${M.since ? ' aujourd’hui' : ''}${M.R.grp ? ' · ' + esc(M.R.grp) : ''}</span>${tag ? `<small class="wkmv ${mv > 0 ? 'up' : mv < 0 ? 'dn' : ''}">${tag}</small>` : ''}</div>${standHTML(lk, id, { name: '', entries: M.R.en.slice(a, a + 3), off: a })}${M.start ? '' : '<p class="wknr">Pas de flèche cette fois : l’app n’a pas vu le classement avant la semaine.</p>'}`; }
     const S2 = wkStars(lk, id, w); if (S2.h) h += `<div class="wkh">${WK_ST[L.sport] || 'Les joueurs'}</div>${S2.h}`; else if (S2.wait) h += '<div class="skel"></div>';
   }
-  if (w.nx) h += `<div class="wkh">Prochain match</div>${ptLines([w.nx], true)}${TV_FR[w.nx.lk] ? `<p class="wktv">Diffuseur habituel en France : ${esc(TV_FR[w.nx.lk])}</p>` : ''}`;
+  if (w.nx) h += `<div class="wkh">Prochain match</div>${ptLines([w.nx], true)}${TV_FR[w.nx.lk] ? `<p class="wktv">${tvChips(w.nx.lk)}<small>Diffuseur habituel en France</small></p>` : ''}`;
   const note = L.sport === 'soccer' ? 'Calcul FanSight d’après les résultats et les buts d’ESPN : 3 points par victoire, 1 par nul, en championnat. La flèche compare au classement que l’app a vu avant le premier match de championnat de la semaine.' : 'Calcul FanSight d’après les résultats d’ESPN ; les joueurs sont les meilleurs du match chez ESPN. La flèche compare au classement que l’app a vu avant le premier match de championnat de la semaine.';
   return h + `<p class="bxs">${note}</p>`;
 }
@@ -14140,7 +14160,7 @@ const afNote = lks => { const soc = lks.some(lk => LEAGUES[lk].sport === 'soccer
   return `Choix FanSight d’après le classement d’ESPN aujourd’hui, sur les ${AF_DAYS} prochains jours, cinq matchs au plus : deux ${soc ? 'clubs des 6 premiers' : ''}${soc && us ? ' (des 4 premiers de la conférence ailleurs)' : us ? 'équipes des 4 premières de la conférence' : ''} ; un duel de part et d’autre d’une place qui compte (fin d’une zone du classement, relégation), à moins de 3 ${soc && !us ? 'points' : 'points ou matchs'} d’écart ; le 1er en déplacement. Pas de derbys : ESPN ne les donne pas. Aucun pronostic.`; };
 function afRows(ps, pt) {
   return `<div class="ptl">${ps.map(p => { const tv = TV_FR[p.lk];
-    return `<div class="ptr afr">${mline(p.g, pt ? { st: ptSt(p.g, true) } : {})}<p class="afw"><b>${esc(p.why)}</b>${tv ? `<span>${esc(tv)}</span>` : ''}</p></div>`; }).join('')}</div>`;
+    return `<div class="ptr afr">${mline(p.g, pt ? { st: ptSt(p.g, true) } : {})}<p class="afw"><b>${esc(p.why)}</b>${tv ? `<span>${tvChips(p.lk, 'c')}</span>` : ''}</p></div>`; }).join('')}</div>`;
 }
 const afSort = ps => ps.sort((p, q) => q.w - p.w).slice(0, AF_N).sort((p, q) => p.g.date - q.g.date);
 // l'accueil d'une ligue
