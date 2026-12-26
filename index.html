@@ -1329,6 +1329,16 @@ body.cmp .gmain>.days{top:var(--fixc,var(--fixh,0px))}
 .mpar svg{width:18px;height:18px;color:var(--mu)}
 .mpn0{margin-top:10px}
 @media (prefers-reduced-motion:reduce){.mpt,.mpt.fl .mps,.mpbt small .dot,.mphd .eyebrow .dot,.mpc .dot{animation:none}}
+/* les matchs d'un club, toutes compétitions et toutes saisons (demande n° 74, partie 2) */
+.tsbar{margin:6px 0 4px}
+.tsf{display:flex;flex-wrap:wrap;gap:8px}
+.tsb{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 8px 0 12px;border-radius:15px;font-size:12px;font-weight:700;color:var(--tx);box-shadow:inset 0 0 0 1px var(--line);font-variant-numeric:tabular-nums}
+.tsb svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.6}
+.tsb[aria-expanded="true"]{background:var(--s2)}
+.cmenu.tsmenu{min-width:180px;overflow-y:auto;overscroll-behavior:contain;transform-origin:top left}
+.tsmenu button{grid-template-columns:minmax(0,1fr) 18px;min-height:44px;padding:6px 12px;font-variant-numeric:tabular-nums}
+.cmenu.tsfm{width:min(300px,calc(100vw - 24px))}
+.tssum{margin:10px 0 0;font-size:12px;line-height:1.45;color:var(--mu)}
 .afw{margin:0;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;font-size:13px;line-height:1.4;color:var(--mu)}.afw b{color:var(--tx);font-weight:600}.afw span{font-size:11px;font-weight:500}
 .ptr .mln{padding:0}
 .ptrv{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:16px;background:var(--s1);font-size:12px;font-weight:600;color:var(--tx)}
@@ -5934,7 +5944,7 @@ function logo(src, abbr, cls = '') {
 /* =========================================================
    DONNÉES
    ========================================================= */
-const D = { nx: {}, days: {}, loading: {}, news: [], src: {}, newsAt: 0, syncing: false, newsDemo: false, summary: {}, extra: {}, team: {}, tcup: {}, stand: {}, standY: {}, standL: {}, cal: {}, sea: {}, lteams: {}, lteamsP: {}, lteamsR: {}, ltRichAt: {}, dayTry: {}, dayT: {}, lteamsErr: {} };
+const D = { nx: {}, days: {}, loading: {}, news: [], src: {}, newsAt: 0, syncing: false, newsDemo: false, summary: {}, extra: {}, team: {}, tcup: {}, tsea: {}, stand: {}, standY: {}, standL: {}, cal: {}, sea: {}, lteams: {}, lteamsP: {}, lteamsR: {}, ltRichAt: {}, dayTry: {}, dayT: {}, lteamsErr: {} };
 
 /* ---------- ESPN : tableau des matchs ---------- */
 const espnBase = L => `https://site.api.espn.com/apis/site/v2/sports/${L.sport}/${L.lg}`;
@@ -10545,7 +10555,8 @@ async function pgLoad(p) {
       games.sort((a, b) => a.date - b.date); games.forEach(g => { D.extra[g.id] = g; });
       const sch = [v(res[1]), v(res[2])].map(j => j && j.team).find(Boolean);
       const info = (v(res[0]) && v(res[0]).team) || (sch && Object.assign({}, sch, { logos: sch.logo ? [{ href: sch.logo }] : [], record: sch.recordSummary ? { items: [{ summary: sch.recordSummary }] } : undefined }));
-      D.team[key] = { at: now(), info, games, roster: v(res[3]), fail: !info && !games.length };
+      const sj = v(res[1]); const sy = sj && ((sj.requestedSeason && +sj.requestedSeason.year) || (sj.season && +sj.season.year)) || 0;
+      D.team[key] = { at: now(), info, games, roster: v(res[3]), fail: !info && !games.length, sy };
       if (L.conf && info && info.groups && info.groups.isConference) ncLearn(p.id, info.groups.id);
     }
   }
@@ -10815,22 +10826,139 @@ function tmGames(p, d) {
 const tmHome = (lk, gs) => { const n = gs.find(g => g.state !== 'post'); return n ? tmMon(lk, n) : gs.length ? tmMon(lk, gs[gs.length - 1]) : ''; };
 function tmNav(p, months, cur, title, sub) {
   const i = months.indexOf(p.tmM);
-  const back = cur && p.tmM !== cur ? `<div class="mdnow"><button data-act="tm-go" data-k="${cur}" data-dir="${months.indexOf(cur) > i ? 'r' : 'l'}"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Mois en cours</button></div>` : '';
+  const back = cur && p.tmM !== cur && !p.tsY ? `<div class="mdnow"><button data-act="tm-go" data-k="${cur}" data-dir="${months.indexOf(cur) > i ? 'r' : 'l'}"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Mois en cours</button></div>` : '';
   return `<div class="mdnav"><div class="row"><button class="mdar" data-act="tm-step" data-dir="l" ${i > 0 ? '' : 'disabled'} aria-label="Mois précédent"><svg viewBox="0 0 24 24">${I.back}</svg></button><div class="mdt" aria-live="polite"><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div><button class="mdar" data-act="tm-step" data-dir="r" ${i < months.length - 1 ? '' : 'disabled'} aria-label="Mois suivant"><svg viewBox="0 0 24 24">${I.chev}</svg></button></div>${back}</div>`;
 }
 // la ligne grise sous un match : la compétition (avec l'état du match quand il est joué)
 function tmSt(g) {
-  const C = LEAGUES[g.lk]; const cn = C ? C.name : ''; const s = gStatus(g);
+  const C = LEAGUES[g.lk]; const cn = [g.cn || (C ? C.name : ''), g.rd2 || ''].filter(Boolean).join(', '); const s = gStatus(g);
   if (g.state === 'in') return `<span class="st lv"><span class="dot"></span>${esc(s.top)}${cn ? ' · ' + esc(cn) : ''}</span>`;
   return `<span class="st">${esc(g.state === 'post' ? [s.top, cn].filter(Boolean).join(' · ') : cn)}</span>`;
 }
+/* ---------- les matchs d'un club, toutes compétitions et toutes saisons (demande n° 74, partie 2) ----------
+   Un sélecteur de saison (jusqu'en 2005-06) et des filtres en tête de l'onglet Matchs. En football, la source « toutes compétitions »
+   d'ESPN (soccer/all/teams/{id}/schedule?season=AAAA : championnat, coupes, Europe, amicaux, avec le tour de chaque match de coupe) ;
+   ailleurs, le calendrier du club pour la saison, saison régulière et playoffs (seasontype=3). */
+const TS_MIN = 2005;
+const tsK = (p, y) => p.lk + ':' + p.id + ':' + y;
+// l'année ESPN de la saison en cours (celle du calendrier du club), et son sens : année de début (football) ou de fin (NBA, NHL)
+function tsCur(p, d) {
+  const y = (d && d.sy) || (D.stand[p.lk] && D.stand[p.lk].season && +D.stand[p.lk].season.year) || 0; if (!y) return null;
+  const lg = ((d && d.games) || []).filter(g => g.lk === p.lk); const y0 = lg.length ? new Date(lg[0].date).getFullYear() : y, y1 = lg.length ? new Date(lg[lg.length - 1].date).getFullYear() : y;
+  const one = ['football', 'baseball'].includes(LEAGUES[p.lk].sport); // NFL et MLB : la saison porte l'année de son début
+  return { y, split: !one && y0 !== y1, end: !one && y0 !== y1 && y1 === y };
+}
+const tsLab = (c, y) => !c.split ? String(y) : c.end ? `${y - 1}-${String(y).slice(2)}` : `${y}-${String(y + 1).slice(2)}`;
+const tsYears = c => { const a = []; for (let y = c.y; y >= TS_MIN + (c.end ? 1 : 0); y--) a.push(y); return a; };
+// le football d'ESPN : chaque compétition (slug) vers sa clé du catalogue, sinon son nom (en français quand l'app le connaît)
+const TS_SLUG = () => TS_SLUG.m || (TS_SLUG.m = Object.fromEntries(Object.entries(LEAGUES).filter(([, L]) => L.sport === 'soccer').map(([k, L]) => [L.lg, k])));
+// le tour d'un match de coupe, d'après ESPN (« Quarterfinals ») ; un tour inconnu n'est pas écrit (jamais d'anglais)
+const TS_RD = { Final: 'Finale', Semifinals: 'Demi-finale', Quarterfinals: 'Quart de finale', 'Round of 16': 'Huitième de finale', 'Round of 32': 'Seizième de finale',
+  'Group Stage': 'Phase de groupes', 'League Phase': 'Phase de ligue', 'Knockout Round Playoffs': 'Barrages', 'First Round': '1er tour', 'Second Round': '2e tour', 'Third Round': '3e tour',
+  'Fourth Round': '4e tour', 'Fifth Round': '5e tour', 'Sixth Round': '6e tour', 'Seventh Round': '7e tour', 'Eighth Round': '8e tour', 'Ninth Round': '9e tour', 'Round of 64': '32e de finale',
+  'Third Place': 'Match pour la 3e place', 'Qualifying Rounds': 'Tours préliminaires', 'First Qualifying Round': '1er tour préliminaire', 'Second Qualifying Round': '2e tour préliminaire',
+  'Third Qualifying Round': '3e tour préliminaire', Playoff: 'Barrage', 'Playoff Round': 'Barrage' };
+const TS_NFL = { 1: 'Wild card', 2: 'Tour de division', 3: 'Finale de conférence', 5: 'Super Bowl' };
+const TS_FR = { 'club.friendly': 'Match amical', 'fifa.cwc': 'Coupe du monde des clubs' };
+function tsLoad(p, y) {
+  const k = tsK(p, y); if (D.tsea[k]) return D.tsea[k].p || Promise.resolve(D.tsea[k]);
+  const L = LEAGUES[p.lk]; const soc = L.sport === 'soccer';
+  const urls = soc ? [`https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/${p.id}/schedule?season=${y}`]
+    : [`${espnBase(L)}/teams/${p.id}/schedule?season=${y}`, `${espnBase(L)}/teams/${p.id}/schedule?season=${y}&seasontype=3`];
+  const e = D.tsea[k] = { at: 0, games: [], fail: false, p: null };
+  e.p = Promise.allSettled(urls.map(u => getJSON(u, { timeout: 9000 }))).then(rs => {
+    const out = [];
+    rs.forEach((r, i) => { if (r.status !== 'fulfilled' || !r.value) return; (r.value.events || []).forEach(ev => { try {
+      const sl = (ev.league && ev.league.slug) || ''; const lk2 = soc ? TS_SLUG()[sl] || p.lk : p.lk; const g = normGame(ev, lk2);
+      if (soc) { g.slug = sl; if (!TS_SLUG()[sl]) g.cn = TS_FR[sl] || AM_COMP[(ev.league && ev.league.name) || ''] || (ev.league && (ev.league.abbreviation || ev.league.name)) || ''; }
+      const rd = ev.seasonType && ev.seasonType.name; if (soc && rd && sl !== L.lg && sl !== 'club.friendly') g.rd2 = TS_RD[rd] || '';
+      if (ev.week && ev.week.number) g.wk = ev.week.number;
+      if (i === 1) { g.po = true; g.rd2 = L.sport === 'football' ? TS_NFL[g.wk] || 'Playoffs' : 'Playoffs'; if (L.sport === 'football') { g.wkLab = TS_NFL[g.wk] || 'Playoffs'; g.wk = 0; } }
+      if (!out.some(x => x.id === g.id)) { out.push(g); D.extra[g.id] = D.extra[g.id] || g; } } catch (er) { } }); });
+    e.games = out.sort((a, b) => a.date - b.date); e.fail = rs.every(r => r.status !== 'fulfilled'); e.at = now(); e.p = null; return e;
+  });
+  return e.p;
+}
+// la famille d'un match : championnat, coupe nationale, Europe (ou international hors d'Europe), amical ; playoffs ailleurs
+function tsCat(p, g) {
+  const L = LEAGUES[p.lk];
+  if (L.sport !== 'soccer') return g.po ? 'po' : 'reg';
+  const sl = g.slug || (LEAGUES[g.lk] && LEAGUES[g.lk].lg) || '';
+  if (sl === L.lg) return 'lg'; if (sl === 'club.friendly') return 'fr';
+  if (/^[a-z]{3}\.\d$/.test(sl)) return 'lg'; // une autre division du pays (une saison en deuxième division, par exemple) reste un championnat
+  if (/^(uefa|fifa|conmebol|concacaf|afc|caf)\./.test(sl) || (LEAGUES[g.lk] && LEAGUES[g.lk].cup === 'eu')) return 'eu';
+  return 'cup';
+}
+const tsFilters = p => LEAGUES[p.lk].sport === 'soccer' ? [['all', 'Tout'], ['lg', 'Championnat'], ['cup', 'Coupes nationales'], ['eu', LEAGUES[p.lk].reg ? 'International' : 'Europe']]
+  : [['all', 'Tout'], ['reg', 'Saison régulière'], ['po', 'Playoffs']];
+// les matchs de la saison choisie : la saison en cours garde ses sources (et y ajoute ce que donne la source « toutes compétitions »)
+function tsGames(p, d) {
+  const c = tsCur(p, d); const y = p.tsY || (c && c.y); let all;
+  if (!c || y === c.y) { all = tmGames(p, d).slice(); if (c) { const e = D.tsea[tsK(p, c.y)]; if (!e) tsLoad(p, c.y).then(() => { if (pgTop() === p && p.tab === 'matchs') mdPaint(p); });
+      else (e.games || []).forEach(g => { if (!all.some(x => x.id === g.id)) all.push(g); }); } all.sort((a, b) => a.date - b.date); }
+  else { const e = D.tsea[tsK(p, y)]; if (!e) { tsLoad(p, y).then(() => { if (pgTop() === p && p.tab === 'matchs') mdPaint(p); }); return { c, y, all: null, list: null }; }
+    if (e.p) return { c, y, all: null, list: null }; all = e.games; }
+  all.forEach(g => { g.tsc = tsCat(p, g); });
+  const f = p.tsF && p.tsF !== 'all' && all.some(g => g.tsc === p.tsF) ? p.tsF : 'all';
+  return { c, y, all, f, list: f === 'all' ? all : all.filter(g => g.tsc === f) };
+}
+// le bilan de la sélection : matchs joués (et masqués à part), victoires, nuls, défaites, buts ou points
+function tsSum(p, gs) {
+  const L = LEAGUES[p.lk]; const soc = L.sport === 'soccer'; let w = 0, n = 0, l = 0, f = 0, a = 0, pl = 0;
+  const up = gs.filter(g => g.state !== 'post').length;
+  gs.forEach(g => { if (g.state !== 'post' || masked(g) || g.home.score === '' || /POSTPONED|CANCEL/.test(g.stName)) return; const me = String(g.home.id) === String(p.id) ? g.home : g.away, op = me === g.home ? g.away : g.home;
+    pl++; f += +me.score || 0; a += +op.score || 0; if (+me.score > +op.score || (+me.score === +op.score && me.winner)) w++; else if (+me.score === +op.score && !op.winner) n++; else l++; });
+  if (!pl && !up) return '';
+  const pt = soc ? ['but marqué', 'buts marqués', 'encaissé', 'encaissés'] : L.sport === 'hockey' ? ['but marqué', 'buts marqués', 'encaissé', 'encaissés'] : ['point marqué', 'points marqués', 'encaissé', 'encaissés'];
+  const s = (x, a1, a2) => `${x} ${x > 1 ? a2 : a1}`;
+  const parts = pl ? [s(pl, 'match joué', 'matchs joués'), [s(w, 'victoire', 'victoires'), soc || n ? s(n, 'nul', 'nuls') : '', s(l, 'défaite', 'défaites')].filter(Boolean).join(', '), `${f} ${f > 1 ? pt[1] : pt[0]}, ${a} ${a > 1 ? pt[3] : pt[2]}`] : [];
+  if (up) parts.push(s(up, 'match à venir', 'matchs à venir'));
+  return `<p class="tssum">${esc(parts.join(' · '))}</p>`;
+}
+// la saison et les compétitions dans deux bulles qui ouvrent chacune un petit menu (comme le menu des compétitions de l'accueil)
+const tsAll = p => LEAGUES[p.lk].sport === 'soccer' ? 'Toutes compétitions' : 'Toute la saison';
+const tsCn = g => g.cn || (LEAGUES[g.lk] ? LEAGUES[g.lk].name : '');
+function tsBar(p, T) {
+  if (!T.c) return '';
+  const lab = tsLab(T.c, T.y); const fs = tsFilters(p);
+  const have = T.all ? new Set(T.all.map(g => g.tsc)) : new Set();
+  const fl = T.f && T.f !== 'all' ? (fs.find(([k]) => k === T.f) || [, ''])[1] : tsAll(p);
+  const bub = (g, txt, al) => `<button class="tsb" data-act="ts-menu" data-g="${g}" aria-haspopup="menu" aria-label="${esc(al)}">${esc(txt)}${svg('down')}</button>`;
+  const fb = T.all && fs.filter(([k]) => k !== 'all' && have.has(k)).length > 1 ? bub('tsf', fl, `Compétitions : ${fl}, choisir`) : '';
+  return `<div class="tsbar"><div class="tsf">${bub('ts', lab, `Saison ${lab}, choisir une autre saison`)}${fb}</div>${T.list ? tsSum(p, T.list) : ''}</div>`;
+}
+function openTsMenu(btn, g) {
+  const p = pgTop(); const d = p && D.team[p.lk + ':' + p.id]; const c = d && tsCur(p, d); if (!c || !btn) return;
+  closeCompMenu(); let items = '';
+  const ck = on => on ? svg('check') : '<span></span>';
+  const n = x => `${x} match${x > 1 ? 's' : ''}`;
+  if (g === 'ts') { const y0 = p.tsY || c.y;
+    items = tsYears(c).map(y => `<button role="menuitemradio" aria-checked="${y === y0}" data-act="ts-y" data-k="${y}"><span><b>${esc(tsLab(c, y))}</b>${y === c.y ? '<small>Saison en cours</small>' : ''}</span>${ck(y === y0)}</button>`).join('');
+  } else { const T = tsGames(p, d); if (!T.all) return;
+    items = tsFilters(p).map(([k, l]) => { const gs = k === 'all' ? T.all : T.all.filter(x => x.tsc === k); if (!gs.length) return '';
+      const names = k === 'all' || k === 'reg' || k === 'po' ? '' : [...new Set(gs.map(tsCn).filter(Boolean))].join(', ');
+      return `<button role="menuitemradio" aria-checked="${k === T.f}" data-act="ts-f" data-k="${k}"><span><b>${esc(k === 'all' ? tsAll(p) : l)}</b><small>${esc([n(gs.length), names].filter(Boolean).join(' · '))}</small></span>${ck(k === T.f)}</button>`; }).join('');
+  }
+  const m = document.createElement('div'); m.id = 'cmenu'; m.className = 'cmenu tsmenu' + (g === 'tsf' ? ' tsfm' : ''); m.dataset.g = g; m.dataset.at = String(performance.now()); m.setAttribute('role', 'menu'); m.setAttribute('aria-label', g === 'ts' ? 'Saison' : 'Compétitions');
+  m.innerHTML = items; document.body.appendChild(m); btn.setAttribute('aria-expanded', 'true');
+  const r = btn.getBoundingClientRect(), w = m.offsetWidth;
+  m.style.top = Math.round(r.bottom + 8) + 'px'; m.style.left = Math.round(Math.max(12, Math.min(r.left, innerWidth - w - 12))) + 'px';
+  m.style.maxHeight = Math.max(160, Math.round(innerHeight - r.bottom - 24)) + 'px';
+  const fb = m.querySelector('[aria-checked="true"]') || m.querySelector('button'); if (fb) { fb.focus({ preventScroll: true }); fb.scrollIntoView({ block: 'nearest' }); }
+}
 function teamCal(p, d) {
-  const k = tmKind(p.lk); if (k === 'month') tcupLoad(p);
-  const gs = tmGames(p, d); if (!gs.length) return '';
+  const T = tsGames(p, d); const bar = tsBar(p, T);
+  if (!T.list) return bar + `<div class="mdbody"><section class="mdday tmcal">${'<div class="skel" style="height:58px;margin:10px 0"></div>'.repeat(4)}</section></div>`;
+  if (!T.list.length) return bar + `<div class="lhempty"><b>Aucun match</b><span>${T.all && T.all.length ? 'Rien dans cette compétition pour cette saison.' : 'ESPN ne donne aucun match de cette saison pour ce club.'}</span></div>`;
+  return bar + teamCal0(p, d, T.list);
+}
+function teamCal0(p, d, gsx) {
+  const k = tmKind(p.lk); if (k === 'month' && !p.tsY) tcupLoad(p);
+  const gs = gsx || tmGames(p, d); if (!gs.length) return '';
   const anim = p.tmAnim ? 'go-' + p.tmAnim : ''; p.tmAnim = '';
   if (k === 'season') { // NFL : la saison, un match par semaine
     const nx = gs.find(g => g.state !== 'post');
-    return `<div class="mdbody"><section class="mdday tmcal">${gs.map(g => `<div class="tmd${g === nx ? ' tmnext' : ''}"><b>${esc(g.wk ? 'Semaine ' + g.wk : cap1(frDay(g.date, { weekday: 'long' })))}</b><small>${esc(cap1(frDay(g.date, { weekday: 'short', day: 'numeric', month: 'short' })))}</small></div>${mline(g, { st: tmSt(g) })}`).join('')}</section></div>`;
+    return `<div class="mdbody"><section class="mdday tmcal">${gs.map(g => `<div class="tmd${g === nx ? ' tmnext' : ''}"><b>${esc(g.wkLab ? g.wkLab : g.wk ? 'Semaine ' + g.wk : cap1(frDay(g.date, { weekday: 'long' })))}</b><small>${esc(cap1(frDay(g.date, { weekday: 'short', day: 'numeric', month: 'short' })))}</small></div>${mline(g, { st: tmSt(g) })}`).join('')}</section></div>`;
   }
   const months = [...new Set(gs.map(g => tmMon(p.lk, g)))]; const cur = tmHome(p.lk, gs);
   if (!p.tmM || !months.includes(p.tmM) || p.tmM === p.tmMa) p.tmM = p.tmMa = cur; // le mois choisi d'office suit l'arrivée des autres compétitions
@@ -11617,7 +11745,7 @@ function openCompSheet() {
 document.addEventListener('input', e => { if (e.target.id !== 'cpq') return; const q = norm(e.target.value).trim(); let n = 0;
   $$('#sheet .cprow').forEach(r => { const ok = !q || r.dataset.q.includes(q); r.hidden = !ok; if (ok) n++; });
   $$('#sheet .cpsp').forEach(s => { s.hidden = !$$('.cprow', s).some(r => !r.hidden); }); const z = $('#sheet .cpnone'); if (z) z.hidden = n > 0; });
-function closeCompMenu() { const m = $('#cmenu'); if (m) m.remove(); document.querySelectorAll('.comps .spt.mg[aria-expanded]').forEach(b => b.removeAttribute('aria-expanded')); }
+function closeCompMenu() { const m = $('#cmenu'); if (m) m.remove(); document.querySelectorAll('.comps .spt.mg[aria-expanded], .tsb[aria-expanded]').forEach(b => b.removeAttribute('aria-expanded')); }
 function openCompMenu(f, btn) {
   const was = $('#cmenu'); closeCompMenu(); if (was && was.dataset.g === f) return;
   const g = compGroups().find(x => x.f === f); if (!g || !btn) return;
@@ -15202,7 +15330,7 @@ function changeDay(o) {
   loadDay(ymd(dayOf(o))).then(() => { if (UI.day === o) reDay(); });
 }
 document.addEventListener('click', e => {
-  if ($('#cmenu') && !e.target.closest('#cmenu, [data-act="comp-menu"]')) closeCompMenu();
+  if ($('#cmenu') && !e.target.closest('#cmenu, [data-act="comp-menu"], [data-act="ts-menu"]')) closeCompMenu();
   const t = e.target.closest('[data-act]'); if (!t) return;
   const a = t.dataset.act, k = t.dataset.k;
   if (a === 'filter' && (UI.railEdit || (UI.noClick && now() - UI.noClick < 700))) return;
@@ -15272,9 +15400,12 @@ document.addEventListener('click', e => {
     case 'sv-apply': svApply(); break;
     case 'arc-clear': if (confirm('Vider l’archive des actus ? Les actus des quatre derniers jours restent affichées.')) arcClear().then(() => { toast('Archive vidée'); renderMe(); }); break;
     case 'tm-step': case 'tm-go': { const p = pgTop(); if (!p || t.disabled) break; const d = D.team[p.lk + ':' + p.id]; if (!d) break;
-      const months = [...new Set(tmGames(p, d).map(g => tmMon(p.lk, g)))]; const i = months.indexOf(p.tmM);
+      const months = [...new Set((tsGames(p, d).list || []).map(g => tmMon(p.lk, g)))]; const i = months.indexOf(p.tmM);
       const nk = a === 'tm-go' ? k : months[i + (t.dataset.dir === 'l' ? -1 : 1)]; if (!nk || nk === p.tmM) break;
       p.tmAnim = t.dataset.dir || (months.indexOf(nk) > i ? 'r' : 'l'); p.tmM = nk; p.tmD = ''; mdPaint(p); break; }
+    case 'ts-menu': if ($('#cmenu') && $('#cmenu').dataset.g === t.dataset.g) closeCompMenu(); else openTsMenu(t, t.dataset.g); break;
+    case 'ts-y': { const p = pgTop(); if (!p || !k) break; const d = D.team[p.lk + ':' + p.id]; const c = tsCur(p, d); closeCompMenu(); p.tsY = c && +k === c.y ? 0 : +k; p.tmM = p.tmMa = p.tmD = ''; mdPaint(p); break; }
+    case 'ts-f': { const p = pgTop(); if (!p || !k) break; closeCompMenu(); p.tsF = k; p.tmM = p.tmMa = p.tmD = ''; mdPaint(p); break; }
     case 'tm-day': { const p = pgTop(); if (!p || !k) break; p.tmD = k; mdPaint(p); break; }
     case 'pg-slv': { const p = pgTop(); if (!p) break; const c = D.standL[p.lk + ':' + k]; if (c && !c.p && !c.groups.length) delete D.standL[p.lk + ':' + k]; p.slv = k; renderPage(); break; }
     case 'pg-tab': { const p = pgTop(); if (!p) break; pgKeep(); const pg = $('#page'), y0 = pg.scrollTop, st = fsStick(pg, pg.querySelector('#page-in nav.tabs')); const y = p.ys[k]; p.tab = k; p.placed = y != null; FS_TAP = false; const to = y != null ? y : k !== 'matchs' ? Math.min(y0, st) : null; $('#page-in').style.minHeight = to ? (to + pg.clientHeight) + 'px' : ''; renderPage(); if (to != null) pg.scrollTop = to; break; } // demande n° 61 : plus de retour tout en haut
@@ -15411,7 +15542,7 @@ $('#datepick').addEventListener('change', e => { const v = e.target.value; if (!
 window.addEventListener('popstate', () => { if (UI.skipPop) { UI.skipPop--; return; } const top = UI.layers[UI.layers.length - 1]; if (top === 'page') pgBack(true); else if (top === 'me') meBack(true); else if (top === 'yr') yrClose(true); else if (top === 'reader') closeReader(true); else if (top === 'match') closeMatch(true); });
 // un joueur ou un match touchable qui n'est pas un bouton (ligne de tableau, vignette) s'ouvre aussi au clavier
 document.addEventListener('keydown', e => { const t = e.target; if ((e.key === 'Enter' || e.key === ' ') && t && t.matches && t.matches('[data-act][role="button"]:not(button)')) { e.preventDefault(); t.click(); } });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#cmenu')) { const f = $('#cmenu').dataset.g; closeCompMenu(); const b = $(`.comps .spt.mg[data-g="${f}"]`); if (b) b.focus(); } else if ($('#sheet').classList.contains('on')) closeSheet(); else { const top = UI.layers[UI.layers.length - 1]; if (top === 'page') pgBack(); else if (top === 'me') meBack(); else if (top === 'yr') yrClose(); else if (top === 'reader') closeReader(); else if (top === 'match') closeMatch(); else if (top === 'story') closeStory(); } } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#cmenu')) { const f = $('#cmenu').dataset.g; closeCompMenu(); const b = /^tsf?$/.test(f) ? $(`#page .tsb[data-g="${f}"]`) : $(`.comps .spt.mg[data-g="${f}"]`); if (b) b.focus(); } else if ($('#sheet').classList.contains('on')) closeSheet(); else { const top = UI.layers[UI.layers.length - 1]; if (top === 'page') pgBack(); else if (top === 'me') meBack(); else if (top === 'yr') yrClose(); else if (top === 'reader') closeReader(); else if (top === 'match') closeMatch(); else if (top === 'story') closeStory(); } } });
 /* Le réseau revient : on recharge tout de suite les scores et les actus */
 addEventListener('online', () => { loadDay(UI.view === 'home' ? TODAY() : ymd(dayOf(UI.day)), true).then(() => { reDay(); }); if (D.newsOff || now() - D.newsAt > 5 * MIN) syncNews(); });
 /* ---------- nouvelle version : empreinte du code (CSS et JS en ligne) comparée à celle en ligne ---------- */
