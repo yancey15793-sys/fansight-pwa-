@@ -11097,8 +11097,8 @@ function ssRuns(p, G) {
     const po = G.all.filter(g => g.tsc === 'po'); const pl = po.filter(ssPlayed); const last = pl[pl.length - 1];
     const e = D.tsea[tsK(p, p.y)];
     if (last) { const rd = ssPoRd(p, last); const champ = SS_FINAL.includes(rd) && ssWon(last, p.id);
-      out.push({ name: 'Playoffs', cat: 'po', res: G.cur && po.some(g => g.state !== 'post') ? 'En course' : champ ? 'Champion' : rd, win: champ, n: pl.length }); }
-    else if (!G.cur && e && !e.fail && e.po0) out.push({ name: 'Playoffs', cat: 'po', res: 'Pas qualifié', n: 0 });
+      out.push({ name: 'Parcours', cat: 'po', res: G.cur && po.some(g => g.state !== 'post') ? 'En course' : champ ? 'Champion' : rd, win: champ, n: pl.length }); }
+    else if (!G.cur && e && !e.fail && e.po0) out.push({ name: 'Parcours', cat: 'po', res: 'Pas qualifié', n: 0 });
   }
   return out;
 }
@@ -11140,14 +11140,14 @@ function ssPage(p) {
   const lgG = G.all.filter(g => g.tsc === (soc ? 'lg' : 'reg') && ssPlayed(g));
   if (s || lgG.length) { const v = ks => st.e ? stv(st.e, ks) : '';
     const cells = [
-      [s ? ordFr(s.pos) : '', G.cur ? 'au classement' : 'au classement final'],
+      [s ? ordFr(s.pos) : '', 'au classement'],
       ssPts(st.lk || p.lk) && s && s.pt ? [s.pt, 'points'] : [v(['winPercent', 'PCT']), '% de victoires'],
       [s ? s.rec : '', soc ? 'V-N-D' : 'V-D'],
       [v(['pointsFor', 'PF']) && v(['pointsAgainst', 'PA']) ? `${v(['pointsFor', 'PF'])}:${v(['pointsAgainst', 'PA'])}` : '', soc ? 'buts pour et contre' : 'points pour et contre'],
       [v(['gamesPlayed', 'GP']) || (lgG.length ? lgG.length : ''), 'matchs joués'],
       [v(['pointDifferential', 'DIFF', 'differential']), 'différence']
     ].filter(x => x[0] !== '' && x[0] != null);
-    b += bx('ssb', 'Le bilan', '', `<p class="bxsub">${esc([lgN || L.name, s && s.grp, G.cur ? 'saison en cours' : ''].filter(Boolean).join(' · '))}</p><div class="sgrid">${cells.map(([x, l2]) => `<div><b>${esc(String(x))}</b><small>${esc(l2)}</small></div>`).join('')}</div><button class="more" data-act="ss-cat" data-k="all"><span>Tous les matchs de la saison</span>${chevSvg()}</button>`); }
+    b += bx('ssb', 'Le bilan', '', `<p class="bxsub">${esc([lgN || L.name, s && s.grp, G.cur ? 'saison en cours' : 'classement final'].filter(Boolean).join(' · '))}</p><div class="sgrid">${cells.map(([x, l2]) => `<div><b>${esc(String(x))}</b><small>${esc(l2)}</small></div>`).join('')}</div><button class="more" data-act="ss-cat" data-k="all"><span>Tous les matchs de la saison</span>${chevSvg()}</button>`); }
   // le parcours
   const runs = ssRuns(p, G).filter(r => r.res || r.n); // un tour inconnu : la compétition et ses matchs, sans tour
   if (runs.length) b += bx('ssc', soc ? 'Les coupes' : 'Les playoffs', '', runs.map(r => `<button class="hrow ssr" data-act="ss-cat" data-k="${r.cat}"><span>${esc(r.name)}</span><b${r.win ? ' class="sswin"' : ''}>${esc(r.res)}</b><small>${r.n ? esc(yrPl(r.n, 'match', 'matchs')) : ''}${chevSvg()}</small></button>`).join(''));
