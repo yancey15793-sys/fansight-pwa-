@@ -1862,6 +1862,23 @@ button.yrmo:active,.yrmo[data-act]:active{transform:scale(.98)}
 .ryti{font-size:12px;color:var(--tx2);margin:8px 0 0;min-height:2.9em;line-height:1.45}
 .rynt{font-size:12px;color:var(--tx2);margin:10px 0 0;line-height:1.45}
 @media (prefers-reduced-motion:reduce){.rych.draw .me,.rych.draw .run,.rych.draw .cm,.rych.draw .md{animation:none;stroke-dasharray:none;stroke-dashoffset:0;opacity:1}.rych.draw .cm{stroke-dasharray:.012 .009}}
+/* les séries et les caps */
+.srbx .srr+.srr,.srbx .srtm+.srr+.srr{border-top:1px solid var(--line)}
+.srh{display:flex;align-items:center;gap:12px;width:100%;padding:10px 0;background:none;border:0;color:inherit;text-align:left;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.srn{flex:none;min-width:44px;height:44px;padding:0 6px;border-radius:12px;display:grid;place-items:center;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;background:var(--fg);color:var(--bg)}
+.srr.bad .srn{background:none;color:var(--fg);box-shadow:inset 0 0 0 1.5px var(--line2)}
+.srt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.srt b{font-size:15px;font-weight:600;line-height:1.3}.srt small{font-size:12px;color:var(--tx2)}.srt em{font-style:normal;font-size:11px;font-weight:600;color:var(--acx)}
+.srh .chev{flex:none;transform:rotate(90deg);transition:transform .2s}.srr.on .srh .chev{transform:rotate(-90deg)}
+.srfg{margin:2px 0 12px}.srfg .fc{animation:srin .25s ease both}.srfg .fc:nth-child(2){animation-delay:.03s}.srfg .fc:nth-child(3){animation-delay:.06s}.srfg .fc:nth-child(4){animation-delay:.09s}.srfg .fc:nth-child(n+5){animation-delay:.12s}
+@keyframes srin{from{opacity:0;transform:translateY(6px)}}
+.srtm{display:flex;align-items:center;gap:8px;margin:14px 0 0;font-size:13px}.srtm:first-of-type{margin-top:4px}.srtm .lg{width:24px;height:24px;font-size:9px}
+.srno{font-size:12px;color:var(--tx2);margin:6px 0 4px}
+.car{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.bxsub+.car{border-top:0}
+.car[role=button]{cursor:pointer}.cat{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.cat small{font-size:12px;color:var(--tx2)}.cat b{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.cabr{display:block;height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin:5px 0 2px}.cabr i{display:block;height:100%;width:var(--p);background:var(--fg);border-radius:2px;animation:cagrow .7s cubic-bezier(.3,.7,.3,1) both}
+@keyframes cagrow{from{width:0}}
+.cag{font-size:12px;color:var(--tx2);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.srfg .fc,.cabr i{animation:none}.srh .chev{transition:none}}
 button.koc{cursor:pointer;transition:transform .16s ease,opacity .3s ease,box-shadow .3s ease;-webkit-tap-highlight-color:transparent}
 button.koc:active{transform:scale(.97)}
 .koc.lv .dot{animation:pulse 1.4s ease-in-out infinite}
@@ -7924,7 +7941,7 @@ function amRecaps(g, j) {
   return cards ? bx('am-s', 'Résumés des dernières rencontres', '', cards, 'amb') : '';
 }
 function amSoccer(g, j) {
-  return amKick(g, j) + amVenue(g, j, 'Le stade') + amRefs(g, j) + amForm(g, j) + amKeySoc(g, j) + amInj(g, j) + amH2H(g, j) + amRecaps(g, j);
+  return amKick(g, j) + amVenue(g, j, 'Le stade') + amRefs(g, j) + amForm(g, j) + amStreaks(g) + amKeySoc(g, j) + amInj(g, j) + amH2H(g, j) + amRecaps(g, j);
 }
 
 /* ---------- basket (NBA, WNBA) ---------- */
@@ -7960,7 +7977,7 @@ function amKeyNba(g, j) {
   return bx('am-p', 'Joueurs clés', seg, (rows || `<div class="lhempty"><span>Pas encore de joueurs clés pour cette équipe.</span></div>`) + `<p class="bxs">Moyennes par match en saison régulière : points, rebonds, passes, interceptions, contres</p>`, 'amb');
 }
 function amBasket(g, j) {
-  return amKick(g, j) + amRec(g, j) + amAdv(g) + amKeyNba(g, j) + amInj(g, j) + amVenue(g, j, 'L’aréna') + amLast(g, j);
+  return amKick(g, j) + amRec(g, j) + amStreaks(g) + amAdv(g) + amKeyNba(g, j) + amInj(g, j) + amVenue(g, j, 'L’aréna') + amLast(g, j);
 }
 
 /* ---------- autres sports (NFL, MLB, NHL, et ce qui viendra) ---------- */
@@ -7974,7 +7991,7 @@ function amKeyGen(g, j) {
   return rows ? bx('am-p', 'Joueurs clés', '', rows + `<p class="bxs">Saison en cours, statistiques d’ESPN</p>`, 'amb') : '';
 }
 function amOther(g, j) {
-  return amKick(g, j) + amRec(g, j) + amForm(g, j) + amKeyGen(g, j) + amInj(g, j) + amVenue(g, j, g.sport === 'hockey' ? 'La patinoire' : 'Le stade') + amLast(g, j);
+  return amKick(g, j) + amRec(g, j) + amForm(g, j) + amStreaks(g) + amKeyGen(g, j) + amInj(g, j) + amVenue(g, j, g.sport === 'hockey' ? 'La patinoire' : 'Le stade') + amLast(g, j);
 }
 function preHTML(g, j) {
   if (!j) return '';
@@ -10888,10 +10905,10 @@ function teamOverview(p, d, T, info) {
   const L = LEAGUES[p.lk]; const se = standEntry(p.lk, p.id); const cs = D.stand[p.lk];
   const soc = L.sport === 'soccer', pts = soc || L.sport === 'hockey';
   if (LEAGUES[p.lk].nat) tcupLoad(p); // une sélection : prochain match et forme sur toutes ses compétitions
-  const gs = LEAGUES[p.lk].nat ? tmGames(p, d) : d.games; let b = duBtn('t', p) + teamNext(p, gs) + teamWeek(p) + teamYear(p, T, info) + teamRhythm(p, info) + teamForm(p, gs);
+  const gs = LEAGUES[p.lk].nat ? tmGames(p, d) : d.games; let b = duBtn('t', p) + teamNext(p, gs) + teamWeek(p) + teamYear(p, T, info) + teamRhythm(p, info) + teamForm(p, gs) + teamStreaks(p);
   b += teamYt(p, tmGames(p, d)); // résumés vidéo officiels des derniers matchs
   // demande n° 34 : les joueurs clés de la saison, puis la dernière composition (avec les matchs de coupe déjà chargés)
-  const ag = tmGames(p, d); b += teamKeys(p, ag) + teamXI(p, ag, d);
+  const ag = tmGames(p, d); b += teamKeys(p, ag) + teamCaps(p, d) + teamXI(p, ag, d);
   const left = b; b = ''; // grand écran : les boîtes à gauche, le reste à droite (.pgcols)
   if (se) {
     const v = ks => stv(se, ks); const rk = v(['rank']); const w = v(['wins', 'W']), l = v(['losses', 'L']), t = v(['ties', 'T']);
@@ -13667,7 +13684,7 @@ function paPage(p) {
   else if (p.tab === 'news') b = newsFeed(p, { info: { name }, more: paNews(p) });
   else if (p.tab === 'games') b = paGames(p, sp);
   else if (c.a) {
-    b = duBtn('p', p) + paNext(p, c.ov) + paSum(a, sp) + paLast(p, c.ov, sp) + paSplits(c.ov) + paAwards(c.ov) + paFiche(a, sp);
+    b = duBtn('p', p) + paNext(p, c.ov) + paSum(a, sp) + paCaps(p, a) + paLast(p, c.ov, sp) + paSplits(c.ov) + paAwards(c.ov) + paFiche(a, sp);
     const ns = teamNews(p, { info: { name } }).concat(paNews(p)).sort((x, y) => (y.date || 0) - (x.date || 0)).filter((n, i, l) => l.findIndex(m => norm(m.title) === norm(n.title)) === i).slice(0, 3);
     if (ns.length) b += bx('paan', 'Dernières actus', `<button class="bxp" data-act="pg-tab" data-k="news"><span>Tout voir</span>${chevSvg()}</button>`, `<div class="lht2">${ns.map(lhRow).join('')}</div>`, 'news');
   }
@@ -13871,6 +13888,145 @@ function teamWeek(p) {
   const w = wkWeek(p.lk, p.id); if (w.wait) return bx('wkb', 'Sa semaine', '', '<div class="skel"></div><div class="skel"></div>', 'wkbx');
   if (w.fail && !w.all.length) return '';
   return bx('wkb', 'Sa semaine', '', `<p class="bxsub">${esc(wkLab(w.a, w.b))}</p>${wkBody(p.lk, p.id, w, wkMove(p.lk, p.id, w))}`, 'wkbx');
+}
+
+/* ---------- les séries et les caps (demande n° 73, partie 3) ----------
+   Les séries en cours d'un club (toutes compétitions en football, playoffs compris ailleurs), d'après ses matchs terminés
+   de la saison dans le calendrier d'ESPN (celui de Sa semaine) ; les caps proches d'un joueur, d'après ses totaux en carrière
+   en saison régulière chez ESPN (sports américains : ESPN ne donne pas la carrière d'un footballeur). Calcul FanSight, aucune projection. */
+const SR = { rev: {}, op: {}, ca: {}, q: [], n: 0, t: 0 };
+const srOk = lk => { const L = LEAGUES[lk]; return !!L && !isRace(lk) && !isTen(lk) && !isMma(lk); };
+const srFmt = n => Number(n).toLocaleString('fr-FR');
+// les matchs terminés d'un club dans la saison, du plus récent au plus ancien (reportés et annulés écartés)
+function srGames(lk, id) {
+  const c = wkSched(lk, id);
+  const gs = c.gs.filter(g => g.state === 'post' && g.date < now() && !/postponed|canceled|cancelled|suspended/i.test(g.stName || '') && wkRes(g, id));
+  return { gs: gs.slice().reverse(), wait: !c.at && !!c.p, fail: !!c.fail && !c.gs.length, c };
+}
+const srRun = (l, f) => { let n = 0; for (const g of l) { if (!f(g)) break; n++; } return n; };
+const srMax = (l, f) => { let m = 0, n = 0; l.slice().reverse().forEach(g => { n = f(g) ? n + 1 : 0; if (n > m) m = n; }); return m; };
+// les séries en cours, trois matchs au moins : la bonne et la mauvaise, sur tous les matchs, à domicile, à l'extérieur ;
+// en football aussi les matchs sans encaisser. Une série à domicile ou à l'extérieur n'est dite que plus longue que celle de tous les matchs.
+function srList(lk, id, gs) {
+  const soc = LEAGUES[lk].sport === 'soccer', R = g => wkRes(g, id), out = [];
+  const ga = g => { const s = wkSide(g, id); return +g[s === 'home' ? 'away' : 'home'].score; };
+  const KIND = {
+    v: [g => R(g) === 'V', 'victoire de suite', 'victoires de suite', 'g'], nd: [g => R(g) !== 'D', 'match sans défaite', 'matchs sans défaite', 'g'],
+    d: [g => R(g) === 'D', 'défaite de suite', 'défaites de suite', 'b'], nv: [g => R(g) !== 'V', 'match sans victoire', 'matchs sans victoire', 'b'],
+    cs: [g => ga(g) === 0, 'match sans encaisser de but', 'matchs sans encaisser de but', 'g'] };
+  const all = {};
+  [['', null], ['h', g => wkSide(g, id) === 'home'], ['a', g => wkSide(g, id) === 'away']].forEach(([w, sub]) => {
+    const l = sub ? gs.filter(sub) : gs; const n = k => srRun(l, KIND[k][0]);
+    const pick = (a, b) => { const x = n(a), y = soc ? n(b) : 0; return y > x ? [b, y] : [a, x]; };
+    const ks = [pick('v', 'nd'), pick('d', 'nv')].concat(soc && !w ? [['cs', n('cs')]] : []);
+    ks.forEach(([k, len]) => { if (len < 3) return; if (w && (all[k] || 0) >= len) return; if (w && KIND[k][3] === 'g' && Math.max(all.v || 0, all.nd || 0) >= len) return;
+      if (w && KIND[k][3] === 'b' && Math.max(all.d || 0, all.nv || 0) >= len) return;
+      if (!w) all[k] = len; const best = srMax(l, KIND[k][0]);
+      out.push({ k, w, n: len, one: KIND[k][1], many: KIND[k][2], good: KIND[k][3] === 'g', gs: l.slice(0, len).reverse(), top: len === best && l.length > len }); });
+  });
+  return out.sort((a, b) => b.n - a.n || (b.good - a.good));
+}
+const srWhere = (s, soc) => s.w === 'h' ? 'à domicile' : s.w === 'a' ? 'à l’extérieur' : soc ? 'toutes compétitions' : '';
+const srHid = (key, gs) => !SR.rev[key] && gs.some(masked);
+// une ligne : le nombre, la série, depuis quand ; toucher la déplie sur ses matchs (les cases de Forme)
+function srRow(p, s, key, soc) {
+  const ok = key + ':' + s.k + s.w, open = !!SR.op[ok]; const g0 = s.gs[0];
+  const since = 'Depuis le ' + (new Date(g0.date).getDate() === 1 ? '1er ' + frDay(g0.date, { month: 'long' }) : frDay(g0.date, { day: 'numeric', month: 'long' }));
+  const sub = [since, srWhere(s, soc)].filter(Boolean).join(' · ');
+  const cells = open ? `<div class="fg srfg">${s.gs.map(g => srCell(p, g, soc)).join('')}</div>` : '';
+  return `<div class="srr${s.good ? '' : ' bad'}${open ? ' on' : ''}"><button class="srh" data-act="sr-o" data-k="${esc(ok)}" aria-expanded="${open}"><span class="srn">${s.n}</span><span class="srt"><b>${esc(s.n > 1 ? s.many : s.one)}</b><small>${esc(sub)}</small>${s.top ? '<em>Sa plus longue de la saison</em>' : ''}</span>${chevSvg()}</button>${cells}</div>`;
+}
+function srCell(p, g, soc) {
+  const me = wkSide(g, p.id) === 'home' ? g.home : g.away, op = me === g.home ? g.away : g.home, dom = me === g.home;
+  const [a, b] = awayFirst(g) ? [g.away, g.home] : [g.home, g.away]; const r = wkRes(g, p.id); const lb = frDay(g.date, { day: 'numeric', month: 'numeric' });
+  const lab = `${lb}, ${dom ? 'à domicile' : 'à l’extérieur'} contre ${op.short || op.name}, ${{ V: 'victoire', D: 'défaite', N: 'match nul' }[r]} ${a.score}-${b.score}`;
+  return `<button class="fc" data-act="match" data-id="${g.id}" aria-label="${esc(lab)}"><span class="lb">${esc(lb)}</span>${logo(op.logo, op.abbr)}<span class="ab">${esc(op.abbr || '')} (${dom ? 'D' : 'E'})</span><span class="rs ${r}">${esc(a.score + '-' + b.score)}</span></button>`;
+}
+// la boîte de l'Aperçu du club, après Forme
+function teamStreaks(p) {
+  if (!p || !srOk(p.lk) || isSoloK(p.ck || '') || !p.id) return '';
+  const soc = LEAGUES[p.lk].sport === 'soccer'; const r = srGames(p.lk, p.id); const key = famOf(p.lk) + ':' + p.id;
+  if (r.wait) return bx('srb', 'Les séries en cours', '', '<div class="skel"></div>', 'srbx');
+  const l = srList(p.lk, p.id, r.gs); if (!l.length) return '';
+  if (srHid(key, [].concat(...l.map(s => s.gs)))) return bx('srb', 'Les séries en cours', '', `<div class="lhempty"><b>Résultats masqués</b><span>Mode sans spoiler : les séries restent cachées.</span><button class="btn s" data-act="sr-rev" data-k="${esc(key)}">${svg('eye')}Révéler</button></div>`, 'srbx');
+  return bx('srb', 'Les séries en cours', '', l.slice(0, 4).map(s => srRow(p, s, key, soc)).join('') + `<p class="bxs">Calcul FanSight d’après les résultats d’ESPN, ${soc ? 'toutes compétitions' : 'playoffs compris'}, cette saison : trois matchs au moins, jusqu’au dernier joué. Touche une série pour voir ses matchs.</p>`, 'srbx');
+}
+// l'avant-match : les séries des deux équipes, dans l'ordre de l'en-tête
+function amStreaks(g) {
+  if (!srOk(g.lk) || LEAGUES[g.lk].nat && !g.home.id) return ''; const soc = g.sport === 'soccer'; let wait = false, hid = false;
+  const sides = (awayFirst(g) ? [g.away, g.home] : [g.home, g.away]).map(t => { const r = srGames(g.lk, t.id); if (r.wait) { wait = true; if (r.c.p && !r.c.am) { r.c.am = 1; r.c.p.then(() => amReady(g)); } }
+    const hw = t === g.home ? 'h' : 'a'; const l = srList(g.lk, t.id, r.gs).filter(s => !s.w || s.w === hw).slice(0, 2); const key = famOf(g.lk) + ':' + t.id; if (l.length && srHid(key, [].concat(...l.map(s => s.gs)))) hid = true; return { t, l, key }; });
+  if (wait && !sides.some(s => s.l.length)) return '';
+  if (!sides.some(s => s.l.length)) return '';
+  if (hid && !SR.rev['m:' + g.id]) return bx('am-sr', 'Les séries', '', `<div class="lhempty"><b>Résultats masqués</b><span>Mode sans spoiler : les séries restent cachées.</span><button class="btn s" data-act="sr-rev" data-k="${esc('m:' + g.id)}">${svg('eye')}Révéler</button></div>`, 'amb srbx');
+  const body = sides.map(({ t, l, key }) => `<div class="srtm">${logo(t.logo, t.abbr)}<b>${esc(t.short || t.name)}</b></div>` + (l.length ? l.map(s => srRow({ lk: g.lk, id: t.id }, s, 'm' + g.id + ':' + key, soc)).join('') : `<p class="srno">Aucune série de trois matchs en cours.</p>`)).join('');
+  return bx('am-sr', 'Les séries', '', body + `<p class="bxs">Calcul FanSight d’après les résultats d’ESPN, ${soc ? 'toutes compétitions' : 'playoffs compris'}, cette saison, avant ce match.</p>`, 'amb srbx');
+}
+
+/* les caps : le chiffre rond suivant d'un total en carrière (saison régulière), d'après ESPN */
+const CA_DEF = {
+  basketball: [[/^totals$/, 'PTS', 'point', 'points', 'points'], [/^totals$/, 'REB', 'rebond', 'rebonds', 'rebonds'], [/^totals$/, 'AST', 'passe décisive', 'passes décisives', 'passes décisives'],
+    [/^totals$/, 'STL', 'interception', 'interceptions', 'interceptions'], [/^totals$/, 'BLK', 'contre', 'contres', 'contres'], [/^totals$/, '3PT', 'panier à 3 points', 'paniers à 3 points', 'paniers à 3 points'], [/^averages$/, 'GP', 'match', 'matchs', 'matchs en saison régulière']],
+  football: [[/^passing$/, 'YDS', 'yard', 'yards', 'yards à la passe'], [/^passing$/, 'TD', 'passe de touchdown', 'passes de touchdown', 'passes de touchdown'], [/^rushing$/, 'YDS', 'yard', 'yards', 'yards à la course'],
+    [/^rushing$/, 'TD', 'touchdown', 'touchdowns', 'touchdowns à la course'], [/^receiving$/, 'REC', 'réception', 'réceptions', 'réceptions'], [/^receiving$/, 'YDS', 'yard', 'yards', 'yards en réception'],
+    [/^receiving$/, 'TD', 'touchdown', 'touchdowns', 'touchdowns en réception'], [/^defensive$/, 'SACK', 'sack', 'sacks', 'sacks'], [/^defensive$/, 'INT', 'interception', 'interceptions', 'interceptions'], [/^(passing|rushing|receiving|defensive)$/, 'GP', 'match', 'matchs', 'matchs en saison régulière']],
+  hockey: [[/^(?!goaltender)/, 'G', 'but', 'buts', 'buts'], [/^(?!goaltender)/, 'A', 'passe', 'passes', 'passes'], [/^(?!goaltender)/, 'PTS', 'point', 'points', 'points'], [/^goaltender$/, 'WINS', 'victoire', 'victoires', 'victoires'],
+    [/^goaltender$/, 'SO', 'blanchissage', 'blanchissages', 'blanchissages'], [/./, 'GP', 'match', 'matchs', 'matchs en saison régulière']],
+  baseball: [[/^career-batting$/, 'H', 'coup sûr', 'coups sûrs', 'coups sûrs'], [/^career-batting$/, 'HR', 'coup de circuit', 'coups de circuit', 'coups de circuit'], [/^career-batting$/, 'RBI', 'point produit', 'points produits', 'points produits'],
+    [/^career-batting$/, 'R', 'point marqué', 'points marqués', 'points marqués'], [/^career-batting$/, 'SB', 'but volé', 'buts volés', 'buts volés'], [/^pitching$/, 'W', 'victoire', 'victoires', 'victoires'],
+    [/^pitching$/, 'K', 'retrait sur prises', 'retraits sur prises', 'retraits sur prises'], [/^pitching$/, 'SV', 'sauvetage', 'sauvetages', 'sauvetages'], [/^(career-batting|pitching)$/, 'GP', 'match', 'matchs', 'matchs en saison régulière']] };
+const CA_LG = ['nba', 'wnba', 'nfl', 'nhl', 'mlb'];
+const caOk = lk => CA_LG.includes(lk);
+// le cap suivant : par 1 000 dès 10 000, par 500 dès 1 000, par 100 dès 100, par 50 dès 50
+const caNext = t => { const s = t >= 10000 ? 1000 : t >= 1000 ? 500 : t >= 100 ? 100 : t >= 50 ? 50 : 0; return s ? { m: (Math.floor(t / s) + 1) * s, s } : null; };
+function caParse(lk, j) {
+  const sp = LEAGUES[lk].sport, out = []; const cats = (j && j.categories) || [];
+  (CA_DEF[sp] || []).forEach(([re, lab, one, many, cap]) => {
+    const c = cats.find(x => re.test(x.name || '') && (x.labels || []).includes(lab)); if (!c) return;
+    const v = String((c.totals || [])[c.labels.indexOf(lab)] || '').replace(/,/g, '').split('-')[0]; const t = +v; if (!/^\d+$/.test(v) || !t) return;
+    const gc = c.labels.includes('GP') ? c : cats.find(x => (x.labels || []).includes('GP') && !/postseason|opponent|expanded|advanced/.test(x.name || '')) || { labels: [], totals: [] };
+    const gp = +String((gc.totals || [])[gc.labels.indexOf('GP')] || '').replace(/,/g, '');
+    if (out.some(o => o.cap === cap)) return; const nx = caNext(t); if (!nx) return;
+    const per = lab === 'GP' ? 1 : gp ? t / gp : 0; if (!per) return;
+    out.push({ lab, one, many, cap, t, m: nx.m, from: nx.m - nx.s, gap: nx.m - t, per, r: (nx.m - t) / per });
+  });
+  return out.sort((a, b) => a.r - b.r);
+}
+// la carrière d'un joueur, gardée 6 h ; trois lectures à la fois au plus
+function caLoad(lk, id) {
+  const k = paK(lk, id), c = SR.ca[k]; if (c && (c.p || c.q || now() - c.at < 6 * HOUR)) return c;
+  const o = SR.ca[k] = { at: 0, q: 1, l: c ? c.l : null }; SR.q.push([lk, id]); caPump(); return o;
+}
+function caPump() {
+  while (SR.n < 3 && SR.q.length) { const [lk, id] = SR.q.shift(); const o = SR.ca[paK(lk, id)]; o.q = 0; SR.n++;
+    o.p = getJSON(paApi(lk, id, 'stats'), { timeout: 8000 }).then(j => { o.l = caParse(lk, j); o.at = now(); }).catch(() => { o.at = now() - 5 * HOUR; o.l = o.l || []; })
+      .finally(() => { o.p = null; SR.n--; caPump(); srRedraw(); }); }
+}
+function srRedraw() { clearTimeout(SR.t); SR.t = setTimeout(() => { const p = pgTop(); if (p && (p.kind === 'team' || p.kind === 'ath') && (p.tab || 'res') === 'res') renderPage(); }, 80); }
+const caHid = (lk, tid) => { if (SR.rev['c:' + lk + ':' + tid]) return false; const k = catClub(lk, String(tid || '')); return !!S.spoiler[lk] || !!(k && S.spoiler[k]); };
+function caRow(a, x, tap) {
+  const pc = Math.max(4, Math.min(100, Math.round((x.t - x.from) / (x.m - x.from) * 100)));
+  return `<div class="car"${tap || ''}>${a ? face(a.headshot, a.displayName) : ''}<div class="cat">${a ? `<small>${esc(a.displayName)}</small>` : ''}<b>${srFmt(x.m)} ${esc(x.cap)}</b><span class="cabr" style="--p:${pc}%"><i></i></span><span class="cag">Encore ${srFmt(x.gap)} ${esc(x.gap > 1 ? x.many : x.one)} · ${srFmt(x.t)} aujourd’hui</span></div></div>`;
+}
+const CA_NOTE = 'D’après les totaux en carrière d’ESPN, en saison régulière. Le cap suivant : par 50, 100, 500 ou 1 000 selon le total.';
+// l'Aperçu du club : les caps proches de ses joueurs (l'écart fait moins de cinq matchs de sa moyenne en carrière)
+function teamCaps(p, d) {
+  if (!caOk(p.lk) || !d || !p.id) return ''; const ath = (d.roster && d.roster.athletes) || [];
+  const all = (Array.isArray(ath[0] && ath[0].items) ? [].concat(...ath.map(x => x.items)) : ath).filter(a => a && /^\d+$/.test(String(a.id || '')));
+  const pl = all.slice().sort((a, b) => (((b.experience || {}).years) || 0) - (((a.experience || {}).years) || 0)).slice(0, 12); if (!pl.length) return '';
+  let wait = 0; const rows = [];
+  pl.forEach(a => { const c = caLoad(p.lk, a.id); if (!c.l) { wait++; return; } const x = c.l.find(x => x.r <= 5); if (x) rows.push([a, x]); }); // un cap par joueur, le plus proche
+  if (!rows.length) return '';
+  if (caHid(p.lk, p.id)) return bx('cab', 'Caps en vue', '', `<div class="lhempty"><b>Chiffres masqués</b><span>Mode sans spoiler : les totaux disent les derniers matchs.</span><button class="btn s" data-act="sr-rev" data-k="${esc('c:' + p.lk + ':' + p.id)}">${svg('eye')}Révéler</button></div>`, 'cabx');
+  rows.sort((a, b) => a[1].r - b[1].r);
+  return bx('cab', 'Caps en vue', '', `<p class="bxsub">Les chiffres ronds tout proches, en carrière</p>` + rows.slice(0, 5).map(([a, x]) => caRow(a, x, paTap(p.lk, a))).join('') + `<p class="bxs">${CA_NOTE} Un cap est montré quand l’écart fait moins de cinq matchs de la moyenne du joueur en carrière. Aucune projection.</p>`, 'cabx');
+}
+// la page d'un joueur : ses trois prochains caps, les plus proches d'abord
+function paCaps(p, a) {
+  if (!caOk(p.lk)) return ''; const c = caLoad(p.lk, p.id); if (!c.l || !c.l.length) return '';
+  const tid = String(((a || {}).team || {}).id || '');
+  if (caHid(p.lk, tid)) return bx('pacb', 'Ses prochains caps', '', `<div class="lhempty"><b>Chiffres masqués</b><span>Mode sans spoiler : les totaux disent les derniers matchs.</span><button class="btn s" data-act="sr-rev" data-k="${esc('c:' + p.lk + ':' + tid)}">${svg('eye')}Révéler</button></div>`, 'cabx');
+  return bx('pacb', 'Ses prochains caps', '', `<p class="bxsub">En carrière, saison régulière</p>` + c.l.slice(0, 3).map(x => caRow(null, x)).join('') + `<p class="bxs">${CA_NOTE} Les plus proches d’abord, d’après sa moyenne en carrière. Aucune projection.</p>`, 'cabx');
 }
 
 /* ---------- le rythme de la saison (demande n° 73, partie 2) ----------
@@ -14666,6 +14822,8 @@ document.addEventListener('click', e => {
     case 'wk-club': { const T = TEAMS[k]; if (T) openTeam(T.l, T.espn); break; }
     case 'ry-cmp': if (k) { RY.cmp[k] = t.dataset.v; renderPage(); } break;
     case 'ry-rev': if (k) RY.rev[k] = true; renderPage(); break;
+    case 'sr-o': if (k) SR.op[k] = !SR.op[k]; if (t.closest('#match-in')) renderMatch(); else renderPage(); break;
+    case 'sr-rev': if (k) SR.rev[k] = true; if (t.closest('#match-in')) renderMatch(); else renderPage(); break;
     case 'ry-m': { const id = t.dataset.id; if (id && findGame(id)) openMatch(id); break; }
     case 'yr-open': yrOpen(k || ''); break;
     case 'yr-close': yrClose(); break;
