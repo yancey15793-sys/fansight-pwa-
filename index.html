@@ -1738,6 +1738,24 @@ button.duv.duq:active{transform:scale(.9);background:var(--s2)}
 .dums{font-family:var(--an);font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .dusbk{display:flex;align-items:center;gap:6px;padding:6px 0 10px;font-size:13px;font-weight:600;color:var(--tx2)}
 .dusbk .ic{width:18px;height:18px}
+.wkln{margin:4px 0 0;font-size:15px;line-height:1.45;font-weight:600}
+.wkh{margin:18px 0 6px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mu)}
+.wkh.sp{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.wkmv{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--tx2)}
+.wkmv svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.4}
+.wkmv.up{color:var(--tx)}
+.wkst{display:flex;flex-direction:column}
+.wksr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:9px 0;border-bottom:1px solid var(--ln)}
+.wksr:last-child{border-bottom:0}
+.wksr b{font-weight:600}
+.wksr span{color:var(--tx2);font-variant-numeric:tabular-nums}
+.wksr small{flex-basis:100%;font-size:11px;color:var(--mu)}
+.wksr.mu b{color:var(--tx2)}
+.wktv{margin:6px 0 0;font-size:11px;color:var(--mu)}
+.wkcar>.bxh,.wkcar>.bxsub{padding:0 24px}
+.wkcar>.bxsub{margin-bottom:8px}
+.wknr{margin:8px 0 0;font-size:11px;color:var(--mu)}
+@media (max-width:359px){.wkcar>.bxh,.wkcar>.bxsub{padding:0 20px}}
 @media (prefers-reduced-motion:reduce){.dusd,.dux,.dur,.dub i,.duf,.duhb i,.dumk,.duqs.end .duqp,.duhd.dusw .dusd,.duhd.dusw .dux{animation:none}.dub i,.duqp{transition:none}}
 button.koc{cursor:pointer;transition:transform .16s ease,opacity .3s ease,box-shadow .3s ease;-webkit-tap-highlight-color:transparent}
 button.koc:active{transform:scale(.97)}
@@ -5523,7 +5541,7 @@ function allSources() {
 const KEY = 'sifflet.v1';
 const DEF = {
   clubs: [], leagues: [], // aucun suivi d'office (25 décembre 2026) : seuls ceux choisis dans les premiers pas
-  alerts: { kick: true, goal: true, red: true, end: true, lineup: false, news: true, night: true },
+  alerts: { kick: true, goal: true, red: true, end: true, week: true, lineup: false, news: true, night: true },
   spoiler: {}, read: {}, off: {}, lastVisit: 0, name: '', onboarded: false, xteams: {}
 };
 /* préférences relues sans confiance : un stockage illisible, d'un ancien format ou aux types faux ne fait jamais planter
@@ -6550,7 +6568,7 @@ function ptCar(cs) {
 // le carrousel garde le panneau affiché d'un rendu à l'autre ; les points suivent le défilement
 function ptCarRestore() { const r = $('#v-home .ptrk'); if (!r) return; const i = +r.dataset.i0 || 0; if (i) r.scrollLeft = r.children[i].offsetLeft - r.children[0].offsetLeft; }
 document.addEventListener('scroll', e => { const r = e.target; if (!r.classList || !r.classList.contains('ptrk')) return;
-  const w = r.clientWidth || 1; const i = Math.round(r.scrollLeft / w); const pn = r.children[i]; if (!pn) return; UI.ptCar = pn.dataset.k;
+  const w = r.clientWidth || 1; const i = Math.round(r.scrollLeft / w); const pn = r.children[i]; if (!pn) return; UI[r.classList.contains('wkrk') ? 'wkCar' : 'ptCar'] = pn.dataset.k;
   $$('.ptdots button', r.parentNode).forEach((b, j) => { b.classList.toggle('on', j === i); b.setAttribute('aria-pressed', j === i); }); }, { capture: true, passive: true });
 // Vidéos : les résumés, actions et réactions des derniers matchs de tes clubs, une grande vignette puis trois lignes
 function ptVids() {
@@ -6673,12 +6691,12 @@ function renderHome() {
     main += all.length ? bx('ptd', 'Les matchs', ptGo('games', 'Tous les matchs'), ptLines(all), 'ptday') : `<div class="empty"><b>Aucun match pour ce filtre</b><span>Élargis la recherche ou retire le filtre.</span>${f ? '<button class="btn s" data-act="filter-clear">Retirer le filtre</button>' : ''}</div>`;
   } else if (day) {
     const ng = nightGames(); const P = ptPlan();
-    main += ptToday(mine, new Set(ng.map(g => g.id))) + f1Pt() + tnPt() + mmPt() + paPt() + ptNight(ng, (f1Followed() ? f1Night() : []).concat(tnNight(), mmNight(), paNight())) + ptNews(P) + ptCar(P.clubs);
+    main += wkBox() + ptToday(mine, new Set(ng.map(g => g.id))) + f1Pt() + tnPt() + mmPt() + paPt() + ptNight(ng, (f1Followed() ? f1Night() : []).concat(tnNight(), mmNight(), paNight())) + ptNews(P) + ptCar(P.clubs);
     side = ptVids() + ptTable();
   }
   // sur grand écran, Vidéos et Classement passent dans la colonne de droite (comme les pages de compétition)
   h += `<div class="lh pt"><div class="lhmain">${main}${WIDE.matches ? '' : side}</div>${WIDE.matches && side ? `<aside class="lhside">${side}</aside>` : ''}</div><div style="height:28px"></div></div>`;
-  const fix = fsPatch($('#v-home'), FS_WIN(), h, 'home'); fixLayout($('#v-home')); placeSportLens(prevLens); lhFit(); mlFit('#v-home'); ptCarRestore(); fix(); // demande n° 61
+  const fix = fsPatch($('#v-home'), FS_WIN(), h, 'home'); fixLayout($('#v-home')); placeSportLens(prevLens); lhFit(); mlFit('#v-home'); ptCarRestore(); wkRestore(); fix(); // demande n° 61
   const qi = $('#q'); if (qi && UI.searchOn && document.activeElement !== qi && UI._focusQ) { qi.focus(); UI._focusQ = false; qi.setSelectionRange(qi.value.length, qi.value.length); }
 }
 
@@ -6961,7 +6979,7 @@ function renderNews() {
    ce qu'il doit surveiller (alPayload) dès que ça change. Sur iPhone et iPad, seulement dans l'app installée (iOS 16.4+).
    Clubs suivis (sauf F1, tennis, UFC) et matchs marqués d'une cloche ; les ligues suivies n'envoient rien. */
 const ALR_LATER = ['racing', 'tennis', 'mma'];
-const ALR_TYPES = [['kick', 'Coup d’envoi', '15 min avant, puis au début'], ['goal', 'Buts', 'Le buteur et le score, en football'], ['red', 'Cartons rouges', 'En football'], ['end', 'Fin de match', 'Score final, ou masqué en mode sans spoiler'], ['night', 'Nuit calme', '']];
+const ALR_TYPES = [['kick', 'Coup d’envoi', '15 min avant, puis au début'], ['goal', 'Buts', 'Le buteur et le score, en football'], ['red', 'Cartons rouges', 'En football'], ['end', 'Fin de match', 'Score final, ou masqué en mode sans spoiler'], ['week', 'Ta semaine', 'Le lundi vers 8 h, sans aucun score'], ['night', 'Nuit calme', '']];
 const ALR_SHARE = '<svg class="alsh" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 10H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1"/></svg>';
 const ALR_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const ALR_DEV = ALR_IOS ? (/iPad/.test(navigator.userAgent) || navigator.platform === 'MacIntel' ? 'cet iPad' : 'cet iPhone') : 'cet appareil';
@@ -6986,7 +7004,7 @@ const alB64 = s => { const t = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '=
 /* ce que le Worker doit savoir (rien d'autre : ni nom, ni adresse, ni compte) */
 function alPayload() {
   const t = alClubs().filter(k => !S.alOff[k]).map(k => { const T = TEAMS[k], L = LEAGUES[T.l];
-    return { sp: L.sport, lg: L.lg, id: String(T.espn), c: L.sport === 'soccer' ? tcupKeys(T.l).map(c => LEAGUES[c].lg) : [] }; });
+    return { sp: L.sport, lg: L.lg, id: String(T.espn), c: L.sport === 'soccer' ? tcupKeys(T.l).map(c => LEAGUES[c].lg) : [], n: T.name }; });
   const lim = now() - 6 * HOUR; Object.keys(S.bells).forEach(id => { if (!(S.bells[id].d > lim)) delete S.bells[id]; });
   const bl = Object.entries(S.bells);
   const spo = { t: [], l: [] };
@@ -10764,7 +10782,7 @@ function teamOverview(p, d, T, info) {
   const L = LEAGUES[p.lk]; const se = standEntry(p.lk, p.id); const cs = D.stand[p.lk];
   const soc = L.sport === 'soccer', pts = soc || L.sport === 'hockey';
   if (LEAGUES[p.lk].nat) tcupLoad(p); // une sélection : prochain match et forme sur toutes ses compétitions
-  const gs = LEAGUES[p.lk].nat ? tmGames(p, d) : d.games; let b = duBtn('t', p) + teamNext(p, gs) + teamForm(p, gs);
+  const gs = LEAGUES[p.lk].nat ? tmGames(p, d) : d.games; let b = duBtn('t', p) + teamNext(p, gs) + teamWeek(p) + teamForm(p, gs);
   b += teamYt(p, tmGames(p, d)); // résumés vidéo officiels des derniers matchs
   // demande n° 34 : les joueurs clés de la saison, puis la dernière composition (avec les matchs de coupe déjà chargés)
   const ag = tmGames(p, d); b += teamKeys(p, ag) + teamXI(p, ag, d);
@@ -13583,6 +13601,163 @@ function paPt() {
   return bx('ptpa', 'Tes joueurs', '', `<div class="tnl">${rows.join('')}</div>`, 'tnbox');
 }
 function paNight() { const from = Math.max(PREV_VISIT - 3 * HOUR, now() - 36 * HOUR); return paMine().map(k => paRowPt(k, { from })).filter(Boolean); }
+/* ---------- La semaine de ton club (demande n° 72, partie 7) ----------
+   La semaine d'avant (du lundi 0 h au dimanche 24 h, à l'heure de l'appareil) de chaque club suivi : une phrase calculée
+   par FanSight, les résultats (toutes compétitions), le classement et sa flèche depuis le lundi d'avant, les buteurs ou
+   les joueurs de chaque match, le prochain match. Le lundi et le mardi en tête de Pour toi (« Ta semaine »), toute la
+   semaine dans l'Aperçu du club (« Sa semaine »). ESPN ne donne que le classement du jour : l'app garde sur l'appareil
+   le dernier rang vu chaque semaine (sifflet.wkr) ; sans rang vu la semaine d'avant, pas de flèche. */
+const WK = { s: {}, r: null, t: 0 };
+// [début, fin] de la semaine racontée : du lundi d'avant 0 h à ce lundi 0 h (setDate garde l'heure au changement d'heure)
+function wkBounds(t = now()) { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); const e = +d; d.setDate(d.getDate() - 7); return [+d, e]; }
+const wkPrevMon = a => { const d = new Date(a); d.setDate(d.getDate() - 7); return +d; };
+const wkShow = () => !!UI.wkForce || [1, 2].includes(new Date(now()).getDay());
+const wkClubs = () => S.clubs.filter(k => TEAMS[k] && TEAMS[k].espn && !isSoloK(k) && LEAGUES[TEAMS[k].l]);
+const wkSide = (g, id) => String(g.home.id) === String(id) ? 'home' : String(g.away.id) === String(id) ? 'away' : '';
+function wkLab(a, b) {
+  const d1 = new Date(a), d2 = new Date(b - 1), m = d => d.toLocaleDateString('fr-FR', { month: 'long' }), j = d => d.getDate() === 1 ? '1er' : String(d.getDate());
+  return d1.getMonth() === d2.getMonth() ? `Du ${j(d1)} au ${j(d2)} ${m(d2)}` : `Du ${j(d1)} ${m(d1)} au ${j(d2)} ${m(d2)}`;
+}
+// le calendrier du club (cette saison) : toutes compétitions en football, matchs amicaux écartés ; playoffs compris ailleurs
+function wkSched(lk, id) {
+  const k = famOf(lk) + ':' + id, c = WK.s[k]; if (c && (c.p || now() - c.at < 30 * MIN)) return c;
+  const L = LEAGUES[lk], soc = L.sport === 'soccer';
+  const base = soc ? `https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/${encodeURIComponent(id)}/schedule` : `${espnBase(L)}/teams/${encodeURIComponent(id)}/schedule`;
+  const urls = [base, soc ? base + '?fixture=true' : base + '?seasontype=3'];
+  const pr = Promise.allSettled(urls.map(u => getJSON(u, { timeout: 8000 }))).then(res => { const gs = []; let ok = 0;
+    res.forEach(r => { if (r.status !== 'fulfilled' || !r.value) return; ok++;
+      (r.value.events || []).forEach(ev => { try { const sl = (ev.league && ev.league.slug) || ''; if (/friendly/i.test(sl)) return;
+        const glk = sl ? lkOfSlug(sl) : lk; if (!glk || !LEAGUES[glk]) return; const g0 = normGame(ev, glk); if (!g0 || !g0.id || gs.some(x => x.id === g0.id) || !wkSide(g0, id)) return;
+        if (!findGame(g0.id)) D.extra[g0.id] = g0; gs.push(findGame(g0.id) || g0); } catch (er) { } }); });
+    gs.sort((a, b) => a.date - b.date); WK.s[k] = { at: now() - (ok ? 0 : 29 * MIN), gs, fail: !ok }; wkRedraw();
+  });
+  WK.s[k] = Object.assign({ at: 0, gs: [] }, c || {}, { p: pr }); return WK.s[k];
+}
+function wkWeek(lk, id) {
+  const c = wkSched(lk, id), [a, b] = wkBounds();
+  const gs = c.gs.filter(g => g.date >= a && g.date < b && g.state === 'post');
+  const nx = c.gs.find(g => g.state !== 'post' && g.date > now() - 3 * HOUR && !/postponed|canceled|cancelled/i.test(g.stName || ''));
+  return { gs, nx, a, b, all: c.gs, wait: !c.at && !!c.p, fail: c.fail };
+}
+// V, N ou D vu du club (en football, un match nul reste nul même gagné aux tirs au but)
+function wkRes(g, id) {
+  const s = wkSide(g, id); if (!s) return ''; const me = g[s], op = g[s === 'home' ? 'away' : 'home']; const x = +me.score, y = +op.score;
+  if (!isFinite(x) || !isFinite(y) || me.score === '' || op.score === '') return '';
+  if (x !== y) return x > y ? 'V' : 'D';
+  return g.sport === 'soccer' ? 'N' : me.winner ? 'V' : op.winner ? 'D' : 'N';
+}
+/* le rang du club au classement de sa ligue (le groupe où il est), et le nom du groupe hors football */
+function wkRank(lk, id) {
+  const cs = D.stand[lk]; if (!cs || !cs.groups.length) return null;
+  for (const gr of cs.groups) { const en = sortEntries(gr.entries); const ix = en.findIndex(x => x.team && String(x.team.id) === String(id)); if (ix < 0) continue;
+    const e = en[ix]; const rk = +stv(e, ['rank']) || ix + 1; return { rk, e, en, ix, grp: cs.groups.length > 1 ? (GROUP_FR[gr.name] || gr.name || '') : '' }; }
+  return null;
+}
+// le dernier rang vu chaque semaine, par club : { clé: { lundi: [rang, heure] } }, trois semaines au plus, relu sans confiance
+function wkStore() {
+  if (WK.r) return WK.r; let o = null; try { o = JSON.parse(localStorage.getItem('sifflet.wkr') || 'null'); } catch (e) { }
+  const out = {}; if (o && typeof o === 'object' && !Array.isArray(o)) Object.entries(o).slice(0, 80).forEach(([k, v]) => { if (!/^[a-z0-9]{1,24}:\d{1,12}$/.test(k) || !v || typeof v !== 'object') return; const w = {};
+    Object.entries(v).forEach(([d, x]) => { if (/^\d{12,14}$/.test(d) && Array.isArray(x) && Number.isInteger(x[0]) && x[0] > 0 && x[0] < 500 && Number.isFinite(x[1])) w[d] = [x[0], x[1]]; });
+    if (Object.keys(w).length) out[k] = w; });
+  return (WK.r = out);
+}
+function wkSee(lk) {
+  const o = wkStore(); const wk = String(wkBounds()[1]); let ch = false;
+  wkClubs().filter(k => famOf(TEAMS[k].l) === famOf(lk) && TEAMS[k].l === lk).forEach(k => { const R = wkRank(lk, TEAMS[k].espn); if (!R) return; const key = famOf(lk) + ':' + TEAMS[k].espn;
+    const e = o[key] || (o[key] = {}); e[wk] = [R.rk, now()]; Object.keys(e).sort().slice(0, -3).forEach(x => delete e[x]); ch = true; });
+  if (ch) try { localStorage.setItem('sifflet.wkr', JSON.stringify(o)); } catch (e) { }
+}
+// le rang au début et à la fin de la semaine racontée ; un rang vu n'est pris que s'il l'a été après le dernier match du club d'avant
+function wkMove(lk, id, w) {
+  const R = wkRank(lk, id); if (!R) return null; const e = wkStore()[famOf(lk) + ':' + id] || {};
+  const lastBefore = t => { const g = w.all.filter(x => x.state === 'post' && x.lk === lk && x.date < t).pop(); return g ? g.date + 3 * HOUR : 0; };
+  const seen = (mon, lim) => { const x = e[String(mon)]; return x && x[1] >= lastBefore(lim) && x[1] < lim ? x[0] : 0; };
+  const since = w.all.some(x => x.lk === lk && x.date >= w.b && x.state !== 'pre');
+  const end = since ? seen(w.a, w.b) : R.rk; const start = seen(wkPrevMon(w.a), w.a);
+  return { R, end, start, since };
+}
+function wkRedraw() { clearTimeout(WK.t); WK.t = setTimeout(() => { if (UI.view === 'home' && UI.comp === 'all') renderHome(); const p = pgTop(); if (p && p.kind === 'team' && (p.tab || 'res') === 'res') renderPage(); }, 60); }
+function wkSum(g) { const c = D.summary[g.id]; if (c) return c.j; D.wkP = D.wkP || new Set(); if (!D.wkP.has(g.id)) { D.wkP.add(g.id); loadSummary(g).finally(() => { D.wkP.delete(g.id); wkRedraw(); }); } return undefined; }
+const wkPl = (n, one, many) => `${n} ${n > 1 ? many : one}`;
+const wkDe = x => /^[aeiouéèh]/i.test(x) ? 'de l’' + x : 'de la ' + x; // de l’AFC, de la Conférence Est
+/* la phrase de la semaine (calcul FanSight) */
+function wkLine(lk, id, w, M) {
+  const L = LEAGUES[lk], soc = L.sport === 'soccer', T = TEAMS[catClub(lk, id)] || {};
+  // hors football, la ville (« New York est 7e ») : le nom du club demanderait son article
+  const tm = M && M.R && M.R.e.team || {}; const nm = (!soc && tm.location) || T.name || tm.displayName || '';
+  if (!w.gs.length) return 'Pas de match cette semaine.';
+  const r = w.gs.map(g => wkRes(g, id)); const n = x => r.filter(y => y === x).length;
+  const parts = [n('V') ? wkPl(n('V'), 'victoire', 'victoires') : '', soc && n('N') ? wkPl(n('N'), 'nul', 'nuls') : '', n('D') ? wkPl(n('D'), 'défaite', 'défaites') : ''].filter(Boolean);
+  let s = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' et ' + parts[parts.length - 1] : parts[0] || '';
+  if (soc) { const lg = w.gs.filter(g => g.lk === lk); if (lg.length) { const p = lg.reduce((m, g) => m + ({ V: 3, N: 1 }[wkRes(g, id)] || 0), 0); s += `, ${wkPl(p, 'point', 'points')} sur ${lg.length * 3}${lg.length < w.gs.length ? ' en ' + L.name : ''}`; } }
+  s += '.';
+  if (M && M.end) { const where = soc ? '' : M.R.grp ? ' ' + wkDe(M.R.grp) : '';
+    if (M.start && M.start !== M.end) s += ` ${nm} passe de la ${ordFr(M.start)} à la ${ordFr(M.end)} place${where}.`;
+    else if (M.start) s += ` ${nm} reste ${ordFr(M.end)}${where || (soc ? ' de ' + L.name : '')}.`;
+    else s += ` ${nm} est ${ordFr(M.end)}${where || (soc ? ' de ' + L.name : '')}.`; }
+  if (!soc && M && M.R && !M.since) { const v = k => stv(M.R.e, k); const W = v(['wins', 'W']), Lo = v(['losses', 'L']), OT = v(['otLosses', 'OTL']); if (W && Lo) s += ` Bilan de la saison : ${W}-${Lo}${OT && +OT ? '-' + OT : ''}.`; }
+  return s;
+}
+/* les buteurs de la semaine (football), ou les joueurs de chaque match d'après ESPN (ailleurs) */
+function wkStars(lk, id, w) {
+  const soc = LEAGUES[lk].sport === 'soccer'; let wait = false;
+  if (soc) { const m = new Map(); let og = 0;
+    w.gs.forEach(g => { const j = wkSum(g); if (j === undefined) { wait = true; return; } const s = wkSide(g, id) === 'home' ? 'h' : 'a', o = s === 'h' ? 'a' : 'h'; const G = shGoals(g, j);
+      G[s].filter(x => x.kind === 'goal' && !x.og).forEach(x => { const r = m.get(x.who) || { who: x.who, n: 0, pen: 0 }; r.n += x.m.length; r.pen += x.m.filter(y => /pen\./.test(y)).length; m.set(x.who, r); });
+      G[o].filter(x => x.kind === 'goal' && x.og).forEach(x => { og += x.m.length; }); });
+    const L = [...m.values()].sort((a, b) => b.n - a.n);
+    return { wait, h: L.length || og ? `<div class="wkst">${L.map(x => `<div class="wksr"><b>${esc(x.who)}</b><span>${esc(wkPl(x.n, 'but', 'buts'))}${x.pen ? ` <small>(${x.pen > 1 ? x.pen + ' pen.' : 'pen.'})</small>` : ''}</span></div>`).join('')}${og ? `<div class="wksr mu"><b>Contre son camp</b><span>${esc(wkPl(og, 'but', 'buts'))}</span></div>` : ''}</div>` : '' };
+  }
+  const rows = w.gs.map(g => { const j = wkSum(g); if (j === undefined) { wait = true; return ''; } if (!j) return ''; const s = wkSide(g, id); const op = g[s === 'home' ? 'away' : 'home'];
+    const st = shStars(g, j).filter(x => x.t && String(x.t.id) === String(id)); if (!st.length) return '';
+    return `<div class="wksr"><b>${esc(st.map(x => x.n).join(', '))}</b><span>${esc(st.map(x => x.s).filter(Boolean).join(' · '))}</span><small>contre ${esc(op.name || op.short)} (${s === 'home' ? 'D' : 'E'})${st[0].l && g.sport !== 'football' ? ' · ' + esc(st.map(x => x.l).join(', ')) : ''}</small></div>`; }).join('');
+  return { wait, h: rows ? `<div class="wkst">${rows}</div>` : '' };
+}
+const WK_ST = { soccer: 'Les buteurs', basketball: 'Meilleur marqueur de chaque match', football: 'Le passeur de chaque match', hockey: 'Les étoiles du club', baseball: 'Les lanceurs du club' };
+/* le contenu d'une semaine : phrase, résultats, classement, buteurs, prochain match */
+function wkBody(lk, id, w, M) {
+  const L = LEAGUES[lk]; let h = '';
+  const hide = w.gs.some(masked);
+  if (hide) h += `<div class="lhempty"><b>Résultats masqués</b><span>Mode sans spoiler : la semaine reste cachée.</span><button class="btn s" data-act="wk-rev" data-ids="${esc(w.gs.map(g => g.id).join(','))}">${svg('eye')}Révéler</button></div>`;
+  else {
+    h += `<p class="wkln">${esc(wkLine(lk, id, w, M))}</p>`;
+    if (w.gs.length) h += `<div class="wkh">Les résultats</div>${ptLines(w.gs, true)}`;
+    if (M && M.R) { const a = Math.max(0, Math.min(M.R.ix - 1, M.R.en.length - 3));
+      const mv = M.start && M.end ? M.start - M.end : null;
+      const tag = mv == null ? '' : mv > 0 ? `${svg('up')}Gagne ${wkPl(mv, 'place', 'places')}` : mv < 0 ? `${svg('down')}Perd ${wkPl(-mv, 'place', 'places')}` : 'Même place';
+      h += `<div class="wkh sp"><span>Le classement${M.since ? ' aujourd’hui' : ''}${M.R.grp ? ' · ' + esc(M.R.grp) : ''}</span>${tag ? `<small class="wkmv ${mv > 0 ? 'up' : mv < 0 ? 'dn' : ''}">${tag}</small>` : ''}</div>${standHTML(lk, id, { name: '', entries: M.R.en.slice(a, a + 3), off: a })}${M.start ? '' : '<p class="wknr">Pas de flèche cette fois : l’app n’a pas vu le classement la semaine d’avant.</p>'}`; }
+    const S2 = wkStars(lk, id, w); if (S2.h) h += `<div class="wkh">${WK_ST[L.sport] || 'Les joueurs'}</div>${S2.h}`; else if (S2.wait) h += '<div class="skel"></div>';
+  }
+  if (w.nx) h += `<div class="wkh">Prochain match</div>${ptLines([w.nx], true)}${TV_FR[w.nx.lk] ? `<p class="wktv">Diffuseur habituel en France : ${esc(TV_FR[w.nx.lk])}</p>` : ''}`;
+  const note = L.sport === 'soccer' ? 'Calcul FanSight d’après les résultats et les buts d’ESPN : 3 points par victoire, 1 par nul, en championnat. La flèche compare au dernier classement que l’app a vu la semaine d’avant.' : 'Calcul FanSight d’après les résultats d’ESPN ; les joueurs sont les meilleurs du match chez ESPN. La flèche compare au dernier classement que l’app a vu la semaine d’avant.';
+  return h + `<p class="bxs">${note}</p>`;
+}
+// un panneau de Pour toi
+function wkPane(k, i, n) {
+  const T = TEAMS[k]; const lk = T.l, id = T.espn; const w = wkWeek(lk, id);
+  const head = `<div class="bxh"><h2><span class="ptch">${logo(T.logo, T.abbr, 'ptlg')}<span>${esc(T.name)}</span></span></h2><button class="bxp" data-act="wk-club" data-k="${k}" aria-label="La page : ${esc(T.name)}"><span>Sa page</span>${chevSvg()}</button></div>`;
+  const body = w.wait ? '<div class="skel"></div><div class="skel"></div><div class="skel"></div>' : wkBody(lk, id, w, wkMove(lk, id, w));
+  return `<div class="ptpn wkpn" data-k="${k}" role="group" aria-roledescription="diapositive" aria-label="${esc(T.name)}, ${i + 1} sur ${n}">${head}${body}</div>`;
+}
+/* Pour toi, le lundi et le mardi : « Ta semaine », un panneau par club suivi (ceux qui ont joué d'abord) */
+function wkBox() {
+  if (!wkShow()) return ''; const cs = wkClubs(); if (!cs.length) return '';
+  const [a, b] = wkBounds(); cs.forEach(k => { pgStand(TEAMS[k].l).then(() => { wkSee(TEAMS[k].l); }); });
+  const played = k => { const w = wkWeek(TEAMS[k].l, TEAMS[k].espn); return w.wait ? 1 : w.gs.length ? 2 : 0; };
+  const ord = cs.map((k, i) => ({ k, i, p: played(k) })).sort((x, y) => y.p - x.p || x.i - y.i).map(x => x.k).slice(0, 8);
+  const i0 = Math.max(0, ord.indexOf(UI.wkCar));
+  const dots = ord.length > 1 ? `<div class="ptdots">${ord.map((k, i) => `<button data-act="wkcar-go" data-k="${k}" class="${i === i0 ? 'on' : ''}" aria-label="${esc(TEAMS[k].name)}" aria-pressed="${i === i0}"></button>`).join('')}</div>` : '';
+  return `<section class="lbx ptclub ptcar wkcar" aria-labelledby="wkt"><div class="bxh"><h2 id="wkt">Ta semaine</h2></div><p class="bxsub">${esc(wkLab(a, b))}</p><div class="ptrk wkrk" data-i0="${i0}">${ord.map((k, i) => wkPane(k, i, ord.length)).join('')}</div>${dots}</section>`;
+}
+function wkRestore() { const r = $('#v-home .wkrk'); if (!r) return; const i = +r.dataset.i0 || 0; if (i && r.children[i]) r.scrollLeft = r.children[i].offsetLeft - r.children[0].offsetLeft; }
+/* l'Aperçu du club : « Sa semaine », toute la semaine */
+function teamWeek(p) {
+  if (!p || !LEAGUES[p.lk] || isSoloK(p.ck || '') || LEAGUES[p.lk].nat && !p.id) return '';
+  const w = wkWeek(p.lk, p.id); if (w.wait) return bx('wkb', 'Sa semaine', '', '<div class="skel"></div><div class="skel"></div>', 'wkbx');
+  if (w.fail && !w.all.length) return '';
+  return bx('wkb', 'Sa semaine', '', `<p class="bxsub">${esc(wkLab(w.a, w.b))}</p>${wkBody(p.lk, p.id, w, wkMove(p.lk, p.id, w))}`, 'wkbx');
+}
+
 /* ---------- le comparateur (demande n° 72, partie 6) ----------
    Deux clubs (ou deux sélections) du même sport, deux joueurs du même sport. Tout vient d'ESPN : la fiche et le classement du club,
    ses statistiques d'équipe dans les sports américains, son calendrier (cette saison et les cinq d'avant, pour les confrontations),
@@ -13953,6 +14128,10 @@ document.addEventListener('click', e => {
     case 'filter': if (t.dataset.kind === 'club') { const T = TEAMS[k]; if (T && T.pa) openAth(T.l, T.ath); else if (T) openTeam(T.l, T.espn); } else openLeague(k); break;
     case 'ptcar-go': { const r = $('#v-home .ptrk'); const pn = r && [...r.children].find(x => x.dataset.k === k); if (!pn) break; UI.ptCar = k;
       r.scrollTo({ left: pn.offsetLeft - r.children[0].offsetLeft, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); break; }
+    case 'wkcar-go': { const r = $('#v-home .wkrk'); const pn = r && [...r.children].find(x => x.dataset.k === k); if (!pn) break; UI.wkCar = k;
+      r.scrollTo({ left: pn.offsetLeft - r.children[0].offsetLeft, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); break; }
+    case 'wk-club': { const T = TEAMS[k]; if (T) openTeam(T.l, T.espn); break; }
+    case 'wk-rev': { (t.dataset.ids || '').split(',').filter(Boolean).forEach(id => { UI.revealed[id] = true; }); renderHome(); const p = pgTop(); if (p) renderPage(); break; }
     case 'pt-club': { const T = TEAMS[k]; if (T) { if (T.pa) openAth(T.l, T.ath); else openTeam(T.l, T.espn); const p = pgTop(); if (p) { p.tab = 'news'; renderPage(); } } break; }
     case 'pt-lg': { UI.ptLg = k; const el = $('#v-home .pttab'); if (el) { el.outerHTML = ptTable(); lhFit(); } break; }
     case 'page-ath': e.stopPropagation(); if (t.dataset.id) openAth(t.dataset.lk, t.dataset.id, { name: t.dataset.n || '' }); break;
