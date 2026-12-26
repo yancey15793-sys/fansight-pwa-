@@ -1367,6 +1367,30 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/306/schedule": {
+  "f": "58e8aaef267a30cf.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/306/schedule?fixture=true": {
+  "f": "dfad6b6ea26e5477.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/306/schedule?season=2025": {
+  "f": "18dec6c3d88d6e7f.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/306/schedule?season=2026": {
+  "f": "1a0c185f4568b53a.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/364/schedule": {
   "f": "f59f597eef96a14a.json",
   "status": 200,
@@ -1867,6 +1891,30 @@
  },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879219": {
   "f": "01d169fb68c4875b.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/306": {
+  "f": "c34f3fa01d99c53e.json",
+  "status": 200,
+  "type": "application/json",
+  "cors": false
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/306/roster": {
+  "f": "7e58c421fb494ecb.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/306/schedule": {
+  "f": "59292af8a582c7c7.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/306/schedule?fixture=true": {
+  "f": "b249e19ea32588f3.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
