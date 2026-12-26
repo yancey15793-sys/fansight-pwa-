@@ -16,6 +16,20 @@ test('une tuile du rail ouvre la page du club, avec ses onglets', async ({ page 
   await expect(page.locator('#page')).not.toHaveClass(/\bon\b/);
 });
 
+test('les onglets d’un club défilent en largeur seulement : rien ne bouge en hauteur ni ne passe à la page (demande n° 75)', async ({ page }) => {
+  await boot(page);
+  await page.evaluate(() => openTeam('pl', '364'));
+  await expect(page.locator('#page')).toHaveClass(/\bon\b/);
+  const r = await page.locator('#page nav.tabs').evaluate(n => { const cs = getComputedStyle(n); return { wide: n.scrollWidth > n.clientWidth, sh: n.scrollHeight, ch: n.clientHeight, oy: cs.overflowY, ob: cs.overscrollBehaviorX }; });
+  expect(r.wide).toBe(true);
+  expect(r.sh).toBeLessThanOrEqual(r.ch);
+  expect(r.oy).toBe('hidden');
+  expect(r.ob).toBe('contain');
+  // le soulignement de l'onglet ouvert reste entier dans la barre
+  const u = await page.locator('#page nav.tabs button.on').evaluate(b => { const a = getComputedStyle(b, '::after'); return { h: a.height, b: a.bottom }; });
+  expect(u).toEqual({ h: '2px', b: '0px' });
+});
+
 test('la page de ligue s\'ouvre sur le jour de matchs en cours (onglet Matchs, détaillé dans journees.spec.js)', async ({ page }) => {
   await boot(page);
   await page.locator('#v-home .comps .spt[data-k="nba"]').click(); // la compétition, puis sa page complète
