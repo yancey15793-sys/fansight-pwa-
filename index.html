@@ -1644,6 +1644,101 @@ body.cmp .gmain>.days{top:var(--fixc,var(--fixh,0px))}
 .kot{position:relative}
 .kocol>*{animation:koin .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 70ms)}
 @keyframes koin{from{opacity:0;transform:translateX(14px)}}
+/* le comparateur (demande n° 72, partie 6) : l'en-tête face à face, les lignes en miroir, le jeu « Devine qui est devant » */
+@property --dup{syntax:'<percentage>';inherits:false;initial-value:0%}
+.dugo{display:flex;align-items:center;gap:12px;width:100%;margin-top:16px;padding:14px 18px;border-radius:18px;background:var(--box);box-shadow:inset 0 0 0 1px var(--boxl);font-size:13px;font-weight:600;text-align:left;transition:transform .15s}
+.dugo:active{transform:scale(.98)}
+.dugo .ic{width:20px;height:20px;flex:none}
+.dugo>span{flex:1;min-width:0}
+.dugo .chev,.duqg .chev{width:16px;height:16px;flex:none;opacity:.5}
+.duw{max-width:760px;margin:0 auto}
+.duhd{padding:2px 20px 22px;text-align:center}
+.duhd .eyebrow{margin:0 0 14px}
+.duvs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:10px;max-width:520px;margin:0 auto}
+.dusd{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;animation:duin .55s cubic-bezier(.2,.8,.2,1) both}
+.dusd.a{--dx:-28px}.dusd.b{--dx:28px;animation-delay:.06s}
+.dutl{width:72px;height:72px;border-radius:20px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.dutl .lg.pt{width:72px;height:72px;border-radius:20px}
+.duhd.ath .dutl .lg.pt img{width:100%;height:100%;object-fit:cover;object-position:50% 15%}
+.dunm{font-size:15px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.dusd small{font-size:11px;color:var(--mu);line-height:1.35}
+.dux{margin-top:16px;width:40px;height:40px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line);display:flex;align-items:center;justify-content:center;font-family:var(--an);font-size:15px;letter-spacing:.04em;animation:dupop .5s .25s cubic-bezier(.3,1.6,.5,1) both}
+.duhd.dusw .dusd.a{animation:duxa .5s cubic-bezier(.2,.8,.2,1) both}
+.duhd.dusw .dusd.b{animation:duxb .5s cubic-bezier(.2,.8,.2,1) both}
+.duhd.dusw .dux{animation:duspin .5s cubic-bezier(.2,.8,.2,1) both}
+.pgbar .gb.dusw .ic,.dugo .ic,.duqg>.ic{transform:rotate(90deg)}
+@keyframes duin{from{opacity:0;transform:translateX(var(--dx))}}
+@keyframes dupop{from{opacity:0;transform:scale(.4)}}
+@keyframes duxa{from{opacity:.2;transform:translateX(70%) scale(.85)}}
+@keyframes duxb{from{opacity:.2;transform:translateX(-70%) scale(.85)}}
+@keyframes duspin{from{transform:rotate(-180deg)}}
+.duqg{display:flex;align-items:center;gap:12px;width:100%;margin-top:4px;padding:14px 18px;border-radius:18px;background:var(--s1);text-align:left;transition:transform .15s}
+.duqg:active{transform:scale(.98)}
+.duqg>.ic{width:20px;height:20px;flex:none;color:var(--acx)}
+.duqg>span{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+.duqg b{font-size:13px}.duqg small{font-size:11px;color:var(--mu);line-height:1.35}
+.duqs{position:sticky;top:calc(62px + var(--safe-t));z-index:6;display:flex;align-items:center;gap:12px;margin-top:4px;padding:8px 8px 8px 10px;border-radius:20px;background:var(--s1);box-shadow:0 10px 24px -12px rgba(0,0,0,.7)}
+.duqs>b{flex:1;font-size:12px;font-weight:600;min-width:0;line-height:1.3}
+.duqp{width:30px;height:30px;border-radius:50%;flex:none;--dup:var(--p);background:conic-gradient(var(--acx) var(--dup),var(--s2) 0);transition:--dup .5s cubic-bezier(.2,.8,.2,1)}
+.duqp i{display:block;margin:5px;width:20px;height:20px;border-radius:50%;background:var(--s1)}
+.duqs.end{box-shadow:inset 0 0 0 1px var(--acx),0 10px 24px -12px rgba(0,0,0,.7)}
+.duqs.end .duqp{animation:dupop .5s cubic-bezier(.3,1.6,.5,1) both}
+.durs{display:flex;flex-direction:column;gap:14px}
+.dur{animation:durin .4s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 35ms)}
+@keyframes durin{from{opacity:0;transform:translateY(6px)}}
+.dul{display:grid;grid-template-columns:minmax(60px,1fr) minmax(0,2fr) minmax(60px,1fr);align-items:center;gap:8px}
+.dulab{font-size:12px;color:var(--tx2);text-align:center;line-height:1.3;display:flex;align-items:center;justify-content:center;gap:6px}
+.duv{display:flex;flex-direction:column;gap:1px;font-variant-numeric:tabular-nums;min-width:0}
+.duv.a{align-items:flex-start;text-align:left}.duv.b{align-items:flex-end;text-align:right}
+.duv b{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.duv small{font-size:10.5px;color:var(--mu)}
+.dur.wa .duv.a b,.dur.wb .duv.b b{color:var(--acx)}
+.dubs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px}
+.dub{height:6px;border-radius:3px;background:var(--s1);overflow:hidden;display:flex}
+.dub.a{justify-content:flex-end}
+.dub i{display:block;height:100%;border-radius:3px;background:var(--mu);transition:width .6s cubic-bezier(.2,.8,.2,1);animation:dugrow .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 35ms + .1s)}
+.dub.a i{transform-origin:right}.dub.b i{transform-origin:left}
+@keyframes dugrow{from{transform:scaleX(0)}}
+.dur.wa .dub.a i,.dur.wb .dub.b i{background:var(--acx)}
+button.duv.duq{flex-direction:row;align-items:center;justify-content:center;height:34px;width:52px;border-radius:17px;background:var(--s1);font-family:var(--an);font-size:15px;transition:transform .15s,background .15s}
+button.duv.a.duq{justify-self:start}button.duv.b.duq{justify-self:end}
+button.duv.duq:active{transform:scale(.9);background:var(--s2)}
+.dur.ask .dulab{color:var(--tx)}
+.dumk{display:inline-flex;flex:none;width:16px;height:16px;border-radius:50%;align-items:center;justify-content:center;animation:dupop .35s cubic-bezier(.3,1.6,.5,1) both}
+.dumk .ic{width:11px;height:11px;stroke-width:3}
+.dumk.ok{background:var(--acx);color:var(--bg)}
+.dumk.ko{box-shadow:inset 0 0 0 1px var(--mu);color:var(--mu)}
+.dufr{display:flex;align-items:center;gap:12px;padding:10px 0}
+.dufr+.dufr{border-top:1px solid var(--line2)}
+.dufl{display:flex;align-items:center;gap:8px;flex:1;min-width:0;font-size:13px}
+.dufl b{font-weight:600;overflow-wrap:anywhere}
+.dufl .lg{width:24px;height:24px}
+.dufc{display:flex;gap:6px;flex:none}
+.duf{display:flex;flex-direction:column;align-items:center;gap:4px;animation:dupop .4s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--i) * 60ms + .1s)}
+.duf>b{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.duf.V>b{background:var(--fg);color:var(--fgi)}.duf.N>b{background:var(--s2)}.duf.D>b{box-shadow:inset 0 0 0 1px var(--line);color:var(--tx2)}
+.duf .lg{width:18px;height:18px}
+.duh{display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
+.duhn{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;flex:1}
+.duhn.a{align-items:flex-start;text-align:left}.duhn.b{align-items:flex-end;text-align:right}
+.duhn b{font-family:var(--an);font-size:41px;line-height:1;font-weight:400}
+.duhn small{font-size:11px;color:var(--mu);overflow-wrap:anywhere}
+.duhb{display:flex;gap:3px;height:8px;margin-top:12px}
+.duhb i{border-radius:4px;animation:dugrow .8s .15s cubic-bezier(.2,.8,.2,1) both;transform-origin:left}
+.duhb .a{background:var(--fg)}.duhb .n{background:var(--s2)}.duhb .b{background:var(--mu)}
+.duml{display:flex;flex-direction:column;margin-top:8px}
+.dum{display:flex;flex-direction:column;gap:6px;padding:12px 0;width:100%;text-align:left;border-top:1px solid var(--line2)}
+.dum>small{font-size:10.5px;color:var(--mu)}
+.dumr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
+.dumt{display:flex;align-items:center;gap:8px;min-width:0;font-size:13px}
+.dumt.a{justify-content:flex-end;text-align:right}
+.dumt b{font-weight:600;overflow-wrap:anywhere}
+.dumt.lose{color:var(--mu)}
+.dumt .lg{width:22px;height:22px}
+.dums{font-family:var(--an);font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dusbk{display:flex;align-items:center;gap:6px;padding:6px 0 10px;font-size:13px;font-weight:600;color:var(--tx2)}
+.dusbk .ic{width:18px;height:18px}
+@media (prefers-reduced-motion:reduce){.dusd,.dux,.dur,.dub i,.duf,.duhb i,.dumk,.duqs.end .duqp,.duhd.dusw .dusd,.duhd.dusw .dux{animation:none}.dub i,.duqp{transition:none}}
 button.koc{cursor:pointer;transition:transform .16s ease,opacity .3s ease,box-shadow .3s ease;-webkit-tap-highlight-color:transparent}
 button.koc:active{transform:scale(.97)}
 .koc.lv .dot{animation:pulse 1.4s ease-in-out infinite}
@@ -5237,6 +5332,8 @@ const I = {
   trend: '<path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7"/>',
+  duel: '<path d="M7 4v14M3.5 14.5 7 18l3.5-3.5"/><path d="M17 20V6M13.5 9.5 17 6l3.5 3.5"/>',
   play: '<path d="M8 5.5v13l10.5-6.5z"/>',
   pause: '<path d="M9 5.5v13M15 5.5v13"/>',
   vol: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>',
@@ -10209,6 +10306,7 @@ async function pgHist(lk) {
 }
 async function pgLoad(p) {
   if (p.kind === 'ath') return paLoad(p.lk, p.id); // un joueur : sa fiche et son aperçu ESPN
+  if (p.kind === 'duel') return duLoad(p); // le comparateur (demande n° 72, partie 6)
   if (isMma(p.lk)) return Promise.all([mmLoad(), lhLoad(p.lk)]); // UFC : les galas et les actus ESPN
   if (isTen(p.lk)) return Promise.all([tnLoad(p.lk), lhLoad(p.lk)]); // tennis : le circuit, ses tournois et ses actus ESPN
   if (isRace(p.lk)) return Promise.all([f1Load(), lhLoad(p.lk)]); // Formule 1 : un seul chargement pour toutes ses pages (et ses actus ESPN)
@@ -10666,7 +10764,7 @@ function teamOverview(p, d, T, info) {
   const L = LEAGUES[p.lk]; const se = standEntry(p.lk, p.id); const cs = D.stand[p.lk];
   const soc = L.sport === 'soccer', pts = soc || L.sport === 'hockey';
   if (LEAGUES[p.lk].nat) tcupLoad(p); // une sélection : prochain match et forme sur toutes ses compétitions
-  const gs = LEAGUES[p.lk].nat ? tmGames(p, d) : d.games; let b = teamNext(p, gs) + teamForm(p, gs);
+  const gs = LEAGUES[p.lk].nat ? tmGames(p, d) : d.games; let b = duBtn('t', p) + teamNext(p, gs) + teamForm(p, gs);
   b += teamYt(p, tmGames(p, d)); // résumés vidéo officiels des derniers matchs
   // demande n° 34 : les joueurs clés de la saison, puis la dernière composition (avec les matchs de coupe déjà chargés)
   const ag = tmGames(p, d); b += teamKeys(p, ag) + teamXI(p, ag, d);
@@ -13445,7 +13543,7 @@ function paPage(p) {
   else if (p.tab === 'news') b = newsFeed(p, { info: { name }, more: paNews(p) });
   else if (p.tab === 'games') b = paGames(p, sp);
   else if (c.a) {
-    b = paNext(p, c.ov) + paSum(a, sp) + paLast(p, c.ov, sp) + paSplits(c.ov) + paAwards(c.ov) + paFiche(a, sp);
+    b = duBtn('p', p) + paNext(p, c.ov) + paSum(a, sp) + paLast(p, c.ov, sp) + paSplits(c.ov) + paAwards(c.ov) + paFiche(a, sp);
     const ns = teamNews(p, { info: { name } }).concat(paNews(p)).sort((x, y) => (y.date || 0) - (x.date || 0)).filter((n, i, l) => l.findIndex(m => norm(m.title) === norm(n.title)) === i).slice(0, 3);
     if (ns.length) b += bx('paan', 'Dernières actus', `<button class="bxp" data-act="pg-tab" data-k="news"><span>Tout voir</span>${chevSvg()}</button>`, `<div class="lht2">${ns.map(lhRow).join('')}</div>`, 'news');
   }
@@ -13485,7 +13583,311 @@ function paPt() {
   return bx('ptpa', 'Tes joueurs', '', `<div class="tnl">${rows.join('')}</div>`, 'tnbox');
 }
 function paNight() { const from = Math.max(PREV_VISIT - 3 * HOUR, now() - 36 * HOUR); return paMine().map(k => paRowPt(k, { from })).filter(Boolean); }
-function renderPage() { const p = pgTop(); if (!p) return; const fix = fsPatch($('#page-in'), $('#page'), p.kind === 'ath' ? paPage(p) : p.kind === 'gp' ? f1GpPage(p) : p.kind === 'tnev' ? tnEvPage(p) : p.kind === 'tnm' ? tnMPage(p) : p.kind === 'mmev' ? mmEvPage(p) : p.kind === 'mmb' ? mmBPage(p) : p.kind === 'team' ? (isRace(p.lk) ? f1Person(p) : isTen(p.lk) ? tnPerson(p) : isMma(p.lk) ? mmPerson(p) : teamPage(p)) : isRace(p.lk) ? f1League(p) : isTen(p.lk) ? tnLeague(p) : isMma(p.lk) ? mmLeague(p) : leaguePage(p), p); seaAfterRender(p); mlFit('#page'); fix(); tmPlace(p); }
+/* ---------- le comparateur (demande n° 72, partie 6) ----------
+   Deux clubs (ou deux sélections) du même sport, deux joueurs du même sport. Tout vient d'ESPN : la fiche et le classement du club,
+   ses statistiques d'équipe dans les sports américains, son calendrier (cette saison et les cinq d'avant, pour les confrontations),
+   la fiche et l'aperçu du joueur. En football, les chiffres par match sont un calcul FanSight sur les matchs de championnat joués.
+   Une ligne en miroir par chiffre, la barre part du centre, la meilleure valeur dans l'accent ; jamais de score global, de cote ni de favori.
+   Pour le jeu : « Devine qui est devant » cache les valeurs, on touche un côté, la ligne se révèle et le compte des bonnes réponses avance. */
+const DU = { st: {}, h2h: {}, ro: {} };
+const duOk = lk => !!LEAGUES[lk] && !isRace(lk) && !isTen(lk) && !isMma(lk);
+const duSides = p => [{ lk: p.la, id: p.a }, { lk: p.lb, id: p.b }];
+const duTk = s => s.lk + ':' + s.id;
+const duNum = v => { if (v == null || v === '') return NaN; if (typeof v === 'number') return v; const m = /-?\d+(?:[.,]\d+)?/.exec(String(v).replace(/\u202f/g, '')); return m ? parseFloat(m[0].replace(',', '.')) : NaN; };
+const duFix = (v, n) => isFinite(v) ? v.toFixed(n).replace('.', ',') : '';
+const duFmt = v => { const r = String(v == null ? '' : v); const pl = /^\+/.test(r); const t = paNum(r.replace(/^\+/, '')).replace(/^(-?),/, '$10,'); return (pl ? '+' : '') + t; };
+// le bouton de la page d'un club ou d'un joueur
+function duBtn(w, p) {
+  if (!duOk(p.lk)) return ''; const L = LEAGUES[p.lk];
+  const what = w === 'p' ? (p.lk === 'wnba' ? 'une autre joueuse' : 'un autre joueur') : L.nat ? 'une autre sélection' : L.sport === 'soccer' ? 'un autre club' : 'une autre équipe';
+  return `<button class="dugo" data-act="du-pick" data-w="${w}" data-lk="${esc(p.lk)}" data-id="${esc(p.id)}">${svg('duel')}<span>Comparer avec ${what}</span>${chevSvg()}</button>`;
+}
+/* ---------- le choix du second côté : une feuille, tes clubs d'abord, puis ceux de la ligue ; pour un joueur, un club puis son effectif ---------- */
+function duClubs(u) {
+  const sp = famOf(u.lk), nat = !!LEAGUES[u.lk].nat; const seen = new Set(); const out = [];
+  const push = (lk, id, e, grp) => { const k = famOf(lk) + ':' + id; if (seen.has(k) || !id) return; seen.add(k); out.push({ lk, id: String(id), e, grp }); };
+  if (u.w === 'p') { const tm = ((PA[paK(u.lk, u.id)] || {}).a || {}).team || {}; if (tm.id) { const ck = catClub(u.lk, String(tm.id)); push(ck ? TEAMS[ck].l : u.lk, tm.id, ck ? TEAMS[ck] : { name: tm.displayName || '', abbr: tm.abbreviation || '', logo: safe.url(((tm.logos || [])[0] || {}).href || tm.logo || '') }, 'own'); } }
+  if (u.w === 't') seen.add(sp + ':' + u.id);
+  S.clubs.forEach(k => { const T = TEAMS[k]; if (!T || isSoloK(k) || !T.espn || !LEAGUES[T.l] || famOf(T.l) !== sp || !!LEAGUES[T.l].nat !== nat) return; push(T.l, T.espn, T, 'mine'); });
+  (D.lteams[u.lk] || []).forEach(x => push(u.lk, x.t.id, x.e, 'lg'));
+  return out;
+}
+function duSheet() {
+  const u = UI.du; if (!u) return; const L = LEAGUES[u.lk];
+  const row = (act, lk, id, e, sub) => `<button class="opt" data-act="${act}" data-lk="${esc(lk)}" data-id="${esc(id)}">${logo(e.logo, e.abbr)}<span><b>${esc(e.name || '')}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>${chevSvg()}</button>`;
+  let body, title;
+  if (u.step === 'p') {
+    const c = u.club; const ro = DU.ro[c.lk + ':' + c.id]; title = 'Choisis un joueur';
+    const back = `<button class="dusbk" data-act="du-sbk">${svg('back')}<span>${esc(c.name)}</span></button>`;
+    if (!ro) body = back + '<div class="skel"></div>'.repeat(4);
+    else if (!ro.length) body = back + '<p class="muted">ESPN ne donne pas l’effectif de ce club.</p>';
+    else body = back + ro.filter(a => String(a.id) !== String(u.id)).map(a => { const nm = a.displayName || a.fullName || ''; const src = safe.url(hsUrl(a.headshot));
+      return `<button class="opt" data-act="du-go" data-lk="${esc(c.lk)}" data-id="${esc(String(a.id))}">${logo(src, initials(nm))}<span><b>${esc(nm)}</b><small>${esc([amPos(LEAGUES[c.lk].sport, a.position), a.jersey ? 'n° ' + a.jersey : ''].filter(Boolean).join(' · '))}</small></span>${chevSvg()}</button>`; }).join('');
+  } else {
+    const list = duClubs(u); title = u.w === 'p' ? 'Comparer avec…' : 'Comparer avec…';
+    const act = u.w === 'p' ? 'du-pc' : 'du-go'; const grp = { own: 'Son club', mine: 'Tes clubs', lg: L.name };
+    let last = ''; body = list.map(x => { const h = x.grp !== last ? `<div class="eyebrow" style="padding:14px 0 4px">${esc(grp[x.grp])}</div>` : ''; last = x.grp;
+      return h + row(act, x.lk, x.id, x.e, x.grp === 'lg' ? '' : LEAGUES[x.lk].name); }).join('');
+    if (!D.lteams[u.lk]) { body += '<div class="skel"></div>'.repeat(3); loadLeagueTeams(u.lk).then(() => { if (UI.du === u && $('#sheet').classList.contains('on')) duSheet(); }); }
+    if (u.w === 'p') body = `<p class="muted" style="margin:0 0 4px">Choisis son club, puis le joueur.</p>` + body;
+  }
+  $('#sheet-in').innerHTML = `<div class="grab"></div><h2 class="h2" style="margin-bottom:8px">${title}</h2>${body}<button class="btn line" style="width:100%;margin-top:16px" data-act="sheet-close">Fermer</button>`;
+  $('#sheet').classList.add('on'); $('#sheet').setAttribute('aria-hidden', 'false');
+}
+function duPick(w, lk, id) { if (!duOk(lk)) return; UI.du = { w, lk, id: String(id), step: 'c' }; duSheet(); }
+async function duRoster(lk, id) {
+  const k = lk + ':' + id; if (DU.ro[k]) return DU.ro[k];
+  try { const j = await getJSON(`${espnBase(LEAGUES[lk])}/teams/${encodeURIComponent(id)}/roster`, { timeout: 8000 }); const ath = (j && j.athletes) || [];
+    DU.ro[k] = Array.isArray(ath[0] && ath[0].items) ? [].concat(...ath.map(g => g.items || [])) : ath; }
+  catch (er) { DU.ro[k] = []; }
+  return DU.ro[k];
+}
+function duGo(lk, id) {
+  const u = UI.du; if (!u) return; closeSheet(); UI.du = null;
+  if (u.w === 'p' && !/^\d{1,12}$/.test(String(id))) return;
+  pgPush({ kind: 'duel', w: u.w, la: u.lk, a: u.id, lb: lk, b: String(id), tab: 'res', qz: null });
+}
+/* ---------- les données : les deux clubs comme leurs pages, puis les statistiques d'équipe et les confrontations ---------- */
+async function duLoad(p) {
+  const sd = duSides(p); const rr = () => { if (pgTop() === p) renderPage(); };
+  if (p.w === 'p') { await Promise.all(sd.map(s => paLoad(s.lk, s.id))); return; }
+  await Promise.all(sd.map(s => pgLoad({ kind: 'team', lk: s.lk, id: s.id }).catch(() => { })));
+  rr(); await Promise.all(sd.map(s => duStats(s.lk, s.id).then(rr)).concat([duH2h(p).then(rr)]));
+}
+async function duStats(lk, id) {
+  const L = LEAGUES[lk]; if (L.sport === 'soccer') return; const k = lk + ':' + id; const c = DU.st[k]; if (c && (c.p || now() - c.at < 30 * MIN)) return c.p;
+  const pr = getJSON(`${espnBase(L)}/teams/${encodeURIComponent(id)}/statistics`, { timeout: 8000 }).then(j => { DU.st[k] = { at: now(), j }; }).catch(() => { DU.st[k] = { at: now() - 29 * MIN, j: null }; });
+  DU.st[k] = Object.assign({ at: 0, j: null }, c || {}, { p: pr }); await pr; return null;
+}
+const duHk = p => { const a = duTk({ lk: p.la, id: p.a }), b = duTk({ lk: p.lb, id: p.b }); return famOf(p.la) + '|' + [a, b].sort().join('|'); };
+// les rencontres des deux clubs : le calendrier du premier, cette saison et les cinq d'avant (playoffs compris), matchs amicaux écartés
+async function duH2h(p) {
+  const k = duHk(p); const c = DU.h2h[k]; if (c && (c.p || now() - c.at < 30 * MIN)) return c.p;
+  const L = LEAGUES[p.la]; const soc = L.sport === 'soccer'; const st = D.stand[p.la]; const y = (st && st.season && +st.season.year) || new Date(now()).getFullYear();
+  const base = soc ? `https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/${encodeURIComponent(p.a)}/schedule` : `${espnBase(L)}/teams/${encodeURIComponent(p.a)}/schedule`;
+  const urls = [base, soc ? base + '?fixture=true' : base + '?seasontype=3'];
+  for (let i = 1; i <= 5; i++) { urls.push(base + '?season=' + (y - i)); if (!soc) urls.push(base + '?season=' + (y - i) + '&seasontype=3'); }
+  const pr = (async () => {
+    const res = await Promise.allSettled(urls.map(u => getJSON(u, { timeout: 8000 }))); const gs = []; let ok = 0;
+    res.forEach(r => { if (r.status !== 'fulfilled' || !r.value) return; ok++;
+      (r.value.events || []).forEach(ev => { try { const cs = ((ev.competitions || [])[0] || {}).competitors || []; if (!cs.some(x => x.team && String(x.team.id) === p.b)) return;
+        const sl = (ev.league && ev.league.slug) || ''; if (/friendly/i.test(sl)) return; const glk = (sl && lkOfSlug(sl)) || p.la;
+        const g = normGame(ev, glk); if (!g || !g.id || gs.some(x => x.id === g.id)) return; if (!LEAGUES[g.lk] || glk !== lkOfSlug(sl)) g.duCn = (ev.league && (ev.league.shortName || ev.league.name)) || '';
+        gs.push(g); if (!findGame(g.id)) D.extra[g.id] = g; } catch (er) { } }); });
+    // les matchs de cette saison déjà lus par la page du club comptent aussi
+    [duTk({ lk: p.la, id: p.a }), duTk({ lk: p.lb, id: p.b })].forEach(t => (((D.team[t] || {}).games) || []).forEach(g => { if ((g.home.id === p.b || g.away.id === p.b) && (g.home.id === p.a || g.away.id === p.a) && !gs.some(x => x.id === g.id)) gs.push(g); }));
+    gs.sort((a, b) => a.date - b.date); DU.h2h[k] = { at: now() - (ok ? 0 : 29 * MIN), gs, y, fail: !ok };
+  })();
+  DU.h2h[k] = Object.assign({ at: 0, gs: [] }, c || {}, { p: pr }); await pr; return null;
+}
+/* ---------- une ligne en miroir ---------- */
+// r : { k, lab, a, b (nombres), fa, fb (affichés), sa, sb (sous la valeur), d : 'h' le plus haut, 'l' le plus bas, '' sans meilleur, bar : false sans barre }
+function duRows(p, rows, q) {
+  return `<div class="durs">${rows.filter(r => (r.fa !== '' && r.fa != null) || (r.fb !== '' && r.fb != null)).map((r, i) => {
+    const na = duNum(r.a), nb = duNum(r.b); const cmp = !!r.d && isFinite(na) && isFinite(nb) && na !== nb;
+    const win = cmp ? ((na > nb) === (r.d === 'h') ? 'a' : 'b') : '';
+    const bar = r.bar !== false && isFinite(na) && isFinite(nb) && (na || nb) && na >= 0 && nb >= 0; const mx = Math.max(na, nb) || 1;
+    const ask = q && cmp && !(r.k in q.ans); const said = q && cmp && (r.k in q.ans) ? q.ans[r.k] : '';
+    if (q && cmp) { q.n++; if (said) { q.d++; if (said === win) q.g++; } }
+    const wa = bar && !ask ? Math.max(3, na / mx * 100) : 0, wb = bar && !ask ? Math.max(3, nb / mx * 100) : 0;
+    const val = (s, f, sub) => ask ? `<button class="duv ${s} duq" data-act="du-a" data-k="${esc(r.k)}" data-s="${s}" aria-label="${esc(r.lab)} : ${s === 'a' ? esc(q.na) : esc(q.nb)} est devant">?</button>`
+      : `<span class="duv ${s}"><b>${esc(f == null ? '' : f) || '–'}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>`;
+    const mark = said ? `<i class="dumk ${said === win ? 'ok' : 'ko'}" aria-label="${said === win ? 'Bonne réponse' : 'Raté'}">${svg(said === win ? 'check' : 'x')}</i>` : '';
+    return `<div class="dur${win ? ' w' + win : ''}${ask ? ' ask' : ''}" style="--i:${i}"><div class="dul">${val('a', r.fa, r.sa)}<span class="dulab">${esc(r.lab)}${mark}</span>${val('b', r.fb, r.sb)}</div>${bar ? `<div class="dubs" aria-hidden="true"><span class="dub a"><i style="width:${wa.toFixed(1)}%"></i></span><span class="dub b"><i style="width:${wb.toFixed(1)}%"></i></span></div>` : ''}</div>`;
+  }).join('')}</div>`;
+}
+const duBox = (id, title, rows, p, q, note, sub) => { const live = rows.filter(r => (r.fa !== '' && r.fa != null) || (r.fb !== '' && r.fb != null)); if (!live.length) return '';
+  return bx(id, title, '', `${sub ? `<p class="bxsub">${esc(sub)}</p>` : ''}${duRows(p, live, q)}${note ? `<p class="zlnote">${note}</p>` : ''}`, 'dubx'); };
+/* ---------- deux clubs ---------- */
+function duTeam(s) {
+  const L = LEAGUES[s.lk]; const d = D.team[duTk(s)]; const info = d && d.info; const ck = catClub(s.lk, s.id); const T = ck ? TEAMS[ck] : null;
+  const name = (T && T.name) || (info && info.displayName) || ''; const abbr = (info && info.abbreviation) || (T && T.abbr) || '';
+  const lg = (T && T.logo) || (info && info.logos && info.logos[0] && info.logos[0].href) || ''; const col = (T && !T.thin ? (T.pc || T.col) : '') || (info && safe.color(info.color)) || (T && T.col) || '#2a2b2e';
+  const items = (info && info.record && info.record.items) || []; const tot = items.find(x => x.type === 'total') || items[0] || null;
+  const rs = {}; ((tot && tot.stats) || []).forEach(x => { rs[x.name] = x.value; });
+  return { s, L, d, info, ck, T, name, abbr, lg, col, items, tot, rs, se: standEntry(s.lk, s.id), short: (T && T.short) || (info && (info.shortDisplayName || info.name)) || name };
+}
+const duSpo = x => !!(S.spoiler[x.s.lk] || (x.ck && S.spoiler[x.ck]));
+function duHead(p, A, B, sub) {
+  const side = (x, c) => `<div class="dusd ${c}"><span class="dutl" style="background:${x.tile || '#ffffff'};color:${isLight(x.tile || '#ffffff') ? '#111' : '#fff'}">${logo(x.lg, x.abbr || initials(x.name), 'pt')}</span><b class="dunm">${esc(x.name)}</b><small>${esc(x.sub || '')}</small></div>`;
+  return `<div class="pgbar" style="background:var(--bg);color:var(--tx)"><button class="gb" data-act="pg-back" aria-label="Retour">${svg('back')}</button><b class="pgt" aria-hidden="true">${esc(A.short || A.name)} – ${esc(B.short || B.name)}</b><button class="gb dusw" data-act="du-sw" aria-label="Inverser les côtés">${svg('duel')}</button></div>
+  <header class="duhd${p.w === 'p' ? ' ath' : ''}"><p class="eyebrow">${esc(sub)}</p><div class="duvs">${side(A, 'a')}<span class="dux" aria-hidden="true">VS</span>${side(B, 'b')}</div></header>`;
+}
+// le jeu : le bouton pour commencer, ou le compte des bonnes réponses et la fin de partie
+function duQuiz(q) {
+  if (!q) return `<button class="duqg" data-act="du-qz">${svg('duel')}<span><b>Devine qui est devant</b><small>Les chiffres sont cachés : touche le côté qui mène, ligne par ligne.</small></span>${chevSvg()}</button>`;
+  const done = q.d >= q.n && q.n; const lab = done ? `Partie finie : ${q.g} bonne${q.g > 1 ? 's' : ''} réponse${q.g > 1 ? 's' : ''} sur ${q.n}` : `Bien vu : ${q.g} sur ${q.d} · encore ${q.n - q.d}`;
+  return `<div class="duqs${done ? ' end' : ''}" role="status"><span class="duqp" style="--p:${q.n ? (q.d / q.n * 100).toFixed(1) : 0}%"><i></i></span><b>${esc(lab)}</b><button class="btn s ghost" data-act="${done ? 'du-qr' : 'du-qx'}">${done ? 'Rejouer' : 'Arrêter'}</button></div>`;
+}
+function duTeamsPage(p) {
+  const A = duTeam(duSides(p)[0]), B = duTeam(duSides(p)[1]); const sp = A.L.sport; const soc = sp === 'soccer'; const same = p.la === p.lb;
+  // sous le nom : le rang et les points en football (le championnat quand ils diffèrent), le bilan ailleurs
+  const subOf = x => soc ? [same ? (x.rs.rank ? ordFr(x.rs.rank) : '') : x.L.name, x.rs.points != null ? x.rs.points + ' pts' : ''].filter(Boolean).join(' · ') : (x.tot && x.tot.summary) || '';
+  A.sub = subOf(A); B.sub = subOf(B);
+  A.tile = A.col; B.tile = B.col;
+  const head = duHead(p, Object.assign({}, A, { tile: A.T && A.T.col ? A.T.col : '#ffffff' }), Object.assign({}, B, { tile: B.T && B.T.col ? B.T.col : '#ffffff' }), same ? A.L.name : 'Championnats différents');
+  if (!A.d || !B.d) return head + `<div class="pgbody">${pgSkel()}</div>`;
+  const q = p.qz ? Object.assign({ n: 0, d: 0, g: 0, na: A.short, nb: B.short }, p.qz) : null; const R = (k, lab, a, b, fa, fb, d, o) => Object.assign({ k, lab, a, b, fa, fb, d }, o || {});
+  let b = '';
+  // la saison : la ligne du classement d'ESPN
+  const rows = [];
+  if (soc) {
+    const ra = A.rs, rb = B.rs; const vnd = (x, pre) => x[pre + 'Wins'] == null ? '' : `${x[pre + 'Wins']}-${x[pre + 'Ties']}-${x[pre + 'Losses']}`; const hp = (x, pre) => x[pre + 'Wins'] == null ? NaN : 3 * x[pre + 'Wins'] + x[pre + 'Ties'];
+    if (same && ra.rank && rb.rank) rows.push(R('rk', 'Classement', ra.rank, rb.rank, ordFr(ra.rank), ordFr(rb.rank), 'l', { bar: false }));
+    if (same) rows.push(R('pts', 'Points', ra.points, rb.points, ra.points, rb.points, 'h'));
+    rows.push(R('mj', 'Matchs joués', ra.gamesPlayed, rb.gamesPlayed, ra.gamesPlayed, rb.gamesPlayed, '', { bar: false }),
+      R('v', 'Victoires', ra.wins, rb.wins, ra.wins, rb.wins, 'h'), R('n', 'Nuls', ra.ties, rb.ties, ra.ties, rb.ties, ''), R('d', 'Défaites', ra.losses, rb.losses, ra.losses, rb.losses, 'l'),
+      R('bp', 'Buts marqués', ra.pointsFor, rb.pointsFor, ra.pointsFor, rb.pointsFor, 'h'), R('bc', 'Buts encaissés', ra.pointsAgainst, rb.pointsAgainst, ra.pointsAgainst, rb.pointsAgainst, 'l'),
+      R('df', 'Différence de buts', ra.pointDifferential, rb.pointDifferential, ra.pointDifferential > 0 ? '+' + ra.pointDifferential : ra.pointDifferential, rb.pointDifferential > 0 ? '+' + rb.pointDifferential : rb.pointDifferential, 'h', { bar: false }),
+      R('dom', 'À domicile', hp(ra, 'home'), hp(rb, 'home'), vnd(ra, 'home'), vnd(rb, 'home'), 'h', { sa: isFinite(hp(ra, 'home')) ? hp(ra, 'home') + ' pts' : '', sb: isFinite(hp(rb, 'home')) ? hp(rb, 'home') + ' pts' : '' }),
+      R('ext', 'À l’extérieur', hp(ra, 'away'), hp(rb, 'away'), vnd(ra, 'away'), vnd(rb, 'away'), 'h', { sa: isFinite(hp(ra, 'away')) ? hp(ra, 'away') + ' pts' : '', sb: isFinite(hp(rb, 'away')) ? hp(rb, 'away') + ' pts' : '' }));
+  } else {
+    const it = (x, t) => x.items.find(y => y.type === t); const wp = (x, t) => { const i = it(x, t); const v = i && (i.stats || []).find(z => z.name === 'winPercent'); return v ? v.value : NaN; };
+    const sv = (x, ks) => x.se ? stv(x.se, ks) : ''; const unit = sp === 'hockey' ? 'Buts' : 'Points';
+    const seedA = +sv(A, ['playoffSeed']), seedB = +sv(B, ['playoffSeed']);
+    if (seedA && seedB) rows.push(R('rk', sp === 'baseball' ? 'Rang dans sa ligue' : 'Rang dans sa conférence', seedA, seedB, ordFr(seedA), ordFr(seedB), 'l', { bar: false }));
+    rows.push(R('bil', 'Bilan', wp(A, 'total'), wp(B, 'total'), A.tot ? A.tot.summary : '', B.tot ? B.tot.summary : '', 'h', { bar: false, sa: isFinite(wp(A, 'total')) ? duFix(wp(A, 'total') * 100, 1) + ' %' : '', sb: isFinite(wp(B, 'total')) ? duFix(wp(B, 'total') * 100, 1) + ' %' : '' }));
+    if (sp === 'hockey') rows.push(R('pts', 'Points', sv(A, ['points']), sv(B, ['points']), sv(A, ['points']), sv(B, ['points']), 'h'));
+    rows.push(R('dom', 'À domicile', wp(A, 'home'), wp(B, 'home'), (it(A, 'home') || {}).summary || '', (it(B, 'home') || {}).summary || '', 'h', { bar: false }),
+      R('ext', 'À l’extérieur', wp(A, 'road'), wp(B, 'road'), (it(A, 'road') || {}).summary || '', (it(B, 'road') || {}).summary || '', 'h', { bar: false }));
+    const l10 = x => sv(x, ['Last Ten Games', 'lasttengames']); if (l10(A) && l10(B)) rows.push(R('l10', 'Dix derniers matchs', duNum(l10(A)), duNum(l10(B)), l10(A), l10(B), 'h', { bar: false }));
+    const pf = x => sv(x, ['avgPointsFor']), pa = x => sv(x, ['avgPointsAgainst']), df = x => sv(x, ['differential']);
+    rows.push(R('pf', unit + ' marqués par match', pf(A), pf(B), duFmt(pf(A)), duFmt(pf(B)), 'h'), R('pa', unit + ' encaissés par match', pa(A), pa(B), duFmt(pa(A)), duFmt(pa(B)), 'l'),
+      R('dif', 'Écart moyen', df(A), df(B), duFmt(df(A)).replace(/^(?=\d)/, '+'), duFmt(df(B)).replace(/^(?=\d)/, '+'), 'h', { bar: false }));
+  }
+  const sec = []; sec.push(duBox('dusa', 'La saison', rows, p, q, same ? 'D’après le classement d’ESPN.' : 'D’après ESPN. Chacun ses chiffres dans son championnat.', ''));
+  // football : les chiffres par match, calcul FanSight sur les matchs de championnat joués
+  if (soc) {
+    const calc = x => { const gs = ((x.d && x.d.games) || []).filter(g => g.state === 'post' && g.home.score !== '' && g.lk === x.s.lk); if (!gs.length) return null;
+      const o = { n: gs.length, gf: 0, ga: 0, cs: 0, fts: 0, hp: 0, hn: 0, ap: 0, an: 0 };
+      gs.forEach(g => { const me = g.home.id === x.s.id ? g.home : g.away, op = me === g.home ? g.away : g.home; const f = +me.score, a = +op.score; o.gf += f; o.ga += a; if (!a) o.cs++; if (!f) o.fts++;
+        const pt = f > a ? 3 : f === a ? 1 : 0; if (me === g.home) { o.hp += pt; o.hn++; } else { o.ap += pt; o.an++; } }); return o; };
+    const ca = calc(A), cb = calc(B);
+    if (ca && cb) {
+      const pm = (o, v, n) => n ? v / n : NaN;
+      sec.push(duBox('dufc', 'Par match', [
+        R('gf', 'Buts marqués par match', pm(ca, ca.gf, ca.n), pm(cb, cb.gf, cb.n), duFix(pm(ca, ca.gf, ca.n), 2), duFix(pm(cb, cb.gf, cb.n), 2), 'h'),
+        R('ga', 'Buts encaissés par match', pm(ca, ca.ga, ca.n), pm(cb, cb.ga, cb.n), duFix(pm(ca, ca.ga, ca.n), 2), duFix(pm(cb, cb.ga, cb.n), 2), 'l'),
+        R('cs', 'Matchs sans encaisser', ca.cs, cb.cs, ca.cs, cb.cs, 'h', { sa: 'sur ' + ca.n, sb: 'sur ' + cb.n }),
+        R('fts', 'Matchs sans marquer', ca.fts, cb.fts, ca.fts, cb.fts, 'l', { sa: 'sur ' + ca.n, sb: 'sur ' + cb.n }),
+        R('hpm', 'Points par match à domicile', pm(ca, ca.hp, ca.hn), pm(cb, cb.hp, cb.hn), duFix(pm(ca, ca.hp, ca.hn), 2), duFix(pm(cb, cb.hp, cb.hn), 2), 'h'),
+        R('apm', 'Points par match à l’extérieur', pm(ca, ca.ap, ca.an), pm(cb, cb.ap, cb.an), duFix(pm(ca, ca.ap, ca.an), 2), duFix(pm(cb, cb.ap, cb.an), 2), 'h')], p, q,
+        'Calcul FanSight, sur les matchs de championnat joués cette saison chez ESPN : buts pour et contre divisés par le nombre de matchs, 3 points la victoire et 1 le nul.', ''));
+    }
+  } else {
+    const ja = (DU.st[duTk(A.s)] || {}).j, jb = (DU.st[duTk(B.s)] || {}).j;
+    if (ja && jb) {
+      const get = (j, cat, nm) => { const c = ((((j.results || {}).stats || {}).categories) || []).find(x => x.name === cat); const s = c && (c.stats || []).find(x => x.name === nm); return s ? s.displayValue : ''; };
+      const defs = DU_ST[A.L.lg] || DU_ST[sp] || [];
+      sec.push(duBox('dust', 'Statistiques', defs.map(([cat, nm, lab, d]) => { const va = get(ja, cat, nm), vb = get(jb, cat, nm); return R(nm, lab, duNum(va), duNum(vb), duFmt(va), duFmt(vb), d); }), p, q, 'D’après les statistiques d’équipe d’ESPN, saison en cours.', ''));
+    }
+  }
+  // la forme et les confrontations, masquées en mode sans spoiler jusqu'à « Révéler »
+  const hk = duHk(p); const hide = (duSpo(A) || duSpo(B)) && !UI.revealed['du:' + hk];
+  if (hide) sec.push(bx('dufo', 'Forme et confrontations', '', `<div class="lhempty"><b>Résultats masqués</b><span>Mode sans spoiler : la forme et les confrontations restent cachées.</span><button class="btn s" data-act="du-rev" data-k="${esc(hk)}">Révéler</button></div>`, 'dubx'));
+  else { sec.push(duForm(p, A, B)); sec.push(duH2hBox(p, A, B)); }
+  b = sec.join('');
+  const qz = q ? duQuiz(q) : duQuiz(null);
+  return head + `<div class="pgbody"><div class="duw">${qz}${b}</div></div>`;
+}
+// les statistiques d'équipe d'ESPN retenues par sport : [catégorie, nom, libellé, meilleur]
+const DU_ST = {
+  basketball: [['offensive', 'avgPoints', 'Points par match', 'h'], ['offensive', 'fieldGoalPct', 'Adresse aux tirs (%)', 'h'], ['offensive', 'threePointFieldGoalPct', 'Adresse à 3 points (%)', 'h'],
+    ['offensive', 'freeThrowPct', 'Lancers francs (%)', 'h'], ['general', 'avgRebounds', 'Rebonds par match', 'h'], ['offensive', 'avgAssists', 'Passes déc. par match', 'h'],
+    ['defensive', 'avgSteals', 'Interceptions par match', 'h'], ['defensive', 'avgBlocks', 'Contres par match', 'h'], ['offensive', 'avgTurnovers', 'Balles perdues par match', 'l']],
+  hockey: [['offensive', 'goals', 'Buts marqués', 'h'], ['defensive', 'avgGoalsAgainst', 'Buts encaissés par match', 'l'], ['offensive', 'shootingPct', 'Réussite aux tirs (%)', 'h'],
+    ['defensive', 'savePct', 'Arrêts des gardiens', 'h'], ['offensive', 'powerPlayGoals', 'Buts en supériorité numérique', 'h'], ['offensive', 'faceoffPercent', 'Engagements gagnés (%)', 'h'], ['penalties', 'penaltyMinutes', 'Minutes de pénalité', 'l']],
+  football: [['passing', 'totalPointsPerGame', 'Points par match', 'h'], ['passing', 'yardsPerGame', 'Yards par match', 'h'], ['passing', 'passingYardsPerGame', 'Yards à la passe par match', 'h'],
+    ['rushing', 'rushingYardsPerGame', 'Yards à la course par match', 'h'], ['miscellaneous', 'thirdDownConvPct', '3e tentatives réussies (%)', 'h'], ['miscellaneous', 'redzoneTouchdownPct', 'Touchdowns en zone rouge (%)', 'h'],
+    ['miscellaneous', 'turnOverDifferential', 'Différence de ballons perdus', 'h'], ['defensive', 'sacks', 'Sacks', 'h']],
+  baseball: [['batting', 'avg', 'Moyenne au bâton', 'h'], ['batting', 'runs', 'Points marqués', 'h'], ['batting', 'homeRuns', 'Coups de circuit', 'h'], ['batting', 'OPS', 'OPS', 'h'],
+    ['pitching', 'ERA', 'Moyenne de points mérités', 'l'], ['pitching', 'WHIP', 'WHIP', 'l'], ['pitching', 'strikeouts', 'Retraits sur prises des lanceurs', 'h'], ['fielding', 'fieldingPct', 'Moyenne défensive', 'h']]
+};
+// la forme : les cinq derniers matchs de championnat de chacun, du plus ancien au plus récent
+function duForm(p, A, B) {
+  const row = x => { const gs = ((x.d && x.d.games) || []).filter(g => g.state === 'post' && g.home.score !== '').slice(-5); if (!gs.length) return '';
+    return `<div class="dufr"><span class="dufl">${logo(x.lg, x.abbr)}<b>${esc(x.short || x.name)}</b></span><span class="dufc">${gs.map((g, i) => { const me = g.home.id === x.s.id ? g.home : g.away, op = me === g.home ? g.away : g.home;
+      const r = +me.score > +op.score ? 'V' : +me.score < +op.score ? 'D' : 'N'; const lab = `${frDay(g.date, { day: 'numeric', month: 'long' })}, ${me === g.home ? 'à domicile' : 'à l’extérieur'} contre ${op.short || op.name} : ${{ V: 'victoire', N: 'match nul', D: 'défaite' }[r]} ${me.score}-${op.score}`;
+      return `<button class="duf ${r}" style="--i:${i}" data-act="match" data-id="${esc(g.id)}" aria-label="${esc(lab)}"><b>${r}</b>${logo(op.logo, op.abbr)}</button>`; }).join('')}</span></div>`; };
+  const h = row(A) + row(B); return h ? bx('dufo', 'Forme', '', `${h}<p class="bxs">Du plus ancien au plus récent · V victoire, N nul, D défaite</p>`, 'dubx') : '';
+}
+// les confrontations : le bilan, les buts ou les points, les dernières rencontres, la prochaine
+function duH2hBox(p, A, B) {
+  const c = DU.h2h[duHk(p)]; if (!c || (c.p && !c.gs.length)) return bx('duh2', 'Confrontations', '', '<div class="skel"></div>'.repeat(2), 'dubx');
+  const soc = A.L.sport === 'soccer'; const past = c.gs.filter(g => g.state === 'post' && g.home.score !== '' && !/POSTPONED|CANCEL/.test(g.stName || '')); const next = c.gs.find(g => g.state !== 'post');
+  const sc = (g, id) => +(g.home.id === id ? g.home.score : g.away.score);
+  let wa = 0, wb = 0, n = 0, ga = 0, gb = 0; past.forEach(g => { const x = sc(g, p.a), y = sc(g, p.b); ga += x; gb += y; if (x > y) wa++; else if (y > x) wb++; else n++; });
+  const tot = past.length; const yr = tot ? 'depuis ' + new Date(past[0].date).getFullYear() : '';
+  let body = '';
+  if (!tot && !next) body = `<div class="lhempty"><span>${c.fail ? 'ESPN n’a pas répondu. Réessaie dans un instant.' : 'Aucune rencontre ces cinq dernières saisons chez ESPN.'}</span></div>`;
+  else {
+    if (tot) {
+      const seg = (v, cl) => v ? `<i class="${cl}" style="flex:${v}"></i>` : '';
+      body += `<div class="duh"><span class="duhn a"><b>${wa}</b><small>${esc(A.short || A.name)}</small></span>${soc ? `<span class="duhn"><b>${n}</b><small>nul${n > 1 ? 's' : ''}</small></span>` : ''}<span class="duhn b"><b>${wb}</b><small>${esc(B.short || B.name)}</small></span></div>
+      <div class="duhb" aria-hidden="true">${seg(wa, 'a')}${seg(n, 'n')}${seg(wb, 'b')}</div>
+      <p class="bxsub" style="margin-top:12px">${tot} rencontre${tot > 1 ? 's' : ''} ${esc(yr)} · ${soc ? `${ga} but${ga > 1 ? 's' : ''} pour ${esc(A.short)}, ${gb} pour ${esc(B.short)}` : `${duFix(ga / tot, 1)} points par match pour ${esc(A.short)}, ${duFix(gb / tot, 1)} pour ${esc(B.short)}`}</p>`;
+      body += `<div class="duml">${past.slice(-5).reverse().map(g => duMeet(g)).join('')}</div>`;
+    }
+    if (next) body += `<div class="eyebrow" style="padding:16px 0 6px">Prochaine rencontre</div><div class="duml">${duMeet(next)}</div>`;
+  }
+  return bx('duh2', 'Confrontations', '', body + `<p class="zlnote">D’après les calendriers d’ESPN, cette saison et les cinq d’avant${soc ? ', toutes compétitions, matchs amicaux écartés' : ', playoffs compris'}.</p>`, 'dubx');
+}
+function duMeet(g) {
+  const [a, b] = awayFirst(g) ? [g.away, g.home] : [g.home, g.away]; const pl = g.state !== 'pre' && g.home.score !== ''; const cn = g.duCn || (LEAGUES[g.lk] ? LEAGUES[g.lk].name : '');
+  const t = (x, y, c) => `<span class="dumt ${c}${g.state === 'post' && pl && +x.score < +y.score ? ' lose' : ''}">${c === 'a' ? `<b>${esc(x.short || x.name)}</b>${logo(x.logo, x.abbr)}` : `${logo(x.logo, x.abbr)}<b>${esc(x.short || x.name)}</b>`}</span>`;
+  return `<button class="dum" data-act="match" data-id="${esc(g.id)}"><small>${esc([frDay(g.date, { day: 'numeric', month: 'short', year: 'numeric' }), cn].filter(Boolean).join(' · '))}</small><span class="dumr">${t(a, b, 'a')}<span class="dums">${pl ? `${esc(a.score)} – ${esc(b.score)}` : esc(fmtT(g.date))}</span>${t(b, a, 'b')}</span></button>`;
+}
+/* ---------- deux joueurs ---------- */
+function duAth(s) {
+  const c = PA[paK(s.lk, s.id)] || {}; const a = c.a || {}; const tm = a.team || {}; const L = LEAGUES[s.lk];
+  return { s, c, a, ov: c.ov, L, name: a.displayName || '', short: f1Last(a.displayName || '') || a.displayName || '', lg: paHs(a), abbr: initials(a.displayName || ''),
+    sub: [amPos(L.sport, a.position), tm.displayName || tm.name || ''].filter(Boolean).join(' · '), tile: '#ffffff' };
+}
+function duAthPage(p) {
+  const A = duAth(duSides(p)[0]), B = duAth(duSides(p)[1]); const sp = A.L.sport;
+  const head = duHead(p, A, B, SPORT_FR[sp] || '');
+  if (!A.c.a || !B.c.a) { const err = (A.c.err && !A.c.p) || (B.c.err && !B.c.p); return head + `<div class="pgbody">${err ? pgEmpty() : pgSkel()}</div>`; }
+  const q = p.qz ? Object.assign({ n: 0, d: 0, g: 0, na: A.short, nb: B.short }, p.qz) : null; const sec = [];
+  // la saison : les chiffres mis en avant par ESPN, avec le rang dans la ligue
+  const ss = x => { const o = {}; (((x.a.statsSummary || {}).statistics) || []).forEach(s => { if (PA_SUM[s.name] && s.displayValue != null && s.displayValue !== '') o[s.name] = s; }); return o; };
+  const sa = ss(A), sb = ss(B); const ks = Object.keys(sa).filter(k => sb[k]);
+  const seaLab = x => { const t = String((x.a.statsSummary || {}).displayName || '').replace(/\s*Stats$/i, ''); const m = /^(\d{4}(?:-\d{2})?)\s+(.*)$/.exec(t); if (!m) return t; const w = m[2];
+    return [m[1], /^season$/i.test(w) ? 'saison' : /regular season/i.test(w) ? 'saison régulière' : /post ?season/i.test(w) ? 'playoffs' : AM_COMP[w] || w].join(' · '); };
+  const la = seaLab(A), lb = seaLab(B);
+  if (ks.length) sec.push(duBox('dups', 'La saison', ks.map(k => { const x = sa[k], y = sb[k]; const v = s => s.name === 'starts-subIns' ? String(s.displayValue).replace(/^(\d+)-(\d+)$/, '$1 ($2)') : paNum(s.displayValue);
+    return { k, lab: PA_SUM[k].replace(/^./, c => c.toUpperCase()), a: duNum(x.displayValue), b: duNum(y.displayValue), fa: v(x), fb: v(y), d: /^(starts-subIns|gamesPlayed|avgMinutes)$/.test(k) ? '' : 'h', sa: paRank(x.rankDisplayValue), sb: paRank(y.rankDisplayValue) }; }), p, q,
+    ks.some(k => sa[k].rankDisplayValue || sb[k].rankDisplayValue) ? 'D’après ESPN, avec le rang de chacun dans sa ligue.' : 'D’après ESPN.', la === lb ? la : `${la} · ${lb}`));
+  // les statistiques par partie de saison (sports américains) ou dans le championnat (football)
+  const st = x => x.ov && x.ov.statistics; const ta = st(A), tb = st(B);
+  if (ta && tb && Array.isArray(ta.labels) && Array.isArray(tb.labels)) {
+    const low = ['PF', 'TO', 'FC', 'YC', 'RC', 'OFF', 'GA', 'L', 'ERA', 'WHIP', 'BB', 'INT'];
+    const pick = (t, rx) => (t.splits || []).find(s => rx.test(s.displayName || '') && Array.isArray(s.stats));
+    const lgName = x => { const t = String((x.a.statsSummary || {}).displayName || '').replace(/\s*Stats$/i, '').replace(/^\d{4}(?:-\d{2})?\s+/, ''); return t; };
+    const box = (id, title, xa, xb, sub) => { if (!xa || !xb) return '';
+      const rows = ta.labels.map((ab, i) => { const j = tb.labels.indexOf(ab); if (j < 0) return null; const fr = paLb((ta.displayNames || [])[i], ab); const va = xa.stats[i], vb = xb.stats[j];
+        return { k: id + ab, lab: fr ? fr[1].replace(/^./, c => c.toUpperCase()) : ab, a: duNum(va), b: duNum(vb), fa: paNum(va), fb: paNum(vb), d: /^(GP|MIN|STRT|G?S)$/.test(ab) ? '' : low.includes(ab) ? 'l' : 'h' }; }).filter(Boolean);
+      return duBox(id, title, rows, p, q, 'D’après ESPN.', sub); };
+    if (sp === 'soccer') {
+      const ln = x => { const n = lgName(x); const s = (st(x).splits || []).filter(y => Array.isArray(y.stats)); return s.find(y => n && String(y.displayName || '').includes(n)) || s[s.length - 1]; };
+      const xa = ln(A), xb = ln(B); const nm = s => paComp(s.displayName); sec.push(box('dupt', 'En championnat', xa, xb, xa && xb ? (nm(xa) === nm(xb) ? nm(xa) : `${nm(xa)} · ${nm(xb)}`) : ''));
+    } else {
+      sec.push(box('dupr', 'Saison régulière', pick(ta, /^regular season$/i), pick(tb, /^regular season$/i), 'Moyennes par match'));
+      sec.push(box('dupo', 'Playoffs', pick(ta, /^post ?season$/i), pick(tb, /^post ?season$/i), 'Moyennes par match'));
+      sec.push(box('dupc', 'Carrière', pick(ta, /^career$/i), pick(tb, /^career$/i), 'Moyennes par match'));
+    }
+  }
+  // la fiche, côte à côte, sans meilleur
+  const ex = x => { const m = /^(\d+)(st|nd|rd|th) Season$/.exec(x.a.displayExperience || ''); return m ? +m[1] : NaN; };
+  sec.push(duBox('dupf', 'Fiche', [
+    { k: 'age', lab: 'Âge', fa: A.a.age ? A.a.age + ' ans' : '', fb: B.a.age ? B.a.age + ' ans' : '', d: '', bar: false },
+    { k: 'cm', lab: 'Taille', fa: paCm(A.a.displayHeight), fb: paCm(B.a.displayHeight), d: '', bar: false },
+    { k: 'kg', lab: 'Poids', fa: paKg(A.a.displayWeight), fb: paKg(B.a.displayWeight), d: '', bar: false },
+    { k: 'no', lab: 'Numéro', fa: A.a.jersey ? 'n° ' + A.a.jersey : '', fb: B.a.jersey ? 'n° ' + B.a.jersey : '', d: '', bar: false },
+    { k: 'xp', lab: 'Expérience', fa: isFinite(ex(A)) ? mmOrd(ex(A)) + ' saison' : '', fb: isFinite(ex(B)) ? mmOrd(ex(B)) + ' saison' : '', d: '', bar: false }], p, null, '', ''));
+  return head + `<div class="pgbody"><div class="duw">${duQuiz(q)}${sec.join('')}</div></div>`;
+}
+const duPage = p => p.w === 'p' ? duAthPage(p) : duTeamsPage(p);
+function renderPage() { const p = pgTop(); if (!p) return; const fix = fsPatch($('#page-in'), $('#page'), p.kind === 'ath' ? paPage(p) : p.kind === 'duel' ? duPage(p) : p.kind === 'gp' ? f1GpPage(p) : p.kind === 'tnev' ? tnEvPage(p) : p.kind === 'tnm' ? tnMPage(p) : p.kind === 'mmev' ? mmEvPage(p) : p.kind === 'mmb' ? mmBPage(p) : p.kind === 'team' ? (isRace(p.lk) ? f1Person(p) : isTen(p.lk) ? tnPerson(p) : isMma(p.lk) ? mmPerson(p) : teamPage(p)) : isRace(p.lk) ? f1League(p) : isTen(p.lk) ? tnLeague(p) : isMma(p.lk) ? mmLeague(p) : leaguePage(p), p); seaAfterRender(p); mlFit('#page'); fix(); tmPlace(p); }
 
 /* =========================================================
    RANGEMENT AU DOIGT (rail, Mon espace, premiers pas)
@@ -13554,6 +13956,19 @@ document.addEventListener('click', e => {
     case 'pt-club': { const T = TEAMS[k]; if (T) { if (T.pa) openAth(T.l, T.ath); else openTeam(T.l, T.espn); const p = pgTop(); if (p) { p.tab = 'news'; renderPage(); } } break; }
     case 'pt-lg': { UI.ptLg = k; const el = $('#v-home .pttab'); if (el) { el.outerHTML = ptTable(); lhFit(); } break; }
     case 'page-ath': e.stopPropagation(); if (t.dataset.id) openAth(t.dataset.lk, t.dataset.id, { name: t.dataset.n || '' }); break;
+    // le comparateur (demande n° 72, partie 6)
+    case 'du-pick': e.stopPropagation(); duPick(t.dataset.w, t.dataset.lk, t.dataset.id); break;
+    case 'du-pc': { const u = UI.du; if (!u) break; const lk = t.dataset.lk, id = t.dataset.id; u.step = 'p'; u.club = { lk, id, name: ((t.querySelector('b') || {}).textContent) || '' }; duSheet();
+      duRoster(lk, id).then(() => { if (UI.du === u && u.step === 'p' && $('#sheet').classList.contains('on')) duSheet(); }); break; }
+    case 'du-sbk': if (UI.du) { UI.du.step = 'c'; duSheet(); } break;
+    case 'du-go': duGo(t.dataset.lk, t.dataset.id); break;
+    case 'du-sw': { const p = pgTop(); if (!p || p.kind !== 'duel') break; [p.a, p.b] = [p.b, p.a]; [p.la, p.lb] = [p.lb, p.la];
+      if (p.qz) Object.keys(p.qz.ans).forEach(k => { p.qz.ans[k] = p.qz.ans[k] === 'a' ? 'b' : 'a'; });
+      renderPage(); const h = $('#page .duhd'); if (h && !matchMedia('(prefers-reduced-motion: reduce)').matches) { h.classList.remove('dusw'); void h.offsetWidth; h.classList.add('dusw'); } break; }
+    case 'du-qz': case 'du-qr': { const p = pgTop(); if (p && p.kind === 'duel') { p.qz = { ans: {} }; renderPage(); } break; }
+    case 'du-qx': { const p = pgTop(); if (p && p.kind === 'duel') { p.qz = null; renderPage(); } break; }
+    case 'du-a': { const p = pgTop(); if (p && p.kind === 'duel' && p.qz) { p.qz.ans[t.dataset.k] = t.dataset.s; renderPage(); } break; }
+    case 'du-rev': UI.revealed['du:' + t.dataset.k] = 1; renderPage(); break;
     case 'pa-rev': UI.revealed['pa:' + t.dataset.id] = 1; renderPage(); break;
     case 'page-team': e.stopPropagation(); if (t.dataset.id) openTeam(t.dataset.lk, t.dataset.id, { name: t.dataset.n || '', logo: t.dataset.logo || '', abbr: t.dataset.abbr || '' }); break;
     case 'page-league': e.stopPropagation(); openLeague(k); break;
