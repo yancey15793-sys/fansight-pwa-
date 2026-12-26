@@ -461,6 +461,24 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/teams/10/schedule": {
+  "f": "ac37683708f36777.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/teams/10/schedule?season=2026": {
+  "f": "63dcb3fb78d2b18b.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/teams/10/schedule?season=2026&seasontype=3": {
+  "f": "7c02eb4db52b676a.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/rankings": {
   "f": "61b348151e469715.json",
   "status": 200,
