@@ -467,6 +467,18 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/common/v3/sports/basketball/nba/statistics/byteam?seasontype=2&limit=50&season=2026": {
+  "f": "af361b6baba43dd3.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/common/v3/sports/basketball/nba/statistics/byteam?seasontype=2&limit=50&season=2027": {
+  "f": "b9546fff7e5969cf.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/common/v3/sports/mma/ufc/athletes/4705658": {
   "f": "0d69f1e6d7ebdb34.json",
   "status": 200,
@@ -1043,6 +1055,132 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/18/statistics?season=2006": {
+  "f": "98016ab056026172.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/18/statistics?season=2007": {
+  "f": "7269e432c7684466.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/18/statistics?season=2008": {
+  "f": "43c830022da7d15a.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/18/statistics?season=2009": {
+  "f": "fd04ad760fd7201e.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/18/statistics?season=2010": {
+  "f": "a5664e9813c0d37e.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/18/statistics?season=2011": {
+  "f": "453efdf359a3839b.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/18/statistics?season=2012": {
+  "f": "73002e7c405622a4.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/18/statistics?season=2013": {
+  "f": "4daa6159fe9e2b1b.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/18/statistics?season=2014": {
+  "f": "dc0f766fe32abbc3.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/18/statistics?season=2015": {
+  "f": "92d023826a83b08d.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/18/statistics?season=2016": {
+  "f": "28ed1f51908f076c.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/18/statistics?season=2017": {
+  "f": "2453900b19f52c32.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/18/statistics?season=2018": {
+  "f": "d7ee02957748e8d0.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/18/statistics?season=2019": {
+  "f": "e9b9665093be18a8.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/18/statistics?season=2020": {
+  "f": "42a1e96d1c4686e3.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/18/statistics?season=2021": {
+  "f": "84761cf5cb35b3a5.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/18/statistics?season=2022": {
+  "f": "27ed0b498d5bdac3.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/18/statistics?season=2023": {
+  "f": "8870db4634230740.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/18/statistics?season=2024": {
+  "f": "3907840c0e9ae8f9.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/18/statistics?season=2025": {
+  "f": "2ff8f176191836b8.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/18/statistics?season=2026": {
+  "f": "c2892a518f959c7a.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/2": {
   "f": "f48ac0397a88291e.json",
   "status": 200,
@@ -1589,6 +1727,102 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/364/schedule?season=2005": {
+  "f": "52a0be5c21c29ddf.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/364/schedule?season=2006": {
+  "f": "2022121635017031.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/364/schedule?season=2007": {
+  "f": "ac3abe4af7600280.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/364/schedule?season=2008": {
+  "f": "6d2e0d9d23fbcee9.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/364/schedule?season=2009": {
+  "f": "a8c118f00cf96545.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/364/schedule?season=2010": {
+  "f": "5edfb3941914076d.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/364/schedule?season=2011": {
+  "f": "83db13751d738ddb.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/364/schedule?season=2012": {
+  "f": "a3ddeaf25a5a7665.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/364/schedule?season=2013": {
+  "f": "f8418e37af209982.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/364/schedule?season=2014": {
+  "f": "18e1abe06af7951d.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/364/schedule?season=2015": {
+  "f": "543be791111e1188.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/364/schedule?season=2016": {
+  "f": "eaca45ed14e16896.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/364/schedule?season=2017": {
+  "f": "9c65220e06010d4a.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/364/schedule?season=2018": {
+  "f": "c9044790dc7072bc.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/364/schedule?season=2019": {
+  "f": "0793f251e6348f93.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/364/schedule?season=2020": {
+  "f": "0581ed6346c26089.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/364/schedule?season=2021": {
   "f": "3382bcb43fabddf2.json",
   "status": 200,
@@ -1883,6 +2117,30 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=202608&limit=300": {
+  "f": "93531588a431515f.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=202609&limit=300": {
+  "f": "1a971f8cb060945a.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=202610&limit=300": {
+  "f": "fa86439891f1773b.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=202611&limit=300": {
+  "f": "e999598549ba03da.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261122&limit=100": {
   "f": "ff09e6c0d730fa3a.json",
   "status": 200,
@@ -1909,6 +2167,12 @@
  },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261129&limit=100": {
   "f": "1a2375afd18c16d1.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=202612&limit=300": {
+  "f": "4651ac51a04a1d5e.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
@@ -4769,6 +5033,90 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?season=2006": {
+  "f": "1efaf70c722e9483.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?season=2007": {
+  "f": "e76a80b8fad16065.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?season=2008": {
+  "f": "c5fc3e97e69e7733.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?season=2009": {
+  "f": "13ad29e9347078c8.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?season=2010": {
+  "f": "4a8d498318f9ae41.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?season=2011": {
+  "f": "027d651301c32ea2.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?season=2012": {
+  "f": "5579f3cf782dfbd3.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?season=2013": {
+  "f": "ce8d6a122ce8a075.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?season=2014": {
+  "f": "aa5a7a0e9308a544.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?season=2015": {
+  "f": "4e59af5d414c191b.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?season=2016": {
+  "f": "c20d3b03b7010027.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?season=2017": {
+  "f": "6bd9345b7f52ff3a.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?season=2018": {
+  "f": "6168ced5bf1a0ab6.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?season=2019": {
+  "f": "8e01dec051273146.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?season=2020": {
   "f": "5b4658ef80d78ad2.json",
   "status": 200,
@@ -4883,6 +5231,90 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings?season=2005": {
+  "f": "5436ddbdaf195b12.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings?season=2006": {
+  "f": "af171faf00da0a1b.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings?season=2007": {
+  "f": "487ffca9629f9264.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings?season=2008": {
+  "f": "3bbaf5850fa316dd.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings?season=2009": {
+  "f": "985e59badd8b402a.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings?season=2010": {
+  "f": "e4f543f363f55913.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings?season=2011": {
+  "f": "a00f62f4c163a200.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings?season=2012": {
+  "f": "4b26b3e3273b58d6.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings?season=2013": {
+  "f": "badcef5689668269.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings?season=2014": {
+  "f": "19472a95b2086a4f.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings?season=2015": {
+  "f": "de556455a57739e9.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings?season=2016": {
+  "f": "3ea69529596b07f2.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings?season=2017": {
+  "f": "2d54c313040a929d.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings?season=2018": {
+  "f": "fb7280da6ceb89c7.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings?season=2019": {
   "f": "b0d75a8950559175.json",
   "status": 200,
@@ -4927,6 +5359,90 @@
  },
  "https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings?season=2026": {
   "f": "faf493803a6378d5.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/soccer/eng.2/standings?season=2005": {
+  "f": "96187a9965e1122a.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/soccer/eng.2/standings?season=2006": {
+  "f": "d6ece0a194cc0690.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/soccer/eng.2/standings?season=2007": {
+  "f": "56df67c1e4659dc0.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/soccer/eng.2/standings?season=2008": {
+  "f": "be3697d7540fc262.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/soccer/eng.2/standings?season=2009": {
+  "f": "4ec57ee2542228e7.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/soccer/eng.2/standings?season=2010": {
+  "f": "375d59735afafbd3.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/soccer/eng.2/standings?season=2011": {
+  "f": "6cadfa4b0819dec3.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/soccer/eng.2/standings?season=2012": {
+  "f": "a3d5ab8c515b31c9.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/soccer/eng.2/standings?season=2013": {
+  "f": "f44e265d21ec45ba.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/soccer/eng.2/standings?season=2014": {
+  "f": "9794ed58642dfe42.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/soccer/eng.2/standings?season=2015": {
+  "f": "5731e5411755b4ef.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/soccer/eng.2/standings?season=2016": {
+  "f": "c063182ee85c6c86.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/soccer/eng.2/standings?season=2017": {
+  "f": "024edcee70e1072d.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/soccer/eng.2/standings?season=2018": {
+  "f": "6d2ec6a8c04093c5.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
