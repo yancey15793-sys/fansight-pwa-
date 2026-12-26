@@ -7727,7 +7727,8 @@ function cdTable(g, j) {
   // (un club ou la ligue masqués : aucun score en cours n'entre dans le tableau)
   const key = ymd(new Date(g.date)); const soc = L.sport === 'soccer'; let hide = masked(g) || !!S.spoiler[g.lk];
   const sb = CD.sb[g.lk + ':' + key]; if (soc && !hide && (!sb || (!sb.p && now() - sb.at > 30000))) cdLoad(g.lk, key).then(() => { if (UI.match === g.id && UI.mtab === 'table') renderMatch(); });
-  let games = soc && !hide && sb ? sb.games.filter(x => x.id !== g.id).concat([findGame(g.id) || g]) : []; // le match ouvert, à jour
+  // le match ouvert compte toujours, même avant que le tableau des scores du jour ne soit chargé
+  let games = soc && !hide ? (sb ? sb.games.filter(x => x.id !== g.id) : []).concat([findGame(g.id) || g]) : [];
   if (games.some(x => x.state !== 'pre' && masked(x))) { hide = true; games = []; }
   const hl = new Set(ids); const out = grs.map(gr => cdGroup(g.lk, gr, hl, games, grs.length > 1 || s.groups.length > 1 ? GROUP_FR[gr.name] || gr.name : ''));
   const live = out.reduce((n, o) => n + o.live, 0), done = out.reduce((n, o) => n + o.done, 0);
