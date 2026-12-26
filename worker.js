@@ -536,6 +536,10 @@ const CAL_APP = 'https://yancey15793-sys.github.io/fansight-pwa-/';
 const CAL_US = { nba: ['basketball', 'nba'], wnba: ['basketball', 'wnba'], ncaa: ['basketball', 'mens-college-basketball'], nfl: ['football', 'nfl'], nhl: ['hockey', 'nhl'], mlb: ['baseball', 'mlb'] };
 // noms des compétitions comme dans l'app (LEAGUES d'index.html, vérifiés par tests/static.mjs)
 const CAL_LG = { 'eng.1': 'Premier League', 'esp.1': 'Liga', 'fra.1': 'Ligue 1', 'uefa.champions': 'Ligue des champions', 'ita.1': 'Serie A', 'ger.1': 'Bundesliga', 'ned.1': 'Eredivisie', 'por.1': 'Liga Portugal',
+  'fra.2': 'Ligue 2', 'eng.2': 'Championship', 'esp.2': 'LaLiga 2', 'ita.2': 'Serie B', 'ger.2': '2. Bundesliga', 'ned.2': 'Keuken Kampioen Divisie', 'bra.1': 'Brasileirão', 'usa.1': 'MLS',
+  'ksa.1': 'Saudi Pro League', 'usa.open': 'US Open Cup', 'concacaf.leagues.cup': 'Leagues Cup', 'concacaf.champions': 'Coupe des champions de la Concacaf', 'bra.copa_do_brazil': 'Coupe du Brésil',
+  'conmebol.libertadores': 'Copa Libertadores', 'conmebol.sudamericana': 'Copa Sudamericana', 'conmebol.recopa': 'Recopa Sudamericana', 'ksa.kings.cup': 'Coupe du Roi saoudienne',
+  'afc.champions': 'Ligue des champions de l’AFC', 'afc.cup': 'AFC Champions League Two',
   'nba': 'NBA', 'wnba': 'WNBA', 'mens-college-basketball': 'NCAA', 'uefa.europa': 'Ligue Europa', 'uefa.europa.conf': 'Ligue Conférence', 'fifa.world': 'Coupe du monde', 'uefa.nations': 'Ligue des nations',
   'conmebol.america': 'Copa América', 'fifa.friendly': 'Matchs amicaux', 'fifa.worldq.uefa': 'Éliminatoires de la Coupe du monde, Europe', 'fifa.worldq.conmebol': 'Éliminatoires de la Coupe du monde, Amérique du Sud',
   'fifa.worldq.concacaf': 'Éliminatoires de la Coupe du monde, Amérique du Nord et centrale', 'fifa.worldq.caf': 'Éliminatoires de la Coupe du monde, Afrique', 'fifa.worldq.afc': 'Éliminatoires de la Coupe du monde, Asie',
@@ -544,7 +548,7 @@ const CAL_LG = { 'eng.1': 'Premier League', 'esp.1': 'Liga', 'fra.1': 'Ligue 1',
   'eng.charity': 'Community Shield', 'esp.super_cup': 'Supercoupe d’Espagne', 'ger.super_cup': 'Supercoupe d’Allemagne', 'ita.super_cup': 'Supercoupe d’Italie', 'uefa.super_cup': 'Supercoupe de l’UEFA',
   'fifa.intercontinental_cup': 'Coupe intercontinentale', 'club.friendly': 'Match amical', 'nfl': 'NFL', 'mlb': 'MLB', 'nhl': 'NHL' };
 // diffuseur habituel en France (TV_FR d'index.html)
-const CAL_TV = { 'eng.1': 'Canal+', 'esp.1': 'beIN Sports', 'fra.1': 'Ligue 1+ et beIN Sports', 'uefa.champions': 'Canal+', 'uefa.europa': 'Canal+', 'uefa.europa.conf': 'Canal+', nba: 'beIN Sports et NBA League Pass',
+const CAL_TV = { 'eng.1': 'Canal+', 'esp.1': 'beIN Sports', 'fra.1': 'Ligue 1+ et beIN Sports', 'fra.2': 'beIN Sports', 'usa.1': 'Apple TV', 'uefa.champions': 'Canal+', 'uefa.europa': 'Canal+', 'uefa.europa.conf': 'Canal+', nba: 'beIN Sports et NBA League Pass',
   nfl: 'beIN Sports et NFL Game Pass (DAZN)', nhl: 'NHL.tv', f1: 'Canal+', ufc: 'RMC Sport' };
 const CAL_LEN = { soccer: 2, basketball: 2.5, football: 3.5, hockey: 2.5, baseball: 3 }; // durée d'un match, en heures
 // Grands Prix en français, sans le sponsor (F1_GPN d'index.html)
