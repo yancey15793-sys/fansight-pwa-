@@ -11200,7 +11200,7 @@ function ssRuns(p, G) {
   }
   return out;
 }
-// les moments : la plus large victoire, la plus longue série, le meilleur et le plus mauvais mois (calcul FanSight)
+// les moments : la plus large victoire, la plus large défaite, la plus longue série, le meilleur et le plus mauvais mois (calcul FanSight)
 function ssMoments(p, G) {
   const L = LEAGUES[p.lk]; const soc = L.sport === 'soccer'; const id = p.id;
   const off = G.all.filter(g => g.tsc !== 'fr' && ssPlayed(g) && wkSide(g, id) && wkRes(g, id));
@@ -11208,6 +11208,10 @@ function ssMoments(p, G) {
   let best = null; off.forEach(g => { if (!ssWon(g, id)) return; const s = wkSide(g, id), me = g[s], op = g[s === 'home' ? 'away' : 'home']; const dv = +me.score - +op.score;
     if (!best || dv > best.dv || (dv === best.dv && +me.score > best.f)) best = { g, dv, f: +me.score }; });
   if (best && best.dv > 0) out.push({ k: 'La plus large victoire', g: best.g });
+  // la plus large défaite (demande n° 76) : à écart égal, le plus de buts encaissés, puis la première
+  let worst = null; off.forEach(g => { const s = wkSide(g, id), me = g[s], op = g[s === 'home' ? 'away' : 'home']; const dv = +op.score - +me.score; if (!(dv > 0) || ssWon(g, id)) return;
+    if (!worst || dv > worst.dv || (dv === worst.dv && +op.score > worst.a)) worst = { g, dv, a: +op.score }; });
+  if (worst) out.push({ k: 'La plus large défaite', g: worst.g });
   const test = soc ? g => wkRes(g, id) !== 'D' : g => ssWon(g, id);
   let run = null, a = -1; off.forEach((g, i) => { if (test(g)) { if (a < 0) a = i; if (!run || i - a > run.b - run.a) run = { a, b: i }; } else a = -1; });
   if (run && run.b - run.a >= 2) { const n = run.b - run.a + 1; const y2 = new Date(off[run.a].date).getFullYear() !== new Date(off[run.b].date).getFullYear(); const d0 = frDay(off[run.a].date, Object.assign({ day: 'numeric', month: 'long' }, y2 ? { year: 'numeric' } : {})), d1 = frDay(off[run.b].date, { day: 'numeric', month: 'long', year: 'numeric' });
@@ -11252,7 +11256,7 @@ function ssPage(p) {
   // les moments
   const mo = ssMoments(p, G);
   if (mo.length) b += bx('ssm', 'Les moments', '', mo.map(m => `<div class="ssmo"><p class="eyebrow">${esc(m.k)}</p>${m.g ? mline(m.g, { st: tmSt(m.g) }) : `<p>${esc(m.t)}</p>`}</div>`).join('')
-    + `<p class="bxs">Calcul FanSight d’après les résultats d’ESPN. La victoire et la série : les matchs officiels de la saison (sans les amicaux)${soc ? ', un nul ne coupe pas la série' : ', saison régulière et playoffs'}. Les mois : ${soc ? 'le championnat, au moins 3 matchs dans le mois, 3 points la victoire et 1 le nul' : 'la saison régulière, au moins 5 matchs dans le mois, au pourcentage de victoires'}.</p>`);
+    + `<p class="bxs">Calcul FanSight d’après les résultats d’ESPN. La victoire, la défaite et la série : les matchs officiels de la saison (sans les amicaux)${soc ? ', un nul ne coupe pas la série' : ', saison régulière et playoffs'}. Les mois : ${soc ? 'le championnat, au moins 3 matchs dans le mois, 3 points la victoire et 1 le nul' : 'la saison régulière, au moins 5 matchs dans le mois, au pourcentage de victoires'}.</p>`);
   // la courbe du championnat
   if (lgG.length >= 3 && ryOk(p.lk)) { const ln = ryLine(p.lk, p.id, lgG); if (ln.length >= 3) { const key = 'ss:' + p.lk + ':' + p.id + ':' + p.y; const pts = ryPts(p.lk);
     b += bx('ssr0', 'La courbe de la saison', '', `<p class="bxsub">${esc(lgN || L.name)} · ${esc(yrPl(ln.length, 'match', 'matchs'))}</p><div class="rylg"><span><i class="me"></i>${esc(lab)}</span>${ryRun(ln, z => z.r === 'V') ? '<span><i class="run"></i>Meilleure série de victoires</span>' : ''}</div>${ryChart(p, { ln, sel: null }, key, '')}<p class="bxs">Calcul FanSight d’après les résultats d’ESPN, en championnat (saison régulière) : ${pts ? (L.sport === 'hockey' ? '2 points la victoire, 1 la défaite en prolongation ou aux tirs au but' : '3 points la victoire, 1 le nul') : 'une victoire compte +1, une défaite −1'}. Glisse le doigt sur la courbe pour lire chaque match, touche-la pour l’ouvrir.</p>`, 'rybx'); } }
