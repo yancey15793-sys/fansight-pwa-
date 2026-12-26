@@ -11149,7 +11149,7 @@ function ssPage(p) {
     ].filter(x => x[0] !== '' && x[0] != null);
     b += bx('ssb', 'Le bilan', '', `<p class="bxsub">${esc([lgN || L.name, s && s.grp, G.cur ? 'saison en cours' : ''].filter(Boolean).join(' · '))}</p><div class="sgrid">${cells.map(([x, l2]) => `<div><b>${esc(String(x))}</b><small>${esc(l2)}</small></div>`).join('')}</div><button class="more" data-act="ss-cat" data-k="all"><span>Tous les matchs de la saison</span>${chevSvg()}</button>`); }
   // le parcours
-  const runs = ssRuns(p, G).filter(r => r.res);
+  const runs = ssRuns(p, G).filter(r => r.res || r.n); // un tour inconnu : la compétition et ses matchs, sans tour
   if (runs.length) b += bx('ssc', soc ? 'Les coupes' : 'Les playoffs', '', runs.map(r => `<button class="hrow ssr" data-act="ss-cat" data-k="${r.cat}"><span>${esc(r.name)}</span><b${r.win ? ' class="sswin"' : ''}>${esc(r.res)}</b><small>${r.n ? esc(yrPl(r.n, 'match', 'matchs')) : ''}${chevSvg()}</small></button>`).join(''));
   // les moments
   const mo = ssMoments(p, G);
