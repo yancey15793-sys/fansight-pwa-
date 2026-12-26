@@ -599,6 +599,24 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=202604&limit=300": {
+  "f": "51adfe39934abd79.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=202605&limit=300": {
+  "f": "d81beb07dfdaec19.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=202606&limit=300": {
+  "f": "a5646f4d6c613e31.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261210&limit=100": {
   "f": "fa24c3c1bd0d0ae4.json",
   "status": 200,
@@ -3365,6 +3383,72 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard": {
+  "f": "a01967b42c75e987.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=202602&limit=300": {
+  "f": "2056f682331d59ce.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=202603&limit=300": {
+  "f": "aa96eae4757557cf.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=202604&limit=300": {
+  "f": "585878d555c1dd79.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=202605&limit=300": {
+  "f": "ac2f61295c47e651.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=202606&limit=300": {
+  "f": "7fe38344ece3280c.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=202608&limit=300": {
+  "f": "0466579a18e28e40.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=202609&limit=300": {
+  "f": "bd8c1e76a1263b15.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=202610&limit=300": {
+  "f": "e5c9b42fbc6b3cad.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=202611&limit=300": {
+  "f": "0187faff1fa3ddee.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=202612&limit=300": {
+  "f": "1e98abbf8e576201.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=20261213&limit=100": {
   "f": "79d5755752dbb395.json",
   "status": 200,
@@ -3385,6 +3469,42 @@
  },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=20261218&limit=100": {
   "f": "f083ce687eba0ceb.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=202701&limit=300": {
+  "f": "e25e65c0fd9dba8c.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=202702&limit=300": {
+  "f": "7865cb865c2b172c.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=202703&limit=300": {
+  "f": "1441694e0d1751bf.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=202704&limit=300": {
+  "f": "d61e62a8388c4c1e.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=202705&limit=300": {
+  "f": "4e313d4a07f12fd0.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=202706&limit=300": {
+  "f": "ec9f493b9273ae42.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true

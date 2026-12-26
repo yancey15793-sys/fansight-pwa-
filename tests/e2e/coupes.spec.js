@@ -28,9 +28,9 @@ test('Coupe de France : le tour en titre, tirs au but sous le match, Encore en c
   // tour précédent
   await page.locator('#v-home .lhar .mdar[data-dir="l"]').click();
   await expect(page.locator('#lhm')).toHaveText('8e tour', { timeout: 15000 });
-  // page complète : Matchs et Actus seulement
+  // page complète : Matchs, Actus et le Tableau des phases finales, ni classement ni joueurs
   await page.locator('#v-home .lhh [data-act="page-league"]').click();
-  await expect(page.locator('#page nav.tabs [data-act="pg-tab"]')).toHaveText(['Matchs', 'Actus']);
+  await expect(page.locator('#page nav.tabs [data-act="pg-tab"]')).toHaveText(['Matchs', 'Actus', 'Tableau']);
 });
 
 test('Ligue Europa : phase de ligue une journée à la fois, puis les tours ; classement de la phase de ligue', async ({ page }) => {
