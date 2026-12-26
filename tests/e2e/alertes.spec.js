@@ -48,9 +48,9 @@ test('avant l\'accord : plus de « Bientôt », un bouton pour activer, les inte
   await expect(meAl(page).locator('[data-act="al-ask"]')).toBeVisible();
   const sws = meAl(page).locator('.sw');
   // 5 types (coup d'envoi, buts, cartons rouges, fin, nuit calme) et 3 clubs (Liverpool, Knicks, Real Madrid)
-  await expect(sws).toHaveCount(8);
-  for (let i = 0; i < 8; i++) await expect(sws.nth(i)).toBeDisabled();
-  await expect(meAl(page).locator('.sw b')).toHaveText(['Coup d’envoi', 'Buts', 'Cartons rouges', 'Fin de match', 'Nuit calme', 'Liverpool', 'New York Knicks', 'Real Madrid']);
+  await expect(sws).toHaveCount(9);
+  for (let i = 0; i < 9; i++) await expect(sws.nth(i)).toBeDisabled();
+  await expect(meAl(page).locator('.sw b')).toHaveText(['Coup d’envoi', 'Buts', 'Cartons rouges', 'Fin de match', 'Ta semaine', 'Nuit calme', 'Liverpool', 'New York Knicks', 'Real Madrid']);
   await expect(meAl(page)).toContainText('New York Knicks');
   await expect(meAl(page)).toContainText('NBA · début et fin de match');
   await expect(meAl(page)).toContainText('Touche la cloche d’un match');
@@ -66,12 +66,12 @@ test('activer : accord demandé une fois, abonnement avec la clé du Worker, ré
   const s = subs(calls); expect(s.length).toBe(1);
   const b = s[0].body;
   expect(b.s).toEqual({ endpoint: EP, expirationTime: null, keys: SUBK });
-  expect(b.a).toEqual({ kick: true, goal: true, red: true, end: true, night: true });
+  expect(b.a).toEqual({ kick: true, goal: true, red: true, end: true, week: true, night: true });
   expect(typeof b.tz).toBe('string');
   const liv = b.t.find(x => x.id === '364');
   expect(liv).toMatchObject({ sp: 'soccer', lg: 'eng.1' });
   expect(liv.c).toEqual(expect.arrayContaining(['uefa.champions', 'uefa.europa', 'eng.fa', 'eng.league_cup']));
-  expect(b.t.find(x => x.id === '18')).toEqual({ sp: 'basketball', lg: 'nba', id: '18', c: [] });
+  expect(b.t.find(x => x.id === '18')).toEqual({ sp: 'basketball', lg: 'nba', id: '18', c: [], n: 'New York Knicks' });
   expect(b.t.map(x => x.id).sort()).toEqual(['18', '364', '86']);
   expect(b.L['soccer/eng.1']).toBe('Premier League');
   expect(Object.keys(b.L).some(k => /^(racing|tennis|mma)\//.test(k))).toBe(false);

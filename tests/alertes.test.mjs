@@ -243,6 +243,28 @@ await t('60 abonnés pour un but : 44 envois ce réveil (50 requêtes moins 5 de
   return a === 44 && wait === 3000 && b === 16 ? '' : `${a} puis ${b}, réveil ${wait}`;
 });
 
+// ---- « Ta semaine est prête », le lundi à 8 h (demande n° 72, partie 7) ----
+await t('le lundi à 8 h : « Ta semaine est prête » une fois, sans score ; rien un autre jour, ni coupé, ni sans club', async () => {
+  const K = make(); const P = [];
+  const add = async (n, o) => { const p = Object.assign(await phone(200 + P.length), { n }); P.push(p); const r = await K.call('/push/sub', body(p, o)); if (r.status !== 200) throw new Error(n + ' ' + r.status); return p; };
+  const two = [Object.assign({ n: 'Liverpool' }, LIV), { sp: 'basketball', lg: 'nba', id: '18', c: [], n: 'New York Knicks' }];
+  await add('Guadeloupe', { t: two });
+  await add('coupée', { t: two, a: { kick: true, goal: true, red: true, end: true, week: false, night: true } });
+  await add('sans club', { t: [], b: [{ id: '401879200', sp: 'soccer', lg: 'eng.1', d: KICK }] });
+  await add('Tokyo', { t: two, tz: 'Asia/Tokyo' });
+  NET.push = [];
+  K.set(Date.parse('2026-12-20T12:00Z')); await K.d.alarm(); if (NET.push.length) return 'un dimanche : ' + fmt(await sent(P)); // dimanche 8 h en Guadeloupe
+  K.set(Date.parse('2026-12-21T11:40Z')); await K.d.alarm(); if (NET.push.length) return '7 h 40 : ' + fmt(await sent(P));
+  if (K.st.alarm !== Date.parse('2026-12-21T12:00:05Z')) return 'réveil ' + new Date(K.st.alarm).toISOString() + ' au lieu de 8 h';
+  K.set(K.st.alarm); await K.d.alarm(); for (let i = 0; i < 3 && K.st.alarm - K.T <= 3000; i++) { K.set(K.st.alarm); await K.d.alarm(); }
+  const out = await sent(P);
+  if (fmt(out) !== 'Guadeloupe: Ta semaine est prête / Liverpool et New York Knicks : les résultats, le classement et les buteurs de la semaine.') return fmt(out);
+  K.set(Date.parse('2026-12-21T12:30Z')); await K.d.alarm(); if (NET.push.length) return 'deux fois : ' + fmt(await sent(P));
+  await K.call('/push/sub', body(P[0], { t: two })); K.set(Date.parse('2026-12-21T13:00Z')); await K.d.alarm(); if (NET.push.length) return 'refait après un réglage : ' + fmt(await sent(P));
+  K.set(Date.parse('2026-12-28T12:10Z')); await K.d.alarm(); const nx = await sent(P);
+  return nx.length === 1 && nx[0].who === 'Guadeloupe' ? '' : 'semaine suivante : ' + fmt(nx);
+});
+
 // ---- filet de sécurité (tâche planifiée toutes les 30 min) ----
 await t('tâche planifiée : relance un réveil perdu s\'il y a des abonnés', async () => {
   const C = make(); const p = await phone(90); await C.call('/push/sub', body(p)); await C.st.deleteAlarm();

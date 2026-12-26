@@ -219,7 +219,7 @@ const AL_ESPN = 'https://site.api.espn.com/apis/site/v2/sports/';
 const AL = { FAST: 20e3, IDLE: 30 * 60e3, FX_TTL: 6 * 3600e3, BEFORE: 20 * 60e3, AFTER: 5 * 3600e3, BUDGET: 45, FX_MAX: 12, MAX_SUBS: 300, MAX_BODY: 24 * 1024 };
 const AL_SPORTS = ['soccer', 'basketball', 'football', 'hockey', 'baseball'];
 const AL_PUSH_HOST = /^(web\.push\.apple\.com|fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.notify\.windows\.com)$/;
-const AL_TYPES = ['kick', 'goal', 'red', 'end', 'night'];
+const AL_TYPES = ['kick', 'goal', 'red', 'end', 'week', 'night'];
 const b64u = buf => { let s = ''; const b = new Uint8Array(buf); for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const unb64u = s => { const t = atob(String(s).replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((String(s).length + 3) % 4)); const o = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) o[i] = t.charCodeAt(i); return o; };
 const cat = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of a) { o.set(x, i); i += x.length; } return o; };
@@ -292,6 +292,18 @@ function alKeys(g, t) {
   return out;
 }
 const alTeamKey = (sp, lg, id) => sp === 'soccer' ? 'soccer:' + id : `${sp}/${lg}:${id}`;
+/* l'heure de l'abonné : jour de la semaine (1 = lundi), heure, minute et date du jour (AAAA-MM-JJ) */
+function alLocal(tz, t) {
+  try { const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: tz, weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date(t)).map(x => [x.type, x.value]));
+    return { wd: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(p.weekday) + 1, h: +p.hour, mi: +p.minute, day: `${p.year}-${p.month}-${p.day}` }; } catch (e) { return null; }
+}
+/* « Ta semaine est prête » (demande n° 72, partie 7) : le lundi de 8 h à midi, une fois par semaine, sans aucun score */
+function alWeek(sub, t) {
+  if (!(sub.a || {}).week || !(sub.t || []).length) return null;
+  const l = alLocal(sub.tz, t); if (!l || l.wd !== 1 || l.h < 8 || l.h >= 12 || sub.wk === l.day) return null;
+  const n = (sub.t || []).map(x => x.n).filter(Boolean); const list = n.length > 3 ? `${n.slice(0, 2).join(', ')} et ${n.length - 2} autres clubs` : n.length > 1 ? `${n.slice(0, -1).join(', ')} et ${n[n.length - 1]}` : n[0] || '';
+  return { day: l.day, m: { t: 'Ta semaine est prête', b: `${list ? list + ' : l' : 'L'}es résultats, le classement et les buteurs de la semaine.`, u: './', ttl: 4 * 3600 } };
+}
 const alLocalHour = (tz, t) => { try { return +new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: 'numeric', hourCycle: 'h23' }).format(new Date(t)); } catch (e) { return 12; } };
 /* le texte d'une notification, pour un abonné (null : rien à lui envoyer) */
 function alMsg(g, e, sub, t) {
@@ -327,7 +339,7 @@ function alClean(o) {
   const lgOk = v => isStr(v, /^[a-z0-9._]{1,40}$/), spOk = v => AL_SPORTS.includes(v), idOk = v => isStr(v, /^\d{1,12}$/);
   const a = {}; AL_TYPES.forEach(x => { a[x] = !(o.a && o.a[x] === false); });
   let tz = 'UTC'; if (isStr(o.tz, /^[A-Za-z_+\-/0-9]{1,40}$/)) { try { new Intl.DateTimeFormat('en', { timeZone: o.tz }); tz = o.tz; } catch (e) { } }
-  const t = (Array.isArray(o.t) ? o.t : []).slice(0, 40).filter(x => x && spOk(x.sp) && lgOk(x.lg) && idOk(x.id)).map(x => ({ sp: x.sp, lg: x.lg, id: x.id, c: (Array.isArray(x.c) ? x.c : []).filter(lgOk).slice(0, 16) }));
+  const t = (Array.isArray(o.t) ? o.t : []).slice(0, 40).filter(x => x && spOk(x.sp) && lgOk(x.lg) && idOk(x.id)).map(x => ({ sp: x.sp, lg: x.lg, id: x.id, c: (Array.isArray(x.c) ? x.c : []).filter(lgOk).slice(0, 16), n: isStr(x.n, null, 60) ? x.n.replace(/[\u0000-\u001f]/g, '') : '' }));
   const b = (Array.isArray(o.b) ? o.b : []).slice(0, 40).filter(x => x && idOk(x.id) && spOk(x.sp) && lgOk(x.lg) && Number.isFinite(x.d)).map(x => ({ id: x.id, sp: x.sp, lg: x.lg, d: x.d }));
   const m = (Array.isArray(o.m) ? o.m : []).filter(idOk).slice(0, 100);
   const spo = { t: (o.spo && Array.isArray(o.spo.t) ? o.spo.t : []).filter(v => isStr(v, /^[a-z]+(\/[a-z0-9._]+)?:\d{1,12}$/, 60)).slice(0, 60), l: (o.spo && Array.isArray(o.spo.l) ? o.spo.l : []).filter(v => isStr(v, /^[a-z]+\/[a-z0-9._]{1,40}$/, 60)).slice(0, 60) };
@@ -365,7 +377,7 @@ export class Alerts {
         const c = alClean(o); if (!c) return Response.json({ error: 'Abonnement invalide' }, { status: 400 });
         const id = 's:' + await alId(c.s.endpoint), old = await this.st.get(id);
         if (!old && (await this.st.list({ prefix: 's:', limit: AL.MAX_SUBS + 1 })).size >= AL.MAX_SUBS) return Response.json({ error: 'Trop d’abonnés' }, { status: 503 });
-        await this.st.put(id, Object.assign(c, { at: this.now(), tt: old && old.tt || 0 }));
+        await this.st.put(id, Object.assign(c, { at: this.now(), tt: old && old.tt || 0, wk: old && old.wk || '' }));
         const al = await this.st.getAlarm(); if (!al || al > this.now() + 5000) await this.st.setAlarm(this.now() + 2000); // nouveaux clubs : calendriers lus tout de suite
         return Response.json({ ok: true, key: (await this.vapid()).pub });
       }
@@ -443,12 +455,16 @@ export class Alerts {
       }
       if (!rec.done) live = true;
     }
-    // 4. les envois, dans la limite des requêtes de ce réveil ; le reste attend le suivant
+    // 4. le lundi matin, « Ta semaine est prête » (une fois par semaine et par abonné), puis le prochain lundi 8 h
+    let wkNext = Infinity;
+    for (const [id, s] of subs) { const w = alWeek(s, t); if (w) { q.push({ id, m: w.m }); s.wk = w.day; await this.st.put(id, s); }
+      const l = (s.a || {}).week && (s.t || []).length && alLocal(s.tz, t); if (l && l.wd === 1 && l.h === 7) wkNext = Math.min(wkNext, t + (60 - l.mi) * 60e3 + 5e3); }
+    // 5. les envois, dans la limite des requêtes de ce réveil ; le reste attend le suivant
     const subMap = new Map(subs);
     while (q.length && budget > 0) { const { id, m } = q.shift(); const s = subMap.get(id); if (!s) continue; budget--; await this.send(id, s, m); }
     if (q.length || q0) await this.st.put('q', q);
-    // 5. le prochain réveil
-    const wait = q.length ? 3000 : live || stale ? AL.FAST : Math.max(60e3, Math.min(AL.IDLE, next - t));
+    // 6. le prochain réveil
+    const wait = q.length ? 3000 : live || stale ? AL.FAST : Math.max(60e3, Math.min(AL.IDLE, next - t, wkNext - t));
     await this.st.setAlarm(t + wait);
     // ménage : matchs finis depuis 2 jours
     if (Math.random() < 0.02) { for (const [k, v] of await this.st.list({ prefix: 'g:' })) if (v.done && t - v.at > 2 * 86400e3) await this.st.delete(k); }

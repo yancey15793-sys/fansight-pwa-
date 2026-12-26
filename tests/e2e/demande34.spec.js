@@ -161,9 +161,9 @@ for (const width of [320, 390]) test(`Aperçu du club à ${width} px : joueurs c
   await page.evaluate(() => openTeam('pl', '364'));
   const box = t => page.locator('#page .lbx', { has: page.locator('.bxh h2', { hasText: t }) });
   await expect(box('Dernier onze')).toHaveCount(1, { timeout: 15000 });
-  // ordre : Prochain match, Forme, Joueurs clés, Dernier onze ; le Palmarès a son onglet depuis la demande n° 70
+  // ordre : Prochain match, Sa semaine (demande n° 72, partie 7), Forme, Joueurs clés, Dernier onze ; le Palmarès a son onglet depuis la demande n° 70
   const T = await page.locator('#page .lbx .bxh h2').allTextContents();
-  expect(T.slice(0, 4)).toEqual(['Prochain match', 'Forme', 'Joueurs clés de la saison', 'Dernier onze']);
+  expect(T.slice(0, 5)).toEqual(['Prochain match', 'Sa semaine', 'Forme', 'Joueurs clés de la saison', 'Dernier onze']);
   await expect(page.locator('#page .tabs [data-k="palm"]')).toHaveText('Palmarès', { timeout: 15000 });
   expect(T).not.toContain('Palmarès');
   const kp = box('Joueurs clés de la saison');
