@@ -1277,6 +1277,7 @@ body.cmp .gmain>.days{top:var(--fixc,var(--fixh,0px))}
 .ptl>:first-child{padding-top:0;border-top:0}
 .ptl>:last-child{padding-bottom:0}
 .ptr{display:flex;flex-direction:column;align-items:center;gap:10px}
+.afw{margin:0;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;font-size:13px;line-height:1.4;color:var(--mu)}.afw b{color:var(--tx);font-weight:600}.afw span{font-size:11px;font-weight:500}
 .ptr .mln{padding:0}
 .ptrv{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:16px;background:var(--s1);font-size:12px;font-weight:600;color:var(--tx)}
 .ptrv svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
@@ -6840,7 +6841,7 @@ function renderHome() {
     main += all.length ? bx('ptd', 'Les matchs', ptGo('games', 'Tous les matchs'), ptLines(all), 'ptday') : `<div class="empty"><b>Aucun match pour ce filtre</b><span>Élargis la recherche ou retire le filtre.</span>${f ? '<button class="btn s" data-act="filter-clear">Retirer le filtre</button>' : ''}</div>`;
   } else if (day) {
     const ng = nightGames(); const P = ptPlan();
-    main += yrBox() + wkBox() + ptToday(mine, new Set(ng.map(g => g.id))) + f1Pt() + tnPt() + mmPt() + paPt() + ptNight(ng, (f1Followed() ? f1Night() : []).concat(tnNight(), mmNight(), paNight())) + ptNews(P) + ptCar(P.clubs);
+    main += yrBox() + wkBox() + ptToday(mine, new Set(ng.map(g => g.id))) + ptAffiches() + f1Pt() + tnPt() + mmPt() + paPt() + ptNight(ng, (f1Followed() ? f1Night() : []).concat(tnNight(), mmNight(), paNight())) + ptNews(P) + ptCar(P.clubs);
     side = ptVids() + ptTable();
   }
   // sur grand écran, Vidéos et Classement passent dans la colonne de droite (comme les pages de compétition)
@@ -11512,9 +11513,9 @@ function koOpen(lk, r, i) {
   $('#sheet').classList.add('on'); $('#sheet').setAttribute('aria-hidden', 'false'); mlFit('#sheet-in');
 }
 const LH_SPORT = {
-  soccer: { mods: ['head', 'aff', 'news', 'table', 'race', 'ko', 'video', 'dossier', 'players', 'clubs'], table: 'soccer', pl: [['goalsLeaders', 'Buts'], ['assistsLeaders', 'Passes déc.']] },
-  basketball: { mods: ['head', 'aff', 'news', 'table', 'race', 'ko', 'video', 'dossier', 'players', 'clubs'], table: 'conf', pl: [['pointsPerGame', 'Points'], ['reboundsPerGame', 'Rebonds'], ['assistsPerGame', 'Passes']] },
-  _: { mods: ['head', 'aff', 'news', 'table', 'race', 'ko', 'video', 'dossier', 'clubs'], table: 'generic' }
+  soccer: { mods: ['head', 'aff', 'week', 'news', 'table', 'race', 'ko', 'video', 'dossier', 'players', 'clubs'], table: 'soccer', pl: [['goalsLeaders', 'Buts'], ['assistsLeaders', 'Passes déc.']] },
+  basketball: { mods: ['head', 'aff', 'week', 'news', 'table', 'race', 'ko', 'video', 'dossier', 'players', 'clubs'], table: 'conf', pl: [['pointsPerGame', 'Points'], ['reboundsPerGame', 'Rebonds'], ['assistsPerGame', 'Passes']] },
+  _: { mods: ['head', 'aff', 'week', 'news', 'table', 'race', 'ko', 'video', 'dossier', 'clubs'], table: 'generic' }
 };
 // coupe nationale : pas de classement ni de joueurs ; « Encore en course » à la place du classement
 const LH_CUP = { mods: ['head', 'aff', 'news', 'alive', 'ko', 'video', 'dossier'], table: 'soccer' };
@@ -13472,7 +13473,7 @@ function renderComp() {
   const row0 = $('#v-home .sports'), ln0 = row0 && $('.slens', row0);
   const prevLens = row0 ? { sl: row0.scrollLeft, l: ln0 ? ln0.offsetLeft : 0, w: ln0 ? ln0.offsetWidth : 0 } : null;
   const swap = UI._swap; UI._swap = false;
-  const M = { head: lhHead, aff: lhAff, news: lhNews, top25: lhTop25, table: lhTable, race: lhRace, alive: lhAlive, ko: lhKo, video: lhVideo, dossier: lhDossier, players: lhPlayers, clubs: lhClubs };
+  const M = { head: lhHead, aff: lhAff, news: lhNews, top25: lhTop25, table: lhTable, race: lhRace, week: lhAffiches, alive: lhAlive, ko: lhKo, video: lhVideo, dossier: lhDossier, players: lhPlayers, clubs: lhClubs };
   const side = WIDE.matches ? LH_SIDE : [];
   const main = isRace(lk) || isTen(lk) || isMma(lk) ? '' : cfg.mods.filter(m => !side.includes(m)).map(m => M[m](lk)).join('');
   let h = homeTop();
@@ -13917,6 +13918,94 @@ function teamWeek(p) {
   return bx('wkb', 'Sa semaine', '', `<p class="bxsub">${esc(wkLab(w.a, w.b))}</p>${wkBody(p.lk, p.id, w, wkMove(p.lk, p.id, w))}`, 'wkbx');
 }
 
+/* ---------- les affiches de la semaine (demande n° 73, partie 5) ----------
+   Les grands matchs des sept jours à venir, choisis par des règles fixes sur le classement d'ESPN du jour (écrites sous la boîte) :
+   deux clubs du haut du tableau, un duel de part et d'autre d'une place qui compte, le premier en déplacement. Cinq au plus.
+   Pas de derbys : ESPN ne les donne pas, et une liste tapée à la main serait à tenir à jour. Aucun pronostic. */
+const AF = { g: {}, p: {}, rev: {} };
+const AF_N = 5, AF_DAYS = 7;
+// les championnats à classement : pas les coupes, les sélections, la NCAA ni les sports sans équipes
+const afOk = lk => { const L = LEAGUES[lk]; return !!L && !L.cup && !L.nat && !L.win && !L.grp && !L.grp2 && !L.conf && !L.race && !L.ten && !L.mma && !L.sup; };
+// Pour toi : tes ligues suivies, puis celles de tes clubs
+const afLeagues = () => [...new Set(S.leagues.concat(S.clubs.map(k => TEAMS[k] && TEAMS[k].espn && TEAMS[k].l)))].filter(lk => lk && afOk(lk));
+// les matchs des sept jours à venir : le tableau des scores d'ESPN jour par jour (une plage de dates est refusée)
+function afLoad(lk, done) {
+  const c = AF.g[lk]; if (AF.p[lk] || (c && now() - c.at < 30 * MIN)) return;
+  const L = LEAGUES[lk]; const keys = Array.from({ length: AF_DAYS + 1 }, (_, i) => ymd(dayOf(i)));
+  AF.p[lk] = Promise.all(keys.map(k => getJSON(`${espnBase(L)}/scoreboard?dates=${k}&limit=100`, { timeout: 8000 }).then(j => (j.events || []).map(ev => { try { return normGame(ev, lk); } catch (e) { return null; } }).filter(Boolean)).catch(() => null)))
+    .then(rs => { const seen = new Set(); const gs = [].concat(...rs.filter(Boolean)).filter(g => !seen.has(g.id) && seen.add(g.id));
+      AF.g[lk] = { at: rs.some(r => !r) ? now() - 25 * MIN : now(), gs }; })
+    .finally(() => { AF.p[lk] = null; if (done) done(); });
+}
+// le classement du jour : pour chaque équipe, son groupe, son rang, ses points (ou victoires et défaites) et sa zone
+function afStand(lk) {
+  const st = D.stand[lk]; if (!st || !st.groups || !st.groups.length) return null;
+  const L = LEAGUES[lk]; const pts = L.sport === 'soccer' || L.sport === 'hockey';
+  const m = new Map(); const G = [];
+  st.groups.forEach((gr, gi) => { const en = sortEntries(gr.entries || []).filter(e => e.team && e.team.id); const n = en.length; if (n < 4) return;
+    const rows = en.map((e, i) => { const W = +stv(e, ['wins']) || 0, Lo = +stv(e, ['losses']) || 0, T = +stv(e, ['ties']) || 0;
+      const gp = +stv(e, ['gamesPlayed']) || W + Lo + T + (+stv(e, ['otLosses']) || 0); const z = zoneOf(lk, e);
+      return { id: String(e.team.id), rk: i + 1, W, L: Lo, gp, pts: +stv(e, ['points']) || 0, z: z ? z.z : '', zl: z ? z.l : '', gi, n }; });
+    // les lignes qui comptent : la fin de chaque zone du haut, et la dernière place hors de la relégation
+    const lines = [];
+    for (let i = 0; i + 1 < n; i++) { const a = rows[i], b = rows[i + 1]; if (a.z === b.z) continue;
+      if (/zc-(rel|rp)$/.test(b.z) && !/zc-(rel|rp)$/.test(a.z)) lines.push({ K: i + 1, rel: true, rp: b.z === 'zc-rp' });
+      else if (a.z && !/zc-(rel|rp)$/.test(a.z)) lines.push({ K: i + 1, lab: a.zl }); }
+    rows.forEach(r => m.set(r.id, r)); G.push({ gi, name: gr.name, rows, n, lines }); });
+  return { m, G, pts };
+}
+// l'écart entre deux équipes : en points (football, NHL), sinon en matchs de retard
+const afGap = (S0, a, b) => S0.pts ? Math.abs(a.pts - b.pts) : Math.abs(((a.W - b.W) + (b.L - a.L)) / 2);
+const afGapTxt = (S0, x) => S0.pts ? (x ? `${x} point${x > 1 ? 's' : ''} d’écart` : 'à égalité de points') : (x ? `${String(x).replace('.', ',')} match${x >= 2 ? 's' : ''} d’écart` : 'à égalité');
+const afTop = (lk, n) => LEAGUES[lk].sport === 'soccer' ? (n >= 16 ? 6 : 4) : 4;
+// une affiche : la meilleure raison d'un match, avec son poids (le choc du haut, puis le duel, puis le premier en déplacement)
+function afWhy(lk, g, S0, gname) {
+  const h = S0.m.get(String(g.home.id)), a = S0.m.get(String(g.away.id)); if (!h || !a || h.gp < 3 || a.gp < 3) return null;
+  const same = h.gi === a.gi; const T = afTop(lk, h.n); const out = [];
+  if (same && h.rk <= T && a.rk <= T) { const [x, y] = h.rk < a.rk ? [h, a] : [a, h];
+    out.push({ w: 300 - x.rk - y.rk, k: 'top', why: `Le choc du haut : le ${ordFr(x.rk)} contre le ${ordFr(y.rk)}, ${afGapTxt(S0, afGap(S0, x, y))}` }); }
+  if (same) { const grp = S0.G.find(G => G.gi === h.gi); const [x, y] = h.rk < a.rk ? [h, a] : [a, h]; const gap = afGap(S0, x, y);
+    (grp ? grp.lines : []).forEach(l => { if (x.rk <= l.K && y.rk > l.K && l.K - x.rk <= 2 && y.rk - l.K <= 2 && gap < 3)
+      out.push({ w: 200 - gap * 10 - (y.rk - x.rk), k: 'duel', why: l.rel ? `Duel pour ${l.rp ? 'éviter le barrage' : 'le maintien'}, ${afGapTxt(S0, gap)}` : `Duel pour la ${ordFrF(l.K)} place${l.lab ? ` (${l.lab})` : ''}, ${afGapTxt(S0, gap)}` }); }); }
+  if (a.rk === 1) out.push({ w: 100 - (same ? h.rk : 10), k: 'lead', lead: String(g.away.id), why: same ? `Le 1er en déplacement, chez le ${ordFr(h.rk)}` : `Le 1er${gname(a) ? ' ' + gname(a) : ''} en déplacement` });
+  return out.sort((p, q) => q.w - p.w)[0] || null;
+}
+const afHid = g => !!(S.spoiler[g.lk] || gameClubs(g).some(k => S.spoiler[k]));
+// les affiches d'une ligue : chaque match à venir des sept jours, sa meilleure raison ; le premier en déplacement une fois par semaine
+function afPick(lk) {
+  const c = AF.g[lk]; const S0 = afStand(lk); if (!c || !S0) return [];
+  const gname = r => { const G = S0.G.find(x => x.gi === r.gi); return S0.G.length > 1 && G ? 'de la ' + (GROUP_FR[G.name] || G.name) : ''; };
+  const end = now() + AF_DAYS * DAY; const led = new Set(), pair = new Set();
+  return c.gs.filter(g => g.state === 'pre' && g.date > now() && g.date < end && !/POSTPONED|CANCEL/.test(g.stName || '')).sort((x, y) => x.date - y.date)
+    .map(g => { const w = afWhy(lk, g, S0, gname); if (!w) return null; const pk = [g.home.id, g.away.id].sort().join('-'); if (pair.has(pk)) return null; // deux équipes qui se rejouent dans la semaine : leur premier match
+      if (w.k === 'lead') { if (led.has(w.lead)) return null; led.add(w.lead); } pair.add(pk); return Object.assign({ g, lk }, w); }).filter(Boolean);
+}
+const afNote = lks => { const soc = lks.some(lk => LEAGUES[lk].sport === 'soccer'), us = lks.some(lk => LEAGUES[lk].sport !== 'soccer');
+  return `Choix FanSight d’après le classement d’ESPN aujourd’hui, sur les ${AF_DAYS} prochains jours, cinq matchs au plus : deux ${soc ? 'clubs des 6 premiers' : ''}${soc && us ? ' (des 4 premiers de la conférence ailleurs)' : us ? 'équipes des 4 premières de la conférence' : ''} ; un duel de part et d’autre d’une place qui compte (fin d’une zone du classement, relégation), à moins de 3 ${soc && !us ? 'points' : 'points ou matchs'} d’écart ; le 1er en déplacement. Pas de derbys : ESPN ne les donne pas. Aucun pronostic.`; };
+function afRows(ps, pt) {
+  return `<div class="ptl">${ps.map(p => { const tv = TV_FR[p.lk];
+    return `<div class="ptr afr">${mline(p.g, pt ? { st: ptSt(p.g, true) } : {})}<p class="afw"><b>${esc(p.why)}</b>${tv ? `<span>${esc(tv)}</span>` : ''}</p></div>`; }).join('')}</div>`;
+}
+const afSort = ps => ps.sort((p, q) => q.w - p.w).slice(0, AF_N).sort((p, q) => p.g.date - q.g.date);
+// l'accueil d'une ligue
+function lhAffiches(lk) {
+  if (!afOk(lk)) return '';
+  if (!AF.g[lk]) { afLoad(lk, () => { if (UI.view === 'home' && UI.comp === lk) renderHome(); }); return ''; }
+  afLoad(lk, () => { if (UI.view === 'home' && UI.comp === lk) renderHome(); });
+  const ps = afSort(afPick(lk)); if (!ps.length) return '';
+  const L = LEAGUES[lk]; const key = 'l:' + lk;
+  if (S.spoiler[lk] && !AF.rev[key]) return bx('afb', 'Les affiches de la semaine', '', `<div class="lhempty"><b>Classement masqué</b><span>Mode sans spoiler : les affiches disent le classement.</span><button class="btn s" data-act="af-rev" data-k="${esc(key)}">${svg('eye')}Révéler</button></div>`, 'afbx');
+  return bx('afb', 'Les affiches de la semaine', '', `<p class="bxsub">${esc(L.name)} · les ${AF_DAYS} prochains jours</p>${afRows(ps.filter(p => !afHid(p.g) || AF.rev[key]), false)}<p class="bxs">${esc(afNote([lk]))}</p>`, 'afbx');
+}
+// Pour toi : tes ligues ; une ligue masquée n'y met rien
+function ptAffiches() {
+  const lks = afLeagues(); if (!lks.length) return '';
+  const redraw = () => { if (UI.view === 'home' && UI.comp === 'all') renderHome(); };
+  lks.forEach(lk => { afLoad(lk, redraw); if (!D.stand[lk] || now() - D.stand[lk].at > 10 * MIN) { if (!AF['s' + lk]) AF['s' + lk] = pgStand(lk).finally(() => { AF['s' + lk] = null; redraw(); }); } });
+  const ps = afSort([].concat(...lks.map(afPick)).filter(p => !afHid(p.g))); if (!ps.length) return '';
+  const used = [...new Set(ps.map(p => p.lk))];
+  return bx('afb', 'Les affiches de la semaine', '', `<p class="bxsub">Les ${AF_DAYS} prochains jours dans tes ligues</p>${afRows(ps, true)}<p class="bxs">${esc(afNote(used))}</p>`, 'afbx');
+}
 /* ---------- la course au titre et au maintien (demande n° 73, partie 4) ----------
    Ce qui est mathématiquement décidé, d'après le classement d'ESPN : les points (ou les victoires) et les matchs restants.
    Une égalité compte comme une menace : « assuré » seulement si personne ne peut plus l'égaler, « ne peut plus » seulement si quelqu'un est déjà hors d'atteinte. */
@@ -14974,6 +15063,7 @@ document.addEventListener('click', e => {
     case 'ry-cmp': if (k) { RY.cmp[k] = t.dataset.v; renderPage(); } break;
     case 'ry-rev': if (k) RY.rev[k] = true; renderPage(); break;
     case 'cr-o': if (k) CR.op[k] = !CR.op[k]; if (UI.view === 'home' && t.closest('#v-home')) renderHome(); else renderPage(); break;
+    case 'af-rev': if (k) AF.rev[k] = true; renderHome(); break;
     case 'cr-rev': if (k) CR.rev[k] = true; if (UI.view === 'home' && t.closest('#v-home')) renderHome(); else renderPage(); break;
     case 'sr-o': if (k) SR.op[k] = !SR.op[k]; if (t.closest('#match-in')) renderMatch(); else renderPage(); break;
     case 'sr-rev': if (k) SR.rev[k] = true; if (t.closest('#match-in')) renderMatch(); else renderPage(); break;
