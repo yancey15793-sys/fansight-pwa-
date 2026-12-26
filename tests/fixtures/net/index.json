@@ -1265,6 +1265,18 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/21/schedule?season=2024": {
+  "f": "670d1f58f15f3e63.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/21/schedule?season=2024&seasontype=3": {
+  "f": "e88c059bb92aaa39.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/news?limit=25": {
   "f": "7b1cd6e28103d6c4.json",
   "status": 200,
