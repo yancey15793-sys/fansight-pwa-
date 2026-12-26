@@ -54,7 +54,8 @@ test('l’icône de partage : à la place vide après le match, à gauche de la 
   await expect(head(page).locator('.mhr > .shb + .albell')).toHaveCount(1); // le partage à gauche de la cloche
   await expect(head(page)).toHaveClass(/\btwo\b/);
   // le titre reste centré entre les boutons
-  const c = await page.evaluate(() => { const r = document.querySelector('#match-in .mhead .ct').getBoundingClientRect(); return Math.round(r.left + r.width / 2 - innerWidth / 2); });
+  // mesuré dans l'en-tête lui-même : le centre de match peut encore glisser à l'écran
+  const c = await page.evaluate(() => { const h = document.querySelector('#match-in .mhead').getBoundingClientRect(), r = document.querySelector('#match-in .mhead .ct').getBoundingClientRect(); return Math.round(r.left + r.width / 2 - (h.left + h.width / 2)); });
   expect(Math.abs(c)).toBeLessThanOrEqual(2);
   await page.evaluate(() => closeMatch());
   await page.evaluate(id => openMatch(id), PRE); await page.waitForTimeout(300);
