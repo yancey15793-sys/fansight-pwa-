@@ -14026,9 +14026,9 @@ function mpFact(g, p, k) {
   const [a, b] = awayFirst(g) ? [g.away, g.home] : [g.home, g.away]; const sc = `${a.short || a.name} ${a.score}–${b.score} ${b.short || b.name}`;
   const clock = [s.top, g.sport === 'soccer' ? '' : s.sub].filter(Boolean).join(' · ');
   let t = '';
-  if (g.sport === 'hockey') t = d === 1 ? `But de ${nm}` : `${d} buts de ${nm}`;
-  else if (g.sport === 'football') t = d >= 6 && d <= 8 ? `Touchdown de ${nm}` : d === 3 ? `Field goal de ${nm}` : d === 2 ? `2 points de ${nm}` : d === 1 ? `Transformation de ${nm}` : `${d} points de ${nm}`;
-  else if (g.sport === 'baseball') t = `${d} point${d > 1 ? 's' : ''} pour ${nm}`;
+  if (g.sport === 'hockey') t = `${d === 1 ? 'But' : d + ' buts'} · ${nm}`;
+  else if (g.sport === 'football') t = `${d >= 6 && d <= 8 ? 'Touchdown' : d === 3 ? 'Field goal' : d === 1 ? 'Transformation' : d + ' points'} · ${nm}`;
+  else if (g.sport === 'baseball') t = `${d} point${d > 1 ? 's' : ''} · ${nm}`;
   else if (g.sport === 'basketball') { const lead = x => x[0] > x[1] ? 'h' : x[1] > x[0] ? 'a' : ''; const l0 = lead(p), l1 = lead(k);
     if (l1 === l0 || !l1) return null; t = `${nm} passe${/s$/.test(nm) ? 'nt' : ''} devant`; }
   else return null;
