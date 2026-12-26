@@ -1277,6 +1277,58 @@ body.cmp .gmain>.days{top:var(--fixc,var(--fixh,0px))}
 .ptl>:first-child{padding-top:0;border-top:0}
 .ptl>:last-child{padding-bottom:0}
 .ptr{display:flex;flex-direction:column;align-items:center;gap:10px}
+/* le multiplex (demande n° 73, partie 6) */
+.mpbt{display:grid;grid-template-columns:40px minmax(0,1fr) 16px;gap:12px;align-items:center;width:calc(100% - 40px);margin:14px 20px 0;padding:12px 16px;border-radius:24px;background:var(--box);box-shadow:inset 0 0 0 1px var(--boxl);text-align:left;color:var(--tx)}
+.mpbt .mpbi{width:40px;height:40px;border-radius:12px;background:var(--fg);color:var(--fgi);display:flex;align-items:center;justify-content:center}
+.mpbt .mpbi svg{width:20px;height:20px}
+.mpbt b{display:block;font-size:15px;font-weight:600}
+.mpbt small{display:flex;align-items:center;gap:6px;margin-top:2px;font-size:11px;color:var(--mu)}
+.mpbt small .dot,.mphd .eyebrow .dot,.mpc .dot{width:6px;height:6px;color:var(--red);animation:pulse 1.2s ease-in-out infinite}
+.mpbt .chev{width:16px;height:16px;color:var(--mu)}
+.mpw{padding:0 20px 40px;max-width:1400px;margin:0 auto}
+.mphd{padding:4px 20px 6px;max-width:1400px;margin:0 auto}
+.mphd .eyebrow{display:flex;align-items:center;gap:6px;margin:0;color:var(--red)}
+.mphd h1{margin:6px 0 2px;font-family:var(--an);font-weight:400;font-size:34px;line-height:1;letter-spacing:.02em;text-transform:uppercase}
+.mphd p:last-child{margin:0;font-size:13px;color:var(--mu)}
+.mpg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+@media (min-width:768px) and (min-height:500px){.mpg{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}}
+.mpt{position:relative;border-radius:20px;background:var(--box);box-shadow:inset 0 0 0 1px var(--boxl);animation:mpin .35s var(--ease) both}
+.mpt.me{box-shadow:inset 0 0 0 1px var(--line)}
+.mpb{display:flex;flex-direction:column;gap:8px;width:100%;padding:12px 12px 12px;text-align:left;color:var(--tx);border-radius:20px}
+.mph{display:flex;align-items:center;gap:6px;padding-right:26px;min-height:20px}
+.mpl{font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--mu);text-transform:uppercase}
+.mpc{display:inline-flex;align-items:center;gap:5px;margin-left:auto;font-size:11px;font-weight:600;color:var(--red);white-space:nowrap}
+.mpr{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:8px;align-items:center}
+.mpr .lg{width:24px;height:24px;font-size:8px}
+.mpn{font-size:13px;font-weight:500;line-height:1.2;overflow-wrap:anywhere;color:var(--tx2)}
+.mps{font-family:var(--an);font-weight:400;font-size:24px;line-height:1;min-width:16px;text-align:right}
+.mpr.lead .mpn{color:var(--tx);font-weight:600}
+.mpx{font-size:11px;line-height:1.35;color:var(--mu);border-top:1px solid var(--line2);padding-top:8px}
+.mpo{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--mu)}
+.mpo svg{width:14px;height:14px}
+.mpt.fl .mps{animation:mpfl .5s ease-in-out 4}
+.mpt.fl{box-shadow:inset 0 0 0 1.5px var(--acx)}
+@keyframes mpfl{50%{opacity:.15}}
+@keyframes mpin{from{opacity:0;transform:translateY(8px)}}
+.mpf{list-style:none;margin:0;padding:0}
+.mpf li+li{border-top:1px solid var(--line2)}
+.mpf button{display:grid;grid-template-columns:54px minmax(0,1fr);gap:10px;width:100%;padding:11px 0;text-align:left;color:var(--tx)}
+.mpft{font-size:12px;font-weight:600;color:var(--mu);font-variant-numeric:tabular-nums;padding-top:1px}
+.mpfx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mpfx b{font-size:14px;font-weight:600;line-height:1.3}
+.mpfx small{font-size:12px;color:var(--mu);line-height:1.3}
+.mpfk{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acx);margin-right:7px;vertical-align:1px}
+.mpfk.red{width:7px;height:10px;border-radius:2px;background:var(--red)}
+.mpfk.score{background:var(--fg)}
+.mpa{display:flex;flex-direction:column}
+.mpar{display:grid;grid-template-columns:24px minmax(0,1fr) 20px;gap:10px;align-items:center;padding:10px 0;text-align:left;color:var(--tx)}
+.mpar+.mpar{border-top:1px solid var(--line2)}
+.mpar .lg{width:24px;height:24px;font-size:8px}
+.mpar span{font-size:14px;font-weight:500}
+.mpar small{display:block;font-size:11px;color:var(--mu);margin-top:1px}
+.mpar svg{width:18px;height:18px;color:var(--mu)}
+.mpn0{margin-top:10px}
+@media (prefers-reduced-motion:reduce){.mpt,.mpt.fl .mps,.mpbt small .dot,.mphd .eyebrow .dot,.mpc .dot{animation:none}}
 .afw{margin:0;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;font-size:13px;line-height:1.4;color:var(--mu)}.afw b{color:var(--tx);font-weight:600}.afw span{font-size:11px;font-weight:500}
 .ptr .mln{padding:0}
 .ptrv{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:16px;background:var(--s1);font-size:12px;font-weight:600;color:var(--tx)}
@@ -6788,7 +6840,7 @@ function renderGames() {
   const sbM = sb.filter(x => x[1]).map(x => x[0]).join(''), sbR = sb.filter(x => !x[1]).map(x => x[0]).join('');
   const box = k => { const L = LEAGUES[k]; const gs = byLg[k].slice().sort(byT); const lv = gs.filter(g => g.state === 'in').length;
     return `<section class="gbx" aria-labelledby="gl-${k}"><button class="gbh" data-act="g-league" data-k="${k}">${logo(L.logo, L.abbr, 'cpl')}<span><b id="gl-${k}">${esc(L.name)}</b><small>${lv ? `<span class="dot"></span>${lv} en direct · ` : ''}${gs.length} match${gs.length > 1 ? 's' : ''}</small></span><svg class="chev" viewBox="0 0 24 24">${I.chev}</svg></button><div class="gbl">${gs.map(g => mrow(g, { meta: '' })).join('')}</div></section>`; };
-  let h = `<div class="vfix"><div class="vin"><header class="top"><div class="brand"><h1>Matchs</h1>${day && day.demo ? '<span class="pill">Démo</span>' : ''}</div></header></div></div><div class="vspace"></div><div class="gmain">` + daysStrip();
+  let h = `<div class="vfix"><div class="vin"><header class="top"><div class="brand"><h1>Matchs</h1>${day && day.demo ? '<span class="pill">Démo</span>' : ''}</div></header></div></div><div class="vspace"></div><div class="gmain">` + daysStrip() + mpBtn();
   if (day && !day.demo && !day.off && day.ko && day.ko.length) h += staleLine(day);
   if (!day) h += `<div class="sec">${'<div class="skel"></div>'.repeat(6)}</div>`;
   else if (day.off) h += offEmpty(false);
@@ -10476,6 +10528,7 @@ async function pgHist(lk) {
 async function pgLoad(p) {
   if (p.kind === 'ath') return paLoad(p.lk, p.id); // un joueur : sa fiche et son aperçu ESPN
   if (p.kind === 'duel') return duLoad(p); // le comparateur (demande n° 72, partie 6)
+  if (p.kind === 'mpx') return loadDay(TODAY(), true); // le multiplex (demande n° 73, partie 6)
   if (isMma(p.lk)) return Promise.all([mmLoad(), lhLoad(p.lk)]); // UFC : les galas et les actus ESPN
   if (isTen(p.lk)) return Promise.all([tnLoad(p.lk), lhLoad(p.lk)]); // tennis : le circuit, ses tournois et ses actus ESPN
   if (isRace(p.lk)) return Promise.all([f1Load(), lhLoad(p.lk)]); // Formule 1 : un seul chargement pour toutes ses pages (et ses actus ESPN)
@@ -13918,6 +13971,109 @@ function teamWeek(p) {
   return bx('wkb', 'Sa semaine', '', `<p class="bxsub">${esc(wkLab(w.a, w.b))}</p>${wkBody(p.lk, p.id, w, wkMove(p.lk, p.id, w))}`, 'wkbx');
 }
 
+/* ---------- le multiplex (demande n° 73, partie 6) ----------
+   Tous les matchs en direct de tes suivis sur un seul écran, comme le multiplex de la radio : une tuile par match (score, minute ou période,
+   dernier fait) et, dessous, le fil commun des faits de tous les matchs, le plus récent en haut. Tout vient des tableaux des scores d'ESPN
+   que l'app lit déjà (buts et cartons rouges en football, dernière action ailleurs), relus toutes les 20 s tant que la page est ouverte. */
+const MP = { pin: new Set(), off: new Set(), sig: {}, fl: {}, up: {}, feed: {}, seen: {} };
+const MP_FLASH = 6000, MP_UP = 60000;
+const mpDay = () => D.days[TODAY()];
+const mpLive = () => ((mpDay() || {}).games || []).filter(g => g.state === 'in');
+const mpFollowed = g => isMine(g) || S.leagues.includes(g.lk);
+// les matchs du multiplex : tes clubs d'abord (dans l'ordre des favoris), puis tes ligues, puis ceux que tu as ajoutés ; un match qui vient d'avoir un fait remonte un moment
+function mpGames() {
+  const favAt = id => { const i = S.fav.indexOf(id); return i < 0 ? 1e3 : i; };
+  const rank = g => { const cs = gameClubs(g); return cs.length ? Math.min(...cs.map(k => favAt('C:' + k))) : S.leagues.includes(g.lk) ? 100 + favAt('L:' + g.lk) : 1e4; };
+  const t = now();
+  return mpLive().filter(g => !MP.off.has(g.id) && (mpFollowed(g) || MP.pin.has(g.id)))
+    .sort((a, b) => ((MP.up[b.id] || 0) > t) - ((MP.up[a.id] || 0) > t) || (MP.up[b.id] || 0) - (MP.up[a.id] || 0) || rank(a) - rank(b) || a.date - b.date);
+}
+const mpOthers = () => { const ids = new Set(mpGames().map(g => g.id)); return mpLive().filter(g => !ids.has(g.id)); };
+const mpShow = () => mpGames().length >= 2;
+// la minute d'un fait du football, pour ranger les faits de plusieurs matchs (le coup d'envoi plus la minute, la mi-temps comptée 15 min)
+const mpMin = c => { const m = /^(\d+)'(?:\+(\d+))?/.exec(String(c || '')); return m ? +m[1] + (+m[2] || 0) / 100 : 0; };
+const mpAt = (g, c) => { const m = mpMin(c); return g.date + (Math.floor(m) + (m > 45 ? 15 : 0) + (m % 1) * 100) * MIN; };
+const mpTeam = (g, id) => String(g.home.id) === String(id) ? g.home : String(g.away.id) === String(id) ? g.away : null;
+// les faits du football : chaque but avec le score après lui, chaque carton rouge (tableau des scores d'ESPN)
+function mpSoc(g) {
+  let h = 0, a = 0;
+  return (g.details || []).filter(d => d.kind === 'goal' || d.kind === 'red').sort((x, y) => mpMin(x.clock) - mpMin(y.clock)).map(d => {
+    const T = mpTeam(g, d.team); if (!T) return null;
+    if (d.kind === 'goal') { if (T === g.home) h++; else a++; }
+    const who = d.who ? (d.kind === 'goal' ? `But de ${d.who}${d.pen ? ' (pen.)' : ''}${d.og ? ' (c.s.c.)' : ''}` : `Carton rouge pour ${d.who}`) : d.kind === 'goal' ? `But de ${T.short || T.name}` : `Carton rouge (${T.short || T.name})`;
+    return { g, at: mpAt(g, d.clock), clock: d.clock, kind: d.kind, t: who, team: T, sc: d.kind === 'goal' ? `${g.home.short || g.home.name} ${h}–${a} ${g.away.short || g.away.name}` : '' };
+  }).filter(Boolean);
+}
+// ailleurs : la dernière action d'ESPN (g.last), gardée à chaque lecture où elle change, et chaque changement de score
+function mpUs(g) { return (MP.feed[g.id] || []).map(f => Object.assign({ g }, f)); }
+function mpWatch() {
+  const t = now();
+  mpLive().forEach(g => {
+    const red = (g.details || []).filter(d => d.kind === 'red').length;
+    const sig = `${g.home.score}-${g.away.score}-${red}`; const old = MP.sig[g.id];
+    if (old != null && old !== sig && !masked(g)) { MP.fl[g.id] = t + MP_FLASH; MP.up[g.id] = t + MP_UP; }
+    MP.sig[g.id] = sig;
+    if (g.sport !== 'soccer') { const L = MP.feed[g.id] = MP.feed[g.id] || []; const k = [+g.home.score || 0, +g.away.score || 0];
+      const prev = MP.seen[g.id]; MP.seen[g.id] = k;
+      if (prev && (prev[0] !== k[0] || prev[1] !== k[1])) { const f = mpFact(g, prev, k); if (f) { L.push(Object.assign({ at: t }, f)); if (L.length > 30) L.shift(); } } }
+  });
+}
+// un fait hors football, déduit de l'écart de score entre deux lectures (rien d'autre n'est supposé) : un but en NHL, un touchdown,
+// un field goal ou un safety en NFL, des points en MLB ; en NBA, seulement quand l'équipe en tête change, sinon le fil déborderait
+function mpFact(g, p, k) {
+  const dh = k[0] - p[0], da = k[1] - p[1]; if (dh < 0 || da < 0 || (dh && da)) return null;
+  const T = dh ? g.home : g.away, d = dh || da, nm = T.short || T.name; const s = gStatus(g);
+  const [a, b] = awayFirst(g) ? [g.away, g.home] : [g.home, g.away]; const sc = `${a.short || a.name} ${a.score}–${b.score} ${b.short || b.name}`;
+  const clock = [s.top, g.sport === 'soccer' ? '' : s.sub].filter(Boolean).join(' · ');
+  let t = '';
+  if (g.sport === 'hockey') t = `${d === 1 ? 'But' : d + ' buts'} · ${nm}`;
+  else if (g.sport === 'football') t = `${d >= 6 && d <= 8 ? 'Touchdown' : d === 3 ? 'Field goal' : d === 1 ? 'Transformation' : d + ' points'} · ${nm}`;
+  else if (g.sport === 'baseball') t = `${d} point${d > 1 ? 's' : ''} · ${nm}`;
+  else if (g.sport === 'basketball') { const lead = x => x[0] > x[1] ? 'h' : x[1] > x[0] ? 'a' : ''; const l0 = lead(p), l1 = lead(k);
+    if (l1 === l0 || !l1) return null; t = `${nm} passe${/s$/.test(nm) ? 'nt' : ''} devant`; }
+  else return null;
+  return { clock, kind: 'score', t, sc };
+}
+function mpFeed(gs) {
+  return [].concat(...gs.filter(g => !masked(g)).map(g => g.sport === 'soccer' ? mpSoc(g) : mpUs(g))).sort((a, b) => b.at - a.at).slice(0, 40);
+}
+// une tuile : la compétition et la minute, les deux équipes et le score, le dernier fait
+function mpTile(g) {
+  const hide = masked(g); const s = gStatus(g); const [a, b] = awayFirst(g) ? [g.away, g.home] : [g.home, g.away];
+  const fl = (MP.fl[g.id] || 0) > now(); const L = LEAGUES[g.lk];
+  const row = (t, o) => `<span class="mpr${!hide && +t.score > +o.score ? ' lead' : ''}">${logo(t.logo, t.abbr)}<span class="mpn">${esc(t.short || t.name)}</span><b class="mps">${hide ? '' : esc(t.score)}</b></span>`;
+  const last = hide ? '' : g.sport === 'soccer' ? (mpSoc(g).pop() || null) : (mpUs(g).pop() || null);
+  const lastTx = hide ? 'Score masqué' : last ? `${last.clock ? last.clock + ' · ' : ''}${last.t}` : g.sport === 'soccer' ? 'Pas encore de but' : '';
+  const lab = `${a.short || a.name}${hide ? ' contre ' : ' ' + a.score + ' – ' + b.score + ' '}${b.short || b.name}, ${s.top}${s.sub ? ' ' + s.sub : ''}`;
+  return `<div class="mpt${fl ? ' fl' : ''}${isMine(g) ? ' me' : ''}"><button class="mpb" data-act="match" data-id="${g.id}" aria-label="${esc(lab)}">
+    <span class="mph"><span class="mpl">${esc(L.abbr || L.name)}</span><span class="mpc"><span class="dot"></span>${esc(s.top)}${s.sub && g.sport !== 'soccer' ? ' · ' + esc(s.sub) : ''}</span></span>
+    ${row(a, b)}${row(b, a)}${lastTx ? `<span class="mpx">${esc(lastTx)}</span>` : ''}</button>
+    <button class="mpo" data-act="mp-off" data-id="${g.id}" aria-label="Retirer ${esc((a.short || a.name) + ' – ' + (b.short || b.name))} du multiplex">${svg('x')}</button></div>`;
+}
+function mpPage(p) {
+  mpWatch(); const gs = mpGames(); const others = mpOthers(); const feed = mpFeed(gs);
+  const head = `<div class="pgbar" style="background:var(--bg);color:var(--tx)"><button class="gb" data-act="pg-back" aria-label="Retour">${svg('back')}</button><b class="pgt" aria-hidden="true">Multiplex</b><span style="width:44px"></span></div>
+  <header class="mphd"><p class="eyebrow"><span class="dot"></span>En direct</p><h1>Multiplex</h1><p>${gs.length ? `${gs.length} match${gs.length > 1 ? 's' : ''} de tes suivis` : 'Aucun match de tes suivis en direct'}</p></header>`;
+  let body = '';
+  if (!mpDay()) body = `<div class="sec">${'<div class="skel"></div>'.repeat(4)}</div>`;
+  else if (!gs.length) body = `<div class="lhempty"><b>Plus de match en direct</b><span>Le multiplex revient au prochain coup d’envoi de tes suivis.</span></div>`;
+  else body = `<div class="mpg">${gs.map(mpTile).join('')}</div>`
+    + bx('mpfb', 'Le fil du multiplex', '', feed.length ? `<ol class="mpf">${feed.map(f => `<li><button data-act="match" data-id="${f.g.id}"><span class="mpft">${esc(f.clock || '')}</span><span class="mpfx"><b><span class="mpfk ${f.kind}" aria-hidden="true"></span>${esc(f.t)}</b>${f.sc ? `<small>${esc(f.sc)}</small>` : `<small>${esc((f.g.home.short || f.g.home.name) + ' – ' + (f.g.away.short || f.g.away.name))}</small>`}</span></button></li>`).join('')}</ol>`
+      : `<p class="bxsub">${gs.every(masked) ? 'Tes matchs en direct sont masqués en mode sans spoiler : rien d’eux ne vient ici.' : 'Les buts, les cartons rouges et les points marqués de tous les matchs viendront ici, le plus récent en haut.'}</p>`, 'mpfx0')
+  ;
+  if (others.length) body += bx('mpab', 'Autres matchs en direct', '', `<div class="mpa">${others.map(g => { const [a, b] = awayFirst(g) ? [g.away, g.home] : [g.home, g.away]; const s = gStatus(g);
+    return `<button class="mpar" data-act="mp-pin" data-id="${g.id}" aria-label="Ajouter ${esc((a.short || a.name) + ' – ' + (b.short || b.name))} au multiplex">${logo(a.logo, a.abbr)}<span>${esc((a.short || a.name) + ' – ' + (b.short || b.name))}<small>${esc(LEAGUES[g.lk].name)} · ${esc(s.top)}</small></span>${svg('plus')}</button>`; }).join('')}</div>`);
+  if (gs.length) body += `<p class="bxs mpn0">D’après les tableaux des scores d’ESPN, relus toutes les 20 secondes. En football : les buts et les cartons rouges. Ailleurs, chaque fait est déduit de l’écart de score entre deux lectures depuis l’ouverture du multiplex : un but en NHL, un touchdown ou un field goal en NFL, un changement d’équipe en tête en NBA. Un match masqué en mode sans spoiler garde sa tuile sans score, et rien de lui ne va dans le fil.</p>`;
+  return head + `<div class="mpw">${body}</div>`;
+}
+// le bouton de l'onglet Matchs, dès que deux matchs de tes suivis sont en direct
+function mpBtn() {
+  if (UI.day !== 0 || !mpShow()) return '';
+  const n = mpGames().length;
+  return `<button class="mpbt" data-act="mp-open"><span class="mpbi">${svg('grid')}</span><span><b>Multiplex</b><small><span class="dot"></span>${n} matchs de tes suivis en direct</small></span>${chevSvg()}</button>`;
+}
+const mpOpen = () => { if (pgTop() && pgTop().kind === 'mpx') return; pgPush({ kind: 'mpx', tab: 'res' }); };
+setInterval(() => { if (document.hidden) return; const p = pgTop(); if (!p || p.kind !== 'mpx') return; loadDay(TODAY(), true).then(() => { if (pgTop() === p) renderPage(); }); }, 20000);
 /* ---------- les affiches de la semaine (demande n° 73, partie 5) ----------
    Les grands matchs des sept jours à venir, choisis par des règles fixes sur le classement d'ESPN du jour (écrites sous la boîte) :
    deux clubs du haut du tableau, un duel de part et d'autre d'une place qui compte, le premier en déplacement. Cinq au plus.
@@ -14991,7 +15147,7 @@ function duAthPage(p) {
   return head + `<div class="pgbody"><div class="duw">${duQuiz(q)}${sec.join('')}</div></div>`;
 }
 const duPage = p => p.w === 'p' ? duAthPage(p) : duTeamsPage(p);
-function renderPage() { const p = pgTop(); if (!p) return; const fix = fsPatch($('#page-in'), $('#page'), p.kind === 'ath' ? paPage(p) : p.kind === 'duel' ? duPage(p) : p.kind === 'gp' ? f1GpPage(p) : p.kind === 'tnev' ? tnEvPage(p) : p.kind === 'tnm' ? tnMPage(p) : p.kind === 'mmev' ? mmEvPage(p) : p.kind === 'mmb' ? mmBPage(p) : p.kind === 'team' ? (isRace(p.lk) ? f1Person(p) : isTen(p.lk) ? tnPerson(p) : isMma(p.lk) ? mmPerson(p) : teamPage(p)) : isRace(p.lk) ? f1League(p) : isTen(p.lk) ? tnLeague(p) : isMma(p.lk) ? mmLeague(p) : leaguePage(p), p); seaAfterRender(p); mlFit('#page'); fix(); tmPlace(p); }
+function renderPage() { const p = pgTop(); if (!p) return; const fix = fsPatch($('#page-in'), $('#page'), p.kind === 'ath' ? paPage(p) : p.kind === 'duel' ? duPage(p) : p.kind === 'mpx' ? mpPage(p) : p.kind === 'gp' ? f1GpPage(p) : p.kind === 'tnev' ? tnEvPage(p) : p.kind === 'tnm' ? tnMPage(p) : p.kind === 'mmev' ? mmEvPage(p) : p.kind === 'mmb' ? mmBPage(p) : p.kind === 'team' ? (isRace(p.lk) ? f1Person(p) : isTen(p.lk) ? tnPerson(p) : isMma(p.lk) ? mmPerson(p) : teamPage(p)) : isRace(p.lk) ? f1League(p) : isTen(p.lk) ? tnLeague(p) : isMma(p.lk) ? mmLeague(p) : leaguePage(p), p); seaAfterRender(p); mlFit('#page'); fix(); tmPlace(p); }
 
 /* =========================================================
    RANGEMENT AU DOIGT (rail, Mon espace, premiers pas)
@@ -15063,6 +15219,9 @@ document.addEventListener('click', e => {
     case 'ry-cmp': if (k) { RY.cmp[k] = t.dataset.v; renderPage(); } break;
     case 'ry-rev': if (k) RY.rev[k] = true; renderPage(); break;
     case 'cr-o': if (k) CR.op[k] = !CR.op[k]; if (UI.view === 'home' && t.closest('#v-home')) renderHome(); else renderPage(); break;
+    case 'mp-open': mpOpen(); break;
+    case 'mp-off': if (t.dataset.id) { MP.off.add(t.dataset.id); MP.pin.delete(t.dataset.id); } renderPage(); break;
+    case 'mp-pin': if (t.dataset.id) { MP.pin.add(t.dataset.id); MP.off.delete(t.dataset.id); MP.up[t.dataset.id] = now() + MP_UP; } renderPage(); break;
     case 'af-rev': if (k) AF.rev[k] = true; renderHome(); break;
     case 'cr-rev': if (k) CR.rev[k] = true; if (UI.view === 'home' && t.closest('#v-home')) renderHome(); else renderPage(); break;
     case 'sr-o': if (k) SR.op[k] = !SR.op[k]; if (t.closest('#match-in')) renderMatch(); else renderPage(); break;
