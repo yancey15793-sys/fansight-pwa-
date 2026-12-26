@@ -359,6 +359,30 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/3908809": {
+  "f": "790b8fabb3c2ee40.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/3908809/overview": {
+  "f": "edd81c4f14ac3c35.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/3934672": {
+  "f": "18e6060538f51f9f.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/3934672/overview": {
+  "f": "4fe9b1f9621e3dbf.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/common/v3/sports/mma/ufc/athletes/4705658": {
   "f": "0d69f1e6d7ebdb34.json",
   "status": 200,
@@ -797,6 +821,78 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/18/schedule?season=2022": {
+  "f": "fd150801a9d095cd.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/18/schedule?season=2022&seasontype=3": {
+  "f": "4d2a469a39a73702.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/18/schedule?season=2023": {
+  "f": "df7fe51fd2dca22d.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/18/schedule?season=2023&seasontype=3": {
+  "f": "91699d634a10e2ff.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/18/schedule?season=2024": {
+  "f": "8edead024af4e212.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/18/schedule?season=2024&seasontype=3": {
+  "f": "c1eda552c96efeef.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/18/schedule?season=2025": {
+  "f": "0910765f5bf28526.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/18/schedule?season=2025&seasontype=3": {
+  "f": "a74ba11b1be44e80.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/18/schedule?season=2026": {
+  "f": "4646d5dc2ef61872.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/18/schedule?season=2026&seasontype=3": {
+  "f": "73c97fcccc987eca.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/18/schedule?seasontype=3": {
+  "f": "7a9a24620cf29908.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/18/statistics": {
+  "f": "a13100a95cb8925e.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/2": {
   "f": "f48ac0397a88291e.json",
   "status": 200,
@@ -815,6 +911,12 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/2/statistics": {
+  "f": "178e019cbdc6e8a0.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/26/schedule": {
   "f": "0268eea25bf19f59.json",
   "status": 200,
@@ -826,6 +928,12 @@
   "status": 200,
   "type": "application/json",
   "cors": false
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/5/roster": {
+  "f": "6ae55f7d2c11446c.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
  },
  "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/6": {
   "f": "fa015de83a53573d.json",
@@ -1225,6 +1333,48 @@
  },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/all/summary?event=737138": {
   "f": "631bc6c1458dbaff.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/364/schedule": {
+  "f": "f59f597eef96a14a.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/364/schedule?fixture=true": {
+  "f": "6adb2fb10a765119.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/364/schedule?season=2021": {
+  "f": "3382bcb43fabddf2.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/364/schedule?season=2022": {
+  "f": "95b00f65e567e034.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/364/schedule?season=2023": {
+  "f": "6d06458fd711cebe.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/364/schedule?season=2024": {
+  "f": "b78757fe3f96cb7d.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/364/schedule?season=2025": {
+  "f": "b76c1ac795c8d0eb.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
@@ -1651,6 +1801,30 @@
  },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879219": {
   "f": "01d169fb68c4875b.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/360": {
+  "f": "7b0cb2a30c76f544.json",
+  "status": 200,
+  "type": "application/json",
+  "cors": false
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/360/roster": {
+  "f": "a72cb2613b687692.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/360/schedule": {
+  "f": "3b8b509983fa9bbc.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/360/schedule?fixture=true": {
+  "f": "2b98b7bdd2804e6e.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
@@ -4449,6 +4623,12 @@
   "f": "93f3020fdda0285b.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://fansight-pwa.yancey15793.workers.dev/?url=https%3A%2F%2Fsite.api.espn.com%2Fapis%2Fsite%2Fv2%2Fsports%2Fsoccer%2Feng.1%2Fteams%2F360": {
+  "f": "50007dbde8f6173e.json",
+  "status": 200,
+  "type": "application/json",
   "cors": true
  }
 }
