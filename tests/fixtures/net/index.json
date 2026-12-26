@@ -167,6 +167,12 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://fansight-pwa.yancey15793.workers.dev/?url=https%3A%2F%2Fsite.api.espn.com%2Fapis%2Fsite%2Fv2%2Fsports%2Fsoccer%2Feng.1%2Fteams%2F360": {
+  "f": "50007dbde8f6173e.json",
+  "status": 200,
+  "type": "application/json",
+  "cors": true
+ },
  "https://fansight-pwa.yancey15793.workers.dev/?url=https%3A%2F%2Fsite.api.espn.com%2Fapis%2Fsite%2Fv2%2Fsports%2Fsoccer%2Feng.1%2Fteams%2F364": {
   "f": "c3ef4a6ee4db2468.json",
   "status": 200,
@@ -719,6 +725,12 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910094": {
+  "f": "7704e323adf2cb89.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910111": {
   "f": "c75889fbf519f41f.json",
   "status": 200,
@@ -793,6 +805,12 @@
  },
  "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910184": {
   "f": "c8615706003f6060.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401937107": {
+  "f": "39cbfbd7033a847d.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
@@ -1379,6 +1397,18 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/86/schedule": {
+  "f": "25902d65a0eca15a.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/86/schedule?fixture=true": {
+  "f": "59a43d3c1e1d8efc.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/bra.1/scoreboard": {
   "f": "1b3a52d7edb12824.json",
   "status": 200,
@@ -1781,6 +1811,12 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401878743": {
+  "f": "bee3e9ef579fe313.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879198": {
   "f": "02a585234dcff72a.json",
   "status": 200,
@@ -1939,6 +1975,12 @@
  },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261218&limit=100": {
   "f": "5203136acfd779af.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882769": {
+  "f": "d1c55dbf069cfb92.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
@@ -3683,6 +3725,18 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915367": {
+  "f": "4acd4740e6eac15c.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915369": {
+  "f": "0c550994d0d59c46.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/teams/364/schedule": {
   "f": "0e666ee7254903f8.json",
   "status": 200,
@@ -4623,12 +4677,6 @@
   "f": "93f3020fdda0285b.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
-  "cors": true
- },
- "https://fansight-pwa.yancey15793.workers.dev/?url=https%3A%2F%2Fsite.api.espn.com%2Fapis%2Fsite%2Fv2%2Fsports%2Fsoccer%2Feng.1%2Fteams%2F360": {
-  "f": "50007dbde8f6173e.json",
-  "status": 200,
-  "type": "application/json",
   "cors": true
  }
 }
