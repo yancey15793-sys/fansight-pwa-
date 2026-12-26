@@ -113,7 +113,7 @@ test('feuille des compétitions : recherche, ouvrir une compétition non suivie,
   await page.locator('#v-home .comps .spt.add').click();
   await expect(page.locator('#sheet')).toBeVisible();
   await page.locator('#cpq').fill('italie');
-  await expect(page.locator('#sheet .cprow:visible b')).toHaveText(['Serie A', 'Coupe d’Italie', 'Supercoupe d’Italie']); // le championnat, puis la coupe (section Coupes), puis la supercoupe (section Supercoupes)
+  await expect(page.locator('#sheet .cprow:visible b')).toHaveText(['Serie A', 'Serie B', 'Coupe d’Italie', 'Supercoupe d’Italie']); // les championnats (la Serie B depuis la demande n° 72, partie 3), puis la coupe (section Coupes), puis la supercoupe (section Supercoupes)
   await page.locator('#cpq').fill('zzzz');
   await expect(page.locator('#sheet .cpnone')).toBeVisible();
   await page.locator('#cpq').fill('nhl');

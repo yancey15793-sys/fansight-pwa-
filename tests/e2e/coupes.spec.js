@@ -50,7 +50,8 @@ test('feuille des compétitions : les coupes rangées sous le football', async (
   await boot(page, { store: store() }); await homeReady(page);
   await page.locator('#v-home .comps .spt.add').click();
   const cups = page.locator('#sheet .cpsp').filter({ has: page.locator('.eyebrow', { hasText: /^Coupes$/ }) });
-  await expect(cups.locator('.cprow b')).toHaveText(['Ligue des champions', 'Ligue Europa', 'Ligue Conférence', 'Coupe de France', 'FA Cup', 'Coupe de la Ligue anglaise', 'Copa del Rey', 'Coupe d’Allemagne', 'Coupe d’Italie']);
+  await expect(cups.locator('.cprow b')).toHaveText(['Ligue des champions', 'Ligue Europa', 'Ligue Conférence', 'Coupe de France', 'FA Cup', 'Coupe de la Ligue anglaise', 'Copa del Rey', 'Coupe d’Allemagne', 'Coupe d’Italie', // puis les coupes de la MLS, du Brésil et de l'Arabie saoudite (demande n° 72, partie 3)
+    'US Open Cup', 'Leagues Cup', 'Coupe des champions de la Concacaf', 'Coupe du Brésil', 'Copa Libertadores', 'Copa Sudamericana', 'Coupe du Roi saoudienne', 'Ligue des champions de l’AFC', 'AFC Champions League Two']);
   await expect(page.locator('#sheet .cpsp').filter({ has: page.locator('.eyebrow', { hasText: /^Basket$/ }) }).locator('.cprow b')).toHaveText(['NBA', 'WNBA', 'NCAA']);
 });
 
@@ -134,8 +135,8 @@ test('supercoupes : dans la bulle de leur championnat ou de la Ligue des champio
   // la feuille : une section Supercoupes sous les Coupes, qui ne bougent pas
   await page.locator('#v-home .comps .spt.add').click();
   const sec = t => page.locator('#sheet .cpsp').filter({ has: page.locator('.eyebrow', { hasText: new RegExp(`^${t}$`) }) });
-  await expect(sec('Supercoupes').locator('.cprow b')).toHaveText(['Trophée des champions', 'Community Shield', 'Supercoupe d’Espagne', 'Supercoupe d’Allemagne', 'Supercoupe d’Italie', 'Supercoupe de l’UEFA', 'Coupe intercontinentale']);
-  await expect(sec('Coupes').locator('.cprow b')).toHaveCount(9);
+  await expect(sec('Supercoupes').locator('.cprow b')).toHaveText(['Trophée des champions', 'Community Shield', 'Supercoupe d’Espagne', 'Supercoupe d’Allemagne', 'Supercoupe d’Italie', 'Supercoupe de l’UEFA', 'Coupe intercontinentale', 'Recopa Sudamericana']);
+  await expect(sec('Coupes').locator('.cprow b')).toHaveCount(18);
 });
 
 test('Trophée des champions : la finale jouée et son vainqueur, ni classement ni actus en attente', async ({ page }) => {
