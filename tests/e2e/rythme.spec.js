@@ -16,10 +16,12 @@ test('Liverpool : les points après 15 matchs, la saison dernière, puis le prem
   await boot(page); await homeReady(page); await club(page, 'pl', '364');
   await expect(box(page).locator('.bxsub')).toHaveText('Premier League 2026-27');
   await expect(box(page).locator('.ryln')).toHaveText('Après 15 matchs : 26 points (7 victoires, 5 nuls, 3 défaites), 3 points de plus qu’il y a un an au même moment.', { timeout: 20000 });
-  // après Sa semaine, avant Forme
+  // après Sa semaine, puis La course (demande n° 73, partie 4), puis Forme
+  await expect(page.locator('#page section[aria-labelledby="crb"]')).toBeVisible({ timeout: 15000 });
   const ts = await page.locator('#page .lbx h2').allTextContents();
   expect(ts.indexOf('Le rythme de la saison')).toBe(ts.indexOf('Sa semaine') + 1);
-  expect(ts.indexOf('Forme')).toBe(ts.indexOf('Le rythme de la saison') + 1);
+  expect(ts.indexOf('La course')).toBe(ts.indexOf('Le rythme de la saison') + 1);
+  expect(ts.indexOf('Forme')).toBe(ts.indexOf('La course') + 1);
   // la courbe : la saison en cours en blanc, l'autre en pointillé, l'axe sur toute la saison dernière (38 matchs)
   await expect(box(page).locator('.rych path.me')).toHaveCount(1);
   await expect(box(page).locator('.rych path.cm')).toHaveCount(1);
