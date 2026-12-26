@@ -94,7 +94,7 @@ ok(/^name = "fansight-pwa"$/m.test(wr) && /^main = "worker.js"$/m.test(wr) && /^
   const arr = (src, name) => { const m = new RegExp('const ' + name + ' = (\\[[\\s\\S]*?\\]\\]);\\n').exec(src); return m ? Function('return ' + m[1])() : null; };
   // LEAGUES cite d'autres constantes (CDN…) : seuls le nom, le sport et le code d'ESPN de chaque ligne sont lus
   const lm = /const LEAGUES = \{([\s\S]*?)\n\};\n/.exec(html), L = {};
-  for (const m of (lm ? lm[1] : '').matchAll(/^\s+'?([\w.-]+)'?:\s+\{ (?:par: '[\w.]+', )?name: (?:'((?:[^'\\]|\\.)+)'|"([^"]+)").*?sport: '(\w+)', lg: '([\w.-]+)'/gm)) L[m[1]] = { name: (m[2] || m[3]).replace(/\\(.)/g, '$1'), sport: m[4], lg: m[5] };
+  for (const m of (lm ? lm[1] : '').matchAll(/^\s+'?([\w.-]+)'?:\s+\{ (?:\w+: (?:'[\w.]+'|\d+), )*name: (?:'((?:[^'\\]|\\.)+)'|"([^"]+)").*?sport: '(\w+)', lg: '([\w.-]+)'/gm)) L[m[1]] = { name: (m[2] || m[3]).replace(/\\(.)/g, '$1'), sport: m[4], lg: m[5] };
   const CL = obj(wk, 'CAL_LG') || {};
   const team = Object.values(L).filter(x => ['soccer', 'basketball', 'football', 'hockey', 'baseball'].includes(x.sport));
   const bad = team.filter(x => CL[x.lg] !== x.name).map(x => x.lg + ' : ' + CL[x.lg] + ' ≠ ' + x.name);
