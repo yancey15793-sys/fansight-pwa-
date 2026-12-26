@@ -1368,7 +1368,7 @@ button.hrow.ssr{width:100%;text-align:left;color:inherit;grid-template-columns:m
 .cdh .dot,.cdsc .dot{width:6px;height:6px;animation:pulse 1.2s ease-in-out infinite}
 .cdrow>span:first-child{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
 .cdmv{font-style:normal;font-size:9px;font-weight:600;color:var(--mu);letter-spacing:-.02em}
-.cdnm{display:flex;flex-direction:column;min-width:0}
+.cdnm{display:flex;flex-direction:column;min-width:0;-webkit-hyphens:auto;hyphens:auto;overflow-wrap:anywhere}
 .cdsc{display:inline-flex;align-items:center;gap:4px;margin-top:2px;font-size:10px;font-weight:600;color:var(--red);font-variant-numeric:tabular-nums}
 .cdm{margin-top:12px}
 @media (prefers-reduced-motion:reduce){.cdh .dot,.cdsc .dot{animation:none}}
@@ -7688,14 +7688,14 @@ function cdCount(gm, e, id) {
 function cdRows(lk, gr, games) {
   const rows = sortEntries(gr.entries).map((e, i) => { const t = e.team || {};
     return { e, t, id: String(t.id || ''), gp: cdN(e, ['gamesPlayed', 'GP']), gd: cdN(e, ['pointDifferential', 'GD']), gf: cdN(e, ['pointsFor', 'F']), pts: cdN(e, ['points', 'P', 'PTS']), r0: +stv(e, ['rank']) || i + 1, lv: null }; });
-  const by = new Map(rows.map(r => [r.id, r])); let live = 0;
+  const by = new Map(rows.map(r => [r.id, r])); let live = 0, done = 0;
   games.forEach(gm => { const h = by.get(gm.home.id), a = by.get(gm.away.id); if (!h || !a || gm.home.score === '' || gm.away.score === '') return;
     if (!cdCount(gm, h.e, h.id) || !cdCount(gm, a.e, a.id)) return;
-    const sh = +gm.home.score, sa = +gm.away.score; if (!isFinite(sh) || !isFinite(sa)) return; if (gm.state === 'in') live++;
+    const sh = +gm.home.score, sa = +gm.away.score; if (!isFinite(sh) || !isFinite(sa)) return; if (gm.state === 'in') live++; else done++;
     [[h, sh, sa], [a, sa, sh]].forEach(([r, f, c]) => { r.gp++; r.gf += f; r.gd += f - c; r.pts += f > c ? 3 : f === c ? 1 : 0; if (gm.state === 'in') r.lv = gm; }); });
   if (live || rows.some(r => r.gp !== cdN(r.e, ['gamesPlayed', 'GP']))) rows.sort((x, y) => y.pts - x.pts || y.gd - x.gd || y.gf - x.gf || x.r0 - y.r0);
   rows.forEach((r, i) => { r.r = i + 1; });
-  return { rows, live };
+  return { rows, live, done };
 }
 // le tableau d'un groupe, sur le modèle de standHTML ; les zones suivent la place (celle qu'a ESPN à ce rang)
 function cdGroup(lk, gr, hl, games, name) {
@@ -7703,16 +7703,16 @@ function cdGroup(lk, gr, hl, games, name) {
   const zr = new Map(); gr.entries.forEach(e => { const z = zoneOf(lk, e); if (z) zr.set(+stv(e, ['rank']) || 0, z); });
   const zs = new Map();
   if (soc && !L.conf) {
-    const { rows, live } = cdRows(lk, gr, games);
+    const { rows, live, done } = cdRows(lk, gr, games);
     const body = rows.map(r => { const zo = zr.get(r.r); if (zo) zs.set(zo.z, zo.l); const lgo = r.t.logos && r.t.logos[0] && r.t.logos[0].href; const mv = r.r0 - r.r;
       const sc = r.lv ? `<small class="cdsc"><span class="dot"></span>${esc(r.lv.home.id === r.id ? `${r.lv.home.score}-${r.lv.away.score}` : `${r.lv.away.score}-${r.lv.home.score}`)}${r.lv.clock ? ' · ' + esc(r.lv.clock) : ''}</small>` : '';
       return `<button class="strow cdrow ${hl.has(r.id) ? 'me' : ''} ${zo ? 'zk ' + zo.z : ''}" data-act="page-team" data-lk="${lk}" data-id="${esc(r.id)}" data-n="${esc(r.t.displayName || '')}" data-abbr="${esc(r.t.abbreviation || '')}" data-logo="${esc(lgo || '')}"><span>${r.r}${live && mv ? `<i class="cdmv" aria-label="${esc((mv > 0 ? 'gagne ' : 'perd ') + yrPl(Math.abs(mv), 'place', 'places'))}">${mv > 0 ? '▲' : '▼'}${Math.abs(mv)}</i>` : ''}</span><span class="n">${logo(lgo, r.t.abbreviation)}<span class="cdnm">${esc(r.t.displayName || r.t.name || '')}${sc}</span></span><span class="r">${r.gp}</span><span class="r">${r.gd > 0 ? '+' : ''}${r.gd}</span><span class="r">${r.pts}</span></button>`; }).join('');
-    return { live, html: `${name ? `<div class="pgsec eyebrow">${esc(name)}</div>` : ''}<div class="sthead"><span>#</span><span>Équipe</span><span class="r">J</span><span class="r">Diff.</span><span class="r">Pts</span></div>${body}${zoneLeg(zs)}` };
+    return { live, done, html: `${name ? `<div class="pgsec eyebrow">${esc(name)}</div>` : ''}<div class="sthead"><span>#</span><span>Équipe</span><span class="r">J</span><span class="r">Diff.</span><span class="r">Pts</span></div>${body}${zoneLeg(zs)}` };
   }
   const cols = hoc ? [['V', ['wins', 'W']], ['D', ['losses', 'L']], ['Pts', ['points', 'PTS', 'P']]] : [['V', ['wins', 'W']], ['D', ['losses', 'L']], ['%', ['winPercent', 'PCT']]];
   const body = sortEntries(gr.entries).map((x, i) => { const t = x.team || {}; const id = String(t.id || ''); const lgo = t.logos && t.logos[0] && t.logos[0].href; const zo = zoneOf(lk, x); if (zo) zs.set(zo.z, zo.l);
     return `<button class="strow ${hl.has(id) ? 'me' : ''} ${zo ? 'zk ' + zo.z : ''}" data-act="page-team" data-lk="${lk}" data-id="${esc(id)}" data-n="${esc(t.displayName || '')}" data-abbr="${esc(t.abbreviation || '')}" data-logo="${esc(lgo || '')}"><span>${esc(stv(x, ['rank']) || stv(x, ['playoffSeed']) || String(i + 1))}</span><span class="n">${logo(lgo, t.abbreviation)}${esc(t.displayName || t.name || '')}</span>${cols.map(c => `<span class="r">${esc(stv(x, c[1]))}</span>`).join('')}</button>`; }).join('');
-  return { live: 0, html: `${name ? `<div class="pgsec eyebrow">${esc(name)}</div>` : ''}<div class="sthead"><span>#</span><span>Équipe</span>${cols.map(c => `<span class="r">${c[0]}</span>`).join('')}</div>${body}${zoneLeg(zs)}` };
+  return { live: 0, done: 0, html: `${name ? `<div class="pgsec eyebrow">${esc(name)}</div>` : ''}<div class="sthead"><span>#</span><span>Équipe</span>${cols.map(c => `<span class="r">${c[0]}</span>`).join('')}</div>${body}${zoneLeg(zs)}` };
 }
 function cdTable(g, j) {
   const L = LEAGUES[g.lk]; if (!L || L.conf) return standingsHTML(g, j);
@@ -7727,11 +7727,12 @@ function cdTable(g, j) {
   let games = soc && !hide && sb ? sb.games.filter(x => x.id !== g.id).concat([findGame(g.id) || g]) : []; // le match ouvert, à jour
   if (games.some(x => x.state !== 'pre' && masked(x))) { hide = true; games = []; }
   const hl = new Set(ids); const out = grs.map(gr => cdGroup(g.lk, gr, hl, games, grs.length > 1 || s.groups.length > 1 ? GROUP_FR[gr.name] || gr.name : ''));
-  const live = out.reduce((n, o) => n + o.live, 0);
+  const live = out.reduce((n, o) => n + o.live, 0), done = out.reduce((n, o) => n + o.done, 0);
   // tant qu'un match du championnat est en cours, l'onglet se relit toutes les 30 secondes (le match ouvert peut être fini)
   clearTimeout(CD.tmr); if (live) CD.tmr = setTimeout(() => { if (UI.match === g.id && UI.mtab === 'table') { cdLoad(g.lk, key).then(() => renderMatch()); } }, 30000);
   const top = live ? `<p class="cdh"><span class="dot"></span>En direct · ${yrPl(live, 'match en cours', 'matchs en cours')}</p>` : '';
   const meth = live ? `<p class="bxs cdm">Calcul FanSight d’après ESPN : le classement avec les scores en cours (3 points la victoire, 1 le nul ; à égalité, la différence de buts puis les buts marqués). Les flèches : les places gagnées ou perdues depuis le coup d’envoi.</p>`
+    : done ? `<p class="bxs cdm">Calcul FanSight d’après ESPN : le classement avec ${done > 1 ? `les ${done} matchs finis` : 'le match fini'} du jour, en attendant la mise à jour d’ESPN (3 points la victoire, 1 le nul).</p>`
     : hide && soc ? `<p class="bxs cdm">Mode sans spoiler : le classement avant les matchs du jour, sans les scores en cours.</p>` : '';
   return `<div class="cdt">${top}${out.map(o => o.html).join('')}${meth}</div>`;
 }
