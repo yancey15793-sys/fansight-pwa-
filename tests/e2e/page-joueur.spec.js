@@ -133,6 +133,8 @@ test('feuille de match NBA : chaque nom ouvre la page du joueur', async ({ page 
   await expect(tr).toBeVisible({ timeout: 10000 }); // le calendrier du club est chargé : le match s'ouvre
   await tr.click();
   await expect(page.locator('#match')).toHaveClass(/\bon\b/);
+  // la feuille d'abord : sans elle, l'onglet Joueurs n'existe pas et renderMatch repasse sur le premier onglet
+  await page.waitForFunction(() => { const g = findGame(UI.match); return g && D.summary[g.id] && D.summary[g.id].j; }, null, { timeout: 10000 });
   await page.evaluate(() => { UI.mtab = 'players'; renderMatch(); });
   const pn = page.locator('#match .pn[data-act="page-ath"][data-id="3112335"]');
   await expect(pn).toBeVisible({ timeout: 10000 });

@@ -615,6 +615,10 @@ body.nomo .vfix,body.nomo .vfix *{transition:none!important}
 #page .tabs{top:calc(56px + var(--safe-t))}
 /* centre de match : en-tête et onglets collants */
 #match .mhead{position:sticky;top:0;z-index:6;background:var(--bg)}
+/* partage d'un score en image (demande n° 72, partie 4) */
+.mhead .mhr{display:flex;align-items:center;gap:8px}.mhead.two>.ib:first-child{margin-right:52px}
+.shpv{margin:4px auto 14px;max-width:340px}.shpv img{display:block;width:100%;height:auto;border-radius:14px}.shpv .skel{aspect-ratio:4/5;height:auto;border-radius:14px}.shnt{font-size:12px;text-align:center;margin-top:10px}
+
 #match .mtabs{position:sticky;top:calc(64px + var(--safe-t));z-index:5;background:var(--bg);padding-top:10px;padding-bottom:10px;margin-top:12px}
 /* iPad et grand écran : navigation à gauche, deux colonnes sur l'accueil */
 @media (min-width:768px) and (min-height:500px){
@@ -5193,6 +5197,7 @@ const I = {
   list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
   grip: '<path d="M5 8h14M5 12h14M5 16h14"/>',
   grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>',
+  share: '<path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M8.5 10.5H6.5a1 1 0 0 0-1 1v7.5a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-7.5a1 1 0 0 0-1-1h-2"/>',
   bell: '<path d="M6 9a6 6 0 1 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9Z"/><path d="M10 19a2 2 0 0 0 4 0"/>',
   Blessure: '<path d="M12 5v14M5 12h14"/>',
   'Résultat': '<path d="M4 18h16M7 14v4M12 9v9M17 5v13"/>',
@@ -9659,6 +9664,223 @@ function fsPatch(host, sc, html, id) {
   };
 }
 
+/* =========================================================
+   PARTAGE D'UN SCORE EN IMAGE (demande n° 72, partie 4)
+   Carte de 1080 × 1350 dessinée dans un canvas, toujours en sombre ; tout vient d'ESPN.
+   L'image est préparée d'avance (shPrep) : iOS n'ouvre la feuille de partage que dans le toucher.
+   ========================================================= */
+const SH = { id: '', sig: '', blob: null, file: null, url: '', busy: null, t: 0 };
+const SH_SP = ['soccer', 'basketball', 'football', 'hockey', 'baseball'];
+const SH_AC = '#ffcc32', SH_MU = '#8e8e92', SH_TX2 = '#b8b9bc', SH_RED = '#ff5a52', SH_TILE = '#1c1c1f';
+const SH_F = (w, s) => `${w} ${s}px Inter, system-ui, sans-serif`;
+const SH_A = s => `${s}px Anton, Impact, sans-serif`;
+function shOk(g) {
+  return !!g && !g.demo && g.state !== 'pre' && SH_SP.includes(g.sport) && !!LEAGUES[g.lk] && g.home.score !== '' && g.away.score !== ''
+    && !/POSTPONED|CANCELED|CANCELLED/.test(g.stName || '') && !masked(g);
+}
+function shBtn(g) { return `<button class="ib shb" data-act="m-share" data-id="${esc(g.id)}" aria-label="Partager le score en image">${svg('share')}</button>`; }
+// à droite de l'en-tête : le partage seul après le match, à gauche de la cloche pendant le direct
+function shRight(g) { const b = alBellBtn(g); if (!shOk(g)) return b; return /albell/.test(b) ? `<span class="mhr">${shBtn(g)}${b}</span>` : shBtn(g); }
+const shTwo = g => shOk(g) && alBellable(g);
+const shSides = g => awayFirst(g) ? [g.away, g.home] : [g.home, g.away];
+function shState(g) {
+  const s = gStatus(g);
+  if (g.state === 'in') return { live: true, t: ['En direct', g.sport === 'baseball' ? `${s.top} ${s.sub}` : [s.top, s.sub].filter(Boolean).join(' · ')].join(' · ') };
+  const [a, b] = shSides(g); const c = g.cup; const sh = String(g.short || ''); let x = '';
+  if (c && c.so && Object.keys(c.so).length) x = `tirs au but ${c.so[a.id] || 0}–${c.so[b.id] || 0}`;
+  else if (c && c.aet) x = 'après prolongation';
+  else if (/\/SO\b/.test(sh)) x = 'après les tirs au but';
+  else if (/\/\d?OT\b/.test(sh)) x = 'après prolongation';
+  else if (g.sport === 'baseball') { const m = /^Final\/(\d+)/.exec(sh); if (m) x = `en ${m[1]} manches`; }
+  return { live: false, t: ['Terminé', x].filter(Boolean).join(' · ') };
+}
+function shPhase(g, j) { try { return j ? amPhase(g, j) || '' : ''; } catch (e) { return ''; } }
+function shDate(g) {
+  const d = new Date(g.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  return [d.charAt(0).toUpperCase() + d.slice(1), g.venue].filter(Boolean).join(' · ');
+}
+// football : buteurs regroupés par joueur et cartons rouges, côté du club d'après ESPN (comme les temps forts)
+function shGoals(g, j) {
+  const k = j && mxKeyFr(g, j); let evs = [];
+  if (k && Array.isArray(k.keyEvents) && k.keyEvents.length) evs = k.keyEvents.map(e => { const t = String((e.type && (e.type.type || e.type.text)) || '').toLowerCase(); const tx = String(e.text || '');
+    const kind = e.scoringPlay || /goal/.test(t) ? 'goal' : /red/.test(t) ? 'red' : '';
+    const who = (e.participants || []).map(p => p.athlete && (p.athlete.shortName || p.athlete.displayName)).filter(Boolean)[0] || '';
+    return { kind, clock: (e.clock && e.clock.displayValue) || '', tid: e.team && String(e.team.id), who, pen: /penalty/i.test(tx), og: /own goal/i.test(tx) }; });
+  else evs = (g.details || []).map(d => ({ kind: d.kind, clock: d.clock, tid: d.team, who: d.who, pen: d.pen, og: d.og }));
+  const side = id => id === String(g.home.id) ? 'h' : id === String(g.away.id) ? 'a' : '';
+  const out = { h: [], a: [] };
+  ['goal', 'red'].forEach(kind => evs.filter(e => e.kind === kind && side(e.tid) && e.who).forEach(e => { const L = out[side(e.tid)];
+    const m = e.clock + (kind === 'goal' && e.og ? ' (c.s.c.)' : kind === 'goal' && e.pen ? ' (pen.)' : '');
+    const r = kind === 'goal' && L.find(x => x.kind === 'goal' && x.who === e.who && !x.og === !e.og);
+    if (r) r.m.push(m); else L.push({ kind, who: e.who, og: e.og, m: [m] }); }));
+  return out;
+}
+// autres sports : le meilleur joueur de chaque équipe, ou les étoiles et les lanceurs du match, d'après ESPN
+function shStars(g, j) {
+  const sides = shSides(g); const n = v => String(v == null ? '' : v).replace(/\.0$/, '').replace('.', ',');
+  const pl = (k, one, many) => { const v = +String(k).replace(',', '.'); return `${n(k)} ${v >= 2 ? many : one}`; };
+  if (!j) return sides.map(t => { const l = t.lead && (t.lead.points || t.lead.goals); return l && l.n ? { t, n: l.n, s: g.sport === 'basketball' ? `${n(l.v)} pts` : '' } : null; }).filter(Boolean);
+  const fa = ((((j.header || {}).competitions || [])[0] || {}).status || {}).featuredAthletes || [];
+  const fid = f => String((f.athlete && f.athlete.id) || f.playerId || '');
+  if (g.sport === 'basketball') return sides.map(t => { const T = amTm(j.leaders, t); const c = T && (T.leaders || []).find(x => x.name === 'points'); const l = c && c.leaders && c.leaders[0]; if (!l || !l.athlete) return null;
+    const p = ((j.boxscore || {}).players || []).find(x => x.team && String(x.team.id) === String(t.id)); const st = p && (p.statistics || [])[0];
+    const nm = ((st && (st.names || st.labels)) || []).map(x => String(x).toUpperCase()); const r = ((st && st.athletes) || []).find(x => x.athlete && String(x.athlete.id) === String(l.athlete.id));
+    const v = s => { const i = nm.indexOf(s); return r && i >= 0 && r.stats && r.stats[i] != null && r.stats[i] !== '' ? r.stats[i] : ''; };
+    const s = [`${v('PTS') || l.displayValue} pts`, v('REB') ? `${v('REB')} reb` : '', v('AST') ? `${v('AST')} pd` : ''].filter(Boolean).join(', ');
+    return { t, n: l.athlete.shortName || l.athlete.displayName, s }; }).filter(Boolean);
+  if (g.sport === 'football') return sides.map(t => { const T = amTm(j.leaders, t); const c = T && (T.leaders || []).find(x => x.name === 'passingYards'); const l = c && c.leaders && c.leaders[0]; if (!l || !l.athlete) return null;
+    const s = String(l.displayValue || '').replace(/\bYDS\b/g, 'yards').replace(/\bINT\b/g, 'int.').replace(/(\d+)\/(\d+)/, '$1 sur $2');
+    return { t, n: l.athlete.shortName || l.athlete.displayName, l: 'Passe', s }; }).filter(Boolean);
+  if (g.sport === 'hockey') { const B = nhBox(j);
+    return [['firstStar', '1re étoile'], ['secondStar', '2e étoile'], ['thirdStar', '3e étoile']].map(([k, lab]) => { const f = fa.find(x => x.name === k); const x = f && B[fid(f)]; if (!x) return null;
+      const s = x.grp === 'goalies' ? (x.SV != null && x.SV !== '' ? pl(x.SV, 'arrêt', 'arrêts') : '') : [+x.G ? pl(x.G, 'but', 'buts') : '', +x.A ? pl(x.A, 'passe', 'passes') : ''].filter(Boolean).join(', ');
+      return { t: nhTeamOf(g, x.tid), n: x.a.shortName || x.a.displayName, l: lab, s }; }).filter(x => x && x.t); }
+  if (g.sport === 'baseball') { const B = mbBox(j);
+    return [[/^winningPitcher$/, 'Lanceur gagnant'], [/^losingPitcher$/, 'Lanceur perdant'], [/save/i, 'Sauvetage']].map(([re, lab]) => { const f = fa.find(x => re.test(x.name || '')); const x = f && B[fid(f)]; if (!x || !x.pitching) return null; const P = x.pitching;
+      const s = [P.IP != null ? pl(P.IP, 'manche', 'manches') : '', P.ER != null ? pl(P.ER, 'point mérité', 'points mérités') : '', P.K != null ? pl(P.K, 'retrait sur prises', 'retraits sur prises') : ''].filter(Boolean).join(', ');
+      return { t: nhTeamOf(g, x.tid), n: x.a.shortName || x.a.displayName, l: lab, s }; }).filter(x => x && x.t); }
+  return [];
+}
+// tableau par période, comme sous le score du centre de match
+function shTable(g) {
+  const [a, b] = shSides(g); if (!a.lines.length) return null;
+  const n = Math.max(a.lines.length, b.lines.length);
+  const per = g.sport === 'hockey' ? [3, i => i === 3 ? 'Prol.' : 'TAB'] : g.sport === 'baseball' ? [99, i => i + 1] : LEAGUES[g.lk].half ? [2, i => 'P' + (i - 1)] : [4, i => 'P' + (i - 3)];
+  return { head: Array.from({ length: n }, (_, i) => String(i < per[0] ? i + 1 : per[1](i))), rows: [a, b].map(t => ({ t, v: Array.from({ length: n }, (_, i) => t.lines[i] != null ? String(t.lines[i]) : '–'), tot: t.score })) };
+}
+function shText(g) {
+  const L = LEAGUES[g.lk]; const [a, b] = shSides(g);
+  return `${a.name} ${a.score} – ${b.score} ${b.name} · ${L.name}${g.state === 'in' ? ' · en direct' : ''}`;
+}
+const shName = g => { const [a, b] = shSides(g); return `FanSight-${String(a.abbr || 'A').replace(/\W/g, '')}-${String(b.abbr || 'B').replace(/\W/g, '')}.png`; };
+// une image ESPN lue par fetch (le CDN envoie l'en-tête CORS) : le canvas reste lisible
+function shImg(u) {
+  return new Promise(res => { if (!u) return res(null); let ok = false; const done = v => { if (ok) return; ok = true; clearTimeout(t); res(v); }; const t = setTimeout(() => done(null), 6000);
+    fetch(u, { mode: 'cors', credentials: 'omit' }).then(r => r.ok ? r.blob() : null).then(bl => { if (!bl) return done(null); const url = URL.createObjectURL(bl); const im = new Image();
+      im.onload = () => done(im); im.onerror = () => { URL.revokeObjectURL(url); done(null); }; im._u = url; im.src = url; }).catch(() => done(null)); });
+}
+// découpe en lignes sans jamais rogner : la taille baisse jusqu'à ce que chaque mot tienne
+function shFit(x, text, w, size, min, maxL, font) {
+  for (let s = size; ; s -= 2) { x.font = font(s); const words = String(text).split(/\s+/).filter(Boolean); const lines = []; let cur = '';
+    words.forEach(wd => { const t = cur ? cur + ' ' + wd : wd; if (!cur || x.measureText(t).width <= w) cur = t; else { lines.push(cur); cur = wd; } }); if (cur) lines.push(cur);
+    if (s <= min || (lines.length <= maxL && lines.every(l => x.measureText(l).width <= w))) return { s, lines }; }
+}
+function shRound(x, X, Y, w, h, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); }
+function shLogo(x, im, abbr, cx, cy, sz, r, bg) {
+  x.fillStyle = bg || SH_TILE; shRound(x, cx - sz / 2, cy - sz / 2, sz, sz, r); x.fill();
+  if (im) { const k = sz * .78 / Math.max(im.naturalWidth || 1, im.naturalHeight || 1); const w = (im.naturalWidth || 1) * k, h = (im.naturalHeight || 1) * k; x.drawImage(im, cx - w / 2, cy - h / 2, w, h); return; }
+  x.fillStyle = bg ? '#000' : '#fff'; x.font = SH_F(700, Math.round(sz * .26)); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(abbr || '?').slice(0, 4), cx, cy); x.textBaseline = 'alphabetic';
+}
+// segments de texte à la suite ([texte, couleur, graisse]) depuis X, aligné à gauche, à droite ou au centre
+function shSegs(x, segs, X, Y, s, al) {
+  const ws = segs.map(([t, , w]) => { x.font = SH_F(w, s); return x.measureText(t).width; }); const tot = ws.reduce((p, v) => p + v, 0);
+  let cx = al === 'right' ? X - tot : al === 'center' ? X - tot / 2 : X; x.textAlign = 'left';
+  segs.forEach(([t, c, w], i) => { x.font = SH_F(w, s); x.fillStyle = c; x.fillText(t, cx, Y); cx += ws[i]; }); return tot;
+}
+const shSegW = (x, segs, s) => segs.reduce((p, [t, , w]) => { x.font = SH_F(w, s); return p + x.measureText(t).width; }, 0);
+async function shDraw(g) {
+  const sm = D.summary[g.id]; const j = sm && sm.j; const L = LEAGUES[g.lk]; const [a, b] = shSides(g);
+  try { await Promise.all(['400 100px Anton', '700 40px Inter', '600 40px Inter', '500 40px Inter'].map(f => document.fonts.load(f))); } catch (e) { }
+  const [il, ia, ib] = await Promise.all([shImg(L.logo), shImg(a.logo), shImg(b.logo)]);
+  const G = g.sport === 'soccer' ? shGoals(g, j) : null, T = G ? null : shTable(g), P = G ? [] : shStars(g, j);
+  const need = G ? (Math.max(G.h.length, G.a.length) ? 34 + Math.max(G.h.length, G.a.length) * 44 : 0) : (T || P.length ? 30 : 0) + (T ? 150 : 0) + P.length * 56;
+  const over = Math.max(0, need - 245); const LS = 236 - Math.min(66, Math.round(over * .4)), S0 = 230 - Math.min(90, Math.round(over * .6));
+  const W = 1080, H = 1350; const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.fillStyle = SH_AC; x.fillRect(0, 0, W, 8);
+  // la compétition et la phase
+  const ph = shPhase(g, j); const lt = shFit(x, L.name, 760, 34, 26, 2, s => SH_F(600, s));
+  x.font = SH_F(600, lt.s); const tw = Math.max(...lt.lines.map(l => x.measureText(l).width)); const lsz = 72; const rw = lsz + 22 + tw; const lx = (W - rw) / 2;
+  const lh = lt.s * 1.2, top = 74, bh = Math.max(lsz, lh * lt.lines.length);
+  shLogo(x, il, L.abbr, lx + lsz / 2, top + bh / 2, lsz, lsz / 2, '#fff'); // logos de ligue souvent sombres : tuile blanche
+  x.fillStyle = '#fff'; x.textAlign = 'left'; lt.lines.forEach((l, i) => x.fillText(l, lx + lsz + 22, top + (bh - lh * lt.lines.length) / 2 + lh * (i + .78)));
+  let y = top + bh + 44;
+  if (ph) { const p = shFit(x, ph, 940, 28, 22, 2, s => SH_F(500, s)); x.fillStyle = SH_MU; x.textAlign = 'center'; p.lines.forEach((l, i) => x.fillText(l, W / 2, y + i * p.s * 1.25)); y += p.s * 1.25 * (p.lines.length - 1) + 20; }
+  // les deux équipes
+  const lyc = y + 40 + LS / 2, cxs = [300, 780];
+  shLogo(x, ia, a.abbr, cxs[0], lyc, LS, Math.round(LS * .23)); shLogo(x, ib, b.abbr, cxs[1], lyc, LS, Math.round(LS * .23));
+  const nf = [a, b].map(t => shFit(x, t.name, 430, 40, 28, 2, s => SH_F(700, s))); const ns = Math.min(nf[0].s, nf[1].s);
+  const nl = [a, b].map(t => shFit(x, t.name, 430, ns, ns, 3, s => SH_F(700, s)).lines);
+  y = lyc + LS / 2 + 30 + ns; x.font = SH_F(700, ns); x.fillStyle = '#fff'; x.textAlign = 'center';
+  nl.forEach((ls, k) => ls.forEach((l, i) => x.fillText(l, cxs[k], y + i * ns * 1.2)));
+  y += ns * 1.2 * (Math.max(nl[0].length, nl[1].length) - 1);
+  // le score
+  const post = g.state === 'post', la = post && +a.score < +b.score, lb = post && +b.score < +a.score;
+  const parts = [[String(a.score), la], [' - ', false], [String(b.score), lb]];
+  let S = S0; x.font = SH_A(S); let sw = parts.reduce((p, [t]) => p + x.measureText(t).width, 0); if (sw > 900) { S = Math.floor(S * 900 / sw); x.font = SH_A(S); sw = parts.reduce((p, [t]) => p + x.measureText(t).width, 0); }
+  y += 56 + S * .86; let sx = (W - sw) / 2; x.textAlign = 'left';
+  parts.forEach(([t, lose], i) => { x.fillStyle = i === 1 ? SH_MU : lose ? '#6b6b70' : '#fff'; x.fillText(t, sx, y); sx += x.measureText(t).width; });
+  // l'état et la date
+  const st = shState(g); y += 74; const stt = st.t.toUpperCase();
+  x.font = SH_F(700, 30); const stw = x.measureText(stt).width + (st.live ? 30 : 0); let stx = (W - stw) / 2;
+  if (st.live) { x.fillStyle = SH_RED; x.beginPath(); x.arc(stx + 9, y - 10, 9, 0, Math.PI * 2); x.fill(); stx += 30; }
+  x.fillStyle = st.live ? SH_RED : SH_TX2; x.textAlign = 'left'; x.fillText(stt, stx, y);
+  const dt = shFit(x, shDate(g), 940, 28, 22, 2, s => SH_F(500, s)); y += 50; x.fillStyle = SH_MU; x.textAlign = 'center';
+  dt.lines.forEach((l, i) => x.fillText(l, W / 2, y + i * dt.s * 1.25)); y += dt.s * 1.25 * (dt.lines.length - 1);
+  // le détail : buteurs en football, tableau par période et meilleurs joueurs ailleurs
+  const bot = 1218; let top2 = y + 40;
+  if (g.sport === 'soccer') {
+    const n = Math.max(G.h.length, G.a.length);
+    if (n) { x.fillStyle = '#2a2a2d'; x.fillRect(90, top2, 900, 2); top2 += 34;
+      const seg = (r, al) => r.kind === 'red' ? [[r.who + ' ', '#fff', 600], [r.m.join(', '), SH_TX2, 500]] : [[r.who + ' ', '#fff', 600], [r.m.join(', '), SH_TX2, 500]];
+      let s = 30; const fits = s2 => [...G.h, ...G.a].every(r => shSegW(x, seg(r), s2) + (r.kind === 'red' ? 26 : 0) <= 430);
+      while (s > 20 && (!fits(s) || top2 + n * s * 1.45 > bot)) s -= 2;
+      const lh2 = s * 1.45;
+      [['h', 510, 'right'], ['a', 570, 'left']].forEach(([k, X, al]) => G[k].forEach((r, i) => { const Y = top2 + s + i * lh2;
+        if (r.kind === 'red') { const w = shSegW(x, seg(r), s); const rx = al === 'right' ? X - w - 26 : X; x.fillStyle = SH_RED; shRound(x, rx, Y - s * .8, 15, s * .85, 3); x.fill(); shSegs(x, seg(r), al === 'right' ? X : X + 26, Y, s, al); }
+        else shSegs(x, seg(r), X, Y, s, al); }));
+      x.fillStyle = '#2a2a2d'; x.fillRect(539, top2, 2, n * lh2 - s * .2); }
+  } else {
+    const tl = { [String(a.id)]: ia, [String(b.id)]: ib };
+    if (T || P.length) { x.fillStyle = '#2a2a2d'; x.fillRect(90, top2, 900, 2); top2 += 30; }
+    if (T) { const n = T.head.length; const cw = Math.min(78, Math.floor(640 / n)); const tw2 = 140 + n * cw + 110; const tx = (W - tw2) / 2; const s = n > 9 ? 24 : 27;
+      x.font = SH_F(600, 22); x.fillStyle = SH_MU; x.textAlign = 'center'; T.head.forEach((h, i) => x.fillText(h, tx + 140 + i * cw + cw / 2, top2 + 24)); x.fillText('Total', tx + 140 + n * cw + 55, top2 + 24);
+      T.rows.forEach((r, k) => { const Y = top2 + 24 + (k + 1) * 46; x.textAlign = 'left'; x.font = SH_F(700, s); x.fillStyle = '#fff'; x.fillText(String(r.t.abbr || ''), tx, Y);
+        x.textAlign = 'center'; x.font = SH_F(500, s); x.fillStyle = SH_TX2; r.v.forEach((v, i) => x.fillText(v, tx + 140 + i * cw + cw / 2, Y)); x.font = SH_F(700, s); x.fillStyle = '#fff'; x.fillText(String(r.tot), tx + 140 + n * cw + 55, Y); });
+      top2 += 24 + 2 * 46 + 34; }
+    if (P.length) { let s = 28; const seg = p => [[p.n, '#fff', 700], [[p.l, p.s].filter(Boolean).length ? '  ' + [p.l, p.s].filter(Boolean).join(' · ') : '', SH_TX2, 500]];
+      while (s > 20 && (P.some(p => shSegW(x, seg(p), s) > 780) || top2 + P.length * s * 2 > bot)) s -= 2;
+      const lh2 = s * 2, w = Math.max(...P.map(p => shSegW(x, seg(p), s))) + 64; const px = Math.max(90, (W - w) / 2);
+      P.forEach((p, i) => { const Y = top2 + i * lh2 + s; shLogo(x, tl[String(p.t.id)] || null, p.t.abbr, px + 22, Y - s * .35, 44, 22); shSegs(x, seg(p), px + 64, Y, s, 'left'); }); }
+  }
+  // la signature
+  x.font = SH_A(46); x.textAlign = 'left'; const sg = 'FANSIGHT', sgw = x.measureText(sg).width, fw = x.measureText('F').width; const gx = (W - sgw) / 2;
+  x.fillStyle = '#fff'; x.fillText(sg, gx, 1296); x.fillStyle = SH_AC; x.fillRect(gx, 1306, fw, 6);
+  [il, ia, ib].forEach(im => { if (im && im._u) URL.revokeObjectURL(im._u); });
+  return new Promise(r => { try { c.toBlob(r, 'image/png'); } catch (e) { r(null); } });
+}
+function shSig(g) { const sm = D.summary[g.id]; const j = sm && sm.j; return [g.id, g.state, g.home.score, g.away.score, g.clock, g.period, g.stName, j ? 1 : 0, (j && Array.isArray(j.keyEvents) && j.keyEvents.length) || 0, (j && j.boxscore && 1) || 0].join('|'); }
+// la carte prête avant le toucher, refaite quand le match change
+function shPrep(g) {
+  if (!shOk(g)) return; const sig = shSig(g); if (SH.sig === sig && (SH.file || SH.busy)) return;
+  clearTimeout(SH.t); SH.t = setTimeout(() => { if (SH.sig === sig && (SH.file || SH.busy)) return; SH.sig = sig;
+    const p = SH.busy = shDraw(g).then(bl => { if (SH.busy !== p) return; SH.busy = null; if (!bl) return; SH.id = g.id; SH.blob = bl; SH.file = typeof File === 'function' ? new File([bl], shName(g), { type: 'image/png' }) : null; })
+      .catch(() => { if (SH.busy === p) SH.busy = null; }); }, 500);
+}
+const shCan = f => !!f && typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && (() => { try { return navigator.canShare({ files: [f] }); } catch (e) { return false; } })();
+async function shReady(g) {
+  const sig = shSig(g); if (SH.id === g.id && SH.sig === sig && SH.blob) return true;
+  if (SH.busy && SH.sig === sig) await SH.busy; if (SH.id === g.id && SH.sig === sig && SH.blob) return true;
+  SH.sig = sig; const bl = await shDraw(g).catch(() => null); if (!bl) return false;
+  SH.id = g.id; SH.blob = bl; SH.file = typeof File === 'function' ? new File([bl], shName(g), { type: 'image/png' }) : null; return true;
+}
+// le toucher : la feuille de partage d'iOS si l'image est prête, sinon l'aperçu (et son bouton Partager)
+function shTap(id) {
+  const g = findGame(id); if (!shOk(g)) return;
+  if (SH.id === g.id && SH.sig === shSig(g) && shCan(SH.file)) { navigator.share({ files: [SH.file], text: shText(g) }).catch(e => { if (e && e.name === 'NotAllowedError') shSheet(g); }); return; }
+  shSheet(g);
+}
+async function shSheet(g) {
+  $('#sheet-in').innerHTML = `<div class="grab"></div><h2 class="h2" style="margin-bottom:8px">Partager le score</h2><div class="shpv"><div class="skel"></div></div>`;
+  $('#sheet').classList.add('on'); $('#sheet').setAttribute('aria-hidden', 'false');
+  const ok = await shReady(g); if (!$('#sheet').classList.contains('on') || !$('#sheet-in .shpv')) return;
+  if (!ok) { $('#sheet-in .shpv').outerHTML = `<p class="muted">L’image n’a pas pu être préparée. Réessaie dans un instant.</p>`; return; }
+  if (SH.url) URL.revokeObjectURL(SH.url); SH.url = URL.createObjectURL(SH.blob); const can = shCan(SH.file);
+  $('#sheet-in').innerHTML = `<div class="grab"></div><h2 class="h2" style="margin-bottom:8px">Partager le score</h2><div class="shpv"><img src="${SH.url}" alt="${esc(shText(g))}" width="1080" height="1350"></div>`
+    + (can ? `<button class="btn" style="width:100%" data-act="sh-go" data-id="${esc(g.id)}">Partager</button>` : '')
+    + `<a class="btn ${can ? 'ghost' : ''}" style="width:100%;margin-top:8px" href="${SH.url}" download="${esc(shName(g))}">Enregistrer l’image</a>`
+    + (can ? '' : `<p class="muted shnt">Sur iPhone et iPad, touche l’image longuement pour l’ajouter à Photos.</p>`);
+}
+function shGo(id) { const g = findGame(id); if (!g || !shCan(SH.file)) return; navigator.share({ files: [SH.file], text: shText(g) }).catch(() => { }); }
 function renderMatch() {
   const g = findGame(UI.match); if (!g) return;
   const L = LEAGUES[g.lk]; const hide = masked(g); const s = gStatus(g); const sm = D.summary[g.id]; const j = sm && sm.j;
@@ -9666,7 +9888,8 @@ function renderMatch() {
   const stl = g.state === 'in' ? `<span class="dot"></span>EN DIRECT · ${esc(s.top)}${s.sub ? ' · ' + esc(s.sub.toUpperCase()) : ''}` : g.state === 'pre' ? esc(new Date(g.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase() + ' · ' + fmtT(g.date)) : 'TERMINÉ';
   const played = g.state !== 'pre' && a.score !== '';
   const la = played && g.state === 'post' && +a.score < +b.score, lb = played && g.state === 'post' && +b.score < +a.score;
-  let h = `<div class="mhead"><button class="ib" data-act="m-back" aria-label="Retour">${svg('back')}</button><div class="ct">${g.demo ? esc(L.name) : `<button data-act="page-league" data-k="${g.lk}" style="font-weight:600">${esc(L.name)}</button>`}<small>${g.demo ? '<span class="pill" style="height:20px">Démo</span>' : esc(awayFirst(g) ? 'Saison régulière' : (g.venue || ''))}</small></div>${alBellBtn(g)}</div>`;
+  shPrep(g); // la carte de partage prête avant le toucher (demande n° 72, partie 4)
+  let h = `<div class="mhead${shTwo(g) ? ' two' : ''}"><button class="ib" data-act="m-back" aria-label="Retour">${svg('back')}</button><div class="ct">${g.demo ? esc(L.name) : `<button data-act="page-league" data-k="${g.lk}" style="font-weight:600">${esc(L.name)}</button>`}<small>${g.demo ? '<span class="pill" style="height:20px">Démo</span>' : esc(awayFirst(g) ? 'Saison régulière' : (g.venue || ''))}</small></div>${shRight(g)}</div>`;
   h += `<section class="score"><div class="stl ${g.state}">${stl}</div><div class="g">${tmBtn(g, a, 'tl a', logo(a.logo, a.abbr, 'xl'))}`;
   h += hide ? `<div style="display:flex;flex-direction:column;align-items:center;gap:10px"><span class="vsb">– : –</span><button class="btn s" data-act="reveal" data-id="${g.id}">Révéler le score</button></div>`
     : played ? `<div class="big" style="--n:${scoreW(a.score + b.score)}"><span class="${la ? 'lose' : ''}">${esc(a.score)}</span><i>-</i><span class="${lb ? 'lose' : ''}">${esc(b.score)}</span></div>` : `<span class="vsb">VS</span>`;
@@ -13142,6 +13365,8 @@ document.addEventListener('click', e => {
     case 'reveal': e.stopPropagation(); UI.revealed[t.dataset.id] = true; renderAll(); break;
     case 'match': openMatch(t.dataset.id); break;
     case 'm-back': closeMatch(); break;
+    case 'm-share': shTap(t.dataset.id); break;
+    case 'sh-go': shGo(t.dataset.id); break;
     case 'mtab': { const m = $('#match'), y0 = m.scrollTop, st = fsStick(m, m.querySelector('.mtabs')); UI.mtY = UI.mtY || {}; UI.mtY[UI.mtab] = y0; UI.mtab = k; FS_TAP = false; const to = UI.mtY[k] != null ? UI.mtY[k] : Math.min(y0, st); $('#match-in').style.minHeight = to ? (to + m.clientHeight) + 'px' : ''; renderMatch(); m.scrollTop = to; break; } // demande n° 61 : l'onglet s'ouvre à son début, sous les onglets, ou là où on l'avait laissé
     case 'mx-t': UI.mxt = k === 'a' ? 'a' : 'h'; renderMatch(); break;
     case 'mx-f': UI.mxf = k === 'k' ? 'k' : 'a'; renderMatch(); break;
