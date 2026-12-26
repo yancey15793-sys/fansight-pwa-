@@ -167,6 +167,12 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://fansight-pwa.yancey15793.workers.dev/?url=https%3A%2F%2Fsite.api.espn.com%2Fapis%2Fsite%2Fv2%2Fsports%2Fsoccer%2Feng.1%2Fteams%2F306": {
+  "f": "84c0531a219aa10d.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://fansight-pwa.yancey15793.workers.dev/?url=https%3A%2F%2Fsite.api.espn.com%2Fapis%2Fsite%2Fv2%2Fsports%2Fsoccer%2Feng.1%2Fteams%2F360": {
   "f": "50007dbde8f6173e.json",
   "status": 200,
@@ -347,6 +353,18 @@
   "type": "font/woff2",
   "cors": true
  },
+ "https://site.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/2528426/stats": {
+  "f": "3241af6bf27749d5.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/3062679/stats": {
+  "f": "4ef65754912efde9.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/3112335": {
   "f": "f95be4c4f8a6c092.json",
   "status": 200,
@@ -365,6 +383,18 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/3136195/stats": {
+  "f": "6ac5f01a0a2aacc5.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/3147657/stats": {
+  "f": "553ce4a5f70ce60c.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/3908809": {
   "f": "790b8fabb3c2ee40.json",
   "status": 200,
@@ -377,6 +407,12 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/3914044/stats": {
+  "f": "66f403cb1fe9ecfb.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/3934672": {
   "f": "18e6060538f51f9f.json",
   "status": 200,
@@ -385,6 +421,48 @@
  },
  "https://site.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/3934672/overview": {
   "f": "4fe9b1f9621e3dbf.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/3934672/stats": {
+  "f": "71a8b44ebf3c748c.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/3934719/stats": {
+  "f": "832e767b74bc5b11.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/4277869/stats": {
+  "f": "8c9fecee304758eb.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/4431823/stats": {
+  "f": "0b56b6ee9105688c.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/4432808/stats": {
+  "f": "fd7f94fa250fe111.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/5211983/stats": {
+  "f": "c870413f419974bb.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/6585/stats": {
+  "f": "453ed5ce3b487ba2.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
@@ -437,6 +515,12 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/news?limit=25": {
+  "f": "d0c95674b948fc6a.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/scoreboard?dates=20261213&limit=100": {
   "f": "3c3e9081ea75647e.json",
   "status": 200,
@@ -461,8 +545,20 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/teams/10": {
+  "f": "ac0c00d24e391b42.json",
+  "status": 200,
+  "type": "application/json",
+  "cors": false
+ },
  "https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/teams/10/schedule": {
   "f": "ac37683708f36777.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/teams/10/schedule?season=2025": {
+  "f": "c387222980ee9989.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
@@ -475,6 +571,12 @@
  },
  "https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/teams/10/schedule?season=2026&seasontype=3": {
   "f": "7c02eb4db52b676a.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/teams/10/schedule?seasontype=3": {
+  "f": "5e6134fb81f991f6.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
@@ -977,6 +1079,18 @@
   "type": "application/json",
   "cors": false
  },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/27/schedule": {
+  "f": "2c5f0fdf79b2a100.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/27/schedule?seasontype=3": {
+  "f": "93846ac4ea289ae7.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/5/roster": {
   "f": "6ae55f7d2c11446c.json",
   "status": 200,
@@ -1381,6 +1495,30 @@
  },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/all/summary?event=737138": {
   "f": "631bc6c1458dbaff.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/132/schedule": {
+  "f": "3c5f04a0a7c5fbd4.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/132/schedule?fixture=true": {
+  "f": "d563ceae961177d7.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/137/schedule": {
+  "f": "744d8ef4df859976.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/137/schedule?fixture=true": {
+  "f": "03cd05aea01b0a2f.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
@@ -1937,6 +2075,18 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/306/schedule?season=2025": {
+  "f": "87752cf12e79d832.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/359/schedule": {
+  "f": "423378c0a835cd6e.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/360": {
   "f": "7b0cb2a30c76f544.json",
   "status": 200,
@@ -1981,6 +2131,12 @@
  },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/364/schedule?fixture=true": {
   "f": "683f45c23bf66c98.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/364/schedule?season=2025": {
+  "f": "e797511f1e79e722.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
@@ -4499,6 +4655,30 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/v2/sports/baseball/mlb/standings": {
+  "f": "fe880f0917cd7710.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/baseball/mlb/standings?season=2024": {
+  "f": "79c04d804487660a.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/baseball/mlb/standings?season=2025": {
+  "f": "d63c311ac770745a.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/baseball/mlb/standings?season=2026": {
+  "f": "a4916be0a900e804.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/v2/sports/basketball/mens-college-basketball/standings?group=23": {
   "f": "f9d776d32c016213.json",
   "status": 200,
@@ -4777,78 +4957,6 @@
  },
  "https://site.api.espn.com/apis/v2/sports/soccer/usa.1/standings": {
   "f": "93f3020fdda0285b.json",
-  "status": 200,
-  "type": "application/json;charset=UTF-8",
-  "cors": true
- },
- "https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/news?limit=25": {
-  "f": "d0c95674b948fc6a.json",
-  "status": 200,
-  "type": "application/json;charset=UTF-8",
-  "cors": true
- },
- "https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/teams/10": {
-  "f": "ac0c00d24e391b42.json",
-  "status": 200,
-  "type": "application/json",
-  "cors": false
- },
- "https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/teams/10/schedule?season=2025": {
-  "f": "c387222980ee9989.json",
-  "status": 200,
-  "type": "application/json;charset=UTF-8",
-  "cors": true
- },
- "https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/teams/10/schedule?seasontype=3": {
-  "f": "5e6134fb81f991f6.json",
-  "status": 200,
-  "type": "application/json;charset=UTF-8",
-  "cors": true
- },
- "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/306/schedule?season=2025": {
-  "f": "87752cf12e79d832.json",
-  "status": 200,
-  "type": "application/json;charset=UTF-8",
-  "cors": true
- },
- "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/359/schedule": {
-  "f": "423378c0a835cd6e.json",
-  "status": 200,
-  "type": "application/json;charset=UTF-8",
-  "cors": true
- },
- "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/364/schedule?season=2025": {
-  "f": "e797511f1e79e722.json",
-  "status": 200,
-  "type": "application/json;charset=UTF-8",
-  "cors": true
- },
- "https://site.api.espn.com/apis/v2/sports/baseball/mlb/standings": {
-  "f": "fe880f0917cd7710.json",
-  "status": 200,
-  "type": "application/json;charset=UTF-8",
-  "cors": true
- },
- "https://site.api.espn.com/apis/v2/sports/baseball/mlb/standings?season=2024": {
-  "f": "79c04d804487660a.json",
-  "status": 200,
-  "type": "application/json;charset=UTF-8",
-  "cors": true
- },
- "https://site.api.espn.com/apis/v2/sports/baseball/mlb/standings?season=2025": {
-  "f": "d63c311ac770745a.json",
-  "status": 200,
-  "type": "application/json;charset=UTF-8",
-  "cors": true
- },
- "https://site.api.espn.com/apis/v2/sports/baseball/mlb/standings?season=2026": {
-  "f": "a4916be0a900e804.json",
-  "status": 200,
-  "type": "application/json;charset=UTF-8",
-  "cors": true
- },
- "https://fansight-pwa.yancey15793.workers.dev/?url=https%3A%2F%2Fsite.api.espn.com%2Fapis%2Fsite%2Fv2%2Fsports%2Fsoccer%2Feng.1%2Fteams%2F306": {
-  "f": "84c0531a219aa10d.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
