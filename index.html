@@ -13740,7 +13740,8 @@ function wkSched(lk, id) {
 }
 function wkWeek(lk, id) {
   const c = wkSched(lk, id), [a, b] = wkBounds();
-  const gs = c.gs.filter(g => g.date >= a && g.date < b && g.date < now() && g.state === 'post');
+  // un match reporté ou annulé reste « terminé » chez ESPN, sur 0–0 : ce n'est pas un résultat
+  const gs = c.gs.filter(g => g.date >= a && g.date < b && g.date < now() && g.state === 'post' && !/postponed|canceled|cancelled|suspended/i.test(g.stName || ''));
   const nx = c.gs.find(g => g.state !== 'post' && g.date > now() - 3 * HOUR && !/postponed|canceled|cancelled/i.test(g.stName || ''));
   return { gs, nx, a, b, all: c.gs, wait: !c.at && !!c.p, fail: c.fail };
 }
@@ -13889,7 +13890,7 @@ function rySched(lk, id, y) {
       const nt = ((((e.competitions || [])[0] || {}).notes || [])[0] || {}).headline || '';
       if (/cup championship/i.test(nt)) return; n++; // la finale de la NBA Cup ne compte pas au classement
       // un match reporté ou annulé reste « terminé » chez ESPN, sur 0–0 : il ne compte pas
-      const g0 = normGame(e, lk); if (!g0 || !g0.id || g0.state !== 'post' || /postponed|canceled|cancelled|suspended/i.test(g0.stName || '') || !wkSide(g0, id) || gs.some(x => x.id === g0.id)) return;
+      const g0 = normGame(e, lk); if (!g0 || !g0.id || g0.state !== 'post' || g0.date >= now() || /postponed|canceled|cancelled|suspended/i.test(g0.stName || '') || !wkSide(g0, id) || gs.some(x => x.id === g0.id)) return;
       if (!findGame(g0.id)) D.extra[g0.id] = g0; gs.push(findGame(g0.id) || g0); } catch (er) { } });
     gs.sort((a, b) => a.date - b.date);
     RY.s[k] = { at: now(), gs, y: +rq.year || y || 0, lab: seasonLab(rq), n }; ryRedraw();
