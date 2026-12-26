@@ -14071,7 +14071,8 @@ function yrClub(k, y) {
   const T = yrT(k); if (!T) return null; const lk = T.l, id = T.espn, L = LEAGUES[lk], soc = L.sport === 'soccer';
   const c = yrSched(lk, id, y); if (c.wait) return { wait: 1, k, T };
   const [a, b] = yrBounds(y);
-  const rs = c.xs.filter(x => x.g.date >= a && x.g.date < b && x.g.date < now() && x.g.state === 'post' && x.g.home.score !== '' && x.g.away.score !== '').map(x => {
+  // un match reporté ou annulé reste « terminé » chez ESPN, sur 0–0 : il ne compte pas
+  const rs = c.xs.filter(x => x.g.date >= a && x.g.date < b && x.g.date < now() && x.g.state === 'post' && !/postponed|canceled|cancelled|suspended/i.test(x.g.stName || '') && x.g.home.score !== '' && x.g.away.score !== '').map(x => {
     const sd = wkSide(x.g, id), me = x.g[sd], op = x.g[sd === 'home' ? 'away' : 'home'], f = +me.score, ag = +op.score;
     return { x, g: x.g, op, f, ag, r: f > ag ? 'V' : f < ag ? 'D' : 'N', m: new Date(x.g.date).getMonth() }; });
   const o = { k, T, lk, id, soc, y, rs, n: rs.length, fail: c.fail && !rs.length };

@@ -3,7 +3,7 @@ import { test, expect, boot, homeReady, FAVS } from '../support/fixtures.js';
 // Demande n° 73, partie 1 (prototype validé le 26 décembre 2026, « Oui ») : Ton année FanSight (fonctions `yr…`).
 // L'année civile des clubs suivis en cartes plein écran, la boîte de Pour toi du 26 décembre au 10 janvier, « Son année » dans l'Aperçu du club.
 // L'horloge des tests est au jeudi 17 décembre 2026, hors de la période : `UI.yrForce` la force. L'année est comptée jusqu'au 17 décembre.
-// Réponses ESPN enregistrées le 26 décembre 2026 (calendriers des deux saisons qui touchent 2026, classement final de la saison 2025-26).
+// Réponses ESPN enregistrées le 26 décembre 2026 (calendriers des deux saisons qui touchent 2026, classement final de la saison 2025-26 ; Hull City, hors du catalogue ; les Yankees et leurs matchs reportés).
 const force = page => page.evaluate(() => { UI.yrForce = 2026; renderHome(); });
 const ready = page => expect(page.locator('#v-home .yrbx .yrbl')).toHaveText('204 matchs, 127 victoires, 1 titre', { timeout: 20000 });
 const card = page => page.locator('#yr .yrc');
@@ -100,6 +100,24 @@ test('l’Aperçu du club : Son année après Sa semaine, ses seules cartes', as
   await b.locator('[data-act="yr-open"]').click();
   await expect(page.locator('#yr .yrbars i')).toHaveCount(4); // trois cartes et le bilan, sans ouverture
   await expect(card(page).locator('h2')).toHaveText('New York Knicks');
+});
+
+test('un club hors du catalogue : son année dans son Aperçu, même après que les cartes se sont redessinées', async ({ page }) => {
+  await boot(page); await homeReady(page); await force(page); await ready(page);
+  const errs = []; page.on('pageerror', e => errs.push(e.message));
+  await page.evaluate(() => openTeam('pl', '306')); // Hull City
+  const b = page.locator('#page section[aria-labelledby="yrb"]');
+  await expect(b.locator('.yrln')).toHaveText('44 matchs · 17 V · 14 N · 13 D', { timeout: 15000 });
+  await b.locator('[data-act="yr-open"]').click();
+  await expect(card(page).locator('h2')).toHaveText('Hull City');
+  expect(errs).toEqual([]);
+});
+
+test('un match reporté ne compte pas : les Yankees, quatre reports en 2026 que l’ESPN marque terminés sur 0–0', async ({ page }) => {
+  await boot(page, { store: { onboarded: true, fav: ['C:nyy', 'L:mlb'] } }); await homeReady(page); await force(page);
+  const box = page.locator('#v-home .yrbx .yrbl');
+  await expect(box).toHaveText('166 matchs, 95 victoires', { timeout: 20000 }); // saison régulière et playoffs
+  expect(await page.evaluate(() => { const r = yrClub('nyy', 2026); return [r.n, r.V, r.N, r.D]; })).toEqual([166, 95, 0, 71]);
 });
 
 test('mode sans spoiler : le club masqué n’a que « Révéler », et sort du total', async ({ page }) => {
