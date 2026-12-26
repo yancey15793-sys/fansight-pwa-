@@ -899,6 +899,18 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/18/schedule?season=2027": {
+  "f": "d23974f03abff388.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/18/schedule?season=2027&seasontype=3": {
+  "f": "208596e37f280741.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/18/schedule?seasontype=3": {
   "f": "7a9a24620cf29908.json",
   "status": 200,
@@ -1397,6 +1409,12 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/364/schedule?season=2026": {
+  "f": "9f3aa21faa0f76f7.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/86/schedule": {
   "f": "25902d65a0eca15a.json",
   "status": 200,
@@ -1405,6 +1423,18 @@
  },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/86/schedule?fixture=true": {
   "f": "59a43d3c1e1d8efc.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/86/schedule?season=2025": {
+  "f": "7af0185c3caf74ae.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/86/schedule?season=2026": {
+  "f": "464e2f62a42a929b.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
@@ -4537,6 +4567,12 @@
  },
  "https://site.api.espn.com/apis/v2/sports/soccer/esp.1/standings": {
   "f": "7ef3a1b2f9be120f.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/v2/sports/soccer/esp.1/standings?season=2025": {
+  "f": "67c95bf59c56ecd9.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
