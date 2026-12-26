@@ -1879,6 +1879,33 @@ button.yrmo:active,.yrmo[data-act]:active{transform:scale(.98)}
 @keyframes cagrow{from{width:0}}
 .cag{font-size:12px;color:var(--tx2);font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){.srfg .fc,.cabr i{animation:none}.srh .chev{transition:none}}
+.cqq{margin:6px 0 0;font-size:13px;line-height:1.45;color:var(--mu)}
+.cqgn{margin:16px 0 2px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mu)}
+.cql{padding:12px 0;border-top:1px solid var(--line2)}.bxsub+.cql{border-top:0;padding-top:6px}.cqgn+.cql{border-top:0}
+.cqlh{display:flex;align-items:baseline;gap:8px}.cqlh b{font-size:15px;font-weight:600}.cqlh small{font-size:12px;color:var(--mu)}.cqlh span{margin-left:auto;font-size:12px;color:var(--mu);white-space:nowrap}
+.cqs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;margin:9px 0 7px}
+.cqs i{height:8px;border-radius:2px;background:color-mix(in srgb,var(--mu) 55%,transparent);transform-origin:left;animation:cqin .4s cubic-bezier(.2,.8,.2,1) both}
+.cqs i.y{background:var(--fg)}.cqs i.n{background:none;box-shadow:inset 0 0 0 1px var(--line)}.cqs i.me{outline:1.5px solid var(--ac);outline-offset:1.5px}
+.cql p{margin:0;font-size:13px;line-height:1.45;color:var(--mu)}.cql p b{color:var(--tx);font-weight:600}
+@keyframes cqin{from{transform:scaleX(0);opacity:0}}
+button.cqx{display:inline-flex;align-items:center;gap:6px;margin:6px 0 0;padding:8px 0;background:none;border:0;color:var(--tx);font:inherit;font-size:13px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button.cqx .chev{width:16px;height:16px;transition:transform .25s}button.cqx[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.cqc{margin-top:4px}.cqax{display:flex;justify-content:space-between;margin:0 0 4px calc(22px + 20px + 30% + 24px);font-size:10px;color:var(--mu)}
+.cqr{display:grid;grid-template-columns:22px 20px minmax(70px,30%) 1fr;align-items:center;gap:8px;min-height:26px;font-size:12px;animation:cqrow .35s ease both;animation-delay:calc(var(--i) * 18ms)}
+.cqr .lg{width:20px;height:20px}.cqr .cqk{color:var(--mu);text-align:right;font-variant-numeric:tabular-nums}.cqr .cqn{line-height:1.2}.cqr.me .cqn{font-weight:600}
+@keyframes cqrow{from{opacity:0;transform:translateY(4px)}}
+.cqt{position:relative;height:10px;border-radius:5px;background:var(--line2);overflow:hidden}
+.cqt .z{position:absolute;top:0;bottom:0;background:var(--zc);opacity:.28}
+.cqt b{position:absolute;top:3px;height:4px;border-radius:2px;background:var(--fg);transform-origin:left;animation:cqbar .55s cubic-bezier(.2,.8,.2,1) both}
+.cqt u{position:absolute;top:1px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--fg);box-shadow:0 0 0 2px var(--box)}
+.cqr.me .cqt b,.cqr.me .cqt u{background:var(--ac)}
+@keyframes cqbar{from{transform:scaleX(0)}}
+.cqme{display:flex;align-items:baseline;gap:10px;margin:8px 0 12px}.cqme b{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}.cqme span{font-size:13px;color:var(--mu)}
+.cqtw .cqax{margin:6px 0 0}.cqt.big{height:16px;border-radius:8px}.cqt.big b{top:5px;height:6px;border-radius:3px}.cqt.big u{top:2px;width:12px;height:12px;margin-left:-6px}
+.cqln{margin:12px 0 0;font-size:15px;font-weight:600}
+.cqd{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}.cqd span{padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--fg);color:var(--bg)}.cqd span.n,.cqd span.o{background:none;color:var(--tx);box-shadow:inset 0 0 0 1px var(--line)}.cqd span.o{color:var(--mu)}
+.cqgp{margin:12px 0 0;padding:0;list-style:none;font-size:13px;color:var(--mu)}.cqgp li{padding:6px 0;border-top:1px solid var(--line2)}.cqgp li:first-child{border-top:0}
+@media (prefers-reduced-motion:reduce){.cqs i,.cqr,.cqt b{animation:none}}
 button.koc{cursor:pointer;transition:transform .16s ease,opacity .3s ease,box-shadow .3s ease;-webkit-tap-highlight-color:transparent}
 button.koc:active{transform:scale(.97)}
 .koc.lv .dot{animation:pulse 1.4s ease-in-out infinite}
@@ -10905,7 +10932,7 @@ function teamOverview(p, d, T, info) {
   const L = LEAGUES[p.lk]; const se = standEntry(p.lk, p.id); const cs = D.stand[p.lk];
   const soc = L.sport === 'soccer', pts = soc || L.sport === 'hockey';
   if (LEAGUES[p.lk].nat) tcupLoad(p); // une sélection : prochain match et forme sur toutes ses compétitions
-  const gs = LEAGUES[p.lk].nat ? tmGames(p, d) : d.games; let b = duBtn('t', p) + teamNext(p, gs) + teamWeek(p) + teamYear(p, T, info) + teamRhythm(p, info) + teamForm(p, gs) + teamStreaks(p);
+  const gs = LEAGUES[p.lk].nat ? tmGames(p, d) : d.games; let b = duBtn('t', p) + teamNext(p, gs) + teamWeek(p) + teamYear(p, T, info) + teamRhythm(p, info) + teamRace(p) + teamForm(p, gs) + teamStreaks(p);
   b += teamYt(p, tmGames(p, d)); // résumés vidéo officiels des derniers matchs
   // demande n° 34 : les joueurs clés de la saison, puis la dernière composition (avec les matchs de coupe déjà chargés)
   const ag = tmGames(p, d); b += teamKeys(p, ag) + teamCaps(p, d) + teamXI(p, ag, d);
@@ -11485,9 +11512,9 @@ function koOpen(lk, r, i) {
   $('#sheet').classList.add('on'); $('#sheet').setAttribute('aria-hidden', 'false'); mlFit('#sheet-in');
 }
 const LH_SPORT = {
-  soccer: { mods: ['head', 'aff', 'news', 'table', 'ko', 'video', 'dossier', 'players', 'clubs'], table: 'soccer', pl: [['goalsLeaders', 'Buts'], ['assistsLeaders', 'Passes déc.']] },
-  basketball: { mods: ['head', 'aff', 'news', 'table', 'ko', 'video', 'dossier', 'players', 'clubs'], table: 'conf', pl: [['pointsPerGame', 'Points'], ['reboundsPerGame', 'Rebonds'], ['assistsPerGame', 'Passes']] },
-  _: { mods: ['head', 'aff', 'news', 'table', 'ko', 'video', 'dossier', 'clubs'], table: 'generic' }
+  soccer: { mods: ['head', 'aff', 'news', 'table', 'race', 'ko', 'video', 'dossier', 'players', 'clubs'], table: 'soccer', pl: [['goalsLeaders', 'Buts'], ['assistsLeaders', 'Passes déc.']] },
+  basketball: { mods: ['head', 'aff', 'news', 'table', 'race', 'ko', 'video', 'dossier', 'players', 'clubs'], table: 'conf', pl: [['pointsPerGame', 'Points'], ['reboundsPerGame', 'Rebonds'], ['assistsPerGame', 'Passes']] },
+  _: { mods: ['head', 'aff', 'news', 'table', 'race', 'ko', 'video', 'dossier', 'clubs'], table: 'generic' }
 };
 // coupe nationale : pas de classement ni de joueurs ; « Encore en course » à la place du classement
 const LH_CUP = { mods: ['head', 'aff', 'news', 'alive', 'ko', 'video', 'dossier'], table: 'soccer' };
@@ -13445,7 +13472,7 @@ function renderComp() {
   const row0 = $('#v-home .sports'), ln0 = row0 && $('.slens', row0);
   const prevLens = row0 ? { sl: row0.scrollLeft, l: ln0 ? ln0.offsetLeft : 0, w: ln0 ? ln0.offsetWidth : 0 } : null;
   const swap = UI._swap; UI._swap = false;
-  const M = { head: lhHead, aff: lhAff, news: lhNews, top25: lhTop25, table: lhTable, alive: lhAlive, ko: lhKo, video: lhVideo, dossier: lhDossier, players: lhPlayers, clubs: lhClubs };
+  const M = { head: lhHead, aff: lhAff, news: lhNews, top25: lhTop25, table: lhTable, race: lhRace, alive: lhAlive, ko: lhKo, video: lhVideo, dossier: lhDossier, players: lhPlayers, clubs: lhClubs };
   const side = WIDE.matches ? LH_SIDE : [];
   const main = isRace(lk) || isTen(lk) || isMma(lk) ? '' : cfg.mods.filter(m => !side.includes(m)).map(m => M[m](lk)).join('');
   let h = homeTop();
@@ -13890,6 +13917,130 @@ function teamWeek(p) {
   return bx('wkb', 'Sa semaine', '', `<p class="bxsub">${esc(wkLab(w.a, w.b))}</p>${wkBody(p.lk, p.id, w, wkMove(p.lk, p.id, w))}`, 'wkbx');
 }
 
+/* ---------- la course au titre et au maintien (demande n° 73, partie 4) ----------
+   Ce qui est mathématiquement décidé, d'après le classement d'ESPN : les points (ou les victoires) et les matchs restants.
+   Une égalité compte comme une menace : « assuré » seulement si personne ne peut plus l'égaler, « ne peut plus » seulement si quelqu'un est déjà hors d'atteinte. */
+const CR = { op: {}, rev: {} };
+const CR_MK = ['nfl', 'nhl', 'mlb', 'wnba']; // les places de playoffs y dépendent des divisions ou du calendrier : les marques d'ESPN seulement
+const CR_NBA = [[6, 'Playoffs', 'zc-cl'], [10, 'Play-in', 'zc-el']];
+const crOk = lk => { const L = LEAGUES[lk]; if (!L) return false; if (L.sport === 'soccer') return !L.cup && !L.nat && !L.grp && !L.cnf && !L.win && !L.conf && !L.sup; return lk === 'nba' || CR_MK.includes(lk); };
+const crPl = (n, one, many) => `${n} ${n > 1 ? many : one}`;
+const crJoin = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1];
+// les places encore possibles : best (la meilleure, déjà certaine d'être hors d'atteinte au-dessus) et worst (la pire, égalités comprises)
+function crCalc(rows, tot, w) {
+  rows.forEach(x => { x.rem = Math.max(0, tot - x.gp); x.max = x.pts + w * x.rem; });
+  rows.forEach(x => { let best = 1, worst = 1; rows.forEach(y => { if (y === x) return; if (y.pts > x.max) best++; if (y.max >= x.pts) worst++; }); x.best = best; x.worst = worst; });
+  return rows;
+}
+function crGroup(lk, gr) {
+  const L = LEAGUES[lk]; const soc = L.sport === 'soccer'; const mk = CR_MK.includes(lk);
+  const en = sortEntries(gr.entries).filter(e => e.team && e.team.id); const n = en.length; if (n < 4) return null;
+  const rows = en.map((e, i) => { const t = e.team; const W = +stv(e, ['wins']) || 0, Lo = +stv(e, ['losses']) || 0, T = +stv(e, ['ties']) || 0, gp = +stv(e, ['gamesPlayed']) || W + Lo + T + (+stv(e, ['otLosses']) || 0);
+    return { id: String(t.id), e, t, rk: +stv(e, ['rank']) || +stv(e, ['playoffSeed']) || i + 1, gp, W, L: Lo, pts: soc ? +stv(e, ['points']) || 0 : W, mark: stv(e, ['clincher']) || '',
+      name: t.shortDisplayName || t.displayName || t.abbreviation || '', lg: t.logos && t.logos[0] && t.logos[0].href, ab: t.abbreviation || '' }; });
+  const G = { lk, gr, rows, n, soc, mk, unit: soc ? ['point', 'points'] : ['victoire', 'victoires'], noun: soc ? ['club', 'clubs'] : ['équipe', 'équipes'], e: soc ? '' : 'e', all: soc ? 'tous les clubs' : 'toutes les équipes' };
+  if (mk) { G.lanes = rows.some(r => r.mark) ? [{ k: 'po', lab: 'Les playoffs', st: r => !r.mark ? 'o' : /e/.test(r.mark) ? 'n' : 'y' }] : []; return G; }
+  const tot = soc ? 2 * (n - 1) : 82; G.tot = tot; G.w = soc ? 3 : 1;
+  if (rows.some(r => r.gp > tot) || rows.every(r => !r.gp)) return null; // un calendrier qui ne colle pas : rien plutôt que faux
+  G.done = rows.every(r => r.gp === tot); crCalc(rows, tot, G.w);
+  // les zones du classement d'ESPN : en haut, chaque zone jusqu'à sa dernière place ; en bas, la première place de relégation
+  const zs = soc ? en.map(e => zoneOf(lk, e)) : []; G.zones = [];
+  if (soc) { for (let i = 0; i < n && zs[i] && !/zc-(rel|rp)$/.test(zs[i].z);) { let j = i; while (j + 1 < n && zs[j + 1] && zs[j + 1].z === zs[i].z) j++; G.zones.push({ a: i + 1, K: j + 1, lab: zs[i].l, z: zs[i].z }); i = j + 1; }
+    zs.forEach((z, i) => { if (z && /zc-(rel|rp)$/.test(z.z) && (!i || !zs[i - 1] || zs[i - 1].z !== z.z)) { let j = i; while (j + 1 < n && zs[j + 1] && zs[j + 1].z === z.z) j++; G.zones.push({ a: i + 1, K: j + 1, lab: z.l, z: z.z }); } });
+    const ri = zs.findIndex(z => z && z.z === 'zc-rel'); G.R = ri >= 0 ? ri + 1 : 0; }
+  else { G.zones = [{ a: 1, K: 6, lab: 'Playoffs', z: 'zc-cl' }, { a: 7, K: 10, lab: 'Play-in', z: 'zc-el' }]; G.R = 0; }
+  const top = G.zones.filter(z => !/zc-(rel|rp)$/.test(z.z) && z.K > 1);
+  G.lanes = [{ k: 'tit', lab: soc ? 'Le titre' : 'La 1re place', K: 1 }].concat(top.slice(0, soc ? 1 : 2).map(z => ({ k: 'z' + z.K, lab: `Les ${z.K} premiers`, sub: z.lab, K: z.K })));
+  if (G.R) G.lanes.push({ k: 'rel', lab: 'Le maintien', R: G.R });
+  G.lanes.forEach(l => { l.st = l.R ? (r => r.worst < l.R ? 'y' : r.best >= l.R ? 'n' : 'o') : (r => r.worst <= l.K ? 'y' : r.best > l.K ? 'n' : 'o'); });
+  return G;
+}
+// une course : la barre des clubs dans l'ordre du classement (plein : acquis, gris : en course, en creux : fini), puis la phrase
+function crLane(G, l, mine) {
+  const by = { y: [], o: [], n: [] }; G.rows.forEach(r => by[l.st(r)].push(r)); const nm = a => a.length <= 4 ? crJoin(a.map(r => esc(r.name))) : crPl(a.length, ...G.noun);
+  const N = G.n, all = by.o.length === N; let tx;
+  if (all) tx = `Encore ouvert aux ${N} ${G.noun[1]}.`;
+  else if (l.k === 'po') tx = [by.y.length && `<b>Qualifiée${by.y.length > 1 ? 's' : ''} : ${nm(by.y)}.</b>`, by.o.length && `Encore en course : ${nm(by.o)}.`, by.n.length && `Éliminée${by.n.length > 1 ? 's' : ''} : ${nm(by.n)}.`].filter(Boolean).join(' ');
+  else if (l.k === 'tit') tx = by.y.length ? `<b>${G.soc ? 'Champion' : '1re place assurée'} : ${nm(by.y)}.</b>` : `Encore possible pour ${nm(by.o)}.`;
+  else if (l.R) tx = [by.n.length && `<b>Relégué${by.n.length > 1 ? 's' : ''} : ${nm(by.n)}.</b>`, by.y.length && `Maintien assuré : ${nm(by.y)}.`, by.o.length && `Encore menacés : ${nm(by.o)}.`].filter(Boolean).join(' ');
+  else tx = [by.y.length && `<b>Assuré${G.e}s : ${nm(by.y)}.</b>`, by.o.length && `Encore en course : ${nm(by.o)}.`, by.n.length && `Hors de portée : ${nm(by.n)}.`].filter(Boolean).join(' ');
+  const right = !by.o.length ? 'Décidé' : `${by.o.length} en course`;
+  const cells = G.rows.map(r => `<i class="${l.st(r)}${mine.has(r.id) ? ' me' : ''}"></i>`).join('');
+  return `<div class="cql"><div class="cqlh"><b>${esc(l.lab)}</b>${l.sub ? `<small>${esc(l.sub)}</small>` : ''}<span>${right}</span></div><div class="cqs" aria-hidden="true">${cells}</div><p>${tx}</p></div>`;
+}
+// la piste d'un club : ses places de best à worst, sa place du jour, les zones en teinte
+const crTrack = (G, r, big) => { const N = G.n, pc = x => (100 * x / N).toFixed(2) + '%';
+  return `<div class="cqt${big ? ' big' : ''}${r.best === r.worst ? ' fix' : ''}">${G.zones.map(z => `<i class="z ${z.z}" style="left:${pc(z.a - 1)};width:${pc(z.K - z.a + 1)}"></i>`).join('')}<b style="left:${pc(r.best - 1)};width:${pc(r.worst - r.best + 1)}"></b><u style="left:${pc(Math.min(N, Math.max(1, r.rk)) - .5)}"></u></div>`; };
+function crChart(G, key, mine) {
+  const on = !!CR.op[key];
+  const btn = `<button class="cqx" data-act="cr-o" data-k="${esc(key)}" aria-expanded="${on}">${on ? 'Masquer les places possibles' : 'Toutes les places encore possibles'}${chevSvg()}</button>`;
+  if (!on) return btn;
+  const rows = G.rows.map((r, i) => `<div class="cqr${mine.has(r.id) ? ' me' : ''}" style="--i:${i}" aria-label="${esc(r.name)} : ${r.rk}e aujourd’hui, ${r.best === r.worst ? `place acquise` : `de la ${ordFrF(r.best)} à la ${ordFrF(r.worst)} place`}"><span class="cqk">${r.rk}</span>${logo(r.lg, r.ab)}<span class="cqn">${esc(r.name)}</span>${crTrack(G, r)}</div>`).join('');
+  return btn + `<div class="cqc"><div class="cqax" aria-hidden="true"><span>1re</span><span>${G.n}e place</span></div>${rows}</div>${zoneLeg(new Map(G.zones.map(z => [z.z, z.lab])))}`;
+}
+const crNote = G => G.mk ? 'Qualifiées et éliminées : les marques du classement d’ESPN. Les places de playoffs dépendent aussi des divisions : FanSight ne les calcule pas.'
+  : `Calcul FanSight d’après le classement d’ESPN : ${G.soc ? 'les points de chaque club' : 'les victoires de chaque équipe'} et ses matchs restants (${G.tot} par ${G.soc ? 'club' : 'équipe'} sur la saison), chacun pouvant être gagné ou perdu. Une égalité compte comme une menace : « assuré » veut dire que personne ne peut plus l’égaler. ${G.soc ? 'Les zones sont celles du classement d’ESPN aujourd’hui. Hors pénalités de points à venir.' : 'Les 6 premiers de la conférence vont en playoffs, les 7e à 10e au play-in.'} Aucune projection.`;
+const crMasked = (lk, ck, key) => !!(S.spoiler[lk] || (ck && S.spoiler[ck])) && !CR.rev[key];
+const crHidden = key => `<div class="lhempty"><b>Classement masqué</b><span>Mode sans spoiler : ce qui est décidé reste caché.</span><button class="btn s" data-act="cr-rev" data-k="${esc(key)}">${svg('eye')}Révéler</button></div>`;
+const crMine = lk => new Set(S.clubs.map(k => TEAMS[k]).filter(T => T && famOf(T.l) === famOf(lk)).map(T => String(T.espn)));
+// l'accueil de la ligue : une boîte, chaque conférence à la suite
+function lhRace(lk) {
+  if (!crOk(lk)) return ''; const st = D.stand[lk]; if (!st || !st.groups.length) return '';
+  const Gs = st.groups.map(g => crGroup(lk, g)).filter(G => G && !G.done && G.lanes.length); if (!Gs.length) return '';
+  const L = LEAGUES[lk]; const key = 'l:' + lk; const mine = crMine(lk);
+  if (crMasked(lk, '', key)) return bx('crb', 'La course', '', crHidden(key), 'crbx');
+  const G0 = Gs[0]; const rems = G0.mk ? [] : Gs.flatMap(G => G.rows.map(r => r.rem)); const mode = rems.length ? +Object.entries(rems.reduce((o, x) => (o[x] = (o[x] || 0) + 1, o), {})).sort((a, b) => b[1] - a[1])[0][0] : 0;
+  const sub = G0.mk ? L.name : `${L.name} · il reste ${crPl(mode, 'match', 'matchs')} à ${rems.every(x => x === mode) ? `chaque ${G0.noun[0]}` : `la plupart des ${G0.noun[1]}`}`;
+  const body = Gs.map((G, gi) => { const head = Gs.length > 1 ? `<div class="cqgn">${esc(GROUP_FR[G.gr.name] || G.gr.name)}</div>` : '';
+    const open = G.lanes.every(l => G.rows.every(r => l.st(r) === 'o'));
+    const lanes = open && !G.mk ? `<p class="cqq">Rien n’est encore décidé : ${crJoin(G.lanes.map(l => l.lab.toLowerCase().replace(/^la 1re/, 'la 1re')))} restent ouverts à ${G.all}.${G.rows.every(r => r.best === 1 && r.worst === G.n) ? ` Chaque ${G.noun[0]} peut encore finir à n’importe quelle place.` : ''}</p>` : G.lanes.map(l => crLane(G, l, mine)).join('');
+    return head + lanes + (G.mk ? '' : crChart(G, key + ':' + gi, mine)); }).join('');
+  return bx('crb', 'La course', '', `<p class="bxsub">${esc(sub)}</p>${body}<p class="bxs">${esc(crNote(G0))}</p>`, 'crbx');
+}
+// l'Aperçu d'un club : sa place du jour, ses places encore possibles, ce qui est décidé, les écarts
+function teamRace(p) {
+  if (!p || !p.id || !crOk(p.lk) || isSoloK(p.ck || '')) return '';
+  const st = D.stand[p.lk]; if (!st || !st.groups.length) return '';
+  const gr = st.groups.find(g => g.entries.some(e => e.team && String(e.team.id) === String(p.id))); if (!gr) return '';
+  const G = crGroup(p.lk, gr); if (!G || G.done || !G.lanes.length) return '';
+  const me = G.rows.find(r => r.id === String(p.id)); if (!me) return '';
+  const L = LEAGUES[p.lk]; const key = 't:' + p.lk + ':' + p.id;
+  const sub = L.name + (st.groups.length > 1 ? ' · ' + (GROUP_FR[gr.name] || gr.name) : '');
+  if (crMasked(p.lk, p.ck, key)) return bx('crb', 'La course', '', `<p class="bxsub">${esc(sub)}</p>` + crHidden(key), 'crbx');
+  const nm = esc(me.name);
+  if (G.mk) {
+    const c = { y: 0, o: 0, n: 0 }; G.rows.forEach(r => c[G.lanes[0].st(r)]++); const s = G.lanes[0].st(me); const f = /wnba/.test(p.lk);
+    void f; const line = s === 'y' ? '<b>Qualification pour les playoffs assurée.</b>' : s === 'n' ? '<b>Plus de place possible en playoffs.</b>' : 'Encore en course pour les playoffs.';
+    return bx('crb', 'La course', '', `<p class="bxsub">${esc(sub)}</p><p class="cqme"><b>${ordFr(me.rk)}</b><span>${me.e ? esc(stv(me.e, ['overall']) || '') : ''}</span></p><p class="cqln">${line}</p><p class="cqq">Dans la conférence : ${[c.y && crPl(c.y, 'qualifiée', 'qualifiées'), c.o && `${c.o} en course`, c.n && crPl(c.n, 'éliminée', 'éliminées')].filter(Boolean).join(', ')}.</p><p class="bxs">${esc(crNote(G))}</p>`, 'crbx');
+  }
+  const u = G.unit, w = G.w, pl = x => crPl(x, ...u);
+  const top = `<p class="cqme"><b>${ordFr(me.rk)}</b><span>${pl(me.pts)} · ${crPl(me.rem, 'match', 'matchs')} à jouer${G.soc ? `, ${me.rem * w} points encore à prendre` : ''}</span></p>`;
+  const range = me.best === me.worst ? `Sa place est acquise : ${ordFr(me.best)}.` : `Places encore possibles : de la ${ordFrF(me.best)} à la ${ordFrF(me.worst)}.`;
+  // ce qui est décidé : le titre, la zone la plus haute acquise, la plus basse devenue impossible, le maintien
+  const dec = []; const tops = G.zones.filter(z => !/zc-(rel|rp)$/.test(z.z));
+  if (me.worst === 1) dec.push(['y', G.soc ? 'Champion' : '1re place assurée']);
+  else { const ok = tops.find(z => me.worst <= z.K); if (ok) dec.push(['y', `Top ${ok.K} assuré · ${ok.lab}`]);
+    const no = tops.slice().reverse().find(z => me.best > z.K); if (no) dec.push(['n', `Top ${no.K} hors de portée · ${no.lab}`]); else if (me.best > 1) dec.push(['n', G.soc ? 'Titre hors de portée' : '1re place hors de portée']); }
+  if (G.R) { if (me.best >= G.R) dec.push(['n', 'Relégué']); else if (me.worst < G.R) dec.push(['y', 'Maintien assuré']); else if (dec.length) dec.push(['o', 'Maintien encore en jeu']); }
+  const decH = dec.length ? `<div class="cqd">${dec.map(([c, t]) => `<span class="${c}">${esc(t)}</span>`).join('')}</div>` : '<p class="cqq">Rien n’est encore décidé.</p>';
+  // les écarts, des faits du classement du jour
+  const at = k => G.rows.find(r => r.rk === k) || G.rows[k - 1]; const gaps = [];
+  const gb = (a, b) => { const v = ((a.W - a.L) - (b.W - b.L)) / 2; return { t: String(Math.abs(v)).replace('.', ','), m: Math.abs(v) > 1 ? 'matchs' : 'match' }; };
+  if (!G.soc) { // NBA : les écarts en matchs de retard, comme le classement d'ESPN
+    if (me.rk === 1) { const b = at(2); if (b) { const x = gb(me, b); gaps.push(`${x.t} ${x.m} d’avance sur le 2e, ${esc(b.name)}`); } }
+    else { const a = at(1); const x = gb(a, me); gaps.push(`${x.t} ${x.m} de retard sur le 1er, ${esc(a.name)}`); }
+    const b6 = at(6), b7 = at(7); if (b6 && b7 && me.rk !== 1) { if (me.rk <= 6) { const x = gb(me, b7); gaps.push(`${x.t} ${x.m} d’avance sur le 7e, ${esc(b7.name)}, premier hors des playoffs directs`); } else { const x = gb(b6, me); gaps.push(`${x.t} ${x.m} de retard sur le 6e, ${esc(b6.name)}`); } }
+  } else {
+  if (me.rk === 1) { const b = at(2); if (b) gaps.push(me.pts === b.pts ? `À égalité avec le 2e, ${esc(b.name)}` : `${pl(me.pts - b.pts)} d’avance sur le 2e, ${esc(b.name)}`); }
+  else { const a = at(1); gaps.push(me.pts === a.pts ? `À égalité avec le 1er, ${esc(a.name)}` : `À ${pl(a.pts - me.pts)} du 1er, ${esc(a.name)}`); }
+  const line = G.R; // la relégation : l'écart avec la première place relégable, ou avec la dernière place sauve
+  if (line && line <= G.n) {
+    if (me.rk < line) { const b = at(line); if (b) gaps.push(me.pts === b.pts ? `À égalité avec le ${ordFr(line)}, ${esc(b.name)}, premier relégable` : `${pl(me.pts - b.pts)} d’avance sur le ${ordFr(line)}, ${esc(b.name)}, premier relégable`); }
+    else { const a = at(line - 1); if (a) gaps.push(a.pts === me.pts ? `À égalité avec le ${ordFr(line - 1)}, ${esc(a.name)}, dernier non relégable` : `À ${pl(a.pts - me.pts)} du ${ordFr(line - 1)}, ${esc(a.name)}, dernier non relégable`); } }
+  }
+  const legend = zoneLeg(new Map(G.zones.map(z => [z.z, z.lab])));
+  return bx('crb', 'La course', '', `<p class="bxsub">${esc(sub)}</p>${top}<div class="cqtw">${crTrack(G, me, true)}<div class="cqax" aria-hidden="true"><span>1re</span><span>${G.n}e place</span></div></div><p class="cqln">${range}</p>${decH}<ul class="cqgp">${gaps.map(x => `<li>${x}</li>`).join('')}</ul>${legend}<p class="bxs">${esc(crNote(G))}</p>`, 'crbx');
+}
 /* ---------- les séries et les caps (demande n° 73, partie 3) ----------
    Les séries en cours d'un club (toutes compétitions en football, playoffs compris ailleurs), d'après ses matchs terminés
    de la saison dans le calendrier d'ESPN (celui de Sa semaine) ; les caps proches d'un joueur, d'après ses totaux en carrière
@@ -14822,6 +14973,8 @@ document.addEventListener('click', e => {
     case 'wk-club': { const T = TEAMS[k]; if (T) openTeam(T.l, T.espn); break; }
     case 'ry-cmp': if (k) { RY.cmp[k] = t.dataset.v; renderPage(); } break;
     case 'ry-rev': if (k) RY.rev[k] = true; renderPage(); break;
+    case 'cr-o': if (k) CR.op[k] = !CR.op[k]; if (UI.view === 'home' && t.closest('#v-home')) renderHome(); else renderPage(); break;
+    case 'cr-rev': if (k) CR.rev[k] = true; if (UI.view === 'home' && t.closest('#v-home')) renderHome(); else renderPage(); break;
     case 'sr-o': if (k) SR.op[k] = !SR.op[k]; if (t.closest('#match-in')) renderMatch(); else renderPage(); break;
     case 'sr-rev': if (k) SR.rev[k] = true; if (t.closest('#match-in')) renderMatch(); else renderPage(); break;
     case 'ry-m': { const id = t.dataset.id; if (id && findGame(id)) openMatch(id); break; }
