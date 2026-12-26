@@ -1622,6 +1622,59 @@ body.cmp .gmain>.days{top:var(--fixc,var(--fixh,0px))}
 .mmtr.hd b{font-weight:700}
 @media (max-width:359px){.mmjr{grid-template-columns:52px minmax(0,1fr) minmax(0,1fr)}.mmjr b{font-size:18px}.mmtr b{font-size:12px}}
 
+.kot{--kh:58px;--kg:10px;--kp:20px;display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:6px calc(-1 * var(--kp)) 0;padding:0 var(--kp) 2px;scroll-padding:0 var(--kp)}
+.lbx .kot{--kp:24px}
+@media (max-width:359px){.lbx .kot{--kp:20px}}
+.kot::-webkit-scrollbar{display:none}
+.kocol{flex:0 0 min(74%,240px);scroll-snap-align:start;display:flex;flex-direction:column}
+.kohd{font-size:12px;font-weight:600;color:var(--mu);margin:0 0 8px;white-space:nowrap}
+.kobd{flex:1;display:flex;flex-direction:column;min-height:calc(var(--kn) * (var(--kh) + var(--kg)))}
+.kot.cup{--kh:76px}
+.kopr{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:var(--kg);padding:calc(var(--kg) / 2) 0;position:relative}
+.kocol:not(.last) .kopr:not(.one)::after{content:'';position:absolute;right:-8px;top:25%;bottom:25%;width:1px;background:var(--line)}
+.kocol:not(.last) .kopr.kpt::after{background:linear-gradient(var(--acx) 50%,var(--line) 50%)}
+.kocol:not(.last) .kopr.kpb::after{background:linear-gradient(var(--line) 50%,var(--acx) 50%)}
+.kocol:not(.last) .kopr.kpt.kpb::after{background:var(--acx)}
+.koc{position:relative;display:flex;flex-direction:column;justify-content:center;gap:3px;width:100%;min-height:var(--kh);padding:8px 10px;border:0;border-radius:12px;background:var(--s1);color:inherit;font:inherit;text-align:left}
+.koc.kph{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.kocol:not(.last) .koc::after{content:'';position:absolute;right:-8px;top:50%;width:8px;border-top:1px solid var(--line)}
+.kocol+.kocol .koc::before{content:'';position:absolute;left:-8px;top:50%;width:8px;border-top:1px solid var(--line)}
+.kocol:not(.last) .koc.kad::after,.kocol+.kocol .koc.khl::before{border-top-color:var(--acx)}
+.kols .koc::before,.kols .koc::after,.kocol.cut .koc::before{display:none}
+.kot{position:relative}
+.kocol>*{animation:koin .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 70ms)}
+@keyframes koin{from{opacity:0;transform:translateX(14px)}}
+button.koc{cursor:pointer;transition:transform .16s ease,opacity .3s ease,box-shadow .3s ease;-webkit-tap-highlight-color:transparent}
+button.koc:active{transform:scale(.97)}
+.koc.lv .dot{animation:pulse 1.4s ease-in-out infinite}
+.kot.foc .koc:not(.khl),.kols.foc .koc:not(.khl){opacity:.3}
+.kot.foc .koc.khl,.kols.foc .koc.khl{box-shadow:inset 0 0 0 1px var(--acx)}
+.kors{display:flex;margin:4px 0 12px;scrollbar-width:none}.kors::-webkit-scrollbar{display:none}
+.kofb{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 12px;padding:6px 6px 6px 12px;border-radius:22px;background:var(--s1);animation:koin .35s ease both}
+.kofl{display:flex;align-items:center;gap:8px;font-size:13px;min-width:0}.kofl b{font-weight:700}
+.kofl .lg{flex:none;width:22px;height:22px;border-radius:0;background:transparent}.kofl .lg img{width:100%;height:100%;object-fit:contain}
+.kofb button{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--box);color:var(--tx)}.kofb button svg{width:16px;height:16px}
+.kosf{margin:0 0 18px}.kosf>div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.kosf .btn{display:inline-flex;align-items:center;gap:8px}
+.kosf .lg{width:20px;height:20px;border-radius:0;background:transparent}.kosf .lg img{width:100%;height:100%;object-fit:contain}
+@media (prefers-reduced-motion:reduce){.kocol>*,.kofb{animation:none}button.koc{transition:none}.koc.lv .dot{animation:none}}
+.koc.kph>.kn{color:var(--mu);font-size:12px;text-align:center}
+.kor{display:flex;align-items:center;gap:8px;font-size:13px;line-height:1.2;min-height:20px}
+.kor .lg{flex:none;width:20px;height:20px;border-radius:0;background:transparent;font-size:8px}
+.kor .lg img{width:100%;height:100%;object-fit:contain}
+.kor .kn{flex:1;min-width:0;overflow-wrap:anywhere}
+.kor b{flex:none;font-weight:600;font-variant-numeric:tabular-nums}
+.kor b small{font-size:11px;font-weight:500;color:var(--mu);margin-left:3px}
+.kor.w{font-weight:700}.kor.w b{font-weight:800}
+.kor.out{color:var(--mu)}.kor.out .lg{opacity:.55}
+.kor.me .kn{color:var(--acx)}
+.kq{flex:none;width:20px;height:20px;border-radius:6px;background:var(--s1)}
+.koc.kph .kn{color:var(--mu);font-size:12px}
+.kon{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mu);margin-top:1px}
+.koc.lv .kon{color:var(--red)}
+.kols{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:6px}
+.korv{display:inline-flex;align-items:center;gap:6px;margin-top:12px}.korv svg{width:16px;height:16px}
+.kogm{margin-bottom:14px}.kogm .eyebrow{display:block;margin-bottom:6px}
+@media (min-width:768px) and (min-height:500px){.kot{margin:6px 0 0;padding:0 0 2px;scroll-snap-type:none}.kocol{flex:1 0 200px}.kors{display:none}}
 /* Liquid Glass (repris de Carnet) : voile sombre, flou, reflet sur le pourtour, ombres internes. Barre du bas en capsule flottante, en-têtes fixes, barre « Nouvelle version », feuilles, barre et boutons du lecteur, boutons ronds des pages club et ligue. Les cartes d'articles restent sans verre. */
 :root{--lg-fill:color-mix(in srgb,var(--bg) 60%,transparent);--lg-bar:color-mix(in srgb,var(--bg) 72%,transparent);--lg-pop:color-mix(in srgb,var(--s1) 78%,transparent);--lg-hi:rgba(255,255,255,.42);--lg-lo:rgba(255,255,255,.06);--lg-in:rgba(255,255,255,.16);--lg-lens:rgba(255,255,255,.12);--lg-sh:0 14px 36px -10px rgba(0,0,0,.7),0 0 0 .5px rgba(0,0,0,.5);--lg-blur:blur(14px) saturate(1.9);--lg-edge:inset 0 1px 1px var(--lg-in),inset 0 -1px 1px color-mix(in srgb,var(--lg-in) 40%,transparent)}
 nav.main::after,.upd::after,.pgbar .gb::after,#reader .bar .ib::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(135deg,var(--lg-hi),var(--lg-lo) 28%,var(--lg-lo) 72%,var(--lg-hi));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
@@ -10594,10 +10647,11 @@ function leaguePage(p) {
   const L = LEAGUES[p.lk]; const hc = L.col || '#1b1c1e'; const light = isLight(hc);
   let h = pgHeader(p, { hc, tile: light ? 'rgba(0,0,0,.08)' : 'rgba(255,255,255,.14)', logo: L.logo, abbr: L.abbr, name: L.name, sub: esc(L.sub), stats: [],
     followable: true, fol: S.fav.includes('L:' + p.lk), folLab: 'Suivie', spo: S.spoiler[p.lk],
-    tabs: L.cup === 'nat' || L.win ? [['matchs', 'Matchs'], ['news', 'Actus']] : [['matchs', 'Matchs'], ['news', 'Actus'], ['table', 'Classement'], ['teams', 'Équipes']] });
+    tabs: (L.cup === 'nat' || L.win ? [['matchs', 'Matchs'], ['news', 'Actus']] : [['matchs', 'Matchs'], ['news', 'Actus'], ['table', 'Classement'], ['teams', 'Équipes']]).concat(koOk(p.lk) ? [['ko', 'Tableau']] : []) }); // demande n° 72, partie 5 : le tableau des phases finales
   let b = '';
   if (p.tab === 'matchs') b = seaHTML(p);
   else if (p.tab === 'table') b = standTab(p, '');
+  else if (p.tab === 'ko') b = koPage(p);
   else if (p.tab === 'news') b = newsFeed(p);
   else {
     const lt = D.lteams[p.lk]; ltPaint(p.lk);
@@ -10960,13 +11014,244 @@ if ('ResizeObserver' in window) { let rw = 0; new ResizeObserver(en => { const w
    (matchs sur une ligne, À la une, classement, temps forts, autour des matchs, joueurs, clubs), en Inter seulement.
    Fond noir, boîtes en Surface, aucune couleur de ligue. Rien n'est inventé : une boîte sans données disparaît.
    ========================================================= */
+/* ---------- Tableau des phases finales (demande n° 72, partie 5) : objet KO, fonctions ko…
+   Les playoffs des ligues américaines et les tours à élimination des coupes, en arbre, d'après le tableau des scores d'ESPN
+   lu mois par mois. ESPN ne donne pas l'ordre des cases : l'arbre est reconstruit en remontant d'un tour à l'autre (les deux
+   équipes d'une case viennent chacune d'une case du tour d'avant). Rien n'est déduit qu'ESPN ne donne. ---------- */
+const KO = {};
+// mois des playoffs (année de la fin de saison) ; d : jours lus à part (la MLB finit sa saison régulière fin septembre)
+const KO_US = { nba: { m: [4, 5, 6] }, wnba: { m: [9, 10] }, nhl: { m: [4, 5, 6] }, mlb: { m: [10, 11], d: ['0929', '0930'] }, nfl: { m: [1, 2], re: 1 }, mls: { m: [10, 11, 12] }, ncaa: { m: [3, 4], q: '&groups=100' } };
+const koOk = lk => { const L = LEAGUES[lk]; return !!L && (!!KO_US[lk] || (!!L.cup && !L.sup && !L.win)); };
+// noms des tours en français ; la conférence ou la ligue (East, AL, AFC…) est retirée avant
+const KO_RD = { '1st round': '1er tour', 'first round': '1er tour', '2nd round': '2e tour', 'semifinals': 'Demi-finales de conférence', 'finals': 'Finales de conférence', 'final': 'Finales de conférence',
+  'nba finals': 'Finale NBA', 'wnba semifinals': 'Demi-finales', 'wnba finals': 'Finale WNBA', 'stanley cup final': 'Finale de la Coupe Stanley', 'nba play-in': 'Play-in',
+  wc: 'Wild Card', ds: 'Séries de division', cs: 'Séries de championnat', 'world series': 'Série mondiale',
+  'wild card playoffs': 'Wild Card', 'divisional playoffs': 'Tour de division', championship: 'Finales de conférence', 'super bowl': 'Super Bowl',
+  'wild-card': 'Wild card', 'round-one': '1er tour', 'mls-cup': 'Finale de la MLS Cup',
+  'first four': 'First Four', 'sweet 16': 'Sweet 16', 'elite 8': 'Elite 8', 'final four': 'Final Four', 'national championship': 'Finale', 'championship game': 'Finale',
+  'knockout-round-playoffs': 'Barrages', 'round-of-32': '16es de finale', 'round-of-16': 'Huitièmes', quarterfinals: 'Quarts', 'final-': 'Finale' };
+const KO_CUP = { 'knockout-round-playoffs': 'Barrages', 'round-of-32': '16es de finale', 'round-of-16': 'Huitièmes de finale', quarterfinals: 'Quarts de finale', semifinals: 'Demi-finales', final: 'Finale' };
+const KO_SIDE = /^(East|West|Eastern|Western|AL|NL|AFC|NFC)\b\s*/;
+// la manche d'un match des playoffs américains : niveau (sans la conférence) et côté, d'après la note ou le tour d'ESPN
+function koUsRd(ev, lk) {
+  const sl = (ev.season && ev.season.slug) || '';
+  if (lk === 'mls') { const m = /^(eastern|western)-conference-playoffs---(.+)$/.exec(sl); if (m) return { lv: m[2], side: m[1] === 'eastern' ? 0 : 1 }; return sl === 'mls-cup' ? { lv: 'mls-cup', side: -1 } : null; }
+  const n = ((((ev.competitions || [])[0] || {}).notes || [])[0] || {}).headline || '';
+  // NCAA : le tournoi seulement (pas le NIT ni les autres), le tour en dernier (« … - East Region - Sweet 16 »)
+  if (lk === 'ncaa') { if (!/^NCAA Men's Basketball Championship/i.test(n)) return null; const p = n.split(' - '); return p.length > 1 ? { lv: p[p.length - 1].trim().toLowerCase(), side: -1 } : null; }
+  let h = n.split(' - ')[0].trim(); if (!h || /pro bowl|all-star/i.test(h)) return null;
+  const mlb = /^(AL|NL)(WC|DS|CS)$/.exec(h); if (mlb) return { lv: mlb[2].toLowerCase(), side: mlb[1] === 'AL' ? 0 : 1 };
+  if (/^Super Bowl/i.test(h)) return { lv: 'super bowl', side: -1 };
+  const s = KO_SIDE.exec(h); if (s) { h = h.slice(s[0].length); return { lv: h.toLowerCase(), side: /^(East|Eastern|AL|AFC)/.test(s[1]) ? 0 : 1 }; }
+  return { lv: h.toLowerCase(), side: -1 };
+}
+// le nom d'un tour : finale de conférence avec le côté connu, sinon la table
+function koRdName(lk, lv, cup) {
+  if (lk === 'mls' && lv === 'semifinals') return 'Demi-finales de conférence';
+  if (lk === 'mls' && lv === 'final') return 'Finales de conférence';
+  if (lk === 'nhl' && lv === 'final') return 'Finales de conférence';
+  return KO_RD[lv] || cap1(lv);
+}
+// les séries d'ESPN : victoires de chacun, série finie
+function koSer(ev) { const c = ((ev.competitions || [])[0] || {}).series; if (!c || c.type !== 'playoff') return null; const w = {}; (c.competitors || []).forEach(x => { w[String(x.id)] = +x.wins || 0; }); return { w, done: !!c.completed, n: +c.totalCompetitions || 0 }; }
+async function koMonths(lk, yms, days) {
+  const L = LEAGUES[lk]; const q = (KO_US[lk] && KO_US[lk].q) || ''; const urls = yms.map(ym => `${espnBase(L)}/scoreboard?dates=${ym}&limit=300${q}`).concat((days || []).map(d => `${espnBase(L)}/scoreboard?dates=${d}&limit=100`));
+  const res = await Promise.all(urls.map(u => getJSON(u, { timeout: 12000 }).then(j => j.events || []).catch(() => null)));
+  if (res.every(x => x === null)) throw new Error('ko'); const seen = new Set(); return [].concat(...res.filter(Boolean)).filter(ev => !seen.has(ev.id) && seen.add(ev.id));
+}
+// les matchs de la dernière édition : ligues américaines (type 3, play-in 5), coupes (les tours du calendrier, l'édition d'avant si rien n'est joué)
+async function koFetch(lk) {
+  const L = LEAGUES[lk]; const t = new Date();
+  if (KO_US[lk]) {
+    const U = KO_US[lk]; let y = t.getFullYear(); if (t.getMonth() + 1 < U.m[0] || (t.getMonth() + 1 === U.m[0] && t.getDate() < 8)) y--;
+    for (let k = 0; k < 2; k++, y--) {
+      const evs = (await koMonths(lk, U.m.map(m => y + pad(m)), (U.d || []).map(d => y + d))).filter(ev => { const s = ev.season || {}; return (s.type === 3 || s.type === 5 || (lk === 'mls' && /playoffs|mls-cup/.test(s.slug || ''))) && koUsRd(ev, lk); });
+      if (evs.length) return { evs, y, ed: lk === 'nfl' ? `Playoffs de la saison ${y - 1}` : `Playoffs ${y}`, cup: false };
+    }
+    return { evs: [], y, ed: '', cup: false };
+  }
+  const j = await getJSON(`${espnBase(L)}/scoreboard`, { timeout: 8000 }); const lg = (j.leagues || [])[0] || {}; const cal = lg.calendar || [];
+  const ens = (cal[0] && Array.isArray(cal[0].entries) ? cal[0].entries : []).map(en => ({ slug: cupSlug(en.label), t: Date.parse(en.startDate), te: Date.parse(en.endDate) })).filter(x => x.t && x.te);
+  const ko = ens.filter(x => !/league-phase|group|qualif|preliminary/.test(x.slug)); const TH = /(3rd|third)-place/; const third = ko.filter(x => TH.test(x.slug)); const main = ko.filter(x => !TH.test(x.slug)).slice(L.cup === 'nat' ? -4 : -5); // coupes nationales : des huitièmes à la finale
+  const want = main.concat(third); if (!want.length) return { evs: [], ed: '', cup: true };
+  const name = String((lg.season && lg.season.displayName) || '').split(' ')[0];
+  for (let k = 0; k < (L.cup === 'int' ? 1 : 2); k++) {
+    const sh = k * 365 * DAY; const yms = [...new Set(want.flatMap(x => monthsIn(x.t - sh - 10 * DAY, x.te - sh - 1)))].slice(-8);
+    const slugs = want.map(x => x.slug); const evs = (await koMonths(lk, yms)).filter(ev => slugs.some(s => slugEq((ev.season && ev.season.slug) || '', s)));
+    const real = evs.filter(ev => (((ev.competitions || [])[0] || {}).competitors || []).every(c => c.team && c.team.id && !/^TBD|winner|vainqueur/i.test(c.team.displayName || '')));
+    if (real.length) return { evs: real, order: slugs, nm: main.length, ed: k ? `Édition ${koPrevEd(name)}` : name ? `Édition ${name}` : '', cup: true };
+  }
+  return { evs: [], ed: '', cup: true };
+}
+const koPrevEd = n => { const m = /^(\d{4})(?:-(\d{2}))?$/.exec(n); return !m ? n : m[2] ? `${+m[1] - 1}-${pad((+m[2] + 99) % 100)}` : String(+m[1] - 1); };
+// une case : deux équipes, leurs matchs (dans l'ordre), le vainqueur et le score de la case
+function koTie(lk, gs, cup) {
+  gs.sort((a, b) => a.date - b.date); const g1 = gs[0]; const a = g1.home, b = g1.away; const last = gs[gs.length - 1];
+  const tie = { a: { id: a.id, name: a.name, short: a.short, abbr: a.abbr, logo: a.logo }, b: { id: b.id, name: b.name, short: b.short, abbr: b.abbr, logo: b.logo }, gs, win: '', sa: '', sb: '', live: gs.some(g => g.state === 'in'), done: false, hide: gs.some(masked) };
+  const sc = (g, id) => g.home.id === id ? g.home.score : g.away.score; const won = g => g.state === 'post' ? (g.home.winner ? g.home.id : g.away.winner ? g.away.id : '') : '';
+  const ser = gs.map(g => g.ser).filter(Boolean).pop();
+  if (ser && ser.n > 1) { tie.sa = String(ser.w[a.id] || 0); tie.sb = String(ser.w[b.id] || 0); tie.done = ser.done; if (ser.done) tie.win = +tie.sa > +tie.sb ? a.id : b.id; tie.kind = 'ser'; }
+  else if (cup && gs.length > 1) {
+    const c = (last.cup || {}); const xa = c.agg && c.agg[a.id], xb = c.agg && c.agg[b.id];
+    const sum = id => gs.reduce((s, g) => s + (+sc(g, id) || 0), 0); tie.sa = xa != null ? String(xa) : String(sum(a.id)); tie.sb = xb != null ? String(xb) : String(sum(b.id));
+    tie.done = last.state === 'post'; tie.win = c.adv || (tie.done ? won(last) || (+tie.sa > +tie.sb ? a.id : +tie.sb > +tie.sa ? b.id : '') : ''); tie.kind = 'leg';
+    const so = c.so || {}; if (so[a.id] != null && so[b.id] != null) tie.so = [so[a.id], so[b.id]];
+  } else {
+    const g = last; tie.kind = 'one'; tie.done = g.state === 'post'; tie.win = won(g); if (g.state !== 'pre') { tie.sa = String(sc(g, a.id)); tie.sb = String(sc(g, b.id)); }
+    const so = (g.cup && g.cup.so) || {}; if (so[a.id] != null && so[b.id] != null) tie.so = [so[a.id], so[b.id]]; if (g.cup && g.cup.aet && !tie.so) tie.aet = true;
+  }
+  return tie;
+}
+// l'arbre : les tours où le nombre de cases double en remontant (16 équipes au plus) ; les tours d'avant restent en liste (play-in, barrages, wild card)
+function koBuild(lk, F) {
+  const cup = F.cup; const lv = new Map(); // niveau → { name, side, games }
+  F.evs.forEach(ev => {
+    const r = cup ? { lv: cupSlug((ev.season && ev.season.slug) || ''), side: -1 } : koUsRd(ev, lk); if (!r) return; const g = normGame(ev, lk); g.ser = koSer(ev); D.extra[g.id] = g;
+    const key = cup ? (F.order.find(s => slugEq(s, r.lv)) || r.lv) : r.lv; if (!lv.has(key)) lv.set(key, { key, games: [], t: g.date }); const x = lv.get(key); x.games.push(Object.assign(g, { side: r.side })); x.t = Math.min(x.t, g.date);
+  });
+  let rounds = [...lv.values()]; const thirdR = rounds.find(x => /(3rd|third)-place/.test(x.key)); rounds = rounds.filter(x => x !== thirdR);
+  rounds.sort(cup ? (a, b) => F.order.findIndex(s => s === a.key) - F.order.findIndex(s => s === b.key) : (a, b) => a.t - b.t);
+  rounds.forEach(R => { const by = new Map(); R.games.forEach(g => { const k = [g.home.id, g.away.id].sort().join('-'); if (!by.has(k)) by.set(k, []); by.get(k).push(g); });
+    R.ties = [...by.values()].map(gs => Object.assign(koTie(lk, gs, cup), { side: gs[0].side })); R.name = cup ? KO_CUP[R.key] || koNext(lk, true, F.nm - 1 - F.order.indexOf(R.key)) : koRdName(lk, R.key, cup); }); // un tour de coupe sans nom connu (« Fifth Round ») : nommé par sa place avant la finale
+  rounds = rounds.filter(R => R.ties.length);
+  // l'arbre : depuis le dernier tour, tant que le tour d'avant a deux fois plus de cases (sans manquer de cases connues)
+  let s = rounds.length - 1; if (s < 0) return null;
+  const cap = n => n <= 8;
+  while (s > 0 && rounds[s - 1].ties.length <= 2 * rounds[s].ties.length && rounds[s - 1].ties.length > rounds[s].ties.length && cap(rounds[s - 1].ties.length)) s--;
+  let tree = rounds.slice(s); const pre = rounds.slice(0, s).filter(R => R.ties.length <= 32).slice(-3);
+  // l'arbre commence aux huitièmes au plus tôt : les barrages d'Europe et un tour de plus de 8 cases restent en liste
+  while (tree.length && (tree[0].ties.length > 8 || (cup && tree[0].key === 'knockout-round-playoffs'))) pre.push(tree.shift());
+  if (!tree.length) return { ed: F.ed, cup, tree: [], pre: pre.slice(-3), third: null, live: rounds.some(R => R.ties.some(t => t.live)), open: true };
+  // tours à venir (pas en NFL, rangée de nouveau à chaque tour) : jusqu'à la finale
+  const n0 = Math.pow(2, Math.ceil(Math.log2(Math.max(1, tree[0].ties.length))));
+  const depth = Math.round(Math.log2(n0)) + 1; const re = KO_US[lk] && KO_US[lk].re;
+  if (!re) while (tree.length < depth) tree.push({ key: 'tbd' + tree.length, name: koNext(lk, cup, depth - tree.length - 1), ties: [], tbd: true });
+  // l'ordre des cases : chaque case placée sous celle du tour suivant qui a une de ses équipes ; les côtés (Est, Ouest) l'un après l'autre
+  const pos = tree.map((R, r) => new Array(n0 >> r).fill(null)); const has = (t, id) => t && t.a && (t.a.id === id || t.b.id === id);
+  const lastR = tree.length - 1; tree[lastR].ties.slice(0, pos[lastR].length).forEach((t, i) => { pos[lastR][i] = t; });
+  for (let r = lastR - 1; r >= 0; r--) {
+    const left = tree[r].ties.slice();
+    // une équipe du tour suivant sans match à ce tour en est exemptée (NFL : les premiers de conférence)
+    pos[r + 1].forEach((up, j) => { if (!up || up.ph) return; [up.a, up.b].forEach((tm, k) => { const ix = left.findIndex(t => has(t, tm.id)); if (pos[r][2 * j + k]) return; if (ix >= 0) { pos[r][2 * j + k] = left[ix]; left.splice(ix, 1); } else if (!tree[r].ties.some(t => has(t, tm.id))) pos[r][2 * j + k] = { ph: true, bye: true, t: tm }; }); });
+    left.sort((x, y) => (x.side - y.side) || (x.gs[0].date - y.gs[0].date));
+    left.forEach(t => { // la première place libre, du côté de la case si on le connaît
+      let ix = -1; const half = pos[r].length / 2; if (t.side >= 0 && pos[r].length > 1) { for (let i = t.side ? half : 0; i < (t.side ? pos[r].length : half); i++) if (!pos[r][i]) { ix = i; break; } }
+      if (ix < 0) ix = pos[r].findIndex(x => !x); if (ix >= 0) pos[r][ix] = t; });
+  }
+  // une case du tour suivant pas encore jouée mais dont les deux équipes d'avant sont connues : « Vainqueur de A–B »
+  for (let r = 1; r < tree.length; r++) pos[r] = pos[r].map((t, j) => t || (pos[r - 1][2 * j] || pos[r - 1][2 * j + 1] ? { ph: true, from: [pos[r - 1][2 * j], pos[r - 1][2 * j + 1]] } : { ph: true, from: [] }));
+  // dans une case, l'équipe venue de la case du haut en haut
+  for (let r = 1; r < tree.length; r++) pos[r].forEach((t, j) => { if (!t || t.ph) return; const up = pos[r - 1][2 * j]; if (up && !up.ph && (has(up, t.b.id) && !has(up, t.a.id))) { [t.a, t.b] = [t.b, t.a]; [t.sa, t.sb] = [t.sb, t.sa]; if (t.so) t.so = [t.so[1], t.so[0]]; } });
+  const third = thirdR && thirdR.games.length ? koTie(lk, thirdR.games, cup) : null;
+  return { ed: F.ed, cup, tree: tree.map((R, r) => ({ name: R.name, tbd: R.tbd, ties: pos[r] })), pre, third, live: rounds.some(R => R.ties.some(t => t.live)), open: rounds.some(R => R.ties.some(t => !t.done)) || tree.some(R => R.tbd) };
+}
+// le nom d'un tour à venir, d'après le nombre de tours qui restent après lui
+function koNext(lk, cup, after) {
+  if (cup) return ['Finale', 'Demi-finales', 'Quarts de finale', 'Huitièmes de finale', '16es de finale'][after] || 'À venir';
+  const T = { nba: ['Finale NBA', 'Finales de conférence', 'Demi-finales de conférence'], nhl: ['Finale de la Coupe Stanley', 'Finales de conférence', '2e tour'], wnba: ['Finale WNBA', 'Demi-finales'],
+    mlb: ['Série mondiale', 'Séries de championnat', 'Séries de division'], mls: ['Finale de la MLS Cup', 'Finales de conférence', 'Demi-finales de conférence'] }[lk] || [];
+  return T[after] || 'À venir';
+}
+async function koLoad(lk) {
+  const K = KO[lk]; if (K && K.p) return K.p; if (K && now() - K.at < (K.v && K.v.live ? MIN : K.v && K.v.open ? 5 * MIN : 30 * MIN)) return;
+  const x = KO[lk] = Object.assign(K || {}, { at: now() });
+  x.p = (async () => { try { const F = await koFetch(lk); x.v = F.evs.length ? koBuild(lk, F) : null; x.err = false; } catch (er) { x.err = true; if (!x.v) x.at = now() - 29 * MIN; } x.p = null; x.done = true; })();
+  await x.p; if (UI.view === 'home' && UI.comp === lk) renderHome(); const p = pgTop(); if (p && p.kind === 'league' && p.lk === lk && p.tab === 'ko') renderPage();
+}
+const koMine = lk => new Set(S.clubs.map(k => TEAMS[k]).filter(T => T && famOf(T.l) === famOf(lk)).map(T => String(T.espn)));
+// une ligne d'équipe d'une case : logo, nom court, score de la case ; le vainqueur en gras, le perdant en gris, tes clubs dans l'accent
+function koSide(t, s, tie, mine, so) {
+  const out = tie.done && !tie.hide && tie.win && tie.win !== t.id; const w = !tie.hide && tie.win === t.id;
+  return `<span class="kor${w ? ' w' : ''}${out ? ' out' : ''}${mine.has(t.id) ? ' me' : ''}">${logo(t.logo, t.abbr)}<span class="kn">${esc(t.short || t.name)}</span><b>${tie.hide ? '' : esc(s)}${so != null && !tie.hide ? `<small>(${esc(so)})</small>` : ''}</b></span>`;
+}
+function koCard(lk, tie, r, i, mine, hl) {
+  hl = hl || new Set(); if (!tie) return `<div class="koc kph"></div>`;
+  if (tie.bye) return `<div class="koc kph by${hl.has(tie.t.id) ? ' khl kad' : ''}"><span class="kor${mine.has(tie.t.id) ? ' me' : ''}">${logo(tie.t.logo, tie.t.abbr)}<span class="kn">${esc(tie.t.short || tie.t.name)}</span></span><span class="kon">Exempté de ce tour</span></div>`;
+  if (tie.ph) { const nm = t => t && t.bye ? esc(t.t.short) : t && !t.ph ? (t.done && t.win && !t.gs.some(masked) ? esc((t.win === t.a.id ? t.a : t.b).short) : `Vainqueur de ${esc(t.a.short)}–${esc(t.b.short)}`) : t && t.hid ? 'Qualifié masqué' : 'À venir';
+    return `<div class="koc kph"><span class="kor"><span class="kq"></span><span class="kn">${nm(tie.from[0])}</span></span><span class="kor"><span class="kq"></span><span class="kn">${nm(tie.from[1])}</span></span></div>`; }
+  tie.hide = tie.gs.some(masked); const g = tie.gs[tie.gs.length - 1]; let note = '';
+  if (tie.hide) note = 'Score masqué';
+  else if (tie.live) note = 'En direct';
+  else if (tie.kind === 'leg') note = tie.gs.map((x, k) => x.state === 'pre' ? (k ? 'Retour ' : 'Aller ') + frDay(x.date, { day: 'numeric', month: 'short' }) : x.home.id === tie.a.id ? x.home.score + '-' + x.away.score : x.away.score + '-' + x.home.score).join(' · ') + (tie.so ? ' · t.a.b.' : '');
+  else if (!tie.done && g) { const nx = tie.gs.find(x => x.state === 'pre'); note = nx ? (tie.kind === 'ser' ? `Match ${tie.gs.indexOf(nx) + 1} · ` : '') + cap1(relDay(nx.date) || frDay(nx.date, { weekday: 'short', day: 'numeric', month: 'short' })) + ' ' + fmtT(nx.date) : ''; }
+  else if (tie.kind === 'one' && tie.so) note = 'Aux tirs au but'; else if (tie.aet) note = 'Après prolongation';
+  const lab = `${tie.a.short} contre ${tie.b.short}` + (tie.hide ? ', score masqué' : tie.sa !== '' ? `, ${tie.sa} à ${tie.sb}` : '');
+  const on = hl.has(tie.a.id) || hl.has(tie.b.id); const adv = on && !tie.hide && (!tie.done || hl.has(tie.win));
+  return `<button class="koc${tie.live ? ' lv' : ''}${on ? ' khl' : ''}${adv ? ' kad' : ''}" data-act="ko-tie" data-k="${lk}" data-r="${r}" data-i="${i}" aria-label="${esc(lab)}">${koSide(tie.a, tie.sa, tie, mine, tie.so && tie.so[0])}${koSide(tie.b, tie.sb, tie, mine, tie.so && tie.so[1])}${note ? `<span class="kon">${tie.live ? '<span class="dot"></span>' : ''}${esc(note)}</span>` : ''}</button>`;
+}
+// les équipes dont le parcours est tracé dans l'accent : celle choisie (« Son parcours »), sinon tes clubs
+const koHl = lk => UI.koF && UI.koF.lk === lk ? new Set([UI.koF.id]) : koMine(lk);
+const koFoc = lk => !!(UI.koF && UI.koF.lk === lk);
+function koTree(lk, V) {
+  if (!V.tree.length) return `<p class="muted" style="margin:8px 0 0">Le tableau commencera aux huitièmes, une fois le tirage fait.</p>`;
+  const mine = koMine(lk), hl = koHl(lk), n0 = V.tree[0].ties.length;
+  const draw = LEAGUES[lk].cup === 'nat'; // coupe nationale : chaque tour est tiré au sort, pas d'affiche d'avance
+  // mode sans spoiler : une case dont une case d'avant est masquée dirait qui est passé ; elle reste « Vainqueur de A–B »
+  const disp = V.tree.map(R => R.ties.slice()); for (let r = 1; r < disp.length; r++) disp[r] = disp[r].map((t, j) => { const f = [disp[r - 1][2 * j], disp[r - 1][2 * j + 1]]; return t && !t.ph && f.some(x => x && (x.hid || (!x.ph && x.gs.some(masked)))) ? { ph: true, hid: true, from: f } : t; });
+  const cols = V.tree.map((R, r) => { const cards = disp[r].map((t, i) => draw && t && t.ph && !t.hid && !t.bye ? `<div class="koc kph"><span class="kn">Tirage à venir</span></div>` : koCard(lk, t, r, i, mine, hl));
+    const adv = cards.map(c => / kad[" ]/.test(c.slice(0, 80)));
+    const cut = draw && r < disp.length - 1 && disp[r + 1].every(t => !t || (t.ph && !t.hid)); const cut0 = draw && r > 0 && disp[r].every(t => !t || (t.ph && !t.hid));
+    let body = ''; if (cards.length > 1) for (let i = 0; i < cards.length; i += 2) body += `<div class="kopr${adv[i] ? ' kpt' : ''}${adv[i + 1] ? ' kpb' : ''}">${cards[i]}${cards[i + 1] || ''}</div>`; else body = `<div class="kopr one">${cards[0] || ''}</div>`;
+    return `<div class="kocol${r === V.tree.length - 1 || cut ? ' last' : ''}${cut0 ? ' cut' : ''}" style="--i:${r}"><div class="kohd">${esc(R.name)}</div><div class="kobd">${body}</div></div>`; }).join('');
+  // sur iPhone, la barre des tours : toucher un tour y amène, elle suit le glissé (koSync)
+  const rds = V.tree.length > 1 ? `<div class="lhseg kors" role="group" aria-label="Tours">${V.tree.map((R, r) => `<button data-act="ko-rd" data-k="${lk}" data-i="${r}" class="${r ? '' : 'on'}" aria-pressed="${!r}">${esc(koShort(R.name))}</button>`).join('')}</div>` : '';
+  return `<div class="kow">${koFbar(lk)}${rds}<div class="kot${V.cup ? ' cup' : ''}${koFoc(lk) ? ' foc' : ''}" style="--kn:${n0}">${cols}</div></div>`;
+}
+// le nom court d'un tour pour la barre (« Demi-finales de conférence » donne « Demies de conf. »)
+const koShort = n => n.replace(/^Demi-finales de conférence$/, 'Demies de conf.').replace(/^Finales de conférence$/, 'Finales de conf.').replace(/^Huitièmes de finale$/, 'Huitièmes').replace(/^Quarts de finale$/, 'Quarts').replace(/^Demi-finales$/, 'Demies').replace(/^Séries de championnat$/, 'Championnat').replace(/^Séries de division$/, 'Division').replace(/^Finale de la Coupe Stanley$/, 'Finale').replace(/^Finale de la MLS Cup$/, 'Finale');
+// le parcours d'une équipe choisie : son nom en tête, la croix rend tout le tableau
+function koFbar(lk) {
+  if (!koFoc(lk)) return ''; const t = UI.koF.t;
+  return `<div class="kofb"><span class="kofl">${logo(t.logo, t.abbr)}<span>Parcours : <b>${esc(t.short)}</b></span></span><button data-act="ko-clr" data-k="${lk}" aria-label="Revenir à tout le tableau">${svg('x')}</button></div>`;
+}
+// la barre des tours suit le glissé de l'arbre ; appelée au défilement et après chaque rendu
+function koSync(k) {
+  const w = k.closest('.kow'); const bar = w && w.querySelector('.kors'); if (!bar) return; const c = k.children[0]; if (!c) return;
+  const step = c.getBoundingClientRect().width + parseFloat(getComputedStyle(k).columnGap || 16); const max = k.scrollWidth - k.clientWidth;
+  const i = k.scrollLeft >= max - 4 ? k.children.length - 1 : Math.round(k.scrollLeft / step);
+  [...bar.children].forEach((b, j) => { b.classList.toggle('on', j === i); b.setAttribute('aria-pressed', String(j === i)); });
+}
+function koGoCol(k, i, smooth) { const c = k.children[i]; if (!c) return; const kp = parseFloat(getComputedStyle(k).paddingLeft) || 0; k.scrollTo({ left: Math.max(0, c.offsetLeft - kp), behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' }); }
+document.addEventListener('scroll', e => { const k = e.target; if (k && k.classList && k.classList.contains('kot')) koSync(k); }, true);
+// la liste des tours d'avant l'arbre (play-in, barrages, wild card) et le match pour la 3e place
+function koList(lk, ties, key) { const mine = koMine(lk), hl = koHl(lk); return `<div class="kols${koFoc(lk) ? ' foc' : ''}">${ties.map((t, i) => koCard(lk, t, key, i, mine, hl)).join('')}</div>`; }
+const koHid = V => V.tree.concat(V.pre).some(R => R.ties.some(t => t && !t.ph && t.gs.some(masked))) || (!!V.third && V.third.gs.some(masked));
+const koRev = (lk, V) => koHid(V) ? `<button class="btn s ghost korv" data-act="ko-rev" data-k="${lk}">${svg('eye')}Révéler le tableau</button>` : '';
+const koSrc = V => `<p class="bxs">${V.cup ? 'D’après les matchs d’ESPN, tour par tour.' : 'D’après les séries d’ESPN.'} L’ordre des cases est reconstruit d’un tour à l’autre.</p>`;
+// la boîte de l'accueil d'une compétition : l'arbre et « Le tableau complet »
+function lhKo(lk) {
+  if (!koOk(lk)) return ''; const K = KO[lk]; if (!K || !K.done) { koLoad(lk); return bx('lhko', 'Tableau', '', '<div class="skel"></div><div class="skel"></div>'); }
+  koLoad(lk); const V = K.v; if (!V) return '';
+  return bx('lhko', 'Tableau', `<span class="xifm">${esc(V.ed)}</span>`, (V.tree.length ? koTree(lk, V) : V.pre.length ? koList(lk, V.pre[V.pre.length - 1].ties, 'p' + (V.pre.length - 1)) : koTree(lk, V)) + koRev(lk, V) + `<button class="more" data-act="ko-all" data-k="${lk}"><span>Le tableau complet</span><svg class="chev" viewBox="0 0 24 24">${I.chev}</svg></button>`, 'kob');
+}
+// l'onglet Tableau de la page d'une compétition : les tours d'avant, l'arbre, le match pour la 3e place
+function koPage(p) {
+  const lk = p.lk; const K = KO[lk]; if (!K || !K.done) { koLoad(lk); return pgSkel(); } koLoad(lk); const V = K.v;
+  if (!V) return K.err ? `<div class="empty" style="padding:40px 0 0"><b>Tableau indisponible</b><span>ESPN n’a pas répondu à temps. Réessaie dans un instant.</span></div>` : `<div class="empty" style="padding:40px 0 0"><b>Pas encore de tableau</b><span>Il apparaîtra avec les premiers matchs à élimination.</span></div>`;
+  let h = `<div class="pgsec eyebrow sp"><span>${esc(V.ed)}</span><small>${V.open ? 'En cours' : 'Terminé'}</small></div>` + koRev(lk, V);
+  V.pre.forEach((R, k) => { h += `<div class="pgsec eyebrow">${esc(R.name)}</div>` + koList(lk, R.ties, 'p' + k); });
+  h += `<div class="pgsec eyebrow">Le tableau</div>` + koTree(lk, V);
+  if (V.third) h += `<div class="pgsec eyebrow">Match pour la 3e place</div>` + koList(lk, [V.third], 't');
+  return h + koSrc(V);
+}
+// après « Son parcours » : chaque arbre affiché glisse jusqu'au dernier tour de l'équipe
+function koFocGo() { requestAnimationFrame(() => $$('.kot.foc').forEach(k => { const cs = [...k.children]; let i = -1; cs.forEach((c, j) => { if (c.querySelector('.koc.khl')) i = j; }); if (i >= 0) koGoCol(k, Math.max(0, i - (k.clientWidth > cs[0].offsetWidth * 1.6 ? 1 : 0)), true); })); }
+// toucher une case : ses matchs dans une feuille, chacun ouvre son centre de match
+function koTieAt(lk, r, i) { const V = KO[lk] && KO[lk].v; if (!V) return null; if (r === 't') return V.third; if (/^p\d$/.test(r)) return (V.pre[+r.slice(1)] || {}).ties[i]; const R = V.tree[+r]; return R && R.ties[i]; }
+function koOpen(lk, r, i) {
+  const t = koTieAt(lk, r, +i); if (!t || t.ph) return; const V = KO[lk].v; t.hide = t.gs.some(masked); const fin = /^\d+$/.test(r) && +r === V.tree.length - 1;
+  const title = `${t.a.short} – ${t.b.short}`; const sub = t.hide ? 'Score masqué' : t.kind === 'ser' ? (t.done ? `${(t.win === t.a.id ? t.a : t.b).short} gagne la série ${Math.max(+t.sa, +t.sb)}-${Math.min(+t.sa, +t.sb)}` : +t.sa === +t.sb ? `Série à égalité ${t.sa}-${t.sb}` : `${(+t.sa > +t.sb ? t.a : t.b).short} mène la série ${Math.max(+t.sa, +t.sb)}-${Math.min(+t.sa, +t.sb)}`)
+    : t.done && t.win ? `${(t.win === t.a.id ? t.a : t.b).short} ${fin ? 'vainqueur' : 'qualifié'}${t.kind === 'leg' ? ` · cumul ${t.sa}-${t.sb}` : ''}` : '';
+  $('#sheet-in').innerHTML = `<div class="grab"></div><h2 class="h2" style="margin-bottom:4px">${esc(title)}</h2><p class="muted" style="margin:0 0 12px">${esc(sub)}</p><div class="kosf"><span class="eyebrow">Son parcours</span><div>${[t.a, t.b].map(x => `<button class="btn s ghost" data-act="ko-f" data-k="${lk}" data-id="${esc(x.id)}" data-r="${esc(r)}" data-i="${esc(i)}">${logo(x.logo, x.abbr)}${esc(x.short)}</button>`).join('')}</div></div><div class="kosh">${t.gs.map((g, k) => `<div class="kogm"><span class="eyebrow">${t.kind === 'ser' ? 'Match ' + (k + 1) : t.kind === 'leg' ? (k ? 'Match retour' : 'Match aller') : 'Le match'}</span>${mline(g).replace('data-act="match"', 'data-act="ko-m"')}</div>`).join('')}</div>`;
+  $('#sheet').classList.add('on'); $('#sheet').setAttribute('aria-hidden', 'false'); mlFit('#sheet-in');
+}
 const LH_SPORT = {
-  soccer: { mods: ['head', 'aff', 'news', 'table', 'video', 'dossier', 'players', 'clubs'], table: 'soccer', pl: [['goalsLeaders', 'Buts'], ['assistsLeaders', 'Passes déc.']] },
-  basketball: { mods: ['head', 'aff', 'news', 'table', 'video', 'dossier', 'players', 'clubs'], table: 'conf', pl: [['pointsPerGame', 'Points'], ['reboundsPerGame', 'Rebonds'], ['assistsPerGame', 'Passes']] },
-  _: { mods: ['head', 'aff', 'news', 'table', 'video', 'dossier', 'clubs'], table: 'generic' }
+  soccer: { mods: ['head', 'aff', 'news', 'table', 'ko', 'video', 'dossier', 'players', 'clubs'], table: 'soccer', pl: [['goalsLeaders', 'Buts'], ['assistsLeaders', 'Passes déc.']] },
+  basketball: { mods: ['head', 'aff', 'news', 'table', 'ko', 'video', 'dossier', 'players', 'clubs'], table: 'conf', pl: [['pointsPerGame', 'Points'], ['reboundsPerGame', 'Rebonds'], ['assistsPerGame', 'Passes']] },
+  _: { mods: ['head', 'aff', 'news', 'table', 'ko', 'video', 'dossier', 'clubs'], table: 'generic' }
 };
 // coupe nationale : pas de classement ni de joueurs ; « Encore en course » à la place du classement
-const LH_CUP = { mods: ['head', 'aff', 'news', 'alive', 'video', 'dossier'], table: 'soccer' };
+const LH_CUP = { mods: ['head', 'aff', 'news', 'alive', 'ko', 'video', 'dossier'], table: 'soccer' };
 const LH_WIN = { mods: ['head', 'aff', 'news', 'video', 'dossier'], table: 'soccer' }; // matchs amicaux : ni classement, ni joueurs, ni « Encore en course »
 // NCAA : le Top 25 AP en plus, et le classement par conférence (bilan de conférence, bilan de la saison, série)
 const LH_NCAA = { mods: ['head', 'aff', 'news', 'top25', 'table', 'video', 'dossier', 'players', 'clubs'], table: 'ncaa', pl: LH_SPORT.basketball.pl };
@@ -11185,6 +11470,7 @@ function mline(g, o = {}) {
 }
 // un nom qui ne tient pas passe sous son logo ; s'il ne tient toujours pas, le score prend sa propre ligne (aucun nom coupé)
 function mlFit(root) {
+  $$('.kot').forEach(koSync);
   $$(root + ' .mln').forEach(r => { r.classList.remove('stk', 'stk2'); const over = () => $$('.nm', r).some(n => n.scrollWidth > n.clientWidth + 1);
     if (over()) { r.classList.add('stk'); if (over()) r.classList.add('stk2'); } });
   // le titre d'une compétition : un mot qui ne tient pas (« INTERCONTINENTALE » à 320 px) réduit le titre juste assez, jamais coupé
@@ -12920,7 +13206,7 @@ function renderComp() {
   const row0 = $('#v-home .sports'), ln0 = row0 && $('.slens', row0);
   const prevLens = row0 ? { sl: row0.scrollLeft, l: ln0 ? ln0.offsetLeft : 0, w: ln0 ? ln0.offsetWidth : 0 } : null;
   const swap = UI._swap; UI._swap = false;
-  const M = { head: lhHead, aff: lhAff, news: lhNews, top25: lhTop25, table: lhTable, alive: lhAlive, video: lhVideo, dossier: lhDossier, players: lhPlayers, clubs: lhClubs };
+  const M = { head: lhHead, aff: lhAff, news: lhNews, top25: lhTop25, table: lhTable, alive: lhAlive, ko: lhKo, video: lhVideo, dossier: lhDossier, players: lhPlayers, clubs: lhClubs };
   const side = WIDE.matches ? LH_SIDE : [];
   const main = isRace(lk) || isTen(lk) || isMma(lk) ? '' : cfg.mods.filter(m => !side.includes(m)).map(m => M[m](lk)).join('');
   let h = homeTop();
@@ -13366,6 +13652,13 @@ document.addEventListener('click', e => {
     case 'match': openMatch(t.dataset.id); break;
     case 'm-back': closeMatch(); break;
     case 'm-share': shTap(t.dataset.id); break;
+    case 'ko-tie': koOpen(k, t.dataset.r, t.dataset.i); break; // demande n° 72, partie 5
+    case 'ko-m': closeSheet(); openMatch(t.dataset.id); break;
+    case 'ko-all': openLeague(k, 'ko'); break;
+    case 'ko-rd': { const k2 = t.closest('.kow') && t.closest('.kow').querySelector('.kot'); if (k2) koGoCol(k2, +t.dataset.i, true); break; }
+    case 'ko-f': { const tie = koTieAt(k, t.dataset.r, +t.dataset.i); const tm = tie && [tie.a, tie.b].find(x => x.id === t.dataset.id); if (!tm) break; UI.koF = { lk: k, id: tm.id, t: tm }; closeSheet(); renderAll(); koFocGo(); break; }
+    case 'ko-clr': UI.koF = null; renderAll(); break;
+    case 'ko-rev': { const V = KO[k] && KO[k].v; if (V) V.tree.concat(V.pre).forEach(R => R.ties.forEach(t => { if (t && !t.ph) t.gs.forEach(g => { UI.revealed[g.id] = true; }); })); if (V && V.third) V.third.gs.forEach(g => { UI.revealed[g.id] = true; }); renderAll(); break; }
     case 'sh-go': shGo(t.dataset.id); break;
     case 'mtab': { const m = $('#match'), y0 = m.scrollTop, st = fsStick(m, m.querySelector('.mtabs')); UI.mtY = UI.mtY || {}; UI.mtY[UI.mtab] = y0; UI.mtab = k; FS_TAP = false; const to = UI.mtY[k] != null ? UI.mtY[k] : Math.min(y0, st); $('#match-in').style.minHeight = to ? (to + m.clientHeight) + 'px' : ''; renderMatch(); m.scrollTop = to; break; } // demande n° 61 : l'onglet s'ouvre à son début, sous les onglets, ou là où on l'avait laissé
     case 'mx-t': UI.mxt = k === 'a' ? 'a' : 'h'; renderMatch(); break;
