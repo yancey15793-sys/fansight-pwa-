@@ -265,6 +265,59 @@ await t('le lundi à 8 h : « Ta semaine est prête » une fois, sans score ; ri
   return nx.length === 1 && nx[0].who === 'Guadeloupe' ? '' : 'semaine suivante : ' + fmt(nx);
 });
 
+// ---- la fin serrée (demande n° 8 de la liste du 27 décembre 2026) ----
+/* un vrai résumé en direct : Coventry 1 – 3 Chelsea à la 80e minute (27 décembre 2026), puis le même match à un autre score ou une autre minute */
+const FS = JSON.parse(readFileSync(join(ROOT, 'tests/fixtures/alertes/fin-serree.json'), 'utf8')), FS_ID = String(FS.header.competitions[0].id);
+const FS_T = Date.parse(FS.header.competitions[0].date) + 85 * 60e3;
+function live(src, { id, h, a, per, clk, st = 'in' }) {
+  const j = structuredClone(src), c = j.header.competitions[0]; c.id = id; j.header.id = id;
+  c.status = { displayClock: clk, period: per, type: { name: st === 'in' ? 'STATUS_IN_PROGRESS' : 'STATUS_FINAL', state: st, completed: st === 'post' } };
+  c.competitors.find(x => x.homeAway === 'home').score = String(h); c.competitors.find(x => x.homeAway === 'away').score = String(a);
+  return j;
+}
+async function finSerree(cases, extra = []) {
+  const K = make(); K.set(FS_T); const P = [];
+  const b = cases.map(x => ({ id: x.id, sp: x.sp, lg: x.lg, d: FS_T - 60 * 60e3 }));
+  const add = async (n, o) => { const p = Object.assign(await phone(300 + P.length), { n }); P.push(p); const r = await K.call('/push/sub', body(p, Object.assign({ t: [], b }, o))); if (r.status !== 200) throw new Error(n + ' ' + r.status); };
+  await add('cloche', {});
+  for (const [n, o] of extra) await add(n, o);
+  const step = async k => { cases.forEach(x => { NET.sum[x.id] = live(x.src || FS, Object.assign({ id: x.id }, x.s[k])); }); K.set(K.T + 30e3); await K.d.alarm(); return sent(P); };
+  const out = []; for (let k = 0; k < cases[0].s.length; k++) out.push(await step(k));
+  return out;
+}
+const NB = RES['401910160'];
+await t('fin serrée en football : dès la 80e à un but d\'écart, une seule fois, rien à deux buts ni après coup', async () => {
+  const o = await finSerree([{ id: FS_ID, sp: 'soccer', lg: 'eng.1', s: [{ h: 1, a: 3, per: 2, clk: "80'" }, { h: 2, a: 3, per: 2, clk: "84'" }, { h: 3, a: 3, per: 2, clk: "88'" }] }]);
+  const fin = o[1].filter(x => /^Fin serrée/.test(x.t));
+  if (o[0].length) return 'premier regard : ' + fmt(o[0]);
+  if (fin.length !== 1 || fmt(fin) !== 'cloche: Fin serrée · Coventry 2 – 3 Chelsea / 84e minute · Premier League') return '84e : ' + (fmt(o[1]) || 'rien');
+  return o[2].some(x => /^Fin serrée/.test(x.t)) ? 'deux fois : ' + fmt(o[2]) : '';
+});
+await t('fin serrée : rien avant la 80e, rien en mode sans spoiler, rien si l\'alerte est coupée, rien la nuit', async () => {
+  const id = '9101', id2 = '9102';
+  const o = await finSerree([{ id, sp: 'soccer', lg: 'eng.1', s: [{ h: 0, a: 0, per: 2, clk: "70'" }, { h: 1, a: 1, per: 2, clk: "79'" }, { h: 1, a: 1, per: 2, clk: "90'+2'" }] },
+    { id: id2, sp: 'soccer', lg: 'eng.1', s: [{ h: 0, a: 0, per: 1, clk: "20'" }, { h: 0, a: 0, per: 1, clk: "21'" }, { h: 0, a: 1, per: 2, clk: "81'" }] }],
+    [['sans spoiler', { spo: { t: [], l: ['soccer/eng.1'] } }], ['coupée', { a: { kick: true, goal: true, red: true, close: false, end: true, night: true } }], ['Tokyo la nuit', { tz: 'Asia/Tokyo' }]]);
+  const fin = o.flat().filter(x => /^Fin serrée/.test(x.t));
+  if (o[1].some(x => /^Fin serrée/.test(x.t))) return '79e : ' + fmt(o[1]);
+  return fmt(fin) === 'cloche: Fin serrée · Coventry 1 – 1 Chelsea / 90e+2 · Premier League | cloche: Fin serrée · Coventry 0 – 1 Chelsea / 81e minute · Premier League' ? '' : fmt(fin);
+});
+await t('fin serrée : NBA (5 dernières minutes, 5 points), NFL (8 points), NHL (un but), MLB (9e manche, 2 points), prolongation', async () => {
+  const base = { src: NB }, z = { h: 0, a: 0, per: 1, clk: '12:00' };
+  const C = [
+    Object.assign({ id: '9201', sp: 'basketball', lg: 'nba', s: [z, { h: 108, a: 105, per: 4, clk: '5:30' }, { h: 108, a: 105, per: 4, clk: '3:12' }] }, base),
+    Object.assign({ id: '9202', sp: 'basketball', lg: 'nba', s: [z, { h: 110, a: 104, per: 4, clk: '2:00' }, { h: 110, a: 104, per: 4, clk: '1:00' }] }, base),
+    Object.assign({ id: '9203', sp: 'football', lg: 'nfl', s: [z, { h: 24, a: 17, per: 3, clk: '1:00' }, { h: 24, a: 17, per: 4, clk: '4:51' }] }, base),
+    Object.assign({ id: '9204', sp: 'hockey', lg: 'nhl', s: [z, { h: 3, a: 1, per: 3, clk: '4:00' }, { h: 3, a: 3, per: 4, clk: '3:20' }] }, base),
+    Object.assign({ id: '9205', sp: 'baseball', lg: 'mlb', s: [z, { h: 4, a: 3, per: 8, clk: '0:00' }, { h: 4, a: 3, per: 9, clk: '0:00' }] }, base)];
+  const o = await finSerree(C), fin = o.flat().filter(x => /^Fin serrée/.test(x.t));
+  const H = NB.header.competitions[0].competitors, n = w => { const x = H.find(c => c.homeAway === w).team; return x.shortDisplayName || x.name || x.displayName; };
+  const want = [`Fin serrée · ${n('away')} 105 – 108 ${n('home')} / 4e quart-temps, 3:12 à jouer · NBA`, `Fin serrée · ${n('away')} 17 – 24 ${n('home')} / 4e quart-temps, 4:51 à jouer`,
+    `Fin serrée · ${n('away')} 3 – 3 ${n('home')} / Prolongation`, `Fin serrée · ${n('away')} 3 – 4 ${n('home')} / 9e manche`];
+  const got = fin.map(x => `${x.t} / ${x.b}`.replace(/ · (NFL|NHL|MLB|National.*|.*League.*)$/, ''));
+  return JSON.stringify(got) === JSON.stringify(want) ? '' : got.join(' | ');
+});
+
 // ---- filet de sécurité (tâche planifiée toutes les 30 min) ----
 await t('tâche planifiée : relance un réveil perdu s\'il y a des abonnés', async () => {
   const C = make(); const p = await phone(90); await C.call('/push/sub', body(p)); await C.st.deleteAlarm();
