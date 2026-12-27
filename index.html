@@ -29,7 +29,7 @@
   --bg:#121315;--s1:#1b1c1e;--s2:#2a2b2e;--line:rgba(255,255,255,.14);--line2:rgba(255,255,255,.07);
   --tx:#fff;--tx2:#b8b9bc;--mu:#8e8e92;--ac:#ffcc32;--red:#ff5a52;--card:#f2c94c;
   /* demande n° 77 : victoire, nul, défaite en trois tons sourds (le rouge plus sombre que celui du direct) */
-  --rv:#3e9b63;--rn:#c7962f;--rd:#b5473f;--rvt:#fff;--rnt:#16130a;--rdt:#fff;
+  --xrv:#3e9b63;--xrn:#c7962f;--xrd:#b5473f;--xrvt:#fff;--xrnt:#16130a;--xrdt:#fff;
   /* thème : --fg/--fgi pour les éléments inversés (pastille blanche, texte noir), --fgr pour les voiles, --acx pour les traits d'accent fins */
   --fg:#fff;--fgi:#111;--fgr:255,255,255;--acx:var(--ac);--bar:rgba(18,19,21,.99);--box:#000;--boxl:rgba(255,255,255,.06);--rd:#e9e9ea;--ok:#8fd694;
   color-scheme:dark;
@@ -48,7 +48,7 @@ img{display:block}
 .hx::-webkit-scrollbar{display:none}.hx{scrollbar-width:none;overflow-x:auto}
 :focus-visible{outline:2px solid var(--acx);outline-offset:2px}
 /* mode clair : page gris très clair, boîtes blanches avec un filet noir à 6 %, texte presque noir. Le citron reste en aplat, les traits d'accent fins passent en noir. */
-:root[data-theme="light"]{--rv:#2f8552;--rn:#b07f1f;--rd:#ad3a33;--ac:#d8213f;--bg:#f4f4f5;--s1:#ebebed;--s2:#dedee1;--line:rgba(0,0,0,.12);--line2:rgba(0,0,0,.06);--tx:#0d0d0f;--tx2:#3d3d42;--mu:#6b6b70;--fg:#0d0d0f;--fgi:#fff;--fgr:0,0,0;--acx:var(--ac);--bar:rgba(244,244,245,.99);--box:#fff;--boxl:rgba(0,0,0,.06);--rd:#1d1d1f;--ok:#2e7d32;color-scheme:light}
+:root[data-theme="light"]{--xrv:#2f8552;--xrn:#b07f1f;--xrd:#ad3a33;--ac:#d8213f;--bg:#f4f4f5;--s1:#ebebed;--s2:#dedee1;--line:rgba(0,0,0,.12);--line2:rgba(0,0,0,.06);--tx:#0d0d0f;--tx2:#3d3d42;--mu:#6b6b70;--fg:#0d0d0f;--fgi:#fff;--fgr:0,0,0;--acx:var(--ac);--bar:rgba(244,244,245,.99);--box:#fff;--boxl:rgba(0,0,0,.06);--rd:#1d1d1f;--ok:#2e7d32;color-scheme:light}
 /* zones posées sur une photo ou un fond noir : elles gardent les couleurs du mode sombre */
 :root[data-theme="light"] :is(#splash,#lhplay){--ac:#ffcc32;--s1:#1b1c1e;--s2:#2a2b2e;--line:rgba(255,255,255,.14);--line2:rgba(255,255,255,.07);--tx:#fff;--tx2:#b8b9bc;--mu:#8e8e92;--fg:#fff;--fgi:#111;--fgr:255,255,255;--acx:var(--ac);color:var(--tx)}
 :root[data-theme="light"] :is(.lht,.comps .lg.cpl){box-shadow:inset 0 0 0 1px var(--line2)}
@@ -1332,14 +1332,15 @@ body.cmp .gmain>.days{top:var(--fixc,var(--fixh,0px))}
 .mpfx small{font-size:12px;color:var(--mu);line-height:1.3}
 .mpfk{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acx);margin-right:7px;vertical-align:1px}
 .mpfk.red{width:7px;height:10px;border-radius:2px;background:var(--red)}
-.mpfk.score{background:var(--fg)}
+.mpfk.score{background:var(--fg);padding:0}
 .mpfk.to{border-radius:2px;background:transparent;box-shadow:inset 0 0 0 1.5px var(--tx2)}
 /* les joueurs du moment (demande n° 77) */
 .mpsg{padding:12px 0;border-top:1px solid var(--line2)}.mpsg:first-of-type{border-top:0;padding-top:4px}
 .mpsh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;width:100%;padding:0 0 8px;text-align:left;color:var(--tx)}
 .mpsh b{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}.mpsh small{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--mu);white-space:nowrap}
 .mpst{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;padding:5px 0}.mpst .lg{width:22px;height:22px;border-radius:0;background:transparent}.mpst .lg img{width:100%;height:100%}
-.mpst ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}.mpst li{display:flex;flex-wrap:wrap;column-gap:8px;font-size:13px;line-height:1.35}
+.mpst ul{list-style:none;margin:0;padding:1px 0 0;display:flex;flex-wrap:wrap;column-gap:6px;row-gap:2px;font-size:13px;line-height:1.4}.mpst li{display:inline}
+.mpst li:not(:last-child)::after{content:'·';margin-left:6px;color:var(--mu)}.mpst li span{margin-left:5px}
 .mpst li b{font-weight:600}.mpst li span{color:var(--tx2);font-variant-numeric:tabular-nums}
 .mpa{display:flex;flex-direction:column}
 .mpar{display:grid;grid-template-columns:24px minmax(0,1fr) 20px;gap:10px;align-items:center;padding:10px 0;text-align:left;color:var(--tx)}
@@ -1935,9 +1936,9 @@ html.yrlock,html.yrlock body{overflow:hidden}
 .yrleg span{display:inline-flex;align-items:center;gap:5px}
 .yrleg i{width:8px;height:8px;border-radius:2px;background:#fff}.yrleg i.N{background:#8e8e92}.yrleg i.D{background:#3a3b3e}
 /* demande n° 77 : les résultats en trois couleurs, partout où un match fini est montré */
-.form .V,.fc .rs.V{background:var(--rv);color:var(--rvt);box-shadow:none}.form .N,.fc .rs.N{background:var(--rn);color:var(--rnt);box-shadow:none}.form .D,.fc .rs.D{background:var(--rd);color:var(--rdt);box-shadow:none}
-.yrfr i.V,.yrbx2 .yrfr i.V,.yrleg i.V{background:var(--rv)}.yrfr i.N,.yrbx2 .yrfr i.N,.yrleg i.N{background:var(--rn)}.yrfr i.D,.yrbx2 .yrfr i.D,.yrleg i.D{background:var(--rd)}
-.par.V{color:var(--rv)}.par.N{color:var(--rn)}.par.D{color:var(--rd)}.tmc small.V{color:var(--rv)}.tmc small.D{color:var(--rd)}
+.form .V,.fc .rs.V{background:var(--xrv);color:var(--xrvt);box-shadow:none}.form .N,.fc .rs.N{background:var(--xrn);color:var(--xrnt);box-shadow:none}.form .D,.fc .rs.D{background:var(--xrd);color:var(--xrdt);box-shadow:none}
+.yrfr i.V,.yrbx2 .yrfr i.V,.yrleg i.V{background:var(--xrv)}.yrfr i.N,.yrbx2 .yrfr i.N,.yrleg i.N{background:var(--xrn)}.yrfr i.D,.yrbx2 .yrfr i.D,.yrleg i.D{background:var(--xrd)}
+.par.V{color:var(--xrv)}.par.N{color:var(--xrn)}.par.D{color:var(--xrd)}.tmc small.V{color:var(--xrv)}.tmc small.D{color:var(--xrd)}
 .yrmos{display:flex;flex-direction:column;gap:10px}
 .yrmo{display:flex;flex-direction:column;gap:3px;width:100%;padding:14px 16px;background:#1b1c1e;border:0;border-radius:14px;color:#fff;font:inherit;text-align:left;box-sizing:border-box;margin-bottom:10px}
 .yrmos .yrmo{margin:0}
@@ -14823,7 +14824,7 @@ function mpPage(p) {
   if (gs.length) body += mpStars(gs);
   if (others.length) body += bx('mpab', 'Autres matchs en direct', '', `<div class="mpa">${others.map(g => { const [a, b] = awayFirst(g) ? [g.away, g.home] : [g.home, g.away]; const s = gStatus(g);
     return `<button class="mpar" data-act="mp-pin" data-id="${g.id}" aria-label="Ajouter ${esc((a.short || a.name) + ' – ' + (b.short || b.name))} au multiplex">${logo(a.logo, a.abbr)}<span>${esc((a.short || a.name) + ' – ' + (b.short || b.name))}<small>${esc(LEAGUES[g.lk].name)} · ${esc(s.top)}</small></span>${svg('plus')}</button>`; }).join('')}</div>`);
-  if (gs.length) body += `<p class="bxs mpn0">D’après les tableaux des scores d’ESPN, relus toutes les 20 secondes. En football : les buts et les cartons rouges. Ailleurs, chaque fait est déduit de l’écart de score entre deux lectures depuis l’ouverture du multiplex : un but en NHL, un touchdown ou un field goal en NFL, un changement d’équipe en tête en NBA. Un match masqué en mode sans spoiler garde sa tuile sans score, et rien de lui ne va dans le fil.</p>`;
+  if (gs.length) body += `<p class="bxs mpn0">D’après les tableaux des scores d’ESPN, relus toutes les 20 secondes. En football : les buts et les cartons rouges. Ailleurs, chaque fait est déduit de l’écart de score entre deux lectures depuis l’ouverture du multiplex : un but en NHL, un touchdown ou un field goal en NFL, un home run en MLB, un changement d’équipe en tête ou une égalité en NBA. La dernière action indiquée par ESPN donne le nom des joueurs quand elle correspond au point marqué. Un match masqué en mode sans spoiler garde sa tuile sans score, et rien de lui ne va dans le fil.</p>`;
   return head + `<div class="mpw">${body}</div>`;
 }
 /* les joueurs du moment (demande n° 77) : pour chaque match en direct du multiplex, les meneurs du match d'ESPN, mis à jour à chaque
