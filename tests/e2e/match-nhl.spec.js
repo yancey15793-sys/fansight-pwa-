@@ -156,3 +156,15 @@ test('NHL à 320 px : aucun onglet ne déborde, hors des tableaux de joueurs qui
     expect(out, k).toBe(0);
   }
 });
+
+// demande n° 78 : la Pression du hockey, avec un palet par but et le détail d'une tranche en temps de période
+test('Pression NHL : palets, score après chaque but, tranche en temps de période, pas de « contre le cours du jeu » dans la cage vide', async ({ page }) => {
+  await open(page, FIN);
+  const P = box(page, 'Pression');
+  await expect(P.locator('svg.pzch .pzk')).toHaveCount(9);
+  await expect(P.locator('svg.pzch .pzs')).toHaveText(['0–1', '1–1', '2–1', '3–1', '4–1', '4–2', '4–3', '5–3', '6–3']);
+  await expect(P.locator('.pzp .pzpl')).toHaveText(['1re période', '2e période', '3e période']);
+  await expect(P.locator('.pzh', { hasText: 'Contre le cours du jeu' })).toHaveCount(0);
+  await P.locator('.pzo button').nth(2).click();
+  await expect(P.locator('.pzd .pzdh b')).toHaveText('1re période, de 10:00 à 15:00');
+});

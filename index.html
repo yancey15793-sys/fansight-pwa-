@@ -8423,7 +8423,7 @@ function pzBox(o) {
   const { g, L, R, bins, ev, sp } = o; const n = bins.length; if (!n) return '';
   const key = g.id + ':' + o.k; const sel0 = (UI.pz || {})[key]; const sel = sel0 != null && bins[sel0] && bins[sel0].show ? sel0 : null;
   // but contre le cours du jeu : l'adversaire avait au moins 70 % de la pression des 10 minutes d'avant
-  ev.forEach(e => { if (e.k === 'red') return; const [me, op] = o.win(e.s, e.m); e.cc = op >= o.ccMin && op / (me + op) >= PZ_CC ? Math.round(op / (me + op) * 100) : 0; });
+  ev.forEach(e => { if (e.k === 'red' || e.en) return; const [me, op] = o.win(e.s, e.m); e.cc = op >= o.ccMin && op / (me + op) >= PZ_CC ? Math.round(op / (me + op) * 100) : 0; });
   const W = 320, HC = 168, mid = 84, H = HC + 16, gap = 2, bw = (W - gap * (n - 1)) / n;
   const xi = i => i * (bw + gap); const xm = (i, m) => xi(i) + Math.min(1, Math.max(0, (m - bins[i].a) / (bins[i].b - bins[i].a))) * bw;
   const top = Math.max(6, ...bins.map(b => Math.max(b.h, b.aw))); const sc = v => v ? Math.max(2, v / top * (mid - 26)) : 0;
@@ -8438,7 +8438,7 @@ function pzBox(o) {
   s += `<line class="mxax" x1="0" x2="${W}" y1="${mid}" y2="${mid}"/>`;
   const stack = {}; const goals = ev.filter(e => e.k !== 'red');
   goals.forEach(e => { const k2 = e.i + e.s; const k = stack[k2] = (stack[k2] || 0) + 1; const x = Math.min(W - 8, Math.max(8, xm(e.i, e.m))); const [hh, ha] = hgt[e.i];
-    s += pzIcon(sp, e.k === 'og', x, e.s === 'h' ? mid - 1 - hh - 11 - (k - 1) * 16 : mid + 1 + ha + 11 + (k - 1) * 16, 1.35); });
+    const y = e.s === 'h' ? mid - 1 - hh - 11 - (k - 1) * 16 : mid + 1 + ha + 11 + (k - 1) * 16; s += pzIcon(sp, e.k === 'og', x, Math.min(HC - 9, Math.max(9, y)), 1.35); });
   ev.filter(e => e.k === 'red').forEach(e => { const x = Math.min(W - 5, Math.max(1, xm(e.i, e.m) - 2.5)); s += `<rect class="pzr" x="${x.toFixed(1)}" y="${e.s === 'h' ? 2 : HC - 10}" width="5" height="8" rx=".9"/>`; });
   if (o.ci != null && o.ci >= 0) { const x = xm(o.ci, o.cur); s += `<line class="mxnow" x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="2" y2="${HC - 2}"/>`; }
   // le score après chaque but, sous le graphique, sans chevauchement
@@ -9713,7 +9713,7 @@ function nhPressure(g, j, ps) {
   bins.forEach(b => { b.show = cur == null || b.a <= cur; });
   const p0 = k => k <= 3 ? (k - 1) * 20 : 60 + (k - 4) * ot; const ms = m => `${Math.floor(m + 1e-6)}:${String(Math.round(((m + 1e-6) % 1) * 60) % 60).padStart(2, '0')}`;
   const ev = at.filter(p => p.k === 'goal').map(p => { const m = /^(.+?) Goal/.exec(p.t); const w = m ? m[1] : (p.who[0] || {}).n || '';
-    return { k: 'goal', s: p.ss, i: bOf(p), m: p.sec / 60, who: w, lab: `${p.lab}, ${nhPerName(p.per, p.pdv)}`, sc: `${p.hs}–${p.as}` }; });
+    return { k: 'goal', s: p.ss, i: bOf(p), m: p.sec / 60, who: w, lab: `${p.lab}, ${nhPerName(p.per, p.pdv)}`, sc: `${p.hs}–${p.as}`, en: p.en || p.st === 'empty-net' }; });
   const win = (a, z) => { const t = { h: 0, a: 0 }; at.forEach(p => { const m = p.sec / 60; if (m >= a && m < z) t[p.ss]++; }); return t; };
   const cols = []; for (let k = 1; k <= maxPer; k++) cols.push(k);
   const tk = `<div class="bktk" style="grid-template-columns:${cols.map(k => (k <= 3 ? 1200 : ps.otLen) + 'fr').join(' ')}">${cols.map(k => `<span>${k <= 3 ? nhOrd(k) : maxPer > 4 ? 'P' + (k - 3) : 'Prol.'}</span>`).join('')}</div>`;
@@ -9731,7 +9731,7 @@ function nhPressure(g, j, ps) {
       else { if (on) out.push(`${on} tir${on > 1 ? 's' : ''} cadré${on > 1 ? 's' : ''}`); if (d.miss) out.push(`${d.miss} non cadré${d.miss > 1 ? 's' : ''}`); if (d.blk) out.push(`${d.blk} contré${d.blk > 1 ? 's' : ''}`); }
       return out; },
     aria: 'Tentatives de tir de chaque équipe, par tranche de 5 minutes',
-    meth: `Calcul FanSight d’après l’action par action d’ESPN : par tranche de 5 minutes, les tentatives de tir de chaque équipe, cadrées, non cadrées ou contrées. Au-dessus de l’axe ${esc(H0.short)}, en dessous ${esc(A0.short)} ; l’équipe qui tire le plus dans la tranche est en couleur pleine. Part de la pression : ces tentatives additionnées sur la période. Temps fort : la plus longue suite d’au moins deux tranches dominées. Contre le cours du jeu : un but marqué quand l’adversaire avait au moins 70 % des tentatives des 10 minutes d’avant.` });
+    meth: `Calcul FanSight d’après l’action par action d’ESPN : par tranche de 5 minutes, les tentatives de tir de chaque équipe, cadrées, non cadrées ou contrées. Au-dessus de l’axe ${esc(H0.short)}, en dessous ${esc(A0.short)} ; l’équipe qui tire le plus dans la tranche est en couleur pleine. Part de la pression : ces tentatives additionnées sur la période. Temps fort : la plus longue suite d’au moins deux tranches dominées. Contre le cours du jeu : un but marqué quand l’adversaire avait au moins 70 % des tentatives des 10 minutes d’avant, sauf dans la cage vide.` });
 }
 // lecture du match : règles fixes, deux phrases au plus, chacune avec son chiffre
 function nhRead(g, j, ps) {
