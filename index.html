@@ -1894,6 +1894,8 @@ button.hrow.ssr{width:100%;text-align:left;color:inherit;grid-template-columns:m
 .kocol:not(.last) .koc.kad::after,.kocol+.kocol .koc.khl::before{border-top-color:var(--acx)}
 .kols .koc::before,.kols .koc::after,.kocol.cut .koc::before{display:none}
 .kot{position:relative}
+.koeds{margin:12px 0 14px;overflow-x:auto;scrollbar-width:none}.koeds::-webkit-scrollbar{display:none}.koeds button{flex:none}
+.kochamp{display:flex;align-items:center;gap:12px;padding:12px;margin:4px 0 12px;border-radius:14px;background:var(--s1)}.kochamp .lg{width:44px;height:44px;border-radius:12px;background:transparent}.kochamp div{display:flex;flex-direction:column;gap:2px;min-width:0}.kochamp b{font-size:15px;font-weight:700}.kochamp small{font-size:12px;color:var(--tx2)}
 .kocol>*{animation:koin .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 70ms)}
 @keyframes koin{from{opacity:0;transform:translateX(14px)}}
 /* le comparateur (demande n° 72, partie 6) : l'en-tête face à face, les lignes en miroir, le jeu « Devine qui est devant » */
@@ -12660,7 +12662,7 @@ function leaguePage(p) {
   const L = LEAGUES[p.lk]; const hc = L.col || '#1b1c1e'; const light = isLight(hc);
   let h = pgHeader(p, { hc, tile: light ? 'rgba(0,0,0,.08)' : 'rgba(255,255,255,.14)', logo: L.logo, abbr: L.abbr, name: L.name, sub: esc(L.sub), stats: [],
     followable: true, fol: S.fav.includes('L:' + p.lk), folLab: 'Suivie', spo: S.spoiler[p.lk],
-    tabs: (L.cup === 'nat' || L.win ? [['matchs', 'Matchs'], ['news', 'Actus']] : [['matchs', 'Matchs'], ['news', 'Actus'], ['table', 'Classement'], ['teams', 'Équipes']]).concat(koOk(p.lk) ? [['ko', 'Tableau']] : []) }); // demande n° 72, partie 5 : le tableau des phases finales
+    tabs: (L.cup === 'nat' || L.win ? [['matchs', 'Matchs'], ['news', 'Actus']] : [['matchs', 'Matchs'], ['news', 'Actus'], ['table', 'Classement'], ['teams', 'Équipes']]).concat(koOk(p.lk) ? [['ko', (koLoad(p.lk), koPast(p.lk)) ? 'Saison passée' : 'Tableau']] : []) }); // demande n° 72, partie 5 : le tableau des phases finales
   let b = '';
   if (p.tab === 'matchs') b = seaHTML(p);
   else if (p.tab === 'table') b = standTab(p, '');
@@ -13074,13 +13076,21 @@ async function koMonths(lk, yms, days) {
   if (res.every(x => x === null)) throw new Error('ko'); const seen = new Set(); return [].concat(...res.filter(Boolean)).filter(ev => !seen.has(ev.id) && seen.add(ev.id));
 }
 // les matchs de la dernière édition : ligues américaines (type 3, play-in 5), coupes (les tours du calendrier, l'édition d'avant si rien n'est joué)
-async function koFetch(lk) {
+const koUsEd = (lk, y) => lk === 'nfl' ? `Playoffs de la saison ${y - 1}` : `Playoffs ${y}`;
+async function koFetch(lk, back = 0, base = null) {
   const L = LEAGUES[lk]; const t = new Date();
+  if (KO_US[lk] && back && base) { // l'historique : les playoffs de l'année de la dernière édition moins back
+    const U = KO_US[lk]; const y = base.y - back;
+    const evs = (await koMonths(lk, U.m.map(m => y + pad(m)), (U.d || []).map(d => y + d))).filter(ev => { const s = ev.season || {}; return (s.type === 3 || s.type === 5 || (lk === 'mls' && /playoffs|mls-cup/.test(s.slug || ''))) && koUsRd(ev, lk); });
+    return { evs, y, ed: koUsEd(lk, y), cup: false, past: true };
+  }
   if (KO_US[lk]) {
     const U = KO_US[lk]; let y = t.getFullYear(); if (t.getMonth() + 1 < U.m[0] || (t.getMonth() + 1 === U.m[0] && t.getDate() < 8)) y--;
+    // la saison en cours chez ESPN (NBA 2026-27 : 2027 ; NFL 2026 : 2026) ; les playoffs de l'année y sont ceux de la saison y (NFL : y - 1)
+    let cur = 0; try { const j = await getJSON(`${espnBase(L)}/scoreboard`, { timeout: 8000 }); cur = +((((j.leagues || [])[0] || {}).season || {}).year) || 0; } catch (er) { cur = 0; }
     for (let k = 0; k < 2; k++, y--) {
       const evs = (await koMonths(lk, U.m.map(m => y + pad(m)), (U.d || []).map(d => y + d))).filter(ev => { const s = ev.season || {}; return (s.type === 3 || s.type === 5 || (lk === 'mls' && /playoffs|mls-cup/.test(s.slug || ''))) && koUsRd(ev, lk); });
-      if (evs.length) return { evs, y, ed: lk === 'nfl' ? `Playoffs de la saison ${y - 1}` : `Playoffs ${y}`, cup: false };
+      if (evs.length) return { evs, y, ed: koUsEd(lk, y), cup: false, past: cur > (lk === 'nfl' ? y - 1 : y) };
     }
     return { evs: [], y, ed: '', cup: false };
   }
@@ -13089,14 +13099,16 @@ async function koFetch(lk) {
   const ko = ens.filter(x => !/league-phase|group|qualif|preliminary/.test(x.slug)); const TH = /(3rd|third)-place/; const third = ko.filter(x => TH.test(x.slug)); const main = ko.filter(x => !TH.test(x.slug)).slice(L.cup === 'nat' ? -4 : -5); // coupes nationales : des huitièmes à la finale
   const want = main.concat(third); if (!want.length) return { evs: [], ed: '', cup: true };
   const name = String((lg.season && lg.season.displayName) || '').split(' ')[0];
-  for (let k = 0; k < (L.cup === 'int' ? 1 : 2); k++) {
+  const ks = back && base ? [base.k + back] : L.cup === 'int' ? [0] : [0, 1];
+  for (const k of ks) {
     const sh = k * 365 * DAY; const yms = [...new Set(want.flatMap(x => monthsIn(x.t - sh - 10 * DAY, x.te - sh - 1)))].slice(-8);
     const slugs = want.map(x => x.slug); const evs = (await koMonths(lk, yms)).filter(ev => slugs.some(s => slugEq((ev.season && ev.season.slug) || '', s)));
     const real = evs.filter(ev => (((ev.competitions || [])[0] || {}).competitors || []).every(c => c.team && c.team.id && !/^TBD|winner|vainqueur/i.test(c.team.displayName || '')));
-    if (real.length) return { evs: real, order: slugs, nm: main.length, ed: k ? `Édition ${koPrevEd(name)}` : name ? `Édition ${name}` : '', cup: true };
+    if (real.length) return { evs: real, order: slugs, nm: main.length, ed: k ? `Édition ${koPrevEdN(name, k)}` : name ? `Édition ${name}` : '', cup: true, past: k > 0, k }; // l'édition d'avant celle qu'ESPN donne en cours
   }
   return { evs: [], ed: '', cup: true };
 }
+const koPrevEdN = (n, k) => { for (let i = 0; i < k; i++) n = koPrevEd(n); return n; };
 const koPrevEd = n => { const m = /^(\d{4})(?:-(\d{2}))?$/.exec(n); return !m ? n : m[2] ? `${+m[1] - 1}-${pad((+m[2] + 99) % 100)}` : String(+m[1] - 1); };
 // une case : deux équipes, leurs matchs (dans l'ordre), le vainqueur et le score de la case
 function koTie(lk, gs, cup) {
@@ -13169,8 +13181,8 @@ function koNext(lk, cup, after) {
 async function koLoad(lk) {
   const K = KO[lk]; if (K && K.p) return K.p; if (K && now() - K.at < (K.v && K.v.live ? MIN : K.v && K.v.open ? 5 * MIN : 30 * MIN)) return;
   const x = KO[lk] = Object.assign(K || {}, { at: now() });
-  x.p = (async () => { try { const F = await koFetch(lk); x.v = F.evs.length ? koBuild(lk, F) : null; x.err = false; } catch (er) { x.err = true; if (!x.v) x.at = now() - 29 * MIN; } x.p = null; x.done = true; })();
-  await x.p; if (UI.view === 'home' && UI.comp === lk) renderHome(); const p = pgTop(); if (p && p.kind === 'league' && p.lk === lk && p.tab === 'ko') renderPage();
+  x.p = (async () => { try { const F = await koFetch(lk); x.v = F.evs.length ? koBuild(lk, F) : null; if (x.v) Object.assign(x.v, { past: !!F.past, base: { y: F.y, k: F.k || 0 }, edn: F.ed }); x.err = false; } catch (er) { x.err = true; if (!x.v) x.at = now() - 29 * MIN; } x.p = null; x.done = true; })();
+  await x.p; if (UI.view === 'home' && UI.comp === lk) renderHome(); const p = pgTop(); if (p && p.kind === 'league' && p.lk === lk) renderPage(); // le nom de l'onglet dépend de la saison du tableau
 }
 const koMine = lk => new Set(S.clubs.map(k => TEAMS[k]).filter(T => T && famOf(T.l) === famOf(lk)).map(T => String(T.espn)));
 // une ligne d'équipe d'une case : logo, nom court, score de la case ; le vainqueur en gras, le perdant en gris, tes clubs dans l'accent
@@ -13232,17 +13244,54 @@ function koList(lk, ties, key) { const mine = koMine(lk), hl = koHl(lk); return 
 const koHid = V => V.tree.concat(V.pre).some(R => R.ties.some(t => t && !t.ph && t.gs.some(masked))) || (!!V.third && V.third.gs.some(masked));
 const koRev = (lk, V) => koHid(V) ? `<button class="btn s ghost korv" data-act="ko-rev" data-k="${lk}">${svg('eye')}Révéler le tableau</button>` : '';
 const koSrc = V => `<p class="bxs">${V.cup ? 'D’après les matchs d’ESPN, tour par tour.' : 'D’après les séries d’ESPN.'} L’ordre des cases est reconstruit d’un tour à l’autre.</p>`;
+// l'historique (demande du 27 décembre 2026, « juste pour un historique ») : les KO_HN éditions d'avant la dernière, chargées à la demande
+// dans l'onglet ; pas pour les tournois des sélections, dont les éditions ne reviennent pas chaque année
+const KO_HN = 5, KOH = {};
+const koHist = lk => LEAGUES[lk] && !LEAGUES[lk].conf && (!!KO_US[lk] || LEAGUES[lk].cup !== 'int'); // la NCAA : ESPN ne garde pas ses tableaux d'avant
+const koEdShort = (lk, V, n) => { const b = V.base || {}; if (KO_US[lk]) return String(lk === 'nfl' ? b.y - 1 - n : b.y - n); const m = /(\d{4}(?:-\d{2})?)/.exec(V.ed || ''); return m ? koPrevEdN(m[1], n) : ''; };
+async function koHLoad(lk, n) {
+  const id = lk + ':' + n; const K = KO[lk] && KO[lk].v; if (!K) return; const x = KOH[id]; if (x && (x.p || x.done)) return;
+  const y = KOH[id] = { p: null, done: false };
+  y.p = (async () => { try { const F = await koFetch(lk, n, K.base); y.v = F.evs.length ? koBuild(lk, F) : null; if (y.v) y.v.past = true; y.err = false; } catch (er) { y.err = true; } y.p = null; y.done = true; })();
+  await y.p; const p = pgTop(); if (p && p.kind === 'league' && p.lk === lk && p.tab === 'ko') renderPage();
+}
+// le tableau affiché : dans l'onglet, l'édition choisie ; ailleurs, la dernière
+function koV(lk) { const p = pgTop(); const n = p && p.kind === 'league' && p.lk === lk && p.tab === 'ko' ? p.kb || 0 : 0; return n ? (KOH[lk + ':' + n] || {}).v : KO[lk] && KO[lk].v; }
+// un tableau d'une saison passée (demande du 27 décembre 2026) : la boîte « La saison passée » à la fin de l'accueil, l'onglet « Saison passée »
+const koPast = lk => !!(KO[lk] && KO[lk].v && KO[lk].v.past);
+// le champion : le vainqueur de la finale, la finale et son score (rien tant qu'elle n'est pas jouée, ni en mode sans spoiler)
+function koChamp(lk, V) {
+  const R = V.tree[V.tree.length - 1]; const t = R && !R.tbd && R.ties.length === 1 ? R.ties[0] : null;
+  if (!t || t.ph || !t.done || !t.win || t.gs.some(masked)) return '';
+  const w = t.win === t.a.id ? t.a : t.b, l = w === t.a ? t.b : t.a; const sw = w === t.a ? t.sa : t.sb, sl = w === t.a ? t.sb : t.sa;
+  const so = t.so ? (w === t.a ? t.so : [t.so[1], t.so[0]]) : null; const how = so ? `, ${so[0]}-${so[1]} aux tirs au but` : t.aet ? ' après prolongation' : '';
+  const det = `${R.name} · ${t.kind === 'ser' ? `${sw} victoires à ${sl}` : `${sw}-${sl}`} contre ${l.short || l.name}${how}`;
+  return `<div class="kochamp">${logo(w.logo, w.abbr)}<div><span class="eyebrow">${V.cup ? 'Vainqueur' : 'Champion'}</span><b>${esc(w.name)}</b><small>${esc(det)}</small></div></div>`;
+}
+function lhPast(lk) {
+  if (!koOk(lk) || !koPast(lk)) return ''; const V = KO[lk].v;
+  return bx('lhko', 'La saison passée', `<span class="xifm">${esc(V.ed)}</span>`, koChamp(lk, V) + koBody(lk, V), 'kob');
+}
+const koBody = (lk, V) => (V.tree.length ? koTree(lk, V) : V.pre.length ? koList(lk, V.pre[V.pre.length - 1].ties, 'p' + (V.pre.length - 1)) : koTree(lk, V)) + koRev(lk, V) + `<button class="more" data-act="ko-all" data-k="${lk}"><span>Le tableau complet</span><svg class="chev" viewBox="0 0 24 24">${I.chev}</svg></button>`;
 // la boîte de l'accueil d'une compétition : l'arbre et « Le tableau complet »
 function lhKo(lk) {
   if (!koOk(lk)) return ''; const K = KO[lk]; if (!K || !K.done) { koLoad(lk); return bx('lhko', 'Tableau', '', '<div class="skel"></div><div class="skel"></div>'); }
-  koLoad(lk); const V = K.v; if (!V) return '';
+  koLoad(lk); const V = K.v; if (!V || V.past) return '';
   return bx('lhko', 'Tableau', `<span class="xifm">${esc(V.ed)}</span>`, (V.tree.length ? koTree(lk, V) : V.pre.length ? koList(lk, V.pre[V.pre.length - 1].ties, 'p' + (V.pre.length - 1)) : koTree(lk, V)) + koRev(lk, V) + `<button class="more" data-act="ko-all" data-k="${lk}"><span>Le tableau complet</span><svg class="chev" viewBox="0 0 24 24">${I.chev}</svg></button>`, 'kob');
 }
 // l'onglet Tableau de la page d'une compétition : les tours d'avant, l'arbre, le match pour la 3e place
 function koPage(p) {
-  const lk = p.lk; const K = KO[lk]; if (!K || !K.done) { koLoad(lk); return pgSkel(); } koLoad(lk); const V = K.v;
+  const lk = p.lk; const K = KO[lk]; if (!K || !K.done) { koLoad(lk); return pgSkel(); } koLoad(lk); const n = K.v && koHist(lk) ? p.kb || 0 : 0;
+  const eds = n || (K.v && koHist(lk)) ? `<div class="lhseg koeds" role="group" aria-label="Éditions">${Array.from({ length: KO_HN + 1 }, (_, i) => `<button data-act="ko-ed" data-k="${lk}" data-n="${i}" class="${i === n ? 'on' : ''}" aria-pressed="${i === n}">${esc(koEdShort(lk, K.v, i))}</button>`).join('')}</div>` : '';
+  if (n) { const H = KOH[lk + ':' + n]; if (!H || !H.done) { koHLoad(lk, n); return eds + pgSkel(); }
+    if (!H.v) return eds + (H.err ? `<div class="empty" style="padding:40px 0 0"><b>Tableau indisponible</b><span>ESPN n’a pas répondu à temps.</span><button class="btn s ghost" data-act="ko-ed" data-k="${lk}" data-n="${n}" data-re="1">Réessayer</button></div>` : `<div class="empty" style="padding:40px 0 0"><b>Pas de tableau pour cette saison</b><span>ESPN n’en a pas gardé les matchs.</span></div>`);
+    const V = H.v; let h = eds + `<div class="pgsec eyebrow sp"><span>${esc(V.ed)}</span><small>Terminé</small></div>` + koChamp(lk, V) + koRev(lk, V);
+    V.pre.forEach((R, k) => { h += `<div class="pgsec eyebrow">${esc(R.name)}</div>` + koList(lk, R.ties, 'p' + k); });
+    h += `<div class="pgsec eyebrow">Le tableau</div>` + koTree(lk, V); if (V.third) h += `<div class="pgsec eyebrow">Match pour la 3e place</div>` + koList(lk, [V.third], 't');
+    return h + koSrc(V); }
+  const V = K.v;
   if (!V) return K.err ? `<div class="empty" style="padding:40px 0 0"><b>Tableau indisponible</b><span>ESPN n’a pas répondu à temps. Réessaie dans un instant.</span></div>` : `<div class="empty" style="padding:40px 0 0"><b>Pas encore de tableau</b><span>Il apparaîtra avec les premiers matchs à élimination.</span></div>`;
-  let h = `<div class="pgsec eyebrow sp"><span>${esc(V.ed)}</span><small>${V.open ? 'En cours' : 'Terminé'}</small></div>` + koRev(lk, V);
+  let h = eds + `<div class="pgsec eyebrow sp"><span>${esc(V.ed)}</span><small>${V.open ? 'En cours' : 'Terminé'}</small></div>` + (V.past ? koChamp(lk, V) : '') + koRev(lk, V);
   V.pre.forEach((R, k) => { h += `<div class="pgsec eyebrow">${esc(R.name)}</div>` + koList(lk, R.ties, 'p' + k); });
   h += `<div class="pgsec eyebrow">Le tableau</div>` + koTree(lk, V);
   if (V.third) h += `<div class="pgsec eyebrow">Match pour la 3e place</div>` + koList(lk, [V.third], 't');
@@ -13251,21 +13300,21 @@ function koPage(p) {
 // après « Son parcours » : chaque arbre affiché glisse jusqu'au dernier tour de l'équipe
 function koFocGo() { requestAnimationFrame(() => $$('.kot.foc').forEach(k => { const cs = [...k.children]; let i = -1; cs.forEach((c, j) => { if (c.querySelector('.koc.khl')) i = j; }); if (i >= 0) koGoCol(k, Math.max(0, i - (k.clientWidth > cs[0].offsetWidth * 1.6 ? 1 : 0)), true); })); }
 // toucher une case : ses matchs dans une feuille, chacun ouvre son centre de match
-function koTieAt(lk, r, i) { const V = KO[lk] && KO[lk].v; if (!V) return null; if (r === 't') return V.third; if (/^p\d$/.test(r)) return (V.pre[+r.slice(1)] || {}).ties[i]; const R = V.tree[+r]; return R && R.ties[i]; }
+function koTieAt(lk, r, i) { const V = koV(lk); if (!V) return null; if (r === 't') return V.third; if (/^p\d$/.test(r)) return (V.pre[+r.slice(1)] || {}).ties[i]; const R = V.tree[+r]; return R && R.ties[i]; }
 function koOpen(lk, r, i) {
-  const t = koTieAt(lk, r, +i); if (!t || t.ph) return; const V = KO[lk].v; t.hide = t.gs.some(masked); const fin = /^\d+$/.test(r) && +r === V.tree.length - 1;
+  const t = koTieAt(lk, r, +i); if (!t || t.ph) return; const V = koV(lk); t.hide = t.gs.some(masked); const fin = /^\d+$/.test(r) && +r === V.tree.length - 1;
   const title = `${t.a.short} – ${t.b.short}`; const sub = t.hide ? 'Score masqué' : t.kind === 'ser' ? (t.done ? `${(t.win === t.a.id ? t.a : t.b).short} gagne la série ${Math.max(+t.sa, +t.sb)}-${Math.min(+t.sa, +t.sb)}` : +t.sa === +t.sb ? `Série à égalité ${t.sa}-${t.sb}` : `${(+t.sa > +t.sb ? t.a : t.b).short} mène la série ${Math.max(+t.sa, +t.sb)}-${Math.min(+t.sa, +t.sb)}`)
     : t.done && t.win ? `${(t.win === t.a.id ? t.a : t.b).short} ${fin ? 'vainqueur' : 'qualifié'}${t.kind === 'leg' ? ` · cumul ${t.sa}-${t.sb}` : ''}` : '';
   $('#sheet-in').innerHTML = `<div class="grab"></div><h2 class="h2" style="margin-bottom:4px">${esc(title)}</h2><p class="muted" style="margin:0 0 12px">${esc(sub)}</p><div class="kosf"><span class="eyebrow">Son parcours</span><div>${[t.a, t.b].map(x => `<button class="btn s ghost" data-act="ko-f" data-k="${lk}" data-id="${esc(x.id)}" data-r="${esc(r)}" data-i="${esc(i)}">${logo(x.logo, x.abbr)}${esc(x.short)}</button>`).join('')}</div></div><div class="kosh">${t.gs.map((g, k) => `<div class="kogm"><span class="eyebrow">${t.kind === 'ser' ? 'Match ' + (k + 1) : t.kind === 'leg' ? (k ? 'Match retour' : 'Match aller') : 'Le match'}</span>${mline(g).replace('data-act="match"', 'data-act="ko-m"')}</div>`).join('')}</div>`;
   $('#sheet').classList.add('on'); $('#sheet').setAttribute('aria-hidden', 'false'); mlFit('#sheet-in');
 }
 const LH_SPORT = {
-  soccer: { mods: ['head', 'aff', 'week', 'news', 'table', 'race', 'ko', 'video', 'dossier', 'players', 'clubs'], table: 'soccer', pl: [['goalsLeaders', 'Buts'], ['assistsLeaders', 'Passes déc.']] },
-  basketball: { mods: ['head', 'aff', 'week', 'news', 'table', 'race', 'ko', 'video', 'dossier', 'players', 'clubs'], table: 'conf', pl: [['pointsPerGame', 'Points'], ['reboundsPerGame', 'Rebonds'], ['assistsPerGame', 'Passes']] },
-  _: { mods: ['head', 'aff', 'week', 'news', 'table', 'race', 'ko', 'video', 'dossier', 'clubs'], table: 'generic' }
+  soccer: { mods: ['head', 'aff', 'week', 'news', 'table', 'race', 'ko', 'video', 'dossier', 'past', 'players', 'clubs'], table: 'soccer', pl: [['goalsLeaders', 'Buts'], ['assistsLeaders', 'Passes déc.']] },
+  basketball: { mods: ['head', 'aff', 'week', 'news', 'table', 'race', 'ko', 'video', 'dossier', 'past', 'players', 'clubs'], table: 'conf', pl: [['pointsPerGame', 'Points'], ['reboundsPerGame', 'Rebonds'], ['assistsPerGame', 'Passes']] },
+  _: { mods: ['head', 'aff', 'week', 'news', 'table', 'race', 'ko', 'video', 'dossier', 'past', 'clubs'], table: 'generic' }
 };
 // coupe nationale : pas de classement ni de joueurs ; « Encore en course » à la place du classement
-const LH_CUP = { mods: ['head', 'aff', 'news', 'alive', 'ko', 'video', 'dossier'], table: 'soccer' };
+const LH_CUP = { mods: ['head', 'aff', 'news', 'alive', 'ko', 'video', 'dossier', 'past'], table: 'soccer' };
 const LH_WIN = { mods: ['head', 'aff', 'news', 'video', 'dossier'], table: 'soccer' }; // matchs amicaux : ni classement, ni joueurs, ni « Encore en course »
 // NCAA : le Top 25 AP en plus, et le classement par conférence (bilan de conférence, bilan de la saison, série)
 const LH_NCAA = { mods: ['head', 'aff', 'news', 'top25', 'table', 'video', 'dossier', 'players', 'clubs'], table: 'ncaa', pl: LH_SPORT.basketball.pl };
@@ -15220,7 +15269,7 @@ function renderComp() {
   const row0 = $('#v-home .sports'), ln0 = row0 && $('.slens', row0);
   const prevLens = row0 ? { sl: row0.scrollLeft, l: ln0 ? ln0.offsetLeft : 0, w: ln0 ? ln0.offsetWidth : 0 } : null;
   const swap = UI._swap; UI._swap = false;
-  const M = { head: lhHead, aff: lhAff, news: lhNews, top25: lhTop25, table: lhTable, race: lhRace, week: lhAffiches, alive: lhAlive, ko: lhKo, video: lhVideo, dossier: lhDossier, players: lhPlayers, clubs: lhClubs };
+  const M = { head: lhHead, aff: lhAff, news: lhNews, top25: lhTop25, table: lhTable, race: lhRace, week: lhAffiches, alive: lhAlive, ko: lhKo, past: lhPast, video: lhVideo, dossier: lhDossier, players: lhPlayers, clubs: lhClubs };
   const side = WIDE.matches ? LH_SIDE : [];
   const main = isRace(lk) || isTen(lk) || isMma(lk) ? '' : cfg.mods.filter(m => !side.includes(m)).map(m => M[m](lk)).join('') + glBox(LEAGUES[lk].sport); // Comprendre (demande n° 9)
   let h = homeTop();
@@ -17275,7 +17324,8 @@ document.addEventListener('click', e => {
     case 'ko-rd': { const k2 = t.closest('.kow') && t.closest('.kow').querySelector('.kot'); if (k2) koGoCol(k2, +t.dataset.i, true); break; }
     case 'ko-f': { const tie = koTieAt(k, t.dataset.r, +t.dataset.i); const tm = tie && [tie.a, tie.b].find(x => x.id === t.dataset.id); if (!tm) break; UI.koF = { lk: k, id: tm.id, t: tm }; closeSheet(); renderAll(); koFocGo(); break; }
     case 'ko-clr': UI.koF = null; renderAll(); break;
-    case 'ko-rev': { const V = KO[k] && KO[k].v; if (V) V.tree.concat(V.pre).forEach(R => R.ties.forEach(t => { if (t && !t.ph) t.gs.forEach(g => { UI.revealed[g.id] = true; }); })); if (V && V.third) V.third.gs.forEach(g => { UI.revealed[g.id] = true; }); renderAll(); break; }
+    case 'ko-ed': { const p = pgTop(); if (p && p.kind === 'league' && p.lk === k) { p.kb = +t.dataset.n || 0; UI.koF = null; if (t.dataset.re) delete KOH[k + ':' + p.kb]; renderPage(); } break; } // l'historique
+    case 'ko-rev': { const V = koV(k); if (V) V.tree.concat(V.pre).forEach(R => R.ties.forEach(t => { if (t && !t.ph) t.gs.forEach(g => { UI.revealed[g.id] = true; }); })); if (V && V.third) V.third.gs.forEach(g => { UI.revealed[g.id] = true; }); renderAll(); break; }
     case 'sh-go': shGo(t.dataset.id); break;
     case 'mtab': { const m = $('#match'), y0 = m.scrollTop, st = fsStick(m, m.querySelector('.mtabs')); UI.mtY = UI.mtY || {}; UI.mtY[UI.mtab] = y0; UI.mtab = k; FS_TAP = false; const to = UI.mtY[k] != null ? UI.mtY[k] : Math.min(y0, st); $('#match-in').style.minHeight = to ? (to + m.clientHeight) + 'px' : ''; renderMatch(); m.scrollTop = to; break; } // demande n° 61 : l'onglet s'ouvre à son début, sous les onglets, ou là où on l'avait laissé
     case 'pz': pzPick(k, +t.dataset.i); break;

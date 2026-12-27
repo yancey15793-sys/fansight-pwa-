@@ -761,6 +761,24 @@
   "type": "application/json;charset=UTF-8",
   "cors": true
  },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=202504&limit=300": {
+  "f": "6b8f4d381b9ea2b0.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=202505&limit=300": {
+  "f": "9ef7432bb36f0406.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=202506&limit=300": {
+  "f": "9737b2ed3ec94c56.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
  "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=202604&limit=300": {
   "f": "51adfe39934abd79.json",
   "status": 200,
@@ -4177,6 +4195,36 @@
  },
  "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard": {
   "f": "a01967b42c75e987.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=202502&limit=300": {
+  "f": "26591b544158ec51.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=202503&limit=300": {
+  "f": "6473ac883f940afa.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=202504&limit=300": {
+  "f": "356aa1cbcc6726ca.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=202505&limit=300": {
+  "f": "89e3086c0ec9b8f2.json",
+  "status": 200,
+  "type": "application/json;charset=UTF-8",
+  "cors": true
+ },
+ "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=202506&limit=300": {
+  "f": "3ffe79107e5068c4.json",
   "status": 200,
   "type": "application/json;charset=UTF-8",
   "cors": true
