@@ -194,3 +194,35 @@ for (const w of [320, 390]) {
     await expect(page.locator('#match')).toHaveAttribute('aria-hidden', 'false');
   });
 }
+
+// demande du 27 décembre 2026 : le bouton Accueil de la barre ramène toujours sur « Pour toi »
+test('le bouton Accueil ramène sur Pour toi, en haut, depuis une compétition ou un autre onglet', async ({ page }) => {
+  await boot(page, { store: store() }); await homeReady(page);
+  const home = page.locator('#nav [data-act="go"][data-v="home"]');
+  const on = () => page.locator('#v-home .comps .spt.on');
+  // sur l'accueil, une compétition ouverte et la page descendue : Accueil revient sur Pour toi, en haut
+  await pick(page, 'pl');
+  await page.evaluate(() => window.scrollTo(0, 900)); await page.waitForTimeout(200);
+  await home.click();
+  await expect(on()).toHaveAttribute('data-k', 'all'); await expect(page.locator('#v-home .lhh')).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  // une compétition ouverte, puis un autre onglet : Accueil revient sur Pour toi, en haut
+  await pick(page, 'nba');
+  await page.evaluate(() => window.scrollTo(0, 700)); await page.waitForTimeout(200);
+  await page.locator('#nav [data-act="go"][data-v="games"]').click();
+  await home.click();
+  await expect(on()).toHaveAttribute('data-k', 'all');
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  // la NBA retrouve sa position quand on la rouvre
+  await pick(page, 'nba');
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(400);
+  // déjà sur Pour toi : un autre onglet puis Accueil, la page reprend là où elle était (demande n° 34)
+  await page.locator('#v-home .comps .spt[data-k="all"]').click();
+  await page.evaluate(() => window.scrollTo(0, 600)); await page.waitForTimeout(200);
+  await page.locator('#nav [data-act="go"][data-v="games"]').click();
+  await home.click();
+  await expect(on()).toHaveAttribute('data-k', 'all');
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(400);
+  // « Pour toi » est retenu : avec « Dernière compétition vue », l'app se rouvrirait dessus
+  expect(await page.evaluate(k => JSON.parse(localStorage.getItem(k)).comp, STORE)).toBe('all');
+});
