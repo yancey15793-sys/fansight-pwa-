@@ -57,12 +57,14 @@ test('l’avant-match : les séries des deux équipes, dans l’ordre de l’en-
   const n = await am('401910135');
   expect(n.h2).toEqual(['Les séries']);
   expect(n.tm).toEqual(['Knicks', 'Wizards']);
-  expect(n.no).toEqual(['Aucune série de trois matchs en cours.']);
+  // demande n° 77 : plus de « Aucune série de trois matchs » ; l'équipe sans série dit où elle en est
+  expect(n.no).toEqual(['Reste sur 2 victoires de suite.']);
   expect([n.n, n.t, n.sub]).toEqual([['3'], ['défaites de suite'], ['Depuis le 12 décembre']]);
   expect(n.bxs).toContain('avant ce match');
   // Bayern – Brême : le club qui reçoit d'abord ; Brême sur trois matchs sans victoire, toutes compétitions
   const f = await am('401884700');
-  expect(f.tm).toEqual(['Bayern', 'Bremen']);
+  // demande n° 77 : Bayern n'a aucun match joué dans les données figées, rien à dire de lui : son nom disparaît (avant : « Aucune série… »)
+  expect(f.tm).toEqual(['Bremen']);
   expect([f.n, f.t, f.sub]).toEqual([['3'], ['matchs sans victoire'], ['Depuis le 27 novembre · toutes compétitions']]);
 });
 

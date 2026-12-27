@@ -41,9 +41,11 @@ test('une saison passée : le bilan, les coupes et leur tour, les moments, la co
   await expect(cups).toHaveText(['Ligue EuropaQuart de finale10 matchs', 'Coupe de la Ligue anglaiseVainqueur6 matchs', 'FA CupQuart de finale4 matchs']);
   await expect(cups.nth(1).locator('b')).toHaveClass('sswin');
   const mo = page.locator('#page .ssmo');
-  await expect(mo.locator('.eyebrow')).toHaveText(['La plus large victoire', 'La plus longue série sans défaite', 'Le meilleur mois', 'Le mois le plus difficile']);
-  await expect(mo.nth(1).locator('p').last()).toHaveText('11 matchs de suite, du 17 décembre 2023 au 31 janvier 2024');
-  await expect(mo.nth(2).locator('p').last()).toHaveText('Janvier 2024 : 9 points sur 9 (3 victoires)');
+  await expect(mo.locator('.eyebrow')).toHaveText(['La plus large victoire', 'La plus large défaite', 'La plus longue série sans défaite', 'Le meilleur mois', 'Le mois le plus difficile']);
+  // la plus large défaite (demande n° 76) : le 0-3 contre l'Atalanta, en quart de finale aller de la Ligue Europa
+  await expect(mo.nth(1)).toContainText('0 – 3'); await expect(mo.nth(1)).toContainText('Atalanta');
+  await expect(mo.nth(2).locator('p').last()).toHaveText('11 matchs de suite, du 17 décembre 2023 au 31 janvier 2024');
+  await expect(mo.nth(3).locator('p').last()).toHaveText('Janvier 2024 : 9 points sur 9 (3 victoires)');
   await expect(page.locator('#page .lbx').filter({ hasText: 'Les moments' })).toContainText('Calcul FanSight');
   await expect(page.locator('#page .rybx svg')).toBeVisible();
   const tbl = page.locator('#page .lbx').filter({ hasText: 'Le classement final' });
