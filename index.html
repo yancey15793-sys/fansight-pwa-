@@ -2163,6 +2163,23 @@ html.lgx-drag nav.main button[data-hv]{color:var(--tx);font-weight:600}html.lgx-
 .glass-surface__canvas{position:absolute;top:0;left:0;max-width:none}
 .glass-surface__content{position:relative;display:flex;width:100%;height:100%;align-items:center;justify-content:center}
 @media (prefers-reduced-motion:reduce){#lgxd,#lgxd.follow{transition:opacity .2s}}
+/* Comprendre (demande n° 9 de la liste du 27 décembre 2026) : le terme souligné en pointillé, la bulle sous lui, la page du lexique */
+.glt{font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--mu);cursor:help;padding:0}
+.glt[aria-expanded="true"]{text-decoration-color:var(--tx)}
+.glpop{position:fixed;z-index:90;background:var(--s2);color:var(--tx);border-radius:16px;padding:14px 16px 6px;box-shadow:0 14px 36px -10px rgba(0,0,0,.6);font-size:14px;line-height:1.4}
+.glpop b{display:block;font-size:15px;margin-bottom:4px}.glpop p{margin:0;color:var(--tx2)}
+.glpop .gllk{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;margin-top:6px;border-top:1px solid var(--line2);font-size:13px;font-weight:600;color:var(--tx)}
+.glpop .gllk svg{width:16px;height:16px}
+.glhd{padding:4px 20px 6px;max-width:1400px;margin:0 auto}
+.glhd .eyebrow{margin:0}.glhd h1{margin:6px 0 4px;font-family:var(--an);font-weight:400;font-size:34px;line-height:1;letter-spacing:.02em;text-transform:uppercase}
+.glhd p{margin:0;font-size:13px;color:var(--mu)}
+.glsr{margin:16px 6px 12px}.glsr input::-webkit-search-cancel-button{-webkit-appearance:none}
+.glsp{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.glsp::-webkit-scrollbar{display:none}
+.glsp button{flex:none;height:36px;padding:0 14px;border-radius:18px;background:var(--s1);font-size:13px;font-weight:600}.glsp button.on{background:var(--tx);color:var(--bg)}
+.gll{margin:0}.gli{padding:10px 0;border-top:1px solid var(--line2)}.gli:first-child{border-top:0;padding-top:0}
+.gli dt{font-weight:600;font-size:15px}.gli dt small{font-weight:400;color:var(--mu);font-size:12px}.gli dd{margin:2px 0 0;font-size:14px;color:var(--tx2);line-height:1.4}
+.gli.on dt{text-decoration:underline;text-underline-offset:3px}
+.glbx .btn{margin-top:12px}
 /* Alertes (Mon espace et cloche du centre de match) */
 .alc{margin-top:6px;padding:16px;border-radius:18px;background:var(--s1)}
 .alc b{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600}
@@ -5894,6 +5911,7 @@ function normPrefs(v) {
   // calendrier des suivis : le code de l'adresse (22 caractères) et l'empreinte de la liste envoyée au Worker
   if ('cal' in o) { if (isObj(o.cal) && /^[A-Za-z0-9_-]{22}$/.test(o.cal.id || '')) o.cal = { id: o.cal.id, sig: typeof o.cal.sig === 'string' ? o.cal.sig : null, at: Number.isFinite(o.cal.at) ? o.cal.at : 0 }; else delete o.cal; } // dernière sauvegarde copiée ou envoyée (Mon espace)
   if ('svFo' in o && typeof o.svFo !== 'boolean') delete o.svFo; // la forme au classement, cachée sauf si elle est choisie (correctif de la demande n° 79, 27 décembre 2026)
+  if ('glOff' in o && typeof o.glOff !== 'boolean') delete o.glOff; // aide aux termes (Comprendre), active sauf si elle est coupée
   if ('glass' in o && typeof o.glass !== 'boolean') delete o.glass; // verre animé de la capsule, actif sauf s'il est coupé
   // alertes : types (un type absent est actif), clubs coupés, cloches des matchs (6 h après le coup d'envoi au plus), abonnement de l'appareil
   Object.keys(DEF.alerts).forEach(k => { if (typeof o.alerts[k] !== 'boolean') o.alerts[k] = DEF.alerts[k]; });
@@ -7379,6 +7397,211 @@ function renderNews() {
 
 /* ---------- DÉCOUVRIR ---------- */
 
+/* ---------- COMPRENDRE : le lexique des sports moins familiers (demande n° 9 de la liste du 27 décembre 2026) ----------
+   Des termes et sigles affichés par l'app sont soulignés en pointillé (glA, glW) ; les toucher ouvre une bulle d'une phrase
+   (glOpen), avec « Tout le lexique » (page « gl », une par sport). Les explications sont écrites par FanSight : des règles du
+   jeu, sans chiffre de match ni pronostic. « Aide aux termes » (Préférences, S.glOff) enlève les soulignés. Pas le football,
+   dont les termes sont connus en France. Chaque entrée : [clé, terme, sigles et libellés affichés qui y mènent, explication]. */
+const GLX = {
+  football: { n: 'la NFL', th: [
+    ['Avancer', [
+      ['down', 'Tentative', [], 'L’attaque a quatre tentatives pour avancer de 10 yards ; « 3e et 7 » veut dire 3e tentative, 7 yards à gagner pour en obtenir quatre nouvelles.'],
+      ['fd', 'Premier essai à atteindre', ['Premier essai à atteindre'], 'La ligne à franchir pour obtenir une nouvelle série de quatre tentatives.'],
+      ['fd1', 'Premier essai', ['1ERS ESSAIS', 'Premiers essais'], 'Quatre nouvelles tentatives, gagnées en franchissant la ligne à atteindre ; « Premiers essais » compte combien l’équipe en a obtenu.'],
+      ['los', 'Ligne de mêlée', ['Ligne de mêlée'], 'L’endroit où le ballon est posé avant chaque action ; l’attaque et la défense se font face de part et d’autre.'],
+      ['drive', 'Série (drive)', ['Série en cours', 'Séries'], 'Toutes les actions d’une équipe entre le moment où elle reçoit le ballon et celui où elle le rend : points, punt ou ballon perdu.'],
+      ['rz', 'Zone rouge', ['Zone rouge'], 'Les 20 derniers yards avant l’en-but adverse.'],
+      ['eb', 'En-but', ['en-but'], 'La zone au bout du terrain ; y porter ou y attraper le ballon donne un touchdown.'],
+      ['yd', 'Yard', ['YDS', 'YDS P.', 'YDS C.', 'YDS R.'], 'Un peu moins d’un mètre (0,914 m) ; le terrain fait 100 yards entre les deux en-buts.']]],
+    ['Marquer', [
+      ['td', 'Touchdown', ['TD', 'TD P.', 'TD C.', 'TD R.'], '6 points : le ballon porté ou attrapé dans l’en-but adverse.'],
+      ['xp', 'Transformation', ['Transformation'], 'Après un touchdown, un coup de pied entre les poteaux vaut 1 point ; une action jusque dans l’en-but, la transformation à 2 points, en vaut 2.'],
+      ['fg', 'Field goal', ['FG', 'Field goal'], '3 points : un coup de pied entre les poteaux pendant le jeu, souvent tenté à la 4e tentative.'],
+      ['sf', 'Safety', ['Safety'], '2 points pour la défense quand le porteur du ballon est plaqué dans son propre en-but.']]],
+    ['Défendre et rendre le ballon', [
+      ['sack', 'Sack', ['SACKS', 'Sacks'], 'Le quarterback plaqué derrière la ligne de mêlée avant d’avoir lancé le ballon.'],
+      ['int', 'Interception', ['INT', 'Interceptions'], 'Une passe attrapée par un défenseur : son équipe récupère le ballon.'],
+      ['to', 'Ballon perdu (turnover)', ['Ballons perdus', 'BALLONS PERDUS'], 'L’attaque rend le ballon sans l’avoir dégagé : sur une interception ou un fumble (ballon lâché et récupéré par la défense).'],
+      ['punt', 'Punt', ['Punt', 'PUNTS'], 'Un coup de pied de dégagement, souvent à la 4e tentative, pour rendre le ballon le plus loin possible de son en-but.']]],
+    ['Le match et la saison', [
+      ['qb', 'Quarterback', ['QB'], 'Le meneur de l’attaque, qui reçoit le ballon et le lance ou le donne.'],
+      ['tmo', 'Temps mort', ['Temps morts'], 'Chaque équipe en a trois par mi-temps pour arrêter le chrono.'],
+      ['ot', 'Prolongation', [], 'En saison régulière, 10 minutes de plus ; le match peut finir à égalité.'],
+      ['div', 'Division', [], 'Chaque conférence (AFC, NFC) a quatre divisions de quatre équipes ; le premier de chaque division va en playoffs.'],
+      ['wc', 'Wild card', ['Wild card'], 'Une place en playoffs pour une équipe qui n’a pas gagné sa division : trois par conférence.'],
+      ['bye', 'Exempté du 1er tour', ['Exempté du 1er tour'], 'Le premier de chaque conférence passe directement au 2e tour des playoffs.']]]] },
+  basketball: { n: 'le basket américain', th: [
+    ['Marquer', [
+      ['ft', 'Lancers francs', ['LF', 'LANCERS FRANCS', 'Lancers francs'], 'Des tirs sans défenseur, à 4,57 m du panier, après certaines fautes ; chacun vaut 1 point.'],
+      ['3pt', 'Tir à 3 points', ['3PTS', '3 PTS', 'Tirs à 3 points'], 'Un panier marqué derrière l’arc, à 7,24 m du panier en NBA (6,70 m dans les coins).'],
+      ['fg', 'Tirs', ['TIRS', 'Tirs'], 'Les tirs tentés et réussis dans le jeu, hors lancers francs : « 9-17 » veut dire 9 réussis sur 17.'],
+      ['dd', 'Double-double', ['Double-double'], 'Au moins 10 dans deux catégories (points, rebonds, passes, interceptions, contres) dans un même match ; à trois, un triple-double.']]],
+    ['Le jeu', [
+      ['reb', 'Rebond', ['REB', 'Rebonds'], 'Le ballon récupéré après un tir manqué ; offensif s’il revient à l’équipe qui a tiré.'],
+      ['ast', 'Passe décisive', ['PD', 'Passes', 'Passes déc.'], 'La dernière passe avant un panier.'],
+      ['stl', 'Interception', ['INT', 'Interceptions'], 'Le ballon pris à l’adversaire, sans faute.'],
+      ['blk', 'Contre', ['CTR', 'Contres'], 'Un tir dévié par un défenseur.'],
+      ['tov', 'Balle perdue', ['BP', 'Balles perdues'], 'Le ballon rendu à l’adversaire sans tirer : passe interceptée, marcher, sortie.'],
+      ['pm', 'Plus-moins', ['+/-'], 'L’écart de points entre les deux équipes pendant que le joueur était sur le terrain.']]],
+    ['Le match', [
+      ['qt', 'Quart-temps', [], 'Quatre périodes de 12 minutes en NBA, de 10 minutes en WNBA ; deux mi-temps de 20 minutes en NCAA.'],
+      ['ot', 'Prolongation', [], '5 minutes de plus en cas d’égalité, autant de fois qu’il le faut.'],
+      ['tmo', 'Temps mort', ['Temps morts'], 'Un arrêt du jeu demandé par un entraîneur, en nombre limité par match.']]],
+    ['Le classement', [
+      ['gb', 'Retard', ['Ret.'], 'Le nombre de matchs d’écart avec le premier : la moitié de la différence des victoires plus celle des défaites.'],
+      ['conf', 'Conférence', [], 'Est et Ouest, quinze équipes chacune en NBA ; les playoffs se jouent d’abord dans chaque conférence.'],
+      ['pi', 'Play-in', [], 'En NBA, les 7e à 10e de chaque conférence se disputent les deux dernières places des playoffs.'],
+      ['bo7', 'Au meilleur des sept matchs', [], 'En playoffs NBA, le premier à quatre victoires gagne la série.']]]] },
+  hockey: { n: 'la NHL', th: [
+    ['Le jeu', [
+      ['pp', 'Supériorité numérique', ['BSN', 'ASN', 'Supériorité numérique', 'En supériorité numérique'], 'Une équipe joue à cinq contre quatre (ou trois) pendant qu’un adversaire purge une pénalité.'],
+      ['sh', 'Infériorité numérique', ['BIN', 'AIN', 'Infériorité numérique'], 'L’équipe pénalisée joue à un ou deux joueurs de moins.'],
+      ['pen', 'Pénalité mineure', ['PÉN.', 'Pénalités'], '2 minutes hors de la glace ; elle s’arrête si l’adversaire marque pendant ce temps.'],
+      ['en', 'Cage vide', ['Cage vide'], 'Le gardien sort pour un joueur de champ de plus, en général en fin de match quand son équipe est menée.'],
+      ['fo', 'Engagement', ['ENG.', 'Engagements', 'Engagements gagnés', 'Mises en jeu'], 'La mise en jeu entre deux joueurs, au centre ou sur un point d’engagement.'],
+      ['hit', 'Mise en échec', ['Mises en échec', 'MEE'], 'Un contact de l’épaule ou de la hanche pour séparer l’adversaire du palet, permis par les règles.']]],
+    ['Les joueurs', [
+      ['pts', 'Points (joueur)', ['PTS'], 'Un but ou une passe décisive vaut un point au joueur.'],
+      ['pm', 'Plus-moins', ['+/-'], 'Les buts marqués moins les buts encaissés pendant que le joueur était sur la glace, hors supériorité numérique.'],
+      ['sv', 'Pourcentage d’arrêts', ['ARR. %', 'ARR.'], 'La part des tirs cadrés arrêtés par le gardien.'],
+      ['gaa', 'Moyenne de buts encaissés', ['MOY.'], 'Les buts encaissés par le gardien, ramenés à 60 minutes.']]],
+    ['Le match et le classement', [
+      ['per', 'Période', [], 'Trois périodes de 20 minutes.'],
+      ['ot', 'Prolongation', [], 'En saison régulière, 5 minutes à trois contre trois ; le premier but gagne.'],
+      ['so', 'Tirs au but', ['Tirs au but'], 'Si personne ne marque en prolongation : trois tireurs par équipe, puis un par un.'],
+      ['otl', 'Défaite en prolongation', ['DP'], 'Une défaite en prolongation ou aux tirs au but rapporte 1 point ; une victoire en rapporte 2.'],
+      ['rw', 'Victoires dans le temps réglementaire', ['VTR'], 'Les victoires sans prolongation : le premier critère pour départager deux équipes à égalité de points.'],
+      ['wc', 'Wild card', [], 'Les deux dernières places de playoffs de chaque conférence, pour les meilleures équipes hors des trois premiers de chaque division.']]]] },
+  baseball: { n: 'la MLB', th: [
+    ['Le match', [
+      ['inn', 'Manche', [], 'Neuf manches ; à chacune, chaque équipe attaque jusqu’à trois retraits.'],
+      ['out', 'Retrait', ['Retraits'], 'Un frappeur ou un coureur éliminé ; trois retraits terminent la demi-manche.'],
+      ['cnt', 'Le compte', ['Balles', 'Prises'], 'Les balles puis les prises du frappeur : à quatre balles il va en 1re base, à trois prises il est éliminé.'],
+      ['ball', 'Balle', [], 'Un lancer hors de la zone de prise que le frappeur laisse passer.'],
+      ['str', 'Prise', [], 'Un lancer dans la zone de prise sans être frappé, un élan manqué ou une frappe hors du terrain (sauf pour la 3e prise).']]],
+    ['Frapper', [
+      ['ab', 'Présences au bâton', ['AB'], 'Les passages au bâton, sans compter les buts sur balles et quelques cas à part.'],
+      ['h', 'Coup sûr', ['CS'], 'Une frappe qui permet au frappeur d’atteindre une base sans erreur de la défense.'],
+      ['hr', 'Coup de circuit', ['CC'], 'Une frappe hors du terrain, en territoire des bonnes balles : le frappeur et les coureurs marquent.'],
+      ['rbi', 'Point produit', ['PP'], 'Un point marqué grâce à l’action du frappeur, qui lui est crédité.'],
+      ['bb', 'But sur balles', ['BB'], 'Le frappeur va en 1re base après quatre balles.'],
+      ['so', 'Retrait sur prises', ['RP'], 'Le frappeur éliminé après trois prises.'],
+      ['avg', 'Moyenne au bâton', ['MOY.'], 'Les coups sûrs divisés par les présences au bâton : .300 veut dire 3 coups sûrs sur 10.'],
+      ['ops', 'OPS', ['OPS'], 'La présence sur base plus la puissance de frappe : un résumé de l’efficacité d’un frappeur.']]],
+    ['Lancer', [
+      ['ip', 'Manches lancées', ['ML'], 'Notées 6.1 ou 6.2 : 6 manches et 1 ou 2 retraits.'],
+      ['er', 'Point mérité', ['PM'], 'Un point accordé par le lanceur sans erreur de sa défense.'],
+      ['era', 'MPM', ['MPM'], 'La moyenne de points mérités : les points mérités accordés par le lanceur, ramenés à 9 manches.'],
+      ['whip', 'WHIP', ['WHIP'], 'Les buts sur balles et les coups sûrs accordés par manche lancée.'],
+      ['pc', 'Lancers', ['LANC.'], 'Le nombre de lancers d’un lanceur, ou vus par un frappeur.']]],
+    ['Le classement', [
+      ['gb', 'Retard', ['Ret.'], 'Le nombre de matchs d’écart avec le premier : la moitié de la différence des victoires plus celle des défaites.'],
+      ['mn', 'Nombre magique', [], 'Les victoires de l’équipe et les défaites de la deuxième qu’il faut encore, ensemble, pour s’assurer la première place.']]]] },
+  racing: { n: 'la F1', th: [
+    ['Le week-end', [
+      ['q', 'Qualifications', ['Qualifications'], 'Trois parties, Q1, Q2 et Q3 ; les plus lents sont éliminés à chacune, et la Q3 fixe le haut de la grille.'],
+      ['pole', 'Pole position', ['Pole', 'Pole position'], 'La première place sur la grille de départ.'],
+      ['spr', 'Sprint', ['Sprint'], 'Une course courte, d’environ 100 km, le samedi de certains week-ends ; les huit premiers marquent des points.'],
+      ['pts', 'Points', [], '25, 18, 15, 12, 10, 8, 6, 4, 2 et 1 point pour les dix premiers d’un Grand Prix.']]],
+    ['La course', [
+      ['pit', 'Arrêt au stand', ['Arrêts'], 'Le passage dans la voie des stands pour changer de pneus.'],
+      ['tyre', 'Pneus', [], 'Tendres, mediums ou durs sur le sec, intermédiaires ou pluie sur le mouillé ; sur le sec, deux types différents sont obligatoires en course.'],
+      ['uc', 'Undercut', [], 'S’arrêter au stand avant un rival pour profiter de pneus neufs et ressortir devant lui.'],
+      ['sc', 'Voiture de sécurité', ['Voiture de sécurité'], 'Elle roule devant les pilotes pour les ralentir après un accident ; les dépassements sont interdits.'],
+      ['vsc', 'Voiture de sécurité virtuelle', [], 'Chaque pilote doit rouler plus lentement, à un temps donné, sans voiture sur la piste.'],
+      ['red', 'Drapeau rouge', [], 'La séance est arrêtée et les voitures rentrent dans la voie des stands.'],
+      ['fl', 'Meilleur tour', ['Meilleur tour'], 'Le tour le plus rapide d’un pilote pendant la course.'],
+      ['lap', 'Tour de retard', ['1 tour', 'tour de retard'], 'Le pilote a été rattrapé et doublé par le premier.'],
+      ['pen', 'Pénalité de temps', [], '5 ou 10 secondes ajoutées au temps de course, ou purgées pendant un arrêt au stand.'],
+      ['dnf', 'Abandon', ['Abandon', 'Abd.'], 'Le pilote ne finit pas la course, après un accident ou une panne.']]]] },
+  tennis: { n: 'le tennis', th: [
+    ['Compter', [
+      ['game', 'Jeu', [], 'Les points vont de 15 à 30, 40 puis jeu ; à 40 partout (égalité), il faut deux points d’écart.'],
+      ['set', 'Set', ['Format'], 'Le premier à six jeux avec deux jeux d’écart ; à 6-6, un jeu décisif.'],
+      ['tb', 'Jeu décisif', ['Jeu décisif'], 'À 6-6 : le premier à 7 points avec deux d’écart gagne le set 7-6 ; dans le dernier set d’un Grand Chelem, à 10 points.']]],
+    ['Le jeu', [
+      ['brk', 'Break', ['Breaks'], 'Gagner un jeu sur le service de l’adversaire.'],
+      ['bp', 'Balle de break', ['Balles de break'], 'Un point qui, gagné par le relanceur, lui donne le jeu.'],
+      ['ace', 'Ace', ['Aces'], 'Un service gagnant que le relanceur ne touche pas.'],
+      ['df', 'Double faute', ['Doubles fautes'], 'Deux services manqués de suite : le point va à l’adversaire.']]],
+    ['Le tournoi', [
+      ['seed', 'Tête de série', [], 'Un joueur classé, placé dans le tableau pour ne pas croiser d’autres têtes de série dans les premiers tours.'],
+      ['gs', 'Grand Chelem', ['Grand Chelem'], 'Les quatre plus grands tournois : Open d’Australie, Roland-Garros, Wimbledon et US Open ; en trois sets gagnants chez les hommes.'],
+      ['ret', 'Abandon', ['Abandon', 'ab.'], 'Un joueur arrête en cours de match, souvent blessé : l’adversaire gagne.'],
+      ['wo', 'Forfait', ['Forfait'], 'Un joueur ne se présente pas : l’adversaire passe au tour suivant sans jouer.'],
+      ['rk', 'Points du classement', [], 'Les points gagnés en tournoi sur les 52 dernières semaines font le classement ATP et WTA.']]]] },
+  mma: { n: 'l’UFC', th: [
+    ['Gagner', [
+      ['ko', 'KO', ['KO'], 'Un coup met le combattant hors d’état de se défendre ; l’arbitre arrête le combat.'],
+      ['tko', 'KO technique', ['KO technique', 'TKO', 'KO/TKO'], 'L’arbitre ou le médecin arrête le combat parce qu’un combattant ne se défend plus assez.'],
+      ['sub', 'Soumission', ['Soumission'], 'Un combattant abandonne sur une clé ou un étranglement, en tapant.'],
+      ['ud', 'Décision unanime', ['Décision unanime'], 'Le combat va au bout et les trois juges donnent le même vainqueur.'],
+      ['sd', 'Décision partagée', ['Décision partagée'], 'Deux juges donnent un vainqueur, le troisième l’autre.'],
+      ['md', 'Décision majoritaire', ['Décision majoritaire'], 'Deux juges donnent le même vainqueur, le troisième voit un match nul.'],
+      ['nc', 'Sans décision', ['Sans décision'], 'Un combat arrêté sans vainqueur, par exemple après un coup illégal involontaire.']]],
+    ['Le combat', [
+      ['rd', 'Round', ['Format'], '5 minutes ; trois rounds, ou cinq pour un titre et le combat principal.'],
+      ['wc', 'Catégorie', ['Catégorie'], 'Le poids maximum à la pesée de la veille ; un combat au poids convenu se dispute hors catégorie.'],
+      ['main', 'Carte principale', ['Carte principale', 'Combat principal', 'Combat co-principal'], 'Les derniers combats de la soirée, jusqu’au combat principal.'],
+      ['belt', 'Ceinture', ['Ceinture', 'Titre'], 'Le titre de champion d’une catégorie, mis en jeu en cinq rounds.']]]] }
+};
+const GLI = {}; // sport → { clé : entrée, sigle : clé }
+Object.entries(GLX).forEach(([sp, x]) => { const o = GLI[sp] = { k: {}, a: {} }; x.th.forEach(([th, es]) => es.forEach(([k, t, a, d]) => { o.k[k] = { k, t, d, th }; a.forEach(s => { if (!(s in o.a)) o.a[s] = k; }); })); });
+const glSp = sp => GLI[sp] ? sp : null;
+const glOn = () => S.glOff !== true;
+// un terme souligné : glW (par sa clé), glA (par le sigle ou le libellé affiché, sinon le texte tel quel) ; label est déjà échappé
+const glW = (sp, k, label) => glOn() && GLI[sp] && GLI[sp].k[k] ? `<button type="button" class="glt" data-act="gl" data-sp="${sp}" data-k="${k}" aria-haspopup="dialog">${label}</button>` : label;
+const glA = (sp, label) => { const k = GLI[sp] && GLI[sp].a[String(label).replace(/&amp;/g, '&')]; return k ? glW(sp, k, label) : label; };
+// la bulle : sous le terme, dans la largeur de l'écran ; toucher ailleurs, faire défiler ou Échap la ferme
+function glOpen(t) {
+  const sp = t.dataset.sp, e = GLI[sp] && GLI[sp].k[t.dataset.k]; if (!e) return;
+  let b = $('#glpop'); const same = b && b.dataset.k === sp + ':' + e.k; glClose(); if (same) return;
+  b = document.createElement('div'); b.id = 'glpop'; b.className = 'glpop'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', e.t); b.dataset.k = sp + ':' + e.k;
+  b.innerHTML = `<b>${esc(e.t)}</b><p>${esc(e.d)}</p><button class="gllk" data-act="gl-page" data-sp="${sp}" data-k="${e.k}">Tout le lexique de ${esc(GLX[sp].n)}${svg('chev', 'chev')}</button>`;
+  document.body.appendChild(b); t.setAttribute('aria-expanded', 'true'); GL.t = t;
+  const r = t.getBoundingClientRect(); GL.y = r.top; GL.x = r.left; const w = Math.min(320, innerWidth - 24), h = b.offsetHeight;
+  const left = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2));
+  const top = r.bottom + 8 + h < innerHeight - 12 ? r.bottom + 8 : Math.max(12, r.top - 8 - h);
+  Object.assign(b.style, { left: left + 'px', top: top + 'px', width: w + 'px' });
+  b.querySelector('.gllk').focus({ preventScroll: true });
+}
+const GL = { t: null, x: 0, y: 0 };
+function glClose() { const b = $('#glpop'); if (b) b.remove(); if (GL.t) { GL.t.setAttribute('aria-expanded', 'false'); GL.t = null; } }
+document.addEventListener('click', e => { if ($('#glpop') && !e.target.closest('#glpop, [data-act="gl"]')) glClose(); }, true);
+// Échap ferme la bulle seule : le centre de match ou la page restent ouverts
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#glpop')) { e.stopImmediatePropagation(); const t = GL.t; glClose(); if (t) t.focus(); } });
+// la page défile et le terme bouge : la bulle se ferme (un défilement ailleurs, un tableau qui se redessine, ne la ferme pas)
+addEventListener('scroll', () => { if (!$('#glpop')) return; const t = GL.t; if (!t || !t.isConnected) return glClose(); const r = t.getBoundingClientRect(); if (Math.abs(r.top - GL.y) > 6 || Math.abs(r.left - GL.x) > 6) glClose(); }, { capture: true, passive: true });
+// la page du lexique d'un sport : les termes par thème, une recherche ; le terme touché en premier, mis en évidence
+function glPage(p) {
+  const X = GLX[p.sp]; const head = `<div class="pgbar" style="background:var(--bg);color:var(--tx)"><button class="gb" data-act="pg-back" aria-label="Retour">${svg('back')}</button><b class="pgt" aria-hidden="true">Comprendre</b><span style="width:44px"></span></div>
+  <header class="glhd"><p class="eyebrow">Lexique</p><h1>Comprendre ${esc(X.n)}</h1><p>Les termes et les sigles de l’app, en une phrase. Écrit par FanSight.</p>
+  <label class="search glsr">${svg('search')}<span class="sr">Chercher un terme</span><input id="glq" type="search" placeholder="Chercher un terme" autocomplete="off" enterkeyhint="search"></label>
+  <div class="glsp" role="group" aria-label="Sport">${Object.keys(GLX).map(sp => `<button class="${sp === p.sp ? 'on' : ''}" data-act="gl-sp" data-sp="${sp}" aria-pressed="${sp === p.sp}">${esc(GL_SPN[sp])}</button>`).join('')}</div></header>`;
+  const body = X.th.map(([th, es]) => bx('gl-' + p.sp + '-' + th.length + es[0][0], esc(th), '', `<dl class="gll">${es.map(([k, t, a, d]) => `<div class="gli${k === p.k ? ' on' : ''}" id="gl-${k}" data-q="${esc((t + ' ' + a.join(' ') + ' ' + d).toLowerCase())}"><dt>${esc(t)}${glSig(t, a).length ? ` <small>${esc(glSig(t, a).join(', '))}</small>` : ''}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl>`, 'glbx')).join('');
+  return head + `<div class="sec glw">${body}<p class="glno" hidden>Aucun terme ne correspond.</p><p class="bxs">${glOn() ? 'Les termes soulignés en pointillé dans l’app mènent ici.' : 'L’aide aux termes est coupée dans Préférences : rien n’est souligné dans l’app.'}</p></div>`;
+}
+// les sigles montrés à côté du terme : courts, et pas le terme lui-même (« en-but » à côté de « En-but »)
+const glSig = (t, a) => a.filter(s => s.length <= 8 && s.toLowerCase() !== t.toLowerCase() && !t.toLowerCase().startsWith(s.toLowerCase() + ' ') && s.toLowerCase().replace(/s$/, '') !== t.toLowerCase().split(' ')[0]);
+const GL_SPN = { football: 'NFL', basketball: 'Basket', hockey: 'NHL', baseball: 'MLB', racing: 'F1', tennis: 'Tennis', mma: 'UFC' };
+function glFilter(q) {
+  q = String(q || '').trim().toLowerCase(); let n = 0;
+  $$('#page .gli').forEach(x => { const on = !q || x.dataset.q.includes(q); x.hidden = !on; if (on) n++; });
+  $$('#page .glbx').forEach(b => { b.hidden = !!q && !b.querySelector('.gli:not([hidden])'); });
+  const no = $('#page .glno'); if (no) no.hidden = n > 0;
+}
+document.addEventListener('input', e => { if (e.target && e.target.id === 'glq') glFilter(e.target.value); });
+function glGo(sp, k) {
+  glClose(); if (!GLX[sp]) return; // la page du lexique s'ouvre par-dessus le match : le retour y ramène
+  pgPush({ kind: 'gl', sp, k: k || '' });
+  if (k) requestAnimationFrame(() => { const x = document.getElementById('gl-' + k); if (x) { const pg = $('#page'); pg.scrollTop = Math.max(0, x.getBoundingClientRect().top + pg.scrollTop - 120); } });
+}
+// sur l'accueil d'une compétition : trois termes et le lien vers le lexique
+function glBox(sp) {
+  sp = glSp(sp); if (!sp) return ''; const es = GLX[sp].th.flatMap(([, es]) => es).slice(0, 3);
+  return bx('gl-c-' + sp, 'Comprendre ' + esc(GLX[sp].n), '', `<dl class="gll">${es.map(([k, t, , d]) => `<div class="gli"><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl><button class="btn s line" data-act="gl-page" data-sp="${sp}">Tout le lexique</button>`, 'glbx');
+}
+
 /* ---------- ALERTES (notifications web) ----------
    Les alertes partent du Worker Cloudflare (Durable Object Alerts, voir worker.js), pas de l'app : elles arrivent même
    app fermée. L'app demande l'accord, abonne l'appareil au service push (Apple, Google ou Mozilla), puis envoie au Worker
@@ -7627,7 +7850,7 @@ function renderMe() {
     P.arc = `<section class="sec" style="padding-top:28px"><div class="shead"><span class="eyebrow">Gardée sur cet appareil</span><h2 class="h2">Archive des actus</h2><p>Chaque actu reçue est gardée, sans limite de durée, et rangée par jour dans l’onglet Actus des pages club et ligue. Seuls le texte et l’adresse de la photo sont gardés.</p></div><div class="prefl">Actus gardées<span>${ARC.items ? A.length.toLocaleString('fr-FR') : '…'}</span></div><div class="prefl">Place prise<span>${ARC.items ? (kb < 1024 ? Math.max(1, Math.round(kb)) + ' Ko' : (kb / 1024).toFixed(1).replace('.', ',') + ' Mo') : '…'}</span></div>${first ? `<div class="prefl">Depuis le<span>${esc(new Date(first).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }))}</span></div>` : ''}<div style="padding-top:16px"><button class="btn s line" data-act="arc-clear" ${A.length ? '' : 'disabled'}>Vider l’archive</button></div></section>`; }
   P.al = alSection();
   P.cal = calSection();
-  P.pref = `<section class="sec" style="padding-top:28px"><div class="shead"><span class="eyebrow">Réglages</span><h2 class="h2">Préférences</h2></div><div class="prefl">Fuseau horaire<span>${esc(Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local')}</span></div><div class="prefl">Format de l’heure<span class="seg" role="radiogroup" aria-label="Format de l’heure">${['24', '12'].map(v => { const on = (v === '12') === !!S.h12; return `<button class="pf ${on ? 'on' : ''}" role="radio" aria-checked="${on}" data-act="h12" data-k="${v}">${v} h</button>`; }).join('')}</span></div><label class="prefl">Apparence<select id="ctheme" class="psel" aria-label="Apparence">${[['auto', 'Automatique'], ['dark', 'Sombre'], ['light', 'Clair']].map(([v, l]) => `<option value="${v}" ${S.theme === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>${sw('glass', S.glass !== false, 'Verre animé', 'La barre du bas en verre qui déforme la page dessous, et la goutte qui suit ton doigt', 'glass')}<label class="prefl">À l’ouverture<select id="copen" class="psel" aria-label="Page d’accueil à l’ouverture">${[['all', 'Pour toi'], ['last', 'Dernière compétition vue']].concat(S.leagues.map(k => [k, LEAGUES[k].name])).map(([v, l]) => `<option value="${v}" ${(S.compOpen || 'all') === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label><button class="prefl" style="width:100%" data-act="ob-open">Revoir les premiers pas<span>${svg('chev', 'chev')}</span></button><button class="prefl" style="width:100%" data-act="reset">Réinitialiser l’app<span>${svg('chev', 'chev')}</span></button></section>`;
+  P.pref = `<section class="sec" style="padding-top:28px"><div class="shead"><span class="eyebrow">Réglages</span><h2 class="h2">Préférences</h2></div><div class="prefl">Fuseau horaire<span>${esc(Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local')}</span></div><div class="prefl">Format de l’heure<span class="seg" role="radiogroup" aria-label="Format de l’heure">${['24', '12'].map(v => { const on = (v === '12') === !!S.h12; return `<button class="pf ${on ? 'on' : ''}" role="radio" aria-checked="${on}" data-act="h12" data-k="${v}">${v} h</button>`; }).join('')}</span></div><label class="prefl">Apparence<select id="ctheme" class="psel" aria-label="Apparence">${[['auto', 'Automatique'], ['dark', 'Sombre'], ['light', 'Clair']].map(([v, l]) => `<option value="${v}" ${S.theme === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>${sw('glass', S.glass !== false, 'Verre animé', 'La barre du bas en verre qui déforme la page dessous, et la goutte qui suit ton doigt', 'glass')}${sw('glh', glOn(), 'Aide aux termes', 'En NFL, basket, NHL, MLB, F1, tennis et UFC, les termes soulignés en pointillé s’expliquent quand on les touche', 'glh')}<label class="prefl">À l’ouverture<select id="copen" class="psel" aria-label="Page d’accueil à l’ouverture">${[['all', 'Pour toi'], ['last', 'Dernière compétition vue']].concat(S.leagues.map(k => [k, LEAGUES[k].name])).map(([v, l]) => `<option value="${v}" ${(S.compOpen || 'all') === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label><button class="prefl" style="width:100%" data-act="ob-open">Revoir les premiers pas<span>${svg('chev', 'chev')}</span></button><button class="prefl" style="width:100%" data-act="reset">Réinitialiser l’app<span>${svg('chev', 'chev')}</span></button></section>`;
   P.info = `<section class="note" style="margin-top:28px">${svg('info')}<span><b style="color:var(--tx);display:block;margin-bottom:4px">D’où viennent les données</b>Scores et calendrier : ESPN, données publiques non officielles. Actus : flux des médias cités, avec lien vers l’article d’origine. Si ESPN ne répond pas, des données de démonstration s’affichent avec le badge Démo.<br><span style="color:var(--mu)">FanSight · version 0.3</span></span></section><div style="height:28px"></div>`;
   const k = UI.meP && P[UI.meP] ? UI.meP : null, v = $('#v-me');
   if (k) h = `<div class="vfix"><div class="vin"><header class="top mehd"><button class="gb" data-act="me-back" aria-label="Retour à Mon espace">${svg('back')}</button><h1 class="mett">${ME_T[k]}</h1><span class="mesp"></span></header></div></div><div class="vspace"></div><div class="mesw">${P[k].replace(/<h2 class="h2">[^<]*<\/h2>/, '')}</div>`;
@@ -8231,7 +8454,7 @@ function amCmp(rows, g) {
     const va = r.va, vb = r.vb; const has = va != null && vb != null; const tot = has ? (r.max ? r.max : (va + vb) || 1) : 1;
     const aw = has && (r.low ? va < vb : va > vb), bw = has && (r.low ? vb < va : vb > va);
     const bars = has && r.bar !== false ? `<div class="bars"><span class="${aw ? '' : 'lo'}"><i style="width:${Math.round(Math.min(1, (r.max ? va / r.max : va / tot)) * 100)}%"></i></span><span class="${bw ? '' : 'lo'}"><i style="width:${Math.round(Math.min(1, (r.max ? vb / r.max : vb / tot)) * 100)}%"></i></span></div>` : '';
-    return `<div class="stat"><div class="r"><span style="color:${aw || !has || va === vb ? 'var(--tx)' : 'var(--mu)'}">${r.a}</span><small>${esc(r.l)}</small><span style="color:${bw || !has || va === vb ? 'var(--tx)' : 'var(--mu)'}">${r.b}</span></div>${bars}</div>`;
+    return `<div class="stat"><div class="r"><span style="color:${aw || !has || va === vb ? 'var(--tx)' : 'var(--mu)'}">${r.a}</span><small>${g && GLI[g.sport] ? glA(g.sport, esc(r.l)) : esc(r.l)}</small><span style="color:${bw || !has || va === vb ? 'var(--tx)' : 'var(--mu)'}">${r.b}</span></div>${bars}</div>`;
   }).join(''));
 }
 const amWL = s => { const m = /^(\d+)-(\d+)(?:-(\d+))?$/.exec(String(s || '').trim()); if (!m) return null; const w = +m[1], l = +m[2], o = +(m[3] || 0); const n = w + l + o; return n ? { w, l, o, n, p: w / n } : null; };
@@ -9107,7 +9330,7 @@ function bkPlayers(g, j) {
     const out = (st.athletes || []).filter(a => a.athlete && (a.didNotPlay || !(a.stats && a.stats.length)));
     const why = {}; out.forEach(a => { const w = bkWhy(a.reason); (why[w] = why[w] || []).push(a.athlete.shortName || a.athlete.displayName); });
     const dnp = out.length ? `<p class="bkdn">${out.length > 1 ? 'N’ont pas joué' : 'N’a pas joué'} : ${Object.entries(why).map(([w, l]) => esc(l.join(', ')) + (w ? ` (${w})` : '')).join(' ; ')}.</p>` : '';
-    return bx('bk-j' + tm.id, `${logo(tm.logo, tm.abbr)}${esc(tm.short)}`, '', `<div class="bkpw"><table class="ptable"><thead><tr><th>Joueur</th>${cols.map(c => `<th>${c[1]}</th>`).join('')}</tr></thead><tbody>` +
+    return bx('bk-j' + tm.id, `${logo(tm.logo, tm.abbr)}${esc(tm.short)}`, '', `<div class="bkpw"><table class="ptable"><thead><tr><th>Joueur</th>${cols.map(c => `<th>${glA('basketball', c[1])}</th>`).join('')}</tr></thead><tbody>` +
       grp('Cinq de départ', on.filter(a => a.starter)) + grp('Banc', on.filter(a => !a.starter)) + tot + `</tbody></table></div>` + dnp +
       `<p class="bxs">PD passes décisives, TIRS réussis sur tentés, LF lancers francs, INT interceptions, CTR contres, BP balles perdues, F fautes${cols.some(c => c[0] === '+/-') ? ', +/- écart au score pendant que le joueur était sur le terrain' : ''}. Statistiques d’ESPN.</p>`, 'amb mxjt');
   }).join('');
@@ -9352,11 +9575,11 @@ function nfNow(g, j) {
   if (y != null) { if (s.dist && !/but/.test(s.down)) f += `<line class="fd" x1="${X(Math.min(100, y + s.dist)).toFixed(1)}" x2="${X(Math.min(100, y + s.dist)).toFixed(1)}" y1="3" y2="${H - 3}"/>`; f += `<line class="ls" x1="${X(y).toFixed(1)}" x2="${X(y).toFixed(1)}" y1="3" y2="${H - 3}"/><circle class="bl" cx="${X(y).toFixed(1)}" cy="${H / 2}" r="4.5"/>`; }
   f += '</svg>';
   const cur = s.cur; const real = cur ? cur.plays.filter(p => !nfAdm(String((p.type || {}).text || '')) && !/kickoff/i.test(String((p.type || {}).text || ''))) : []; const sp = cur ? nfSpan(cur) : null;
-  const drv = cur && real.length ? `<p class="nfsd">Série en cours : ${real.length} action${real.length > 1 ? 's' : ''}${sp ? `, ${nfNet(Math.round(sp.b - sp.a))}` : ''}${cur.timeElapsed && cur.timeElapsed.displayValue ? `, ${esc(cur.timeElapsed.displayValue)}` : ''}.</p>` : '';
+  const drv = cur && real.length ? `<p class="nfsd">${glW('football', 'drive', 'Série en cours')} : ${real.length} action${real.length > 1 ? 's' : ''}${sp ? `, ${nfNet(Math.round(sp.b - sp.a))}` : ''}${cur.timeElapsed && cur.timeElapsed.displayValue ? `, ${esc(cur.timeElapsed.displayValue)}` : ''}.</p>` : '';
   const lp = s.last ? nfFr(g, s.last) : null;
-  const to = s.to && s.to[0] != null && s.to[1] != null ? `<p class="nfsd">Temps morts : ${esc(g.away.abbr)} ${esc(s.to[0])}, ${esc(g.home.abbr)} ${esc(s.to[1])}.</p>` : '';
-  return bx('nf-s', 'En ce moment', '<span class="pill live">En direct</span>', `<div class="nfsh">${logo(T.logo, T.abbr)}<div><b>${esc(bkLoc(g, j, s.side))} a le ballon</b><small>${esc([s.down, y != null ? nfSpot(y) : ''].filter(Boolean).join(' · '))}${s.ytg != null ? ` · à ${nfYd(s.ytg)} de l’en-but` : ''}</small></div>${s.red ? '<span class="pill nfrz">Zone rouge</span>' : ''}</div>` + f +
-    `<div class="nflg"><span><i class="ls"></i>Ligne de mêlée</span>${s.dist && !/but/.test(s.down) ? '<span><i class="fd"></i>Premier essai à atteindre</span>' : ''}</div>` + drv + (lp && !lp.mk ? `<p class="nfsl"><small>Dernière action</small>${esc(lp.t)}</p>` : '') + to, 'amb');
+  const to = s.to && s.to[0] != null && s.to[1] != null ? `<p class="nfsd">${glW('football', 'tmo', 'Temps morts')} : ${esc(g.away.abbr)} ${esc(s.to[0])}, ${esc(g.home.abbr)} ${esc(s.to[1])}.</p>` : '';
+  return bx('nf-s', 'En ce moment', '<span class="pill live">En direct</span>', `<div class="nfsh">${logo(T.logo, T.abbr)}<div><b>${esc(bkLoc(g, j, s.side))} a le ballon</b><small>${[s.down ? glW('football', 'down', esc(s.down)) : '', y != null ? esc(nfSpot(y)) : ''].filter(Boolean).join(' · ')}${s.ytg != null ? ` · à ${nfYd(s.ytg)} de ${glW('football', 'eb', 'l’en-but')}` : ''}</small></div>${s.red ? '<span class="pill nfrz">Zone rouge</span>' : ''}</div>` + f +
+    `<div class="nflg"><span><i class="ls"></i>${glW('football', 'los', 'Ligne de mêlée')}</span>${s.dist && !/but/.test(s.down) ? `<span><i class="fd"></i>${glW('football', 'fd', 'Premier essai à atteindre')}</span>` : ''}</div>` + drv + (lp && !lp.mk ? `<p class="nfsl"><small>Dernière action</small>${esc(lp.t)}</p>` : '') + to, 'amb');
 }
 // le terrain des séries : une ligne par série, dans l'ordre du match ; l'équipe qui se déplace attaque vers la droite, celle qui reçoit vers la gauche
 function nfChart(g, j) {
@@ -9525,7 +9748,7 @@ function nfPlayers(g, j) {
     const parts = NF_PC.map(([k, lab, M]) => { const c = (p.statistics || []).find(x => x.name === k); if (!c || !(c.athletes || []).length) return '';
       const names = (c.labels || []).map(x => String(x).toUpperCase()); const cols = names.map((n, i) => [i, M[n]]).filter(x => x[1]); if (!cols.length) return '';
       const row = a => `<tr><td><span class="pn"${paTap(g.lk, a.athlete)}>${face(a.athlete.headshot, a.athlete.shortName || a.athlete.displayName, 'xs')}<span>${esc(a.athlete.shortName || a.athlete.displayName)}</span></span></td>${cols.map(([i], x) => `<td${x === 1 && k !== 'defensive' || (k === 'defensive' && x === 0) ? ' class="b"' : ''}>${esc(a.stats && a.stats[i] != null && a.stats[i] !== '' ? String(a.stats[i]).replace(/(\d)\.(\d)/, '$1,$2') : '–')}</td>`).join('')}</tr>`;
-      return `<div class="nfpg"><h3 class="eyebrow">${lab}</h3><div class="bkpw"><table class="ptable nfpt"><thead><tr><th>Joueur</th>${cols.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${c.athletes.filter(a => a.athlete).map(row).join('')}</tbody></table></div></div>`; }).join('');
+      return `<div class="nfpg"><h3 class="eyebrow">${lab}</h3><div class="bkpw"><table class="ptable nfpt"><thead><tr><th>Joueur</th>${cols.map(([, l]) => `<th>${glA('football', l)}</th>`).join('')}</tr></thead><tbody>${c.athletes.filter(a => a.athlete).map(row).join('')}</tbody></table></div></div>`; }).join('');
     if (!parts) return '';
     return bx('nf-j' + tm.id, `${logo(tm.logo, tm.abbr)}${esc(tm.short)}`, '', parts +
       `<p class="bxs">RÉU/TENT passes réussies sur tentées, ÉVAL. évaluation du passeur (passer rating), QBR indice du quarterback selon ESPN, CIBLÉ passes destinées au joueur, PERTES plaquages derrière la ligne de mêlée, DÉVIÉES passes déviées, IMPACTS QB contacts sur le quarterback, TRANSF. transformations réussies sur tentées, TOUCHB. touchbacks. Statistiques d’ESPN.</p>`, 'amb mxjt');
@@ -9730,7 +9953,7 @@ function nhNow(g, j, ps) {
   if (g.state !== 'in' || !ps.length) return '';
   const last = ps[ps.length - 1]; const per = last.per; const now = last.sec; const so = last.pk === 'so';
   const pp = so ? null : nhPP(g, j, ps, now); const loc = s => esc(bkLoc(g, j, s));
-  const sit = so ? 'Tirs au but' : !pp ? 'Égalité numérique, 5 contre 5' : pp.even ? `${pp.n} contre ${pp.n}` : `Supériorité numérique pour ${loc(pp.s)}, ${pp.me} contre ${pp.them}`;
+  const sit = so ? glW('hockey', 'so', 'Tirs au but') : !pp ? 'Égalité numérique, 5 contre 5' : pp.even ? `${pp.n} contre ${pp.n}` : `${glW('hockey', 'pp', 'Supériorité numérique')} pour ${loc(pp.s)}, ${pp.me} contre ${pp.them}`;
   const sub = pp && !pp.even ? `${nhMs(pp.left)} de pénalité à jouer` : '';
   const [L, R] = amSides(g); const sc = s => ps.filter(p => p.per === per && p.ss === s && (p.k === 'on' || p.k === 'goal')).length;
   const ls = L === g.home ? 'h' : 'a', rs = ls === 'h' ? 'a' : 'h';
@@ -9939,7 +10162,7 @@ function nhPlayers(g, j) {
       if (n === 'goalies') R = R.filter(o => nhClk(o.TOI) > 0); else R.sort((x, y) => ((+y.G || 0) + (+y.A || 0)) - ((+x.G || 0) + (+x.A || 0)) || (+y.G || 0) - (+x.G || 0) || nhClk(y.TOI) - nhClk(x.TOI));
       if (!R.length) return ''; const cols = C.filter(([k]) => k !== 'SO' || so);
       const hi = n === 'goalies' ? 'SV' : 'PTS';
-      return `<div class="nfpg"><h3 class="eyebrow">${title}</h3><div class="bkpw"><table class="ptable nfpt"><thead><tr><th>Joueur</th>${cols.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${R.map(o => `<tr><td><span class="pn"${paTap(g.lk, o.a)}>${face(o.a.headshot, o.a.shortName || o.a.displayName, 'xs')}<span>${esc(o.a.shortName || o.a.displayName)}</span></span></td>${cols.map(([k]) => `<td${k === hi ? ' class="b"' : ''}>${esc(val(o, k) || '–')}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`; };
+      return `<div class="nfpg"><h3 class="eyebrow">${title}</h3><div class="bkpw"><table class="ptable nfpt"><thead><tr><th>Joueur</th>${cols.map(([, l]) => `<th>${glA('hockey', l)}</th>`).join('')}</tr></thead><tbody>${R.map(o => `<tr><td><span class="pn"${paTap(g.lk, o.a)}>${face(o.a.headshot, o.a.shortName || o.a.displayName, 'xs')}<span>${esc(o.a.shortName || o.a.displayName)}</span></span></td>${cols.map(([k]) => `<td${k === hi ? ' class="b"' : ''}>${esc(val(o, k) || '–')}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`; };
     const parts = part('forwards', 'Attaquants', NH_SK) + part('defenses', 'Défenseurs', NH_SK) + part('goalies', 'Gardiens', NH_GK);
     if (!parts) return '';
     return bx('nh-j' + tm.id, `${logo(tm.logo, tm.abbr)}${esc(tm.short)}`, '', parts +
@@ -10306,7 +10529,7 @@ function mbPlayers(g, j) {
       return (st.athletes || []).filter(a => a.athlete).map(a => { const o = { a: a.athlete, st: a.starter, pos: (a.position || {}).abbreviation || '', note: ((a.notes || []).find(n => n.type === 'pitchingDecision') || {}).text || '' }; lab.forEach((l, i) => { o[l] = a.stats && a.stats[i]; }); return o; }); };
     const dec = t => { const m = /^([WLSHB])\b/.exec(t || ''); return m ? { W: 'G', L: 'P', S: 'SV', H: 'PR', B: 'SR' }[m[1]] : ''; };
     const part = (n, title, C, hi) => { const st = grp(n); if (!st) return ''; const R = rowsOf(st); if (!R.length) return '';
-      return `<div class="nfpg"><h3 class="eyebrow">${title}</h3><div class="bkpw"><table class="ptable nfpt"><thead><tr><th>Joueur</th>${C.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${R.map(o => {
+      return `<div class="nfpg"><h3 class="eyebrow">${title}</h3><div class="bkpw"><table class="ptable nfpt"><thead><tr><th>Joueur</th>${C.map(([, l]) => `<th>${glA('baseball', l)}</th>`).join('')}</tr></thead><tbody>${R.map(o => {
         const tag = n === 'batting' ? (MB_POSA[o.pos] || '') : dec(o.note);
         return `<tr><td><span class="pn${n === 'batting' && !o.st ? ' mbsub' : ''}"${paTap(g.lk, o.a)}>${face(o.a.headshot, o.a.shortName || o.a.displayName, 'xs')}<span>${esc(o.a.shortName || o.a.displayName)}${tag ? ` <small class="mbtg">${esc(tag)}</small>` : ''}</span></span></td>${C.map(([k]) => `<td${k === hi ? ' class="b"' : ''}>${esc(o[k] != null && o[k] !== '' ? String(o[k]) : '–')}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div></div>`; };
     const parts = part('batting', 'Frappeurs', MB_BT, 'H') + part('pitching', 'Lanceurs', MB_PI, 'IP');
@@ -10927,6 +11150,7 @@ async function pgHist(lk) {
     try { const j = await getJSON(standUrl(LEAGUES[lk]) + '?season=' + (y - i), { timeout: 8000 }); D.standY[k] = { groups: standGroups(j), season: j.season || { year: y - i } }; } catch (er) { D.standY[k] = { groups: [], season: { year: y - i } }; } }));
 }
 async function pgLoad(p) {
+  if (p.kind === 'gl') return; // le lexique : rien à charger
   if (p.kind === 'ath') return paLoad(p.lk, p.id); // un joueur : sa fiche et son aperçu ESPN
   if (p.kind === 'duel') return duLoad(p); // le comparateur (demande n° 72, partie 6)
   if (p.kind === 'mpx') return loadDay(TODAY(), true);
@@ -11934,7 +12158,7 @@ function svNameW(rows) {
 function svTable(lk, rows, cols, hl, mine, ctx, sk) {
   const nw = svNameW(rows); const minw = 22 + nw + cols.reduce((n, c) => n + c.w + 5, 5);
   const tpl = `22px minmax(${nw}px,1fr) ${cols.map(c => c.w + 'px').join(' ')}`;
-  const hd = c => c.s ? `<button class="r svsk ${sk === c.s ? 'on' : ''}" data-act="sv-s" data-k="${c.s}" data-lk="${lk}" data-c="${ctx}" aria-pressed="${sk === c.s}" aria-label="${sk === c.s ? 'Revenir au classement' : 'Ranger par ' + esc(c.a)}">${c.h}</button>` : `<span class="r">${c.h}</span>`;
+  const hd = c => c.s ? `<button class="r svsk ${sk === c.s ? 'on' : ''}" data-act="sv-s" data-k="${c.s}" data-lk="${lk}" data-c="${ctx}" aria-pressed="${sk === c.s}" aria-label="${sk === c.s ? 'Revenir au classement' : 'Ranger par ' + esc(c.a)}">${c.h}</button>` : `<span class="r">${['DP', 'VTR', 'Ret.'].includes(c.h) ? glA(LEAGUES[lk].sport, c.h) : c.h}</span>`;
   const head = `<div class="sthead svh"><span>#</span><span>Équipe</span>${cols.map(hd).join('')}</div>`;
   const body = rows.map(r => { const t = r.t; const id = String(t.id || ''); const lgo = t.logos && t.logos[0] && t.logos[0].href; const me = id === hl || hl && hl.has && hl.has(id) || mine.has(id);
     const mv = r.mv ? `<i class="cdmv svmv ${r.mv > 0 ? 'up' : 'dn'}" aria-label="${esc((r.mv > 0 ? 'gagne ' : 'perd ') + yrPl(Math.abs(r.mv), 'place', 'places') + ' ' + (r.mvw || 'en 7 jours'))}">${r.mv > 0 ? '▲' : '▼'}${Math.abs(r.mv)}</i>` : '';
@@ -13485,7 +13709,7 @@ function f1LastBox(lk) {
   const title = cur && cur.id === g.id ? 'Résultat de la course' : 'Dernier Grand Prix';
   const sub = `<p class="bxsub">${esc(g.name)} · ${esc(frDay(s.date, { day: 'numeric', month: 'long', year: 'numeric' }))}</p>`;
   if (f1Masked(s)) return bx('f1l', title, '', sub + `<p class="f1hd">${svg('eye')}<span>Résultat masqué : mode sans spoiler.</span></p>${f1Rev(s)}`, 'f1box');
-  const pole = q && !f1Masked(q) ? `<p class="f1pole">Pole position : <b>${esc(q.res[0].name)}</b></p>` : '';
+  const pole = q && !f1Masked(q) ? `<p class="f1pole">${glW('racing', 'pole', 'Pole position')} : <b>${esc(q.res[0].name)}</b></p>` : '';
   return bx('f1l', title, bxPill('f1-gp', g.id, 'Classement', `data-id="${g.id}" data-t="Race"`), sub + f1Podium(s) + pole, 'f1box');
 }
 // classement des pilotes : les six premiers et tes pilotes, un filet à la couleur de l'écurie
@@ -14146,7 +14370,7 @@ function tnMPage(p) {
       b += bx('tnmh', 'Face-à-face', '', `${tally}<div class="tnl">${hh.slice(0, 5).map(([x, e]) => tnRow(x, e, { ev: true, day: true })).join('')}</div><p class="zlnote">Dans les tournois des deux derniers mois ; ESPN ne donne pas tout l’historique de leurs rencontres.</p>`, 'tnbox'); }
     const rows = [['Tournoi', ev.name], ['Tour', ev.rdLab[m.rd] || m.rd], ['Court', m.court], ['Lieu', tnPlace(ev)], ['Date', m.tv ? `${cap1(frDay(m.date, { weekday: 'long', day: 'numeric', month: 'long' }))} · ${fmtT(m.date)}` : cap1(frDay(m.date, { weekday: 'long', day: 'numeric', month: 'long' }))],
       ['Format', `Au meilleur des ${tnBo(ev) === 5 ? 'cinq' : 'trois'} sets`], ['Catégorie', ev.major ? 'Grand Chelem' : '']].filter(x => x[1]);
-    b += bx('tnmi', 'Le match', `<button class="bxp" data-act="tn-ev" data-lk="${p.lk}" data-id="${ev.id}" data-r="${esc(m.rd)}"><span>Le tournoi</span>${chevSvg()}</button>`, `<div class="f1fi">${rows.map(([k, v]) => `<span><small>${esc(k)}</small><b>${esc(v)}</b></span>`).join('')}</div>`, 'f1box');
+    b += bx('tnmi', 'Le match', `<button class="bxp" data-act="tn-ev" data-lk="${p.lk}" data-id="${ev.id}" data-r="${esc(m.rd)}"><span>Le tournoi</span>${chevSvg()}</button>`, `<div class="f1fi">${rows.map(([k, v]) => `<span><small>${glA('tennis', esc(k))}</small><b>${glA('tennis', esc(v))}</b></span>`).join('')}</div>`, 'f1box');
   } else {
     const i = UI.tnp === 1 ? 1 : 0; const x = m.p[i]; const ri = tnRdI(ev, m.rd);
     const seg = `<div class="lhseg" role="group" aria-label="Joueur">${m.p.map((y, k) => `<button data-act="tn-p" data-k="${k}" class="${k === i ? 'on' : ''}" aria-pressed="${k === i}">${esc(tnLast(y))}</button>`).join('')}</div>`;
@@ -14306,7 +14530,7 @@ function mmRow(b, ev, o = {}) {
   const head = b.stn !== 'STATUS_CANCELED' ? `<button class="tnh" data-act="mm-b" data-id="${esc(b.id)}"><span>${esc(lab)}</span>${st}</button>` : `<div class="tnh"><span>${esc(lab)}</span>${st}</div>`;
   const line = x => { const win = b.done && x.w && !hide, lose = b.done && !x.w && !hide && b.p.some(y => y.w);
     return `<button class="tnp mmp${win ? ' w' : ''}${lose ? ' l' : ''}${my.has(x.id) ? ' me' : ''}" data-act="page-team" data-lk="ufc" data-id="${esc(x.id)}" data-n="${esc(x.name)}">${tnFlag(x.flag)}<span class="nm">${esc(x.name)}${win ? '<i class="mmw">Vainqueur</i>' : ''}</span><span class="rc">${b.done ? '' : esc(x.rec)}</span></button>`; }; // le bilan d'ESPN est celui d'aujourd'hui : seulement avant le combat
-  const res = r ? `<p class="mmr"><b>${esc(r.lab)}</b>${r.when ? ` · ${esc(r.when)}` : ''}</p>` : '';
+  const res = r ? `<p class="mmr"><b>${glA('mma', esc(r.lab))}</b>${r.when ? ` · ${esc(r.when)}` : ''}</p>` : '';
   return `<div class="tnm mmb${mmBLive(b) ? ' lv' : ''}">${head}${line(b.p[0])}${line(b.p[1])}${res}${hide ? mmRev(b) : ''}</div>`;
 }
 const mmResC = (b, r) => { const w = b.p.find(x => x.w); const rest = [w ? r.lab : '', r.when].filter(Boolean).join(' · ');
@@ -14641,7 +14865,7 @@ function mmBPage(p) {
     const n = ev.bs.length; const place = b.main ? 'Combat principal' : b.co ? 'Combat co-principal' : `${mmOrd(b.pos + 1)} combat de la soirée sur ${n}`;
     const rows = [['Gala', [ev.t, ev.sub].filter(Boolean).join(' · ')], ['Sur la carte', place], ['Catégorie', mmWc(b.wc)], ['Format', `${b.rds} rounds de 5 minutes`],
       ['Date', `${mmDay(ev.date)} ${new Date(ev.date).getFullYear()}`], ['Début du gala', ev.bs.some(x => x.tv) ? fmtT(ev.date) : ''], ['Salle', ev.venue], ['Lieu', mmPlace(ev)], ['Diffuseur habituel en France', TV_FR.ufc || '']].filter(x => x[1]);
-    o += bx('mmbi', 'Le combat en bref', `<button class="bxp" data-act="mm-ev" data-id="${ev.id}"><span>Le gala</span>${chevSvg()}</button>`, `<div class="f1fi">${rows.map(([k, v]) => `<span><small>${esc(k)}</small><b>${esc(v)}</b></span>`).join('')}</div>`, 'f1box');
+    o += bx('mmbi', 'Le combat en bref', `<button class="bxp" data-act="mm-ev" data-id="${ev.id}"><span>Le gala</span>${chevSvg()}</button>`, `<div class="f1fi">${rows.map(([k, v]) => `<span><small>${glA('mma', esc(k))}</small><b>${glA('mma', esc(v))}</b></span>`).join('')}</div>`, 'f1box');
   } else {
     const i = UI.mmp === 1 ? 1 : 0; const x = b.p[i];
     const seg = `<div class="lhseg" role="group" aria-label="Combattant">${b.p.map((y, k) => `<button data-act="mm-p" data-k="${k}" class="${k === i ? 'on' : ''}" aria-pressed="${k === i}">${esc(mmLastN(y))}</button>`).join('')}</div>`;
@@ -14703,10 +14927,10 @@ function renderComp() {
   const swap = UI._swap; UI._swap = false;
   const M = { head: lhHead, aff: lhAff, news: lhNews, top25: lhTop25, table: lhTable, race: lhRace, week: lhAffiches, alive: lhAlive, ko: lhKo, video: lhVideo, dossier: lhDossier, players: lhPlayers, clubs: lhClubs };
   const side = WIDE.matches ? LH_SIDE : [];
-  const main = isRace(lk) || isTen(lk) || isMma(lk) ? '' : cfg.mods.filter(m => !side.includes(m)).map(m => M[m](lk)).join('');
+  const main = isRace(lk) || isTen(lk) || isMma(lk) ? '' : cfg.mods.filter(m => !side.includes(m)).map(m => M[m](lk)).join('') + glBox(LEAGUES[lk].sport); // Comprendre (demande n° 9)
   let h = homeTop();
   // Formule 1 : ses propres boîtes (f1Comp)
-  h += isRace(lk) || isTen(lk) || isMma(lk) ? `<div class="lh hmain${swap ? ' swap" data-fresh="' : ''}" data-k="${lk}">${isMma(lk) ? mmComp(lk) : isTen(lk) ? tnComp(lk) : f1Comp(lk)}</div><div style="height:28px"></div>`
+  h += isRace(lk) || isTen(lk) || isMma(lk) ? `<div class="lh hmain${swap ? ' swap" data-fresh="' : ''}" data-k="${lk}">${isMma(lk) ? mmComp(lk) : isTen(lk) ? tnComp(lk) : f1Comp(lk)}${glBox(LEAGUES[lk].sport)}</div><div style="height:28px"></div>`
     : `<div class="lh hmain${swap ? ' swap" data-fresh="' : ''}" data-k="${lk}"><div class="lhmain">${main}</div>${side.length ? `<aside class="lhside">${cfg.mods.filter(m => side.includes(m)).map(m => M[m](lk)).join('')}</aside>` : ''}</div><div style="height:28px"></div>`;
   const fix = fsPatch($('#v-home'), FS_WIN(), h, 'home'); fixLayout($('#v-home')); placeSportLens(prevLens);
   lhFit(); mdFit('#v-home'); mlFit('#v-home'); fix(); // demande n° 61
@@ -16537,7 +16761,7 @@ function duAthPage(p) {
   return head + `<div class="pgbody"><div class="duw">${duQuiz(q)}${sec.join('')}</div></div>`;
 }
 const duPage = p => p.w === 'p' ? duAthPage(p) : duTeamsPage(p);
-function renderPage() { const p = pgTop(); if (!p) return; const fix = fsPatch($('#page-in'), $('#page'), p.kind === 'ath' ? paPage(p) : p.kind === 'duel' ? duPage(p) : p.kind === 'mpx' ? mpPage(p) : p.kind === 'sea' ? ssPage(p) : p.kind === 'gp' ? f1GpPage(p) : p.kind === 'tnev' ? tnEvPage(p) : p.kind === 'tnm' ? tnMPage(p) : p.kind === 'mmev' ? mmEvPage(p) : p.kind === 'mmb' ? mmBPage(p) : p.kind === 'team' ? (isRace(p.lk) ? f1Person(p) : isTen(p.lk) ? tnPerson(p) : isMma(p.lk) ? mmPerson(p) : teamPage(p)) : isRace(p.lk) ? f1League(p) : isTen(p.lk) ? tnLeague(p) : isMma(p.lk) ? mmLeague(p) : leaguePage(p), p); seaAfterRender(p); mlFit('#page'); fix(); tmPlace(p); }
+function renderPage() { const p = pgTop(); if (!p) return; const fix = fsPatch($('#page-in'), $('#page'), p.kind === 'ath' ? paPage(p) : p.kind === 'duel' ? duPage(p) : p.kind === 'mpx' ? mpPage(p) : p.kind === 'gl' ? glPage(p) : p.kind === 'sea' ? ssPage(p) : p.kind === 'gp' ? f1GpPage(p) : p.kind === 'tnev' ? tnEvPage(p) : p.kind === 'tnm' ? tnMPage(p) : p.kind === 'mmev' ? mmEvPage(p) : p.kind === 'mmb' ? mmBPage(p) : p.kind === 'team' ? (isRace(p.lk) ? f1Person(p) : isTen(p.lk) ? tnPerson(p) : isMma(p.lk) ? mmPerson(p) : teamPage(p)) : isRace(p.lk) ? f1League(p) : isTen(p.lk) ? tnLeague(p) : isMma(p.lk) ? mmLeague(p) : leaguePage(p), p); seaAfterRender(p); mlFit('#page'); fix(); tmPlace(p); }
 
 /* =========================================================
    RANGEMENT AU DOIGT (rail, Mon espace, premiers pas)
@@ -16789,6 +17013,10 @@ document.addEventListener('click', e => {
     case 'spo': S.spoiler[k] = !S.spoiler[k]; save(); renderMe(); break;
     case 'h12': S.h12 = k === '12'; save(); renderAll(); break;
     case 'glass': S.glass = S.glass === false; save(); lgxSync(); renderMe(); break;
+    case 'glh': S.glOff = glOn(); save(); renderMe(); break;
+    case 'gl': glOpen(t); break;
+    case 'gl-page': glGo(t.dataset.sp, t.dataset.k); break;
+    case 'gl-sp': { const p = pgTop(); if (p && p.kind === 'gl' && GLX[t.dataset.sp]) { p.sp = t.dataset.sp; p.k = ''; renderPage(); $('#page').scrollTop = 0; const q = $('#glq'); if (q && q.value) glFilter(q.value); } break; }
     case 'src': S.off[k] = !S.off[k]; save(); renderMe(); break;
     case 'pf': UI.pf = UI.pf && UI.pf.k === k && UI.pf.kind === t.dataset.kind ? null : { kind: t.dataset.kind, k }; fsGo($('#v-' + UI.view), () => renderView(UI.view)); break;
     case 'pf-all': UI.pf = null; renderView(UI.view); break;
