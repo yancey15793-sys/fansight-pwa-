@@ -85,7 +85,7 @@ Un nom de club ou de ligue n'est jamais coupé par « … », ni au milieu d'un 
   - Bouton icône rond de 44 px, en Surface ; inversé en blanc quand il est actif.
 - **Filtres (chips) :** hauteur 40 px, contour en filet. Le filtre actif est inversé, blanc avec texte noir.
 - **Pilules d'état :** 24 px de haut, contour en filet, texte Pierre (Démo, Suivi, FR ou EN). Le direct s'écrit en rouge avec un point.
-- **Rail des suivis (Accueil) :** des tuiles carrées de 48 px (rayon 14), dans des colonnes de 64 px espacées de 10 px, sur la couleur du club ou de la ligue. Le logo occupe 70 % de la tuile et le nom est en 11 px dessous.
+- **Rail des suivis (Accueil) :** des tuiles carrées de 48 px (rayon 14), dans des colonnes de 64 px espacées de 10 px, sur la couleur du club ou de la ligue. Le logo occupe 70 % de la tuile (la tête d'un joueur, d'un pilote ou d'un combattant suivi sur toute la largeur, épaules posées en bas, depuis le 27 décembre 2026, `railPh`) et le nom est en 11 px dessous.
   - Couleur : la couleur principale ESPN du club, ou sa couleur secondaire quand le logo disparaît sur son propre fond (Liverpool, Chelsea, Chiefs, Spurs, Yankees, Dodgers, Maple Leafs). Sur une tuile claire, le sigle de repli passe en `#111`.
   - Direct : anneau rouge extérieur de 2 px, séparé de la tuile par 2 px de fond, et badge « DIRECT » en dessous.
   - Histoire (21 décembre 2026, retirée le 22 décembre 2026, demande n° 31) : l'anneau blanc ou gris des histoires n'existe plus ; seul le direct garde son anneau.

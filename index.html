@@ -117,6 +117,7 @@ img{display:block}
 .rail .live+.lb{margin-top:4px}
 .lg.rt{width:48px;height:48px;border-radius:14px;background:transparent;color:inherit;font-size:11px}
 .lg.rt img{width:70%;height:70%}
+.lg.rt.rph img{width:100%;height:100%;object-position:50% 100%}
 .rail .lb{width:72px;font-size:11px;font-weight:500;line-height:1.25;color:var(--tx2);text-align:center;overflow-wrap:break-word}
 .rail .on .lb{color:var(--tx)}
 .rail .u{width:20px;height:2px;background:transparent}.rail .on .u{background:var(--fg)}
@@ -6891,12 +6892,14 @@ function tlPaint(id, r, lg) {
   $$('[data-tl]').filter(el => el.dataset.tl === id).forEach(el => { el.style.background = r.c; el.style.color = isLight(r.c) ? '#111' : '#fff';
     const im = el.querySelector('img'); const u = r.d ? tlDark(lg) || lg : lg; if (im && im.getAttribute('src') !== u) im.src = u; });
 }
+// dans le rail, la tête d'un joueur, d'un pilote ou d'un combattant suivi prend un peu plus de place que le logo d'un club (demande du 27 décembre 2026)
+const railPh = X => !!(X && (X.pa || X.f1 === 'd' || X.tn || X.mm));
 const nickOf = T => T.short || T.name.replace(/^(New York|Los Angeles|Boston|Golden State|San Antonio|Oklahoma City|Kansas City|Philadelphia|Dallas|San Francisco|Chicago|Toronto|Edmonton) /, '').replace(/ de Montréal$/, '');
 function followsRail(todayGames) {
   const live = new Set(); todayGames.filter(g => g.state === 'in').forEach(g => { gameClubs(g).forEach(k => live.add(k)); live.add(g.lk); });
   const item = (k, kind) => {
     const X = kind === 'club' ? TEAMS[k] : LEAGUES[k]; const on = UI.filter && UI.filter.k === k; const tt = kind === 'club' ? tileOf(X) : { c: X.col, l: X.logo, id: '' };
-    return `<button data-act="filter" data-kind="${kind}" data-k="${k}" data-fi="${kind === 'club' ? 'C' : 'L'}:${k}" class="${on ? 'on' : ''}" aria-pressed="${on}"><span class="ring ${live.has(k) ? 'live' : ''}"${tt.id ? ` data-tl="${esc(tt.id)}"` : ''} style="background:${tt.c || 'var(--s2)'};color:${isLight(tt.c) ? '#111' : '#fff'}">${logo(tt.l, X.abbr, 'rt')}${live.has(k) ? '<span class="badge">DIRECT</span>' : ''}${S.spoiler[k] ? `<span class="eye" title="Sans spoiler">${svg('eye')}</span>` : ''}</span><span class="lb">${esc(kind === 'club' ? nickOf(X) : X.name)}</span><span class="u"></span></button>`;
+    return `<button data-act="filter" data-kind="${kind}" data-k="${k}" data-fi="${kind === 'club' ? 'C' : 'L'}:${k}" class="${on ? 'on' : ''}" aria-pressed="${on}"><span class="ring ${live.has(k) ? 'live' : ''}"${tt.id ? ` data-tl="${esc(tt.id)}"` : ''} style="background:${tt.c || 'var(--s2)'};color:${isLight(tt.c) ? '#111' : '#fff'}">${logo(tt.l, X.abbr, kind === 'club' && railPh(X) ? 'rt rph' : 'rt')}${live.has(k) ? '<span class="badge">DIRECT</span>' : ''}${S.spoiler[k] ? `<span class="eye" title="Sans spoiler">${svg('eye')}</span>` : ''}</span><span class="lb">${esc(kind === 'club' ? nickOf(X) : X.name)}</span><span class="u"></span></button>`;
   };
   const end = UI.railEdit ? `<button data-act="rail-done" aria-label="Terminer le rangement"><span class="ring" style="background:var(--fg);color:var(--fgi)">${svg('Officiel')}</span><span class="lb" style="color:var(--tx)">Terminé</span><span class="u"></span></button>`
     : `<button data-act="sheet" data-kind="club" aria-label="Suivre une équipe"><span class="ring" style="background:transparent"><span class="add">${svg('plus')}</span></span><span class="lb">Suivre</span><span class="u"></span></button>`;
