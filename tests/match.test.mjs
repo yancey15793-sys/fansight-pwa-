@@ -53,6 +53,8 @@ await t('match trouvé malgré les noms différents d’ESPN (Olympiacos, AEK At
   const all = [...j.pl.h, ...j.pl.a];
   if (all.some(p => !p.min)) return 'un remplaçant pas entré est gardé';
   const roca = j.pl.h.find(p => /Roca/.test(p.n)); if (!roca || roca.r !== 7.82 || roca.g !== 1) return 'Roca ' + JSON.stringify(roca);
+  // le brassard (compositions sur un terrain) : un booléen ; ce jour-là, API-Football n'a marqué aucun capitaine
+  if (all.some(p => p.cap !== false)) return 'brassard ' + JSON.stringify(all.find(p => p.cap !== false));
   if (all.some(p => p.ph && !/^https:\/\/media\.api-sports\.io\/football\/players\/\d+\.png$/.test(p.ph))) return 'photo hors d’API-Football';
   return NET.calls.length === 3 ? '' : NET.calls.length + ' requêtes au lieu de 3';
 });

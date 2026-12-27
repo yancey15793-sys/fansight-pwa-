@@ -189,7 +189,7 @@ function afmShape(fx, stats, players) {
       if (!min) return; // remplaçant pas entré : rien à montrer
       const r = afmN(gm.rating);
       const ph = p.player && typeof p.player.photo === 'string' && /^https:\/\/media\.api-sports\.io\/football\/players\/\d+\.png$/.test(p.player.photo) ? p.player.photo : '';
-      pl[s].push({ n: String((p.player && p.player.name) || ''), num: gm.number != null ? +gm.number : null, pos: gm.position || '', min, sub: !!gm.substitute, r: r && r > 0 ? r : null, ph,
+      pl[s].push({ n: String((p.player && p.player.name) || ''), num: gm.number != null ? +gm.number : null, pos: gm.position || '', min, sub: !!gm.substitute, cap: gm.captain === true, r: r && r > 0 ? r : null, ph,
         g: +((x.goals || {}).total) || 0, as: +((x.goals || {}).assists) || 0, sv: +((x.goals || {}).saves) || 0, sh: +((x.shots || {}).total) || 0, kp: +((x.passes || {}).key) || 0,
         drs: +((x.dribbles || {}).success) || 0, dw: +((x.duels || {}).won) || 0, tk: +((x.tackles || {}).total) || 0, int: +((x.tackles || {}).interceptions) || 0 }); }); });
   if (pl.h.length || pl.a.length) out.pl = pl;
