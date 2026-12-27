@@ -62,7 +62,7 @@ Inchangés en clair : le rouge du direct, les couleurs des clubs (tuiles, en-tê
 
 ## Noms
 
-Un nom de club ou de ligue n'est jamais coupé par « … », ni au milieu d'un mot (pas de `overflow-wrap: break-word` sur les noms de clubs). S'il est trop long pour sa place, il passe à la ligne, avec un interligne de 1,25 à 1,3. Dans le rail, le nom est centré sous la tuile, sur 72 px de large, et peut tenir sur deux lignes.
+Un nom de club ou de ligue n'est jamais coupé par « … », ni au milieu d'un mot (pas de `overflow-wrap: break-word` sur les noms de clubs). S'il est trop long pour sa place, il passe à la ligne, avec un interligne de 1,25 à 1,3. Dans le rail, le nom est centré sous la tuile, sur 72 px de large, et peut tenir sur deux lignes. Dans les classements (`.strow`), sous 360 px de large, les colonnes de chiffres se resserrent (30, 38 et 36 px, 6 px d'écart) pour que le mot le plus long d'un nom de club tienne entier (depuis le 26 décembre 2026).
 
 ## Formes et espacement
 

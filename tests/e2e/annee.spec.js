@@ -41,8 +41,9 @@ test('Pour toi : la boîte avant Ta semaine et Aujourd’hui, puis les cartes de
   await expect(card(page).locator('.yrfm span')).toHaveText(['janv.', 'avr.', 'oct.']); // pas de match officiel en juillet
   // les moments
   await next(page);
-  await expect(card(page).locator('.yrmo b')).toHaveText(['6–0 contre FK Qarabag', '4 victoires de suite', '8 matchs sans défaite', 'Septembre']);
-  await expect(card(page).locator('.yrmo span').nth(3)).toHaveText('13 points sur 15');
+  await expect(card(page).locator('.yrmo b')).toHaveText(['6–0 contre FK Qarabag', '0–4 contre Manchester City', '4 victoires de suite', '8 matchs sans défaite', 'Septembre']);
+  await expect(card(page).locator('.yrmo span').nth(1)).toHaveText('4 avril · FA Cup'); // la plus large défaite (demande n° 76)
+  await expect(card(page).locator('.yrmo span').nth(4)).toHaveText('13 points sur 15');
   // le parcours : classement final et coupes, finies ou en cours
   await next(page);
   await expect(card(page).locator('.yrhd p')).toHaveText('Le parcours');
@@ -83,7 +84,7 @@ test('les gestes : flèches du clavier, Échap ; un moment ouvre son match', asy
   await page.keyboard.press('Escape');
   await expect(page.locator('#yr')).toBeHidden();
   await page.locator('#v-home .yrgo').click(); await next(page); await next(page);
-  await card(page).locator('button.yrmo').click();
+  await card(page).locator('button.yrmo').first().click();
   await expect(page.locator('#yr')).toBeHidden();
   await expect(page.locator('#match')).toBeVisible();
   await expect(page.locator('#match')).toContainText('Qarabag');
