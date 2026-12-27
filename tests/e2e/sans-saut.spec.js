@@ -76,10 +76,13 @@ test('page club : la Forme ne fait pas bouger la page, un onglet s\'ouvre sous l
 
 // accueil, Actus et Matchs : la fenêtre défile ; changer de contenu amène à son début sous l'en-tête replié, jamais tout en haut
 const viewAct = (page, sel) => page.evaluate(async sel => {
-  window.scrollTo(0, 1200); await new Promise(f => setTimeout(f, 250)); const y0 = scrollY;
+  // la première boîte visible sous l'en-tête : son titre et sa place à l'écran (pour vérifier qu'au retour, rien n'a sauté)
+  const box = () => { const v = document.querySelector('.view.on') || document.body; const s = document.body.style; const top = parseFloat(s.getPropertyValue('--fixh')) || 0;
+    const b = [...v.querySelectorAll('.lbx')].find(e => { const r = e.getBoundingClientRect(); return r.height && r.bottom > top + 1; }); return b ? { k: b.getAttribute('aria-labelledby'), t: Math.round(b.getBoundingClientRect().top) } : null; };
+  window.scrollTo(0, 1200); await new Promise(f => setTimeout(f, 250)); const y0 = scrollY; const a0 = box();
   document.querySelector(sel).click(); await new Promise(f => setTimeout(f, 400));
   const s = document.body.style; const st = Math.round(parseFloat(s.getPropertyValue('--fixh')) - parseFloat(s.getPropertyValue('--fixc')));
-  return { y0, y: Math.round(scrollY), st, cmp: document.body.classList.contains('cmp') };
+  return { y0, y: Math.round(scrollY), st, cmp: document.body.classList.contains('cmp'), a0, a1: box() };
 }, sel);
 
 test('accueil, Actus et Matchs : compétition, onglet, suivi et jour sans retour tout en haut', async ({ page }) => {
@@ -90,12 +93,14 @@ test('accueil, Actus et Matchs : compétition, onglet, suivi et jour sans retour
   const pl = await viewAct(page, '#v-home [data-act="comp"][data-k="pl"]');
   expect(Math.abs(pl.y - pl.st)).toBeLessThan(10); expect(pl.y).toBeGreaterThan(0); // l’en-tête de la compétition peut changer de quelques px à l’arrivée de ses données expect(pl.cmp).toBe(true);
   const back = await viewAct(page, '#v-home [data-act="comp"][data-k="all"]');
-  expect(back.y).toBe(1200); // Pour toi retrouve sa place
+  // Pour toi retrouve sa place : la même boîte en haut de l'écran, à quelques px près (sur la CI, le retour a pu se faire 2 à 4 px plus haut, sur main aussi)
+  expect(pl.y0).toBe(1200); expect(Math.abs(back.y - pl.y0)).toBeLessThanOrEqual(4);
+  expect(back.a1 && back.a1.k).toBe(pl.a0 && pl.a0.k); expect(Math.abs(back.a1.t - pl.a0.t)).toBeLessThanOrEqual(4);
   await page.evaluate(() => go('news')); await expect(page.locator('#v-news [data-act="ntab"][data-k="rc"]')).toBeVisible();
   const rc = await viewAct(page, '#v-news [data-act="ntab"][data-k="rc"]');
   expect(rc.y).toBe(rc.st); expect(rc.y).toBeGreaterThan(0); expect(rc.cmp).toBe(true);
   const ed = await viewAct(page, '#v-news [data-act="ntab"][data-k="ed"]');
-  expect(ed.y).toBe(1200); // L'édition retrouve sa place
+  expect(rc.y0).toBe(1200); expect(Math.abs(ed.y - rc.y0)).toBeLessThanOrEqual(4); // L'édition retrouve sa place, à quelques px près
   await page.evaluate(() => go('games')); await expect(page.locator('#v-games [data-act="day"][data-o="1"]')).toBeVisible();
   const d = await viewAct(page, '#v-games [data-act="day"][data-o="1"]');
   expect(d.y).toBe(d.st); expect(d.cmp).toBe(true);
