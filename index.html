@@ -350,6 +350,9 @@ img{display:block}
 .strow.me{background:var(--s1);color:var(--tx);font-weight:600;margin:0 -8px;padding:0 8px;width:calc(100% + 16px)}
 .sthead .r,.strow .r{text-align:right}.strow .r:last-child{font-weight:700}
 .strow .n{display:flex;align-items:center;gap:8px;line-height:1.3;min-width:0}
+/* écran étroit (320 px) : les colonnes de chiffres se resserrent pour que le mot le plus long d'un nom de club (« Diamondbacks », « Bournemouth »)
+   tienne sans déborder ni être coupé au milieu (demande n° 76) */
+@media (max-width:359px){.sthead,.strow{grid-template-columns:28px minmax(0,1fr) 30px 38px 36px;gap:6px}}
 .strow .lg{width:22px;height:22px;font-size:7px}
 .zc-cl{--zc:#3fbf7f}.zc-clq{--zc:#94d6b0}.zc-el{--zc:#5b95ec}.zc-ecl{--zc:#45b6c6}.zc-rp{--zc:#eea14e}.zc-rel{--zc:#e9605f}
 .z[class*="zc-"]{background:var(--zc)}
@@ -1371,7 +1374,7 @@ button.hrow.ssr{width:100%;text-align:left;color:inherit;grid-template-columns:m
 .cdh .dot,.cdsc .dot{width:6px;height:6px;animation:pulse 1.2s ease-in-out infinite}
 .cdrow>span:first-child{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
 .cdmv{font-style:normal;font-size:9px;font-weight:600;color:var(--mu);letter-spacing:-.02em}
-.cdnm{display:flex;flex-direction:column;min-width:0;-webkit-hyphens:auto;hyphens:auto;overflow-wrap:anywhere}
+.cdnm{display:flex;flex-direction:column;min-width:0}
 .cdsc{display:inline-flex;align-items:center;gap:4px;margin-top:2px;font-size:10px;font-weight:600;color:var(--red);font-variant-numeric:tabular-nums}
 .cdm{margin-top:12px}
 @media (prefers-reduced-motion:reduce){.cdh .dot,.cdsc .dot{animation:none}}
@@ -15268,6 +15271,8 @@ function yrClub(k, y) {
   o.gf = rs.reduce((s, r) => s + r.f, 0); o.ga = rs.reduce((s, r) => s + r.ag, 0);
   // la plus large victoire (à écart égal, le plus de buts, puis la plus récente)
   o.big = rs.filter(r => r.r === 'V').sort((p, q) => (q.f - q.ag) - (p.f - p.ag) || q.f - p.f || q.g.date - p.g.date)[0] || null;
+  // la plus large défaite (demande n° 76 : à écart égal, le plus de buts encaissés, puis la plus récente)
+  o.bad = rs.filter(r => r.r === 'D').sort((p, q) => (q.ag - q.f) - (p.ag - p.f) || q.ag - p.ag || q.g.date - p.g.date)[0] || null;
   // les plus longues séries : victoires de suite, et matchs sans défaite en football
   const run = ok => { let best = null, cur = null; rs.forEach((r, i) => { if (ok(r)) { cur = cur ? { a: cur.a, b: i, n: cur.n + 1 } : { a: i, b: i, n: 1 }; if (!best || cur.n > best.n) best = Object.assign({}, cur); } else cur = null; }); return best; };
   o.wr = run(r => r.r === 'V'); o.ur = soc ? run(r => r.r !== 'D') : null; if (o.ur && o.wr && o.ur.n <= o.wr.n) o.ur = null;
@@ -15357,6 +15362,7 @@ function yrCardsOf(o, y) {
   // 2. les moments
   const mo = [];
   if (o.big) mo.push(`<button class="yrmo" data-act="yr-m" data-id="${esc(o.big.g.id)}"><small>La plus large victoire</small><b>${esc(o.big.f + '–' + o.big.ag)} contre ${esc(o.big.op.name || o.big.op.short || '')}</b><span>${esc(yrDay(o.big.g.date))} · ${esc(LEAGUES[o.big.g.lk].name)}</span></button>`);
+  if (o.bad) mo.push(`<button class="yrmo" data-act="yr-m" data-id="${esc(o.bad.g.id)}"><small>La plus large défaite</small><b>${esc(o.bad.f + '–' + o.bad.ag)} contre ${esc(o.bad.op.name || o.bad.op.short || '')}</b><span>${esc(yrDay(o.bad.g.date))} · ${esc(LEAGUES[o.bad.g.lk].name)}</span></button>`);
   if (o.wr && o.wr.n >= 2) mo.push(`<div class="yrmo"><small>La plus longue série</small><b>${esc(yrPl(o.wr.n, 'victoire', 'victoires'))} de suite</b><span>du ${esc(yrDay(o.rs[o.wr.a].g.date))} au ${esc(yrDay(o.rs[o.wr.b].g.date))}</span></div>`);
   if (o.ur && o.ur.n >= 3) mo.push(`<div class="yrmo"><small>Sans perdre</small><b>${esc(o.ur.n)} matchs sans défaite</b><span>du ${esc(yrDay(o.rs[o.ur.a].g.date))} au ${esc(yrDay(o.rs[o.ur.b].g.date))}</span></div>`);
   if (o.bm) mo.push(`<div class="yrmo"><small>Le meilleur mois</small><b>${esc(YR_MOIS[o.bm.m])}</b><span>${esc(o.soc ? `${o.bm.pts} points sur ${o.bm.n * 3}` : `${yrPl(o.bm.V, 'victoire', 'victoires')} en ${yrPl(o.bm.n, 'match', 'matchs')}`)}</span></div>`);
