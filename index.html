@@ -1175,6 +1175,12 @@ body.cmp .gmain>.days{top:var(--fixc,var(--fixh,0px))}
 .lvc{position:relative;padding-left:22px}.lvc .lvdt{position:absolute;left:9px;top:12px}
 .lvc.on{background:var(--tx);color:var(--bg)}.lvc.on small{color:var(--bg);opacity:.75}.lvc.g:not(.on){box-shadow:inset 0 0 0 1.5px var(--tx)}
 .lvon{font-size:12px;font-weight:700;color:var(--red);letter-spacing:.02em;text-transform:uppercase}
+.lvpz.nf{margin-top:-26px}
+.nflz.h{fill:var(--tl)}.nflz.a{fill:var(--tr)}.nflzt{font-size:4.6px;font-weight:800;letter-spacing:.08em;text-anchor:middle;dominant-baseline:middle;fill:#fff}
+.lvln line.t{stroke-width:.25;stroke:rgba(255,255,255,.55)}.nfyn{font-size:4.2px;font-weight:700;text-anchor:middle;fill:rgba(255,255,255,.85)}
+.nfls{stroke:#fff;stroke-width:.7}.nffl{stroke:#ffd84a;stroke-width:.8}.nfbl{fill:#8a4b26;stroke:#fff;stroke-width:.45}
+.lvlg{margin:12px 0 0}.lvlg i.ls{background:#fff;box-shadow:0 0 0 1px var(--line)}.lvlg i.fd{background:#ffd84a}
+.lvac .mn small{display:block;font-size:11px;font-weight:500;color:var(--mu)}
 .lvbk{font-size:12px;font-weight:700;color:var(--red);text-transform:none;min-height:44px;padding:0 4px}:root[data-theme="light"] .tcx{--tl:var(--tll);--tr:var(--trl)}
 .tcx .mxch .mxh,.tcx .bkch .h{fill:var(--tl)}.tcx .mxch .mxa,.tcx .bkch .a{fill:var(--tr)}
 .tcx .mxlg i.mxh{background:var(--tl)}.tcx .mxlg i.mxa{background:var(--tr)}
@@ -9012,6 +9018,14 @@ function mxKeyFr(g, j) {
    de départ jusqu'à son arrivée donnée par ESPN (fieldPosition2). En direct, la carte suit la dernière action ; la frise
    dessous permet de revenir sur les précédentes. Le texte de l'action est celui du minute par minute (mxFr). */
 const LV_N = 14; // actions dans la frise
+// sur la pelouse, les couleurs des clubs doivent trancher sur le vert (contraste 3 au moins) : sinon la secondaire, sinon blanc ou noir
+const LV_GRASS = '#2f8a3a';
+function lvCols(L, R) {
+  const ok = T => [T && T.col, T && T.ac].map(c => safe.color(c)).filter(c => c && /^#[0-9a-f]{6}$/i.test(c) && tcCr(c, LV_GRASS) >= 3);
+  const a = ok(L)[0] || '#ffffff'; const b = ok(R).find(c => tcDist(c, a) >= TC_FAR) || ['#ffffff', '#0d0d0f'].find(c => tcDist(c, a) >= TC_FAR);
+  return [a, b];
+}
+const lvVars = (L, R) => { const [a, b] = lvCols(L, R); return `--tl:${a};--tr:${b}`; };
 const LV_LAB = { goal: 'But', og: 'But contre son camp', on: 'Tir cadré', off: 'Tir non cadré', blk: 'Tir contré', post: 'Sur le montant', cor: 'Corner' };
 const lvLab = p => LV_LAB[p.k] || (p.ty === 'Foul' ? 'Faute' : p.ty === 'Handball' ? 'Main' : p.ty === 'Offside' ? 'Hors-jeu' : '');
 function lvActs(g, j, ps) {
@@ -9058,7 +9072,7 @@ function lvLive(g, j, ps) {
     return `<button class="lvc${ix === i ? ' on' : ''}${a.p.k === 'goal' ? ' g' : ''}" data-act="lv-i" data-k="${ix}" aria-pressed="${ix === i}" aria-label="${esc(`${a.p.lab}, ${lvLab(a.p)}, ${mxSideTm(g, a.p.sd).short}`)}"><span class="lvdt ${a.p.sd === 'h' ? 'h' : 'a'}"></span>${esc(a.p.lab)}<small>${esc(lvLab(a.p))}</small></button>`; }).join('');
   const nav = `<div class="lvnv"><button class="lvb" data-act="lv-i" data-k="${i - 1}" aria-label="Action précédente"${i ? '' : ' disabled'}>${svg('<path d="m15 6-6 6 6 6"/>')}</button><div class="lvfr hx">${chips}</div><button class="lvb" data-act="lv-i" data-k="${last ? i : i + 1}" aria-label="${last ? 'Dernière action' : 'Action suivante'}"${last ? ' disabled' : ''}>${svg('chev')}</button></div>`;
   const right = live ? `<span class="lvon">${last ? 'En direct' : `<button class="lvbk" data-act="lv-i" data-k="-1">Revenir au direct</button>`}</span>` : '';
-  return tcWrap(L, R, bx('lv', 'Carte du direct', right, head + `<div class="lvpz"><div class="lvtl">${svgc}${tag}</div><div class="lvsl" aria-hidden="true"></div></div>` + card + nav +
+  return tcWrap(L, R, bx('lv', 'Carte du direct', right, head + `<div class="lvpz" style="${lvVars(L, R)}"><div class="lvtl">${svgc}${tag}</div><div class="lvsl" aria-hidden="true"></div></div>` + card + nav +
     `<p class="bxs">${mxPl(n, 'action située', 'actions situées')} par ESPN : tirs, corners, fautes, hors-jeu. Un tir est tracé de son point de départ à son arrivée, sans la vraie trajectoire du ballon. ${esc(L.short)} attaque vers la droite.</p>`, 'amb lvbox'));
 }
 // la frise de la carte du direct défile jusqu'à l'action montrée
@@ -9903,7 +9917,77 @@ function nfScoring(g, j) {
   return bx('nf-p', 'Les points', '', `<div class="mxth eyebrow"><span>${logo(L.logo, L.abbr)}${esc(L.short)}</span><span>${esc(R.short)}${logo(R.logo, R.abbr)}</span></div>` + rows.join('') +
     `<p class="bxs">Chaque touchdown, field goal et safety, dans l’ordre du match, avec le temps restant dans le quart-temps et le score dans l’ordre de l’en-tête. D’après ESPN.</p>`, 'amb mxev');
 }
-function nfMatch(g, j) { const ps = nfPlays(g, j); return nfNow(g, j) + nfChart(g, j) + bkWp(g, j, ps) + nfRead(g, j) + nfKey(g, j) + nfLead(g, j) + nfScoring(g, j); }
+// NFL : la carte du direct. Terrain vert incliné, en-buts aux couleurs des clubs ; l'équipe qui se déplace attaque vers la droite
+// (comme le terrain des séries). Chaque action va de la ligne de mêlée (start) à l'endroit où le ballon s'arrête (end),
+// d'après les séries d'ESPN : passe en arc, course en ligne droite, coup de pied en grand arc, passe incomplète sur place.
+const nfLvKind = ty => /touchdown/i.test(ty) ? 'td' : /sack/i.test(ty) ? 'sack' : /intercept/i.test(ty) ? 'int' : /fumble/i.test(ty) ? 'fum' : /incompletion/i.test(ty) ? 'inc' : /pass/i.test(ty) ? 'pass'
+  : /rush/i.test(ty) ? 'run' : /punt/i.test(ty) ? 'punt' : /kickoff/i.test(ty) ? 'ko' : /field goal good/i.test(ty) ? 'fg' : /field goal/i.test(ty) ? 'fgx' : /penalty/i.test(ty) ? 'pen' : '';
+const NF_LV_LAB = { td: 'Touchdown', sack: 'Sack', int: 'Interception', fum: 'Fumble', inc: 'Passe incomplète', pass: 'Passe', run: 'Course', punt: 'Punt', ko: 'Coup d’envoi', fg: 'Field goal réussi', fgx: 'Field goal manqué', pen: 'Pénalité' };
+function nfLvActs(g, j) {
+  // position absolue en yards depuis la ligne de but de gauche : l'équipe qui se déplace attaque vers la droite
+  const A = (tid, yte) => { const sd = nfSide(g, tid); return sd == null || yte == null || isNaN(+yte) ? null : sd === 'a' ? 100 - +yte : +yte; };
+  const out = [];
+  nfDrives(g, j).forEach(d => d.plays.forEach(p => {
+    const ty = String((p.type || {}).text || ''); const k = nfLvKind(ty); if (!k) return;
+    const st = p.start || {}, en = p.end || {}; const tid = st.team && st.team.id; const sd = nfSide(g, tid); if (!sd) return;
+    const a = A(tid, st.yardsToEndzone); if (a == null) return;
+    let b = A((en.team && en.team.id) || tid, en.yardsToEndzone); if (b == null) b = a;
+    const f = nfFr(g, p); if (!f || f.mk) return;
+    // le premier essai à atteindre, dans le sens de l'attaque
+    const dir = sd === 'a' ? 1 : -1; const dist = +st.distance || 0; const goal = /goal/i.test(String(st.downDistanceText || ''));
+    out.push({ p, k, sd, a, b, dir, fd: dist && !goal && k !== 'ko' && k !== 'punt' ? a + dir * dist : null, f, lab: String((p.clock || {}).displayValue || ''), per: +((p.period || {}).number) || 1,
+      dn: nfDown(st) });
+  }));
+  return out;
+}
+function nfLvField(g) {
+  const [ch, ca] = lvCols(g.home, g.away); // le sigle de l'en-but, lisible sur sa couleur
+  // 120 × 53,3 yards ; en-but de gauche : celui du club qui se déplace, de droite : celui du club qui reçoit
+  const X = v => 10 + v; let s = '<g class="lvgr">';
+  for (let i = 0; i < 10; i++) s += `<rect x="${10 + i * 10}" y="0" width="10" height="53.3"${i % 2 ? ' class="b"' : ''}/>`;
+  s += `</g><rect class="nflz a" x="0" y="0" width="10" height="53.3"/><rect class="nflz h" x="110" y="0" width="10" height="53.3"/>`;
+  s += `<text class="nflzt" style="fill:${luInk(ca)}" transform="translate(5.6 26.65) rotate(-90)">${esc(g.away.abbr || '')}</text><text class="nflzt" style="fill:${luInk(ch)}" transform="translate(114.4 26.65) rotate(90)">${esc(g.home.abbr || '')}</text>`;
+  s += '<g class="lvln">'; for (let v = 5; v < 100; v += 5) s += `<line x1="${X(v)}" y1="0" x2="${X(v)}" y2="53.3"${v % 10 ? ' class="t"' : ''}/>`;
+  s += `<rect x="0" y="0" width="120" height="53.3"/><line x1="10" y1="0" x2="10" y2="53.3"/><line x1="110" y1="0" x2="110" y2="53.3"/></g>`;
+  [10, 20, 30, 40, 50, 60, 70, 80, 90].forEach(v => { const n = v > 50 ? 100 - v : v; s += `<text class="nfyn" x="${X(v)}" y="9.5">${n}</text><text class="nfyn" x="${X(v)}" y="47.5">${n}</text>`; });
+  return s;
+}
+function nfLvMark(r, live) {
+  const X = v => 10 + Math.max(-9, Math.min(109, v)); const y = 26.65; const c = r.sd; const x1 = X(r.a), x2 = X(r.b); let s = '';
+  s += `<line class="nfls" x1="${x1.toFixed(1)}" y1="0" x2="${x1.toFixed(1)}" y2="53.3"/>`;
+  if (r.fd != null && r.fd > 0 && r.fd < 100) s += `<line class="nffl" x1="${X(r.fd).toFixed(1)}" y1="0" x2="${X(r.fd).toFixed(1)}" y2="53.3"/>`;
+  const L = Math.abs(x2 - x1);
+  if (r.k !== 'inc' && r.k !== 'pen' && L >= 0.5) {
+    const h = r.k === 'run' || r.k === 'sack' ? 0 : r.k === 'punt' || r.k === 'ko' || r.k === 'fg' || r.k === 'fgx' ? Math.min(20, 6 + L * 0.3) : Math.min(14, 3 + L * 0.35);
+    s += `<path class="lvsh ${c}" d="M${x1.toFixed(1)} ${y}Q${((x1 + x2) / 2).toFixed(1)} ${(y - h * 2).toFixed(1)} ${x2.toFixed(1)} ${y}"/>`;
+    s += r.k === 'td' ? `<circle class="lvgo" cx="${x2.toFixed(1)}" cy="${y}" r="2.2"/>` : `<circle class="lven ${c}" cx="${x2.toFixed(1)}" cy="${y}" r="1.1"/>`;
+  }
+  if (live) s += `<circle class="lvpu ${c}" cx="${x1.toFixed(1)}" cy="${y}" r="2"/>`;
+  s += `<ellipse class="nfbl" cx="${x1.toFixed(1)}" cy="${y}" rx="1.9" ry="1.2"/>`;
+  return s;
+}
+function nfLv(g, j) {
+  const acts = nfLvActs(g, j); if (acts.length < 3) return '';
+  const live = g.state === 'in'; const n = acts.length;
+  const i = UI.lvi != null && UI.lvg === g.id ? Math.min(n - 1, Math.max(0, UI.lvi)) : n - 1; const r = acts[i]; const last = i === n - 1;
+  const T = r.sd === 'h' ? g.home : g.away; const lab = NF_LV_LAB[r.k];
+  const svgc = `<svg class="lvsv" viewBox="-1 -1 122 55.3" role="img" aria-label="${esc(`${lab}, ${T.short}`)}">${nfLvField(g)}${nfLvMark(r, live && last)}</svg>`;
+  const tx = r.k === 'inc' || r.k === 'pen' ? r.a : (r.a + r.b) / 2;
+  const tag = `<span class="lvtg" style="left:${((10 + tx + 1) / 122 * 100).toFixed(1)}%;top:${((26.65 - 4 + 1) / 55.3 * 100).toFixed(1)}%">${esc(lab)}</span>`;
+  const [L, R] = [g.away, g.home];
+  const head = `<div class="lvhd"><span>${logo(L.logo, L.abbr)}${esc(L.short)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m5-5-5 5 5 5"/></svg>${esc(R.short)}${logo(R.logo, R.abbr)}</span></div>`;
+  const qd = r.per > 4 ? 'Prol.' : `${nfOrd(r.per)} QT`;
+  const card = `<div class="lvac" aria-live="polite"><span class="mn">${esc(r.lab)}<small>${esc(qd)}</small></span><span class="lvdt ${r.sd}"></span><p>${r.dn ? `<b>${glW('football', 'down', esc(r.dn))}</b> ` : ''}${esc(r.f.t)}</p></div>`;
+  const from = Math.max(0, n - LV_N);
+  const chips = acts.slice(from).map((a, k) => { const ix = from + k;
+    return `<button class="lvc${ix === i ? ' on' : ''}${a.k === 'td' || a.k === 'fg' ? ' g' : ''}" data-act="lv-i" data-k="${ix}" aria-pressed="${ix === i}" aria-label="${esc(`${a.lab}, ${NF_LV_LAB[a.k]}, ${(a.sd === 'h' ? g.home : g.away).short}`)}"><span class="lvdt ${a.sd}"></span>${esc(a.lab)}<small>${esc(NF_LV_LAB[a.k])}</small></button>`; }).join('');
+  const nav = `<div class="lvnv"><button class="lvb" data-act="lv-i" data-k="${i - 1}" aria-label="Action précédente"${i ? '' : ' disabled'}>${svg('<path d="m15 6-6 6 6 6"/>')}</button><div class="lvfr hx">${chips}</div><button class="lvb" data-act="lv-i" data-k="${last ? i : i + 1}" aria-label="${last ? 'Dernière action' : 'Action suivante'}"${last ? ' disabled' : ''}>${svg('chev')}</button></div>`;
+  const right = live ? `<span class="lvon">${last ? 'En direct' : `<button class="lvbk" data-act="lv-i" data-k="-1">Revenir au direct</button>`}</span>` : '';
+  const leg = `<div class="nflg lvlg"><span><i class="ls"></i>${glW('football', 'los', 'Ligne de mêlée')}</span><span><i class="fd"></i>${glW('football', 'fd', 'Premier essai à atteindre')}</span></div>`;
+  return tcWrap(g.home, g.away, bx('lv', 'Carte du direct', right, head + `<div class="lvpz nf" style="${lvVars(g.home, g.away)}"><div class="lvtl">${svgc}${tag}</div><div class="lvsl" aria-hidden="true"></div></div>` + leg + card + nav +
+    `<p class="bxs">${mxPl(n, 'action', 'actions')} d’après les séries d’ESPN : chacune va de la ligne de mêlée à l’endroit où le ballon s’arrête. Une passe est dessinée en arc, une course en ligne droite ; ESPN ne donne pas l’endroit où la passe est attrapée. ${esc(L.short)} attaque vers la droite.</p>`, 'amb lvbox'));
+}
+function nfMatch(g, j) { const ps = nfPlays(g, j); return nfNow(g, j) + nfLv(g, j) + nfChart(g, j) + bkWp(g, j, ps) + nfRead(g, j) + nfKey(g, j) + nfLead(g, j) + nfScoring(g, j); }
 
 /* ---------- onglet Stats ---------- */
 function nfStats(g, j) {
