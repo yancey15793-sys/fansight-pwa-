@@ -9,7 +9,7 @@ const openKo = async (page, lk) => { await page.evaluate(lk => openLeague(lk, 'k
 test('NBA : le play-in à part, quatre tours, la finale et son vainqueur', async ({ page }) => {
   await boot(page, { store: store() }); await homeReady(page);
   await openKo(page, 'nba');
-  await expect(page.locator('#page nav.tabs [data-act="pg-tab"].on, #page nav.tabs [data-act="pg-tab"][aria-selected="true"]').first()).toHaveText('Tableau');
+  await expect(page.locator('#page nav.tabs [data-act="pg-tab"].on, #page nav.tabs [data-act="pg-tab"][aria-selected="true"]').first()).toHaveText('Saison passée'); // ESPN est sur la saison 2026-27 : les playoffs 2026 sont passés
   await expect(page.locator('#page .kocol .kohd')).toHaveText(['1er tour', 'Demi-finales de conférence', 'Finales de conférence', 'Finale NBA']);
   await expect(page.locator('#page .kocol').nth(0).locator('.koc')).toHaveCount(8);
   await expect(page.locator('#page .kocol').nth(3).locator('.koc')).toHaveCount(1);
@@ -71,6 +71,7 @@ test('mode sans spoiler : ni score ni vainqueur, les tours suivants restent « Q
   await page.evaluate(() => { S.spoiler.nba = true; });
   await openKo(page, 'nba');
   await expect(page.locator('#page .kot .kor.w')).toHaveCount(0);
+  await expect(page.locator('#page .kochamp')).toHaveCount(0); // ni le champion
   await expect(page.locator('#page .kocol').nth(3)).toContainText('Qualifié masqué');
   await page.locator('#page [data-act="ko-rev"]').click();
   await expect(page.locator('#page .kocol').nth(3).locator('.kor.w .kn')).toHaveText('Knicks');
@@ -84,14 +85,55 @@ test('Ligue des champions : les barrages à part, le tableau depuis les huitièm
   await expect(page.locator('#page .kocol').nth(0).locator('.koc')).toHaveCount(8);
   await expect(page.locator('#page')).toContainText('Barrages');
   await expect(page.locator('#page .kocol').nth(3).locator('.kor.w .kn')).toHaveText('PSG');
+  // l'édition 2025-26 est passée (ESPN est sur 2026-27) : le vainqueur en tête, la finale aux tirs au but
+  await expect(page.locator('#page .kochamp')).toContainText('Vainqueur');
+  await expect(page.locator('#page .kochamp b')).toHaveText('Paris Saint-Germain');
+  await expect(page.locator('#page .kochamp small')).toHaveText('Finale · 1-1 contre Arsenal, 4-3 aux tirs au but');
 });
 
-test('accueil de la NBA : la boîte Tableau et « Le tableau complet »', async ({ page }) => {
+// « juste pour un historique » : les cinq éditions d'avant, chargées à la demande dans l'onglet
+test('l’historique : les saisons d’avant, leur champion et leur tableau, puis retour à la dernière', async ({ page }) => {
+  await boot(page, { store: store([...FAVS, 'L:ucl']) }); await homeReady(page);
+  await openKo(page, 'nba');
+  const eds = page.locator('#page .koeds button');
+  await expect(eds).toHaveText(['2026', '2025', '2024', '2023', '2022', '2021']);
+  await expect(eds.nth(0)).toHaveAttribute('aria-pressed', 'true');
+  await eds.nth(1).click();
+  await expect(page.locator('#page .kochamp b')).toHaveText('Oklahoma City Thunder', { timeout: 20000 });
+  await expect(page.locator('#page .kochamp small')).toHaveText('Finale NBA · 4 victoires à 3 contre Pacers');
+  await expect(page.locator('#page')).toContainText('Playoffs 2025');
+  await expect(page.locator('#page .koeds button').nth(1)).toHaveAttribute('aria-pressed', 'true');
+  // une case de cette saison ouvre ses matchs
+  await page.locator('#page .kocol').nth(3).locator('button.koc').click();
+  await expect(page.locator('#sheet.on h2')).toHaveText(/Thunder|Pacers/);
+  await expect(page.locator('#sheet .kogm')).toHaveCount(7);
+  await page.evaluate(() => closeSheet());
+  await page.locator('#page .koeds button').nth(0).click();
+  await expect(page.locator('#page .kochamp b')).toHaveText('New York Knicks');
+  // une coupe : les éditions par saison
+  await page.evaluate(() => pgBack()); await openKo(page, 'ucl');
+  await expect(page.locator('#page .koeds button').first()).toHaveText('2025-26');
+  await page.locator('#page .koeds button').nth(1).click();
+  await expect(page.locator('#page .kochamp b')).toHaveText('Paris Saint-Germain', { timeout: 20000 });
+  await expect(page.locator('#page .kochamp small')).toHaveText('Finale · 5-0 contre Inter Milan');
+  await expect(page.locator('#page')).toContainText('Édition 2024-25');
+});
+
+// demande du 27 décembre 2026 : un tableau d'une saison passée quitte sa place pour « La saison passée », à la fin de l'accueil
+test('accueil de la NBA : « La saison passée » à la fin, le champion en tête, et « Le tableau complet »', async ({ page }) => {
   await boot(page, { store: store() }); await homeReady(page);
   await page.locator('#v-home .comps .spt[data-k="nba"]').click();
   const box = page.locator('#v-home .lbx', { has: page.locator('.kot') });
   await expect(box).toHaveCount(1, { timeout: 20000 });
+  await expect(box.locator('.bxh h2')).toHaveText('La saison passée');
   await expect(box).toContainText('Playoffs 2026');
+  await expect(box.locator('.kochamp')).toContainText('Champion');
+  await expect(box.locator('.kochamp b')).toHaveText('New York Knicks');
+  await expect(box.locator('.kochamp small')).toHaveText('Finale NBA · 4 victoires à 1 contre Spurs');
+  // elle vient après le dossier, les joueurs et les clubs restent en dessous
+  const hs = await page.locator('#v-home .lbx .bxh h2').allTextContents();
+  expect(hs).not.toContain('Tableau');
+  expect(hs.indexOf('La saison passée')).toBeGreaterThan(hs.indexOf('Classement'));
   await box.locator('[data-act="ko-all"]').click();
   await expect(page.locator('#page .kocol .kohd').first()).toHaveText('1er tour');
 });
