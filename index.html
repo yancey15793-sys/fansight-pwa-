@@ -1491,6 +1491,7 @@ button.hrow.ssr{width:100%;text-align:left;color:inherit;grid-template-columns:m
 .svt .r.svfc{display:flex;justify-content:flex-end}
 .svf{display:inline-flex;gap:2px}
 .svf i{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:5px;font-style:normal;font-size:9px;font-weight:700;background:var(--s2);color:var(--tx2)}
+.svf i.lv{box-shadow:0 0 0 1.5px var(--red)} /* le match en cours, dans la forme */
 .svf i.V{background:var(--xrv);color:var(--xrvt)}.svf i.N{background:var(--xrn);color:var(--xrnt)}.svf i.D{background:var(--xrd);color:var(--xrdt)}
 .bxs.svn{margin-top:12px}
 @media (min-width:768px) and (min-height:500px){.lh.pt:not(:has(.lhside)){grid-template-columns:minmax(0,1fr)}}
@@ -7880,20 +7881,17 @@ function cdTable(g, j) {
   let games = soc && !hide ? (sb ? sb.games.filter(x => x.id !== g.id) : []).concat([findGame(g.id) || g]) : [];
   if (games.some(x => x.state !== 'pre' && masked(x))) { hide = true; games = []; }
   const hl = new Set(ids);
-  // demande n° 79 : la capsule du bas ; Général garde le classement en direct, Domicile et Extérieur sont ceux de la page de la ligue
-  const dock = svOk(g.lk) ? svDock(g.lk, 'm') : ''; svTeamsAsk(g.lk, 'm');
-  if (dock && svL('m') !== 'g') return `<div class="cdt svwrap">${svBody(g.lk, grs, hl, 'm')}${g.state === 'in' ? '<p class="bxs cdm">Cette vue ne compte pas les scores en cours.</p>' : ''}${dock}</div>`;
+  // demande n° 79 : le tableau de la page de la ligue, en direct (svBody compte les matchs du jour, le match ouvert compris), et la capsule du bas
+  if (svOk(g.lk)) { clearTimeout(CD.tmr); return `<div class="cdt svwrap">${svBody(g.lk, grs, hl, 'm', { games: hide ? [] : [findGame(g.id) || g], keys: [key], off: hide })}${hide && soc ? '<p class="bxs cdm">Mode sans spoiler : le classement avant les matchs du jour, sans les scores en cours.</p>' : ''}${svDock(g.lk, 'm')}</div>`; }
   const out = grs.map(gr => cdGroup(g.lk, gr, hl, games, grs.length > 1 || s.groups.length > 1 ? GROUP_FR[gr.name] || gr.name : ''));
   const live = out.reduce((n, o) => n + o.live, 0), done = out.reduce((n, o) => n + o.done, 0);
-  // sans match en cours ni match fini à compter, le tableau complet de la page de la ligue (forme et détail)
-  if (dock && !live && !done) { clearTimeout(CD.tmr); return `<div class="cdt svwrap">${svBody(g.lk, grs, hl, 'm')}${dock}</div>`; }
   // tant qu'un match du championnat est en cours, l'onglet se relit toutes les 30 secondes (le match ouvert peut être fini)
   clearTimeout(CD.tmr); if (live) CD.tmr = setTimeout(() => { if (UI.match === g.id && UI.mtab === 'table') { cdLoad(g.lk, key).then(() => renderMatch()); } }, 30000);
   const top = live ? `<p class="cdh"><span class="dot"></span>En direct · ${yrPl(live, 'match en cours', 'matchs en cours')}</p>` : '';
   const meth = live ? `<p class="bxs cdm">Calcul FanSight d’après ESPN : le classement avec les scores en cours (3 points la victoire, 1 le nul ; à égalité, la différence de buts puis les buts marqués). Les flèches : les places gagnées ou perdues depuis le coup d’envoi.</p>`
     : done ? `<p class="bxs cdm">Calcul FanSight d’après ESPN : le classement avec ${done > 1 ? `les ${done} matchs finis` : 'le match fini'} du jour, en attendant la mise à jour d’ESPN (3 points la victoire, 1 le nul).</p>`
     : hide && soc ? `<p class="bxs cdm">Mode sans spoiler : le classement avant les matchs du jour, sans les scores en cours.</p>` : '';
-  return `<div class="cdt${dock ? ' svwrap' : ''}">${top}${out.map(o => o.html).join('')}${meth}${dock}</div>`;
+  return `<div class="cdt">${top}${out.map(o => o.html).join('')}${meth}</div>`;
 }
 function standingsHTML(g, j) {
   const grp = j && j.standings && j.standings.groups; if (!Array.isArray(grp) || !grp.length) return '';
@@ -11816,8 +11814,11 @@ async function pgStandLv(lk, lv) {
    Le tableau montre d'abord l'essentiel et la forme, puis le détail en glissant (le rang et le nom restent à gauche). Toucher un en-tête marqué
    range le tableau par cette colonne ; le retoucher rend le classement. La capsule en verre, collée en bas de l'écran tant que le tableau est là,
    choisit les matchs pris en compte : Général, Domicile, Extérieur. Football : forme, domicile et extérieur sont des calculs FanSight
-   d'après les résultats d'ESPN (SVD, lus mois par mois seulement pour le football) ; ailleurs, tout vient du classement d'ESPN. */
-const SVD = {};
+   d'après les résultats d'ESPN (SVD, lus mois par mois seulement pour le football) ; ailleurs, tout vient du classement d'ESPN.
+   En direct, partout (page de la ligue, du club, centre de match) : les matchs du jour (cdLoad, relus toutes les 30 s) entrent dans le tableau.
+   Football : avec les scores en cours, comme le classement en direct de la demande n° 75. Ailleurs, un match en cours ne compte pas
+   (compter celui qui mène serait une projection) : son score est sous le nom des équipes, et il compte dès qu'il est fini. */
+const SVD = {}; const SV = { tmr: 0, last: { live: 0, done: 0 } };
 const SV_LIEU = [['g', 'Général'], ['h', 'Domicile'], ['a', 'Extérieur']];
 const svOk = lk => { const L = LEAGUES[lk]; return !!L && !L.cup && !L.grp && !L.conf && !L.nat && !L.win && !isSoloK(lk); };
 const svUs = lk => LEAGUES[lk].sport !== 'soccer';
@@ -11858,7 +11859,7 @@ function svTally(gs, side, before) {
   gs.forEach(x => { if (!x.done || (before && x.t >= before)) return;
     [[x.h, x.a, 'h'], [x.a, x.h, 'a']].forEach(([m, o, sd]) => { if (side !== 'g' && side !== sd) return; const r = get(m.id);
       r.j++; r.bp += m.s; r.bc += o.s; const res = m.s > o.s ? 'V' : m.s < o.s ? 'D' : 'N'; r[res === 'V' ? 'g' : res === 'N' ? 'n' : 'd']++; r.pts += res === 'V' ? 3 : res === 'N' ? 1 : 0;
-      r.fr.push({ r: res, gd: m.s - o.s }); }); });
+      r.fr.push({ r: res, gd: m.s - o.s, lv: !!x.live }); }); });
   return T;
 }
 const svSortT = (T, ids, f) => ids.slice().sort((a, b) => { const A = T.get(a) || {}, B = T.get(b) || {}; return (f(B) - f(A)) || ((B.bp - B.bc) - (A.bp - A.bc)) || ((B.bp || 0) - (A.bp || 0)); });
@@ -11869,7 +11870,7 @@ function svMoves(gs, ids) {
   if (!gs.some(x => x.done && x.t >= now() - 7 * DAY)) return mv;
   ids.forEach(id => mv.set(id, b.indexOf(id) - a.indexOf(id))); return mv;
 }
-const svPills = (fr, n) => { const last = fr.slice(-n); return `<span class="svf" aria-label="${esc(last.map(f => ({ V: 'victoire', N: 'nul', D: 'défaite' })[f.r]).join(', ') || 'aucun match')}">${'<i class="U"></i>'.repeat(Math.max(0, n - last.length))}${last.map(f => `<i class="${f.r}">${f.r}</i>`).join('')}</span>`; };
+const svPills = (fr, n) => { const last = fr.slice(-n); return `<span class="svf" aria-label="${esc(last.map(f => ({ V: 'victoire', N: 'nul', D: 'défaite' })[f.r]).join(', ') || 'aucun match')}">${'<i class="U"></i>'.repeat(Math.max(0, n - last.length))}${last.map(f => `<i class="${f.r}${f.lv ? ' lv' : ''}">${f.r}</i>`).join('')}</span>`; };
 const svFp = f => f.reduce((n, x) => n + (x.r === 'V' ? 3 : x.r === 'N' ? 1 : 0), 0);
 const svRec = s => { const m = /^(\d+)-(\d+)(?:-(\d+))?/.exec(s || ''); return m ? { w: +m[1], l: +m[2], o: +(m[3] || 0) } : null; };
 const svPct = r => r && r.w + r.l + r.o ? r.w / (r.w + r.l + r.o) : 0;
@@ -11884,15 +11885,52 @@ function svTile(lk, t) {
 }
 // la liste des clubs de la ligue donne la couleur des clubs hors catalogue : lue une fois, puis le tableau se redessine
 const svTeamsAsk = (lk, ctx) => { if (D.lteams[lk] || D.lteamsR[lk] || (D.lteamsErr[lk] && now() - D.lteamsErr[lk] < 10 * MIN)) return; loadLeagueTeams(lk).then(() => svRedraw(ctx)).catch(() => { }); };
+// les matchs du jour du championnat (aujourd'hui, et la veille avant 4 h) : relus toutes les 30 s tant qu'un match est en cours ou va commencer
+function svDay(lk, ctx, more) {
+  const t = new Date(now()); const keys = [ymd(t)]; if (t.getHours() < 4) keys.push(ymd(new Date(now() - DAY))); (more || []).forEach(k => { if (!keys.includes(k)) keys.push(k); }); const out = [];
+  keys.forEach(k => { const sb = CD.sb[lk + ':' + k]; const hot = sb && sb.games.some(x => x.state === 'in' || (x.state === 'pre' && x.date < now() + 10 * MIN));
+    if (!sb || (!sb.p && now() - sb.at > (hot || !sb.games.length ? 30000 : 5 * MIN))) cdLoad(lk, k).then(() => svRedraw(ctx)); if (sb) out.push(...sb.games); });
+  return out;
+}
+// le nombre de matchs qu'ESPN a déjà comptés pour une équipe
+const svGp = (soc, e) => soc ? cdN(e, ['gamesPlayed', 'GP']) : cdN(e, ['wins', 'W']) + cdN(e, ['losses', 'L']) + cdN(e, ['ties', 'T']) + cdN(e, ['otLosses', 'OTL']);
+// un match compte s'il a été vu en cours avec le classement d'avant (ESPN ne l'a pas encore ajouté) ; jamais deux fois (CD.base, comme cdCount)
+// un match fini sans avoir été vu en cours compte si les matchs finis comptés par FanSight (jOf) dépassent ceux d'ESPN
+function svCnt(soc, gm, e, id, jOf) { const kb = gm.id + ':' + id; const gp = svGp(soc, e); if (gm.state === 'in') { if (!(kb in CD.base)) CD.base[kb] = gp; return true; }
+  if (gm.state !== 'post') return false; if (!(kb in CD.base) && jOf && jOf(id) > gp) CD.base[kb] = gp; return kb in CD.base && CD.base[kb] === gp; }
+// ce que les matchs du jour ajoutent au classement d'ESPN, par équipe : { j, g, n, d, o (défaites en prolongation), rw, bp, bc, pts, hs, as (bilans à domicile et à l'extérieur), lv (le match en cours) }
+function svLive(lk, en, games, jOf) {
+  const L = LEAGUES[lk]; const soc = L.sport === 'soccer', hoc = L.sport === 'hockey'; const eOf = new Map(en.map(e => [String(e.team && e.team.id), e]));
+  const adj = new Map(); const get = id => adj.get(id) || (adj.set(id, { j: 0, g: 0, n: 0, d: 0, o: 0, rw: 0, bp: 0, bc: 0, pts: 0, hs: { w: 0, l: 0, o: 0 }, as: { w: 0, l: 0, o: 0 }, lv: null }), adj.get(id));
+  const live = new Set(), done = new Set();
+  games.forEach(gm => { const h = eOf.get(gm.home.id), a = eOf.get(gm.away.id); if (!h || !a || gm.state === 'pre' || gm.home.score === '' || gm.away.score === '') return;
+    const sh = +gm.home.score, sa = +gm.away.score; if (!isFinite(sh) || !isFinite(sa)) return;
+    if (!svCnt(soc, gm, h, gm.home.id, jOf) || !svCnt(soc, gm, a, gm.away.id, jOf)) return;
+    if (gm.state === 'in') { live.add(gm.id); get(gm.home.id).lv = gm; get(gm.away.id).lv = gm; if (!soc) return; } else done.add(gm.id);
+    [[gm.home.id, sh, sa, 'hs'], [gm.away.id, sa, sh, 'as']].forEach(([id, f, c, sd]) => { const r = get(id); r.j++; r.bp += f; r.bc += c;
+      if (f > c) { r.g++; r[sd].w++; r.pts += soc ? 3 : hoc ? 2 : 0; if (hoc && gm.period <= 3) r.rw++; }
+      else if (f === c) { r.n++; r.pts += soc ? 1 : 0; }
+      else if (hoc && gm.period > 3) { r.o++; r[sd].o++; r.pts++; } else { r.d++; r[sd].l++; } }); });
+  return { adj, live: live.size, done: done.size };
+}
+// le score en cours sous le nom, vu de l'équipe, avec la minute ou la période
+const svSc = (lv, id, lieu) => lv && (lieu === 'g' || (lieu === 'h') === (lv.home.id === id)) ? `<small class="cdsc"><span class="dot"></span>${esc(lv.home.id === id ? `${lv.home.score}-${lv.away.score}` : `${lv.away.score}-${lv.home.score}`)}${gStatus(lv).top ? ' · ' + esc(gStatus(lv).top) : ''}</small>` : '';
 // une colonne : { h: en-tête, w: largeur, c: classe, s: clé de rangement, a: ce qu'elle range }
+// la colonne du club : au moins 118 px, et assez pour la tuile et le mot le plus long d'un nom (« Timberwolves », « Diamondbacks »), jamais coupé
+let SV_CV = null;
+function svNameW(rows) {
+  try { const x = (SV_CV = SV_CV || document.createElement('canvas').getContext('2d')); x.font = `600 12px ${getComputedStyle(document.body).fontFamily}`;
+    const w = Math.max(0, ...rows.flatMap(r => String(r.t.displayName || r.t.name || '').split(/\s+/)).map(s => x.measureText(s).width));
+    return Math.max(118, Math.ceil(30 + 8 + w + 2)); } catch (er) { return 118; }
+}
 function svTable(lk, rows, cols, hl, mine, ctx, sk) {
-  const minw = 22 + 118 + cols.reduce((n, c) => n + c.w + 5, 5); // 118 px : le nom le plus long d'un mot (« Bournemouth », « Diamondbacks ») tient
-  const tpl = `22px minmax(118px,1fr) ${cols.map(c => c.w + 'px').join(' ')}`;
+  const nw = svNameW(rows); const minw = 22 + nw + cols.reduce((n, c) => n + c.w + 5, 5);
+  const tpl = `22px minmax(${nw}px,1fr) ${cols.map(c => c.w + 'px').join(' ')}`;
   const hd = c => c.s ? `<button class="r svsk ${sk === c.s ? 'on' : ''}" data-act="sv-s" data-k="${c.s}" data-lk="${lk}" data-c="${ctx}" aria-pressed="${sk === c.s}" aria-label="${sk === c.s ? 'Revenir au classement' : 'Ranger par ' + esc(c.a)}">${c.h}</button>` : `<span class="r">${c.h}</span>`;
   const head = `<div class="sthead svh"><span>#</span><span>Équipe</span>${cols.map(hd).join('')}</div>`;
   const body = rows.map(r => { const t = r.t; const id = String(t.id || ''); const lgo = t.logos && t.logos[0] && t.logos[0].href; const me = id === hl || hl && hl.has && hl.has(id) || mine.has(id);
-    const mv = r.mv ? `<i class="cdmv svmv ${r.mv > 0 ? 'up' : 'dn'}" aria-label="${esc((r.mv > 0 ? 'gagne ' : 'perd ') + yrPl(Math.abs(r.mv), 'place', 'places') + ' en 7 jours')}">${r.mv > 0 ? '▲' : '▼'}${Math.abs(r.mv)}</i>` : '';
-    return `<button class="strow svr ${me ? 'me' : ''} ${r.zo ? 'zk ' + r.zo.z : ''}" data-act="page-team" data-lk="${lk}" data-id="${esc(id)}" data-n="${esc(t.displayName || '')}" data-abbr="${esc(t.abbreviation || '')}" data-logo="${esc(lgo || '')}"><span>${esc(String(r.rk))}${mv}</span><span class="n">${svTile(lk, t)}${esc(t.displayName || t.name || '')}</span>${r.cells.map((c, i) => `<span class="r${cols[i].c ? ' ' + cols[i].c : ''}">${c}</span>`).join('')}</button>`; }).join('');
+    const mv = r.mv ? `<i class="cdmv svmv ${r.mv > 0 ? 'up' : 'dn'}" aria-label="${esc((r.mv > 0 ? 'gagne ' : 'perd ') + yrPl(Math.abs(r.mv), 'place', 'places') + ' ' + (r.mvw || 'en 7 jours'))}">${r.mv > 0 ? '▲' : '▼'}${Math.abs(r.mv)}</i>` : '';
+    return `<button class="strow svr ${me ? 'me' : ''} ${r.zo ? 'zk ' + r.zo.z : ''}" data-act="page-team" data-lk="${lk}" data-id="${esc(id)}" data-n="${esc(t.displayName || '')}" data-abbr="${esc(t.abbreviation || '')}" data-logo="${esc(lgo || '')}"><span>${esc(String(r.rk))}${mv}</span><span class="n">${svTile(lk, t)}<span class="cdnm">${esc(t.displayName || t.name || '')}${r.sc || ''}</span></span>${r.cells.map((c, i) => `<span class="r${cols[i].c ? ' ' + cols[i].c : ''}">${c}</span>`).join('')}</button>`; }).join('');
   return `<div class="svw"><div class="svt" style="--svmw:${minw}px;--svtpl:${tpl}">${head}${body}</div></div>`;
 }
 // le fondu du bord droit tant qu'il reste des colonnes à glisser
@@ -11903,6 +11941,19 @@ const svDock = (lk, ctx) => { const l = svL(ctx); return `<div class="svdock" ro
 const svRedraw = ctx => { if (ctx === 'm') { if (UI.match) renderMatch(); } else if (pgTop()) renderPage(); requestAnimationFrame(() => svFade()); };
 const svWait = (lk, ctx) => { const c = SVD[lk]; if (!c || (!c.p && now() - c.at >= (c.gs.length ? 15 * MIN : 60000))) svLoad(lk).then(() => svRedraw(ctx)); return !SVD[lk] || (SVD[lk].p && !SVD[lk].gs.length); };
 const svMask = (lk, ctx, what) => `<p class="svmask">${what}, mode sans spoiler. <button class="btn s" data-act="sv-rev" data-k="${lk}" data-c="${ctx}">Révéler</button></p>`;
+// l'onglet se redessine toutes les 30 secondes tant qu'un match du championnat est en cours ou va commencer
+function svTick(lk, ctx, on) {
+  clearTimeout(SV.tmr); if (!on) return;
+  SV.tmr = setTimeout(() => { const p = pgTop(); if (ctx === 'm' ? UI.match && UI.mtab === 'table' : p && p.lk === lk && p.tab === 'table') svRedraw(ctx); }, 30000);
+}
+// les résultats de la saison et les matchs du jour (finis ou en cours), sans doublon : ce qu'en dit le tableau des scores du jour l'emporte
+function svMerge(gs, day) {
+  const by = new Map(gs.map(x => [x.id, x]));
+  day.forEach(g => { if (g.state === 'pre' || g.home.score === '' || g.away.score === '') return; const o = by.get(g.id); if (o && o.done && g.state !== 'in') return;
+    by.set(g.id, { id: g.id, t: g.date, done: true, live: g.state === 'in', h: { id: g.home.id, s: +g.home.score || 0 }, a: { id: g.away.id, s: +g.away.score || 0 } }); });
+  return [...by.values()].sort((a, b) => a.t - b.t);
+}
+const svSgn = x => x > 0 ? '+' + x : String(x);
 // les tableaux, pour des groupes du classement d'ESPN (une conférence, une division, le championnat)
 function svBody(lk, groups, hl, ctx, opt = {}) {
   const L = LEAGUES[lk]; const soc = L.sport === 'soccer', hoc = L.sport === 'hockey', nfl = L.sport === 'football', mlb = L.sport === 'baseball';
@@ -11911,35 +11962,54 @@ function svBody(lk, groups, hl, ctx, opt = {}) {
   const where = lieu === 'h' ? 'à domicile' : 'à l’extérieur';
   if (lieu !== 'g' && hid) return `<div class="empty" style="padding:28px 0 0"><b>Résultats masqués</b><span>Mode sans spoiler : le classement ${where} dirait les derniers résultats.</span><button class="btn s" data-act="sv-rev" data-k="${lk}" data-c="${ctx}">Révéler</button></div>`;
   const ld = soc && svWait(lk, ctx); if (ld && lieu !== 'g') return '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
-  const gs = (soc && SVD[lk] && SVD[lk].gs) || []; const zs = new Map(); let note = '', sortNote = '';
+  const gs0 = (soc && SVD[lk] && SVD[lk].gs) || []; const zs = new Map(); let note = '', sortNote = '';
+  // en direct : les matchs du jour (aucun en mode sans spoiler, ni si un match commencé est masqué)
+  const dm = new Map(); if (!hid && !opt.off) svDay(lk, ctx, opt.keys).concat(opt.games || []).forEach(g => dm.set(g.id, g));
+  let day = [...dm.values()]; if (day.some(x => x.state !== 'pre' && masked(x))) day = [];
+  svTick(lk, ctx, day.some(x => x.state === 'in' || (x.state === 'pre' && x.date < now() + 10 * MIN && x.date > now() - 3 * HOUR)));
+  const gs = soc ? svMerge(gs0, day) : []; const TG = soc ? svTally(gs, 'g') : null;
+  const LV = svLive(lk, groups.flatMap(gr => gr.entries), day, TG && SVD[lk] && SVD[lk].gs.length ? id => (TG.get(id) || { j: 0 }).j : null);
+  const adj = id => LV.adj.get(id) || { j: 0, g: 0, n: 0, d: 0, o: 0, rw: 0, bp: 0, bc: 0, pts: 0, hs: { w: 0, l: 0, o: 0 }, as: { w: 0, l: 0, o: 0 }, lv: null };
+  const moved = [...LV.adj.values()].some(a => a.j);
   const html = groups.map(gr => {
     const en = opt.byRec ? opt.byRec(gr.entries) : sortEntries(gr.entries); const ids = en.map(e => String(e.team && e.team.id)); const eOf = new Map(en.map(e => [String(e.team && e.team.id), e]));
     const zo = e => { const z = lieu === 'g' && !sk && !opt.byRec ? zoneOf(lk, e) : null; if (z) zs.set(z.z, z.l); return z; };
     const by = (ord, f) => ord.slice().sort((a, b) => (f(b) - f(a)) || (ord.indexOf(a) - ord.indexOf(b)));
     let rows, cols;
     if (soc) {
-      const espn = lieu === 'g'; const T = svTally(gs, lieu); const f5 = id => (T.get(id) || { fr: [] }).fr.slice(-5);
-      const val = (id, k) => { if (espn) { const e = eOf.get(id); return { j: stv(e, ['gamesPlayed', 'GP']), g: stv(e, ['wins', 'W']), n: stv(e, ['ties', 'D']), d: stv(e, ['losses', 'L']), bp: stv(e, ['pointsFor', 'F']), bc: stv(e, ['pointsAgainst', 'A']), df: stv(e, ['pointDifferential', 'GD']), pts: stv(e, ['points', 'P', 'PTS']) }[k]; }
+      const espn = lieu === 'g'; const T = espn ? TG : svTally(gs, lieu); const f5 = id => (T.get(id) || { fr: [] }).fr.slice(-5);
+      const val = (id, k) => { if (espn) { const e = eOf.get(id), a = adj(id); if (!a.j) return { j: stv(e, ['gamesPlayed', 'GP']), g: stv(e, ['wins', 'W']), n: stv(e, ['ties', 'D']), d: stv(e, ['losses', 'L']), bp: stv(e, ['pointsFor', 'F']), bc: stv(e, ['pointsAgainst', 'A']), df: stv(e, ['pointDifferential', 'GD']), pts: stv(e, ['points', 'P', 'PTS']) }[k];
+          const n = ks => cdN(e, ks); return { j: n(['gamesPlayed', 'GP']) + a.j, g: n(['wins', 'W']) + a.g, n: n(['ties', 'D']) + a.n, d: n(['losses', 'L']) + a.d, bp: n(['pointsFor', 'F']) + a.bp, bc: n(['pointsAgainst', 'A']) + a.bc, df: svSgn(n(['pointDifferential', 'GD']) + a.bp - a.bc), pts: n(['points', 'P', 'PTS']) + a.pts }[k]; }
         const r = T.get(id) || { j: 0, g: 0, n: 0, d: 0, bp: 0, bc: 0, pts: 0 }; const df = r.bp - r.bc; return { j: r.j, g: r.g, n: r.n, d: r.d, bp: r.bp, bc: r.bc, df: df > 0 ? '+' + df : String(df), pts: r.pts }[k]; };
-      let ord = espn ? ids : svSortT(T, ids, r => r ? r.pts : 0); const base = ord;
+      // avec les matchs du jour, le classement recalculé : les points, puis la différence de buts et les buts marqués ; à égalité, la place d'ESPN
+      let ord = espn ? (moved ? ids.slice().sort((a, b) => (svNum(val(b, 'pts')) - svNum(val(a, 'pts'))) || (svNum(val(b, 'df')) - svNum(val(a, 'df'))) || (svNum(val(b, 'bp')) - svNum(val(a, 'bp'))) || (ids.indexOf(a) - ids.indexOf(b))) : ids) : svSortT(T, ids, r => r ? r.pts : 0); const base = ord;
       if (sk === 'f' && !hid && !ld) { ord = base.slice().sort((a, b) => (svFp(f5(b)) - svFp(f5(a))) || (f5(b).reduce((n, x) => n + x.gd, 0) - f5(a).reduce((n, x) => n + x.gd, 0)) || (base.indexOf(a) - base.indexOf(b))); sortNote = `Rangé par la forme : les points pris sur les cinq derniers matchs${espn ? '' : ' ' + where}, puis la différence de buts sur ces matchs. Touche encore « Forme » pour revenir au classement.`; }
       else if (sk === 'df') { ord = by(base, id => svNum(val(id, 'df'))); sortNote = 'Rangé par la différence de buts. Touche encore « Diff. » pour revenir au classement.'; }
       else if (sk === 'bp') { ord = base.slice().sort((a, b) => (svNum(val(b, 'bp')) - svNum(val(a, 'bp'))) || (svNum(val(a, 'bc')) - svNum(val(b, 'bc'))) || (base.indexOf(a) - base.indexOf(b))); sortNote = 'Rangé par les buts marqués, puis le moins de buts encaissés. Touche encore « +/- » pour revenir au classement.'; }
-      const sorted = ord !== base; const mv = espn && !sorted && gs.length ? svMoves(gs, ids) : new Map();
+      const sorted = ord !== base; const mv = !espn || sorted ? new Map() : LV.live ? new Map(base.map((id, i) => [id, ids.indexOf(id) - i])) : moved ? new Map() : gs0.length ? svMoves(gs0, ids) : new Map();
       cols = [{ h: 'J', w: 20 }, { h: 'Diff.', w: 30, s: 'df', a: 'différence de buts' }, { h: 'Pts', w: 26, c: 'svpt' }].concat(hid ? [] : [{ h: 'Forme', w: 88, c: 'svfc', s: 'f', a: 'forme' }]).concat([{ h: 'G', w: 20 }, { h: 'N', w: 20 }, { h: 'D', w: 20 }, { h: '+/-', w: 42, s: 'bp', a: 'buts marqués' }]);
-      rows = ord.map((id, i) => ({ t: eOf.get(id).team || {}, rk: espn && !sorted ? (stv(eOf.get(id), ['rank']) || i + 1) : i + 1, mv: mv.get(id) || 0, zo: espn && !sorted ? zo(eOf.get(id)) : null,
-        cells: [val(id, 'j'), val(id, 'df'), val(id, 'pts')].map(x => esc(String(x))).concat(hid ? [] : [svPills(ld ? [] : f5(id), 5)]).concat([val(id, 'g'), val(id, 'n'), val(id, 'd'), `${val(id, 'bp')}-${val(id, 'bc')}`].map(x => esc(String(x)))) }));
-      note = espn ? `G victoires, N nuls, D défaites ; +/- buts marqués et encaissés. ${hid ? '' : 'La forme : les cinq derniers matchs de championnat, du plus ancien au plus récent. '}${mv.size && [...mv.values()].some(Boolean) ? 'Les flèches : les places gagnées ou perdues en 7 jours. ' : ''}${hid && !mv.size ? 'D’après ESPN.' : `${hid ? 'Les flèches' : 'La forme et les flèches'} : calcul FanSight d’après les résultats d’ESPN ; le reste : ESPN.`}`
-        : `Calcul FanSight d’après les résultats d’ESPN : les matchs de championnat ${where} seulement, 3 points la victoire, 1 le nul ; à égalité, la différence de buts puis les buts marqués. La forme : les cinq derniers matchs ${where}.`;
+      rows = ord.map((id, i) => ({ t: eOf.get(id).team || {}, rk: espn && !sorted && !moved ? (stv(eOf.get(id), ['rank']) || i + 1) : i + 1, mv: mv.get(id) || 0, zo: espn && !sorted ? zo(en[i]) : null, sc: svSc(adj(id).lv, id, lieu), mvw: LV.live ? 'depuis le coup d’envoi' : 'en 7 jours',
+        cells: [val(id, 'j'), val(id, 'df'), val(id, 'pts')].map(x => esc(String(x))).concat(hid ? [] : [svPills(ld && !gs.length ? [] : f5(id), 5)]).concat([val(id, 'g'), val(id, 'n'), val(id, 'd'), `${val(id, 'bp')}-${val(id, 'bc')}`].map(x => esc(String(x)))) }));
+      note = espn ? `${LV.live ? 'Calcul FanSight d’après ESPN : le classement avec les scores en cours (3 points la victoire, 1 le nul ; à égalité, la différence de buts puis les buts marqués). ' : moved ? `Calcul FanSight d’après ESPN : le classement avec ${LV.done > 1 ? `les ${LV.done} matchs finis` : 'le match fini'} du jour, en attendant la mise à jour d’ESPN. ` : ''}G victoires, N nuls, D défaites ; +/- buts marqués et encaissés. ${hid ? '' : `La forme : les cinq derniers matchs de championnat, du plus ancien au plus récent${LV.live ? ' (cerclé : le match en cours)' : ''}. `}${mv.size && [...mv.values()].some(Boolean) ? `Les flèches : les places gagnées ou perdues ${LV.live ? 'depuis le coup d’envoi' : 'en 7 jours'}. ` : ''}${hid && !mv.size ? 'D’après ESPN.' : `${hid ? 'Les flèches' : 'La forme et les flèches'} : calcul FanSight d’après les résultats d’ESPN ; le reste : ESPN.`}`
+        : `Calcul FanSight d’après les résultats d’ESPN : les matchs de championnat ${where} seulement${LV.live ? ', avec les scores en cours' : ''}, 3 points la victoire, 1 le nul ; à égalité, la différence de buts puis les buts marqués. La forme : les cinq derniers matchs ${where}.`;
     } else if (lieu !== 'g') { // sports américains, domicile ou extérieur : les bilans d'ESPN
-      const e = id => eOf.get(id); const n = (id, ks) => stv(e(id), ks); const rk = id => svRec(n(id, [lieu === 'h' ? 'home' : 'road', lieu === 'h' ? 'Home' : 'Road']));
+      const e = id => eOf.get(id); const n = (id, ks) => stv(e(id), ks);
+      const rk = id => { const r = svRec(n(id, [lieu === 'h' ? 'home' : 'road', lieu === 'h' ? 'Home' : 'Road'])); const a = adj(id)[lieu === 'h' ? 'hs' : 'as']; return r ? { w: r.w + a.w, l: r.l + a.l, o: r.o + a.o } : null; };
       const ord = ids.slice().sort((a, b) => (svPct(rk(b)) - svPct(rk(a))) || ((rk(b) || {}).w - (rk(a) || {}).w));
       cols = (hoc ? [{ h: 'V', w: 26 }, { h: 'D', w: 26 }, { h: 'DP', w: 26 }] : [{ h: 'V', w: 26 }, { h: 'D', w: 26 }]).concat([{ h: '%', w: 40, c: 'svpt' }, { h: lieu === 'h' ? 'Ext.' : 'Dom.', w: 56 }]);
       rows = ord.map((id, i) => { const r = rk(id) || { w: 0, l: 0, o: 0 }; const other = esc(n(id, [lieu === 'h' ? 'road' : 'home', lieu === 'h' ? 'Road' : 'Home']) || '–');
-        return { t: e(id).team || {}, rk: i + 1, cells: (hoc ? [r.w, r.l, r.o] : [r.w, r.l]).map(String).concat([svPc(svPct(r)), other]) }; });
-      note = `Les bilans ${where} d’ESPN, rangés par pourcentage de victoires (calcul FanSight). La dernière colonne : le bilan ${lieu === 'h' ? 'à l’extérieur' : 'à domicile'}, pour comparer.`;
+        return { t: e(id).team || {}, rk: i + 1, sc: svSc(adj(id).lv, id, lieu), cells: (hoc ? [r.w, r.l, r.o] : [r.w, r.l]).map(String).concat([svPc(svPct(r)), other]) }; });
+      note = `Les bilans ${where} d’ESPN${moved ? ', avec les matchs finis du jour en attendant sa mise à jour' : ''}, rangés par pourcentage de victoires (calcul FanSight). La dernière colonne : le bilan ${lieu === 'h' ? 'à l’extérieur' : 'à domicile'}, pour comparer.`;
     } else { // sports américains : les chiffres d'ESPN
-      const e = id => eOf.get(id); const n = (id, ks) => stv(e(id), ks);
+      const e = id => eOf.get(id); const n0 = (id, ks) => stv(e(id), ks);
+      // les matchs finis du jour qu'ESPN n'a pas encore comptés s'ajoutent aux bilans et aux points ; le pourcentage est recalculé
+      const ADJ = { wins: 'g', W: 'g', losses: 'd', L: 'd', ties: 'n', T: 'n', otLosses: 'o', OTL: 'o', regWins: 'rw', RW: 'rw', pointsFor: 'bp', GF: 'bp', PF: 'bp', RS: 'bp', pointsAgainst: 'bc', GA: 'bc', PA: 'bc', RA: 'bc' };
+      const n = (id, ks) => { const a = adj(id); if (!a.j) return n0(id, ks); const k = ks.find(x => ADJ[x]); const x = n0(id, ks);
+        if (k && isFinite(parseFloat(x))) return String(parseFloat(x) + a[ADJ[k]]);
+        if (ks.includes('winPercent')) { const w = cdN(e(id), ['wins', 'W']) + a.g, l = cdN(e(id), ['losses', 'L']) + a.d, t = cdN(e(id), ['ties', 'T']) + a.n; return w + l + t ? svPc((w + t / 2) / (w + l + t)) : x; }
+        if (ks.includes('points') && hoc) return String(cdN(e(id), ['points', 'PTS', 'P']) + a.pts);
+        if (ks.includes('pointDifferential') && (nfl || mlb)) return svSgn(cdN(e(id), ['pointsFor', 'PF', 'RS']) + a.bp - cdN(e(id), ['pointsAgainst', 'PA', 'RA']) - a.bc);
+        return x; };
       const l10 = id => svRec(n(id, ['lasttengames', 'Last Ten Games', 'L10'])); const stk = id => { const m2 = /^([WL])(\d+)$/.exec(n(id, ['streak', 'STRK']) || ''); return m2 ? (m2[1] === 'W' ? 1 : -1) * +m2[2] : 0; };
       const base = ids; let ord = base; const dfk = ['pointDifferential', 'differential', 'DIFF'];
       if (sk === 'l10' && !hid) { ord = base.slice().sort((a, b) => (((l10(b) || {}).w || 0) - ((l10(a) || {}).w || 0)) || (stk(b) - stk(a)) || (base.indexOf(a) - base.indexOf(b))); sortNote = 'Rangé par les victoires sur les dix derniers matchs, puis la série. Touche encore « 10 der. » pour revenir au classement.'; }
@@ -11961,8 +12031,10 @@ function svBody(lk, groups, hl, ctx, opt = {}) {
           : nfl ? [n(id, ['ties', 'T']), n(id, ['pointsFor', 'PF']), n(id, ['pointsAgainst', 'PA']), n(id, dfk)].map(x => esc(x || '–'))
           : mlb ? [svFr(n(id, ['gamesBehind', 'GB'])), n(id, ['pointsFor', 'RS']), n(id, ['pointsAgainst', 'RA']), n(id, dfk)].map(x => esc(x || '–'))
           : [esc(svFr(n(id, ['gamesBehind', 'GB']))), num(id, ['avgPointsFor', 'PPG'], 1), num(id, ['avgPointsAgainst', 'OPP PPG'], 1), esc(svFr(n(id, ['differential'])))];
-        return { t: e(id).team || {}, rk: rkv(id, i), zo: sorted ? null : zo(e(id)), cells: a.concat(f, d) }; });
-      note = (hid ? '' : '10 der. : le bilan des dix derniers matchs ; Série : la série en cours (V victoires, D défaites de suite). ')
+        return { t: e(id).team || {}, rk: rkv(id, i), zo: sorted ? null : zo(e(id)), sc: svSc(adj(id).lv, id, lieu), cells: a.concat(f, d) }; });
+      note = (LV.live ? 'Un match en cours ne compte pas (compter celui qui mène serait une projection) : son score est sous le nom des équipes, et il compte dès qu’il est fini. ' : '')
+        + (moved ? `Calcul FanSight : ${LV.done > 1 ? `les ${LV.done} matchs finis` : 'le match fini'} du jour ${LV.done > 1 ? 'sont ajoutés' : 'est ajouté'} aux bilans${hoc ? ' et aux points' : ''} en attendant la mise à jour d’ESPN${hid ? '' : ' (10 der. et Série restent ceux d’ESPN)'}. ` : '')
+        + (hid ? '' : '10 der. : le bilan des dix derniers matchs ; Série : la série en cours (V victoires, D défaites de suite). ')
         + (hoc ? 'DP défaites en prolongation ou aux tirs au but ; VTR victoires dans le temps réglementaire (le premier critère de départage) ; BP et BC buts pour et contre.'
           : nfl ? 'N nuls ; PM et PE points marqués et encaissés ; Diff. leur différence.'
           : mlb ? 'Ret. retard en matchs sur le premier ; PM et PE points marqués et encaissés ; Diff. leur différence.'
@@ -11972,7 +12044,8 @@ function svBody(lk, groups, hl, ctx, opt = {}) {
     return nm + svTable(lk, rows, cols, hl, mine, ctx, sk);
   }).join('');
   const tip = sortNote || (lieu === 'g' || soc ? 'Glisse le tableau pour la suite ; touche un en-tête souligné pour le ranger autrement.' : '');
-  return html + zoneLeg(zs) + (hid && lieu === 'g' ? svMask(lk, ctx, 'Forme masquée') : '') + `<p class="bxs svn">${tip ? `<b>${tip}</b> ` : ''}${note}</p>`;
+  const top = LV.live ? `<p class="cdh"><span class="dot"></span>En direct · ${yrPl(LV.live, 'match en cours', 'matchs en cours')}</p>` : '';
+  return top + html + zoneLeg(zs) + (hid && lieu === 'g' ? svMask(lk, ctx, 'Forme masquée') : '') + `<p class="bxs svn">${tip ? `<b>${tip}</b> ` : ''}${note}</p>`;
 }
 // Ligue et Division : rangées par bilan (points en NHL), comme le tableau d'avant
 const svByRec = lk => { const hoc = LEAGUES[lk].sport === 'hockey'; return en => en.slice().sort((a, b) => (hoc ? (+stv(b, ['points']) || 0) - (+stv(a, ['points']) || 0) : 0) || (parseFloat(stv(b, ['winPercent'])) || 0) - (parseFloat(stv(a, ['winPercent'])) || 0) || (+stv(a, ['playoffSeed']) || 99) - (+stv(b, ['playoffSeed']) || 99)); };

@@ -23,7 +23,7 @@ test('NBA : Conférence, Ligue et Division, chacun avec ses groupes', async ({ p
   expect(await eyebrows(page)).toEqual([]);
   const rk = await page.locator('#page .strow > span:first-child').allTextContents();
   expect(rk).toEqual(Array.from({ length: 30 }, (_, i) => String(i + 1)));
-  const pct = (await page.locator('#page .strow').evaluateAll(a => a.map(b => parseFloat(b.lastElementChild.textContent))));
+  const pct = (await page.locator('#page .strow').evaluateAll(a => a.map(b => parseFloat(b.children[4].textContent))));
   expect(pct).toEqual([...pct].sort((x, y) => y - x));
   // par division : six groupes de cinq, aux noms en français
   await seg.nth(2).click();
