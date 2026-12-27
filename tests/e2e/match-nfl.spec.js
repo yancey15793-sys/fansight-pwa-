@@ -51,7 +51,7 @@ test('NFL terminé : terrain des séries, probabilité d’ESPN, lecture à règ
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   await open(page, ID);
   await expect(tabs(page)).toHaveText(['Match', 'Stats', 'Joueurs', 'Séries', 'Classement']);
-  expect((await boxes(page)).slice(0, 7)).toEqual(['Carte du direct', 'Le terrain des séries', 'Probabilité de victoire', 'Lecture FanSight', 'En chiffres', 'Meilleurs joueurs', 'Les points']);
+  expect((await boxes(page)).slice(0, 6)).toEqual(['Le terrain des séries', 'Probabilité de victoire', 'Lecture FanSight', 'En chiffres', 'Meilleurs joueurs', 'Les points']);
   await expect(page.locator('#match .amb', { hasText: 'En ce moment' })).toHaveCount(0); // seulement pendant le match
   const c = box(page, 'Le terrain des séries');
   await expect(c.locator('svg .br')).toHaveCount(20);
@@ -143,10 +143,13 @@ test('NFL à 320 px : aucun onglet ne déborde, hors des tableaux de joueurs qui
   }
 });
 
-// Carte du direct (27 décembre 2026) : chaque action de la ligne de mêlée à l'endroit où le ballon s'arrête, sur un terrain vert incliné
-const lv = page => box(page, 'Carte du direct');
-test('carte du direct, match terminé : dernière action, en-buts aux sigles des clubs, frise en français', async ({ page }) => {
+// Carte des actions (27 décembre 2026) : en tête de l'onglet Séries, chaque action de la ligne de mêlée à l'endroit où le ballon s'arrête
+const lv = page => box(page, 'Carte des actions');
+test('carte des actions, match terminé : en tête de Séries, dernière action, en-buts aux sigles des clubs, frise en français', async ({ page }) => {
   await open(page, ID);
+  await expect(lv(page)).toHaveCount(0); // plus dans l'onglet Match
+  await tab(page, 'drv');
+  expect((await boxes(page))[0]).toBe('Carte des actions');
   const b = lv(page);
   await expect(b.locator('.lvon')).toHaveCount(0); await expect(b.locator('.lvpu')).toHaveCount(0);
   const [aw, hm] = await page.evaluate(k => { const g = findGame(k); return [g.away.abbr, g.home.abbr]; }, ID);
@@ -161,34 +164,37 @@ test('carte du direct, match terminé : dernière action, en-buts aux sigles des
     expect(t).not.toMatch(/\b(yards? (to|for)|pass (short|deep)|kicks|punts|TOUCHDOWN|PENALTY|& \d+|1st|2nd|3rd|4th)\b/);
   }
   await expect(b.locator('.bxs')).toContainText('d’après les séries d’ESPN');
+  await expect(page.locator('#match .nfdv').first()).toBeVisible(); // les séries restent dessous
 });
 
-test('carte du direct, en direct (simulation) : le sack de la dernière action, « Revenir au direct »', async ({ page }) => {
+test('carte des actions pendant le match (simulation) : le sack de la dernière action, ni « En direct » ni « direct »', async ({ page }) => {
   await open(page, LIVE);
-  expect((await boxes(page)).slice(0, 2)).toEqual(['En ce moment', 'Carte du direct']);
+  await tab(page, 'drv');
   const b = lv(page);
-  await expect(b.locator('.lvon')).toHaveText('En direct');
+  await expect(b).not.toContainText('direct');
   await expect(b.locator('.lvc.on small')).toHaveText('Sack'); await expect(b.locator('.lvtg')).toHaveText('Sack');
   await expect(b.locator('.lvac p')).toContainText('Sack de C. Jones sur T. DeVito, perte de 8 yards.');
   await expect(b.locator('.lvpu')).toHaveCount(1);
   await b.locator('.lvb').first().click();
-  await expect(b.locator('.lvbk')).toHaveText('Revenir au direct');
+  await expect(b.locator('.lvbk')).toHaveText('Dernière action');
   await b.locator('.lvbk').click();
-  await expect(b.locator('.lvc.on small')).toHaveText('Sack');
+  await expect(b.locator('.lvc.on small')).toHaveText('Sack'); await expect(b.locator('.lvbk')).toHaveCount(0);
 });
 
-test('carte du direct NFL à 320 px : rien ne déborde', async ({ page }) => {
+test('carte des actions NFL à 320 px : rien ne déborde', async ({ page }) => {
   await open(page, ID, { width: 320 });
+  await tab(page, 'drv');
   await expect(lv(page)).toHaveCount(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
 });
 
-test('carte du direct NFL : Lecture en direct, puis retour à la dernière action', async ({ page }) => {
+test('carte des actions NFL : Lecture, puis retour à la dernière action', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-12-17T22:18:00Z') });
   await open(page, LIVE);
+  await tab(page, 'drv');
   const b = lv(page);
   await b.locator('.lvpl').click();
-  await expect(b.locator('.lvbk')).toHaveText('Revenir au direct'); // en lecture, on n'est plus sur le direct
+  await expect(b.locator('.lvbk')).toHaveText('Dernière action'); // en lecture, on n'est plus sur la dernière
   await page.clock.runFor(2700 * 11);
-  await expect(b.locator('.lvon')).toHaveText('En direct'); await expect(b.locator('.lvc.on small')).toHaveText('Sack');
+  await expect(b.locator('.lvbk')).toHaveCount(0); await expect(b.locator('.lvc.on small')).toHaveText('Sack');
 });

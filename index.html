@@ -1145,7 +1145,7 @@ body.cmp .gmain>.days{top:var(--fixc,var(--fixh,0px))}
 .bkch .h{fill:var(--fg)}.bkch .a{fill:var(--mu)}
 /* demande n° 77 : les graphiques et les barres d'un match aux couleurs des deux équipes (tcVars) */
 .tcx{--tl:var(--tld);--tr:var(--trd)}
-/* Carte du direct (27 décembre 2026) : pelouse verte inclinée, vue de la tribune, avec sa tranche de terre */
+/* Carte des actions de la NFL (27 décembre 2026) : pelouse verte inclinée, vue de la tribune, avec sa tranche de terre */
 .lvhd{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin-bottom:10px;font-size:13px;font-weight:600}.lvhd span{display:flex;align-items:center;gap:6px}.lvhd span+span{margin-left:auto}
 .lvhd .lg{width:20px;height:20px;border-radius:0;background:transparent}.lvhd .lg img{width:100%;height:100%}.lvhd svg{width:14px;height:14px;fill:none;stroke:var(--mu);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .lvpz{perspective:760px;padding:0 6px;margin:-34px -4px 0}
@@ -1154,7 +1154,7 @@ body.cmp .gmain>.days{top:var(--fixc,var(--fixh,0px))}
 .lvgr rect{fill:#2f8a3a}.lvgr rect.b{fill:#287a32}
 .lvln rect,.lvln line,.lvln circle,.lvln path{fill:none;stroke:rgba(255,255,255,.85);stroke-width:.45}.lvln .pt{fill:rgba(255,255,255,.85);stroke:none}.lvln .gl{fill:rgba(255,255,255,.9);stroke:none}
 .lvsl{height:14px;margin:-1px 3% 0;border-radius:0 0 6px 6px;background:linear-gradient(180deg,#5b4330,#3a2a1e 55%,#22180f);box-shadow:0 14px 18px -10px rgba(0,0,0,.6)}
-.lvpt{stroke:#fff;stroke-width:.6}.lvpt.h,.lvdt.h{fill:var(--tl);background:var(--tl)}.lvpt.a,.lvdt.a{fill:var(--tr);background:var(--tr)}
+.lvdt.h{background:var(--tl)}.lvdt.a{background:var(--tr)}
 .lvpu{fill:none;stroke-width:.7;transform-box:fill-box;transform-origin:center;animation:lvpu 1.6s ease-out infinite}.lvpu.h{stroke:var(--tl)}.lvpu.a{stroke:var(--tr)}
 @keyframes lvpu{from{transform:scale(1);opacity:.9}to{transform:scale(3.2);opacity:0}}
 @media (prefers-reduced-motion:reduce){.lvpu{animation:none;opacity:.5}}
@@ -1162,7 +1162,7 @@ body.cmp .gmain>.days{top:var(--fixc,var(--fixh,0px))}
 .lven{stroke:#fff;stroke-width:.4}.lven.h{fill:var(--tl)}.lven.a{fill:var(--tr)}
 .lvgo{fill:#fff;stroke:#0d0d0f;stroke-width:.5}
 .lvtg{position:absolute;transform:translate(-50%,calc(-100% - 10px));padding:4px 9px;border-radius:999px;background:rgba(13,13,15,.82);color:#fff;font-size:11px;font-weight:700;white-space:nowrap;pointer-events:none}
-.lvtg.dn{transform:translate(-50%,10px)}
+
 .lvac{display:flex;align-items:flex-start;gap:10px;margin:16px 0 4px;min-height:44px}
 .lvac .mn{flex:none;min-width:42px;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
 .lvac p{margin:0;font-size:14px;line-height:1.4;color:var(--tx2)}.lvac p b{color:var(--tx)}
@@ -8799,11 +8799,8 @@ function mxPlays(g, j) {
     const x = p.fieldPositionX, y = p.fieldPositionY; const has = typeof x === 'number' && typeof y === 'number' && (x > 0 || y > 0);
     // positions d'ESPN vues depuis l'équipe de l'action (elle attaque vers 100), ramenées au sens du club qui reçoit
     const hx = has && sd ? (sd === 'h' ? x : 100 - x) : null, hy = has && sd ? (sd === 'h' ? y : 100 - y) : null;
-    // arrivée d'un tir (fieldPosition2), même sens ; la carte du direct trace le tir jusque-là
-    const x2 = p.fieldPosition2X, y2 = p.fieldPosition2Y; const has2 = has && sd && typeof x2 === 'number' && typeof y2 === 'number' && (x2 > 0 || y2 > 0);
-    const hx2 = has2 ? (sd === 'h' ? x2 : 100 - x2) : null, hy2 = has2 ? (sd === 'h' ? y2 : 100 - y2) : null;
     return { i, ty, k: mxKind(ty), sd, min: sec / 60, per: +((p.period || {}).number) || 0, lab: String((c.time || {}).displayValue || (p.clock || {}).displayValue || ''),
-      dup: ty === 'Foul' && !/^Foul by/.test(t), x: has ? x : null, y: has ? y : null, hx, hy, hx2, hy2, who: (p.participants || []).map(a => a.athlete && a.athlete.displayName).filter(Boolean), t, pt: String(p.text || '') };
+      dup: ty === 'Foul' && !/^Foul by/.test(t), x: has ? x : null, y: has ? y : null, hx, hy, who: (p.participants || []).map(a => a.athlete && a.athlete.displayName).filter(Boolean), t, pt: String(p.text || '') };
   });
   // période d'une ligne sans action (annonces) : celle de la ligne d'avant
   let per = 1; out.forEach(p => { if (p.per) per = p.per; else p.per = per; });
@@ -9027,11 +9024,10 @@ function mxKeyFr(g, j) {
 }
 
 /* ---------- onglet Match ---------- */
-/* ---------- la carte du direct (play-by-play, demande du 27 décembre 2026) ----------
-   Football : chaque action située par ESPN (tirs, buts, corners, fautes, hors-jeu, mains) posée sur une pelouse verte
-   inclinée, vue de la tribune, le club qui reçoit attaquant vers la droite. Un tir est tracé en ligne droite de son point
-   de départ jusqu'à son arrivée donnée par ESPN (fieldPosition2). En direct, la carte suit la dernière action ; la frise
-   dessous permet de revenir sur les précédentes. Le texte de l'action est celui du minute par minute (mxFr). */
+/* ---------- la carte des actions (demande du 27 décembre 2026) : les aides communes ----------
+   Seule la NFL l'a (nfLv, en tête de l'onglet Séries) : ESPN y donne chaque action, de la ligne de mêlée à l'endroit où le ballon
+   s'arrête. Celle du football est retirée le même jour à la demande de Yancey : ESPN n'y donne que les temps forts, aucune passe.
+   Ni « En direct » ni « direct » : ESPN publie une action 30 s à 1 min après, et l'app relit le résumé toutes les 30 s. */
 const LV_N = 14; // actions dans la frise
 // animation (demande de Yancey : « les actions ne peuvent pas bouger toutes seules ? ») : le ballon suit le tracé en 0,9 s,
 // l'arrivée et l'étiquette apparaissent ensuite ; « Réduire les animations » : le ballon est posé à l'arrivée, sans trajet
@@ -9054,7 +9050,7 @@ function lvNav(i, n, last, chips) {
 let LV_T = 0;
 function lvStop() { clearTimeout(LV_T); LV_T = 0; UI.lvp = false; }
 function lvTick() {
-  const b = document.querySelector('#match .lvbox'); if (!UI.lvp || !b || UI.mtab !== 'res') { lvStop(); return; }
+  const b = document.querySelector('#match .lvbox'); if (!UI.lvp || !b || UI.mtab !== 'drv') { lvStop(); return; }
   const n = +b.dataset.n || 0; const i = UI.lvi == null ? n - 1 : UI.lvi;
   if (i >= n - 1) { lvStop(); UI.lvi = null; renderMatch(); return; }
   UI.lvi = i + 1; renderMatch(); LV_T = setTimeout(lvTick, LV_STEP);
@@ -9073,57 +9069,7 @@ function lvCols(L, R) {
   return [a, b];
 }
 const lvVars = (L, R) => { const [a, b] = lvCols(L, R); return `--tl:${a};--tr:${b}`; };
-const LV_LAB = { goal: 'But', og: 'But contre son camp', on: 'Tir cadré', off: 'Tir non cadré', blk: 'Tir contré', post: 'Sur le montant', cor: 'Corner' };
-const lvLab = p => LV_LAB[p.k] || (p.ty === 'Foul' ? 'Faute' : p.ty === 'Handball' ? 'Main' : p.ty === 'Offside' ? 'Hors-jeu' : '');
-function lvActs(g, j, ps) {
-  return ps.filter(p => p.hx != null && p.sd && !p.dup && lvLab(p)).map(p => ({ p, f: mxFr(g, p) })).filter(r => r.f);
-}
-// la pelouse : bandes verticales vertes, lignes blanches (105 × 68, comme mxPitch)
-function lvPitch() {
-  let s = '<g class="lvgr">'; for (let i = 0; i < 14; i++) s += `<rect x="${(i * 7.5).toFixed(1)}" y="0" width="7.5" height="68"${i % 2 ? ' class="b"' : ''}/>`; s += '</g>';
-  return s + `<g class="lvln"><rect x="0" y="0" width="105" height="68"/><line x1="52.5" y1="0" x2="52.5" y2="68"/><circle cx="52.5" cy="34" r="9.15"/><circle class="pt" cx="52.5" cy="34" r=".5"/>` +
-    `<rect x="0" y="13.85" width="16.5" height="40.3"/><rect x="88.5" y="13.85" width="16.5" height="40.3"/><rect x="0" y="24.85" width="5.5" height="18.3"/><rect x="99.5" y="24.85" width="5.5" height="18.3"/>` +
-    `<circle class="pt" cx="11" cy="34" r=".5"/><circle class="pt" cx="94" cy="34" r=".5"/><path d="M16.5 26.7a9.15 9.15 0 0 1 0 14.6M88.5 26.7a9.15 9.15 0 0 0 0 14.6"/>` +
-    `<rect class="gl" x="-1.6" y="30.34" width="1.6" height="7.32"/><rect class="gl" x="105" y="30.34" width="1.6" height="7.32"/></g>`;
-}
-// une action sur la pelouse : point de départ, tracé du tir, étiquette
-function lvMark(r, live) {
-  const p = r.p, c = p.sd === 'h' ? 'h' : 'a'; const X = v => (v * 1.05), Y = v => (v * 0.68);
-  const x = X(p.hx), y = Y(p.hy); let s = '', ball = '';
-  if (MX_SHOT.has(p.k) && p.hx2 != null) {
-    const x2 = X(p.hx2), y2 = Y(p.hy2); const dash = p.k === 'off' || p.k === 'blk';
-    // un léger arc : le ballon monte un peu au-dessus de la ligne droite (dessin seulement, la trajectoire réelle n'est pas donnée)
-    const mx = (x + x2) / 2, my = (y + y2) / 2 - Math.min(6, Math.hypot(x2 - x, y2 - y) * 0.18);
-    const d = `M${x.toFixed(1)} ${y.toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
-    s += `<path class="lvsh ${c}${dash ? ' d' : ''}" pathLength="1" d="${d}"/>`;
-    s += p.k === 'goal' ? `<circle class="lvgo lvaf" cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="2.2"/>` : `<circle class="lven lvaf ${c}" cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="1"/>`;
-    ball = lvBall(d, x2.toFixed(1), y2.toFixed(1), 'sc');
-  }
-  if (live) s += `<circle class="lvpu ${c}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2"/>`;
-  s += `<circle class="lvpt ${c}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.9"/>`;
-  return s + ball;
-}
-function lvLive(g, j, ps) {
-  const acts = lvActs(g, j, ps); if (acts.length < 3) return '';
-  const live = g.state === 'in'; const n = acts.length;
-  let i = UI.lvi != null && UI.lvg === g.id ? Math.min(n - 1, Math.max(0, UI.lvi)) : n - 1; // en direct, sans choix : la dernière action
-  const r = acts[i], p = r.p, T = mxSideTm(g, p.sd); const last = i === n - 1;
-  const lab = lvLab(p); const dn = p.hy < 24; // près du bord du haut : l'étiquette passe sous le point
-  const svgc = `<svg class="lvsv" viewBox="-2 -2 109 72" role="img" aria-label="${esc(`${p.lab} ${lab}, ${T.short}`)}">${lvPitch()}${lvMark(r, live && last)}</svg>`;
-  // l'étiquette de la zone, posée en HTML au-dessus du point (lisible, non déformée par l'inclinaison)
-  const tag = `<span class="lvtg${dn ? ' dn' : ''}${MX_SHOT.has(p.k) && p.hx2 != null ? ' lvaf' : ''}" style="left:${lvX((p.hx * 1.05 + 2) / 109 * 100)}%;top:${((p.hy * 0.68 + 2) / 72 * 100).toFixed(1)}%">${esc(lab)}</span>`;
-  const L = g.home, R = g.away;
-  const head = `<div class="lvhd"><span>${logo(L.logo, L.abbr)}${esc(L.short)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m5-5-5 5 5 5"/></svg>${esc(R.short)}${logo(R.logo, R.abbr)}</span></div>`;
-  const ic = f => f.ic === 'yellow' ? '<span class="cardy"></span>' : f.ic === 'red' ? '<span class="cardr"></span>' : MX_IC[f.ic] || MX_IC.dot;
-  const card = `<div class="lvac" aria-live="polite"><span class="mn">${esc(p.lab)}</span><span class="lvdt ${p.sd === 'h' ? 'h' : 'a'}"></span><p>${r.f.b ? `<b>${esc(r.f.b)}</b> ` : ''}${esc(r.f.t)}</p></div>`;
-  const from = Math.max(0, n - LV_N); const chips = acts.slice(from).map((a, k) => { const ix = from + k;
-    return `<button class="lvc${ix === i ? ' on' : ''}${a.p.k === 'goal' ? ' g' : ''}" data-act="lv-i" data-k="${ix}" aria-pressed="${ix === i}" aria-label="${esc(`${a.p.lab}, ${lvLab(a.p)}, ${mxSideTm(g, a.p.sd).short}`)}"><span class="lvdt ${a.p.sd === 'h' ? 'h' : 'a'}"></span>${esc(a.p.lab)}<small>${esc(lvLab(a.p))}</small></button>`; }).join('');
-  const nav = lvNav(i, n, last, chips);
-  const right = live ? `<span class="lvon">${last && !UI.lvp ? 'En direct' : `<button class="lvbk" data-act="lv-i" data-k="-1">Revenir au direct</button>`}</span>` : '';
-  return tcWrap(L, R, bx('lv', 'Carte du direct', right, head + `<div class="lvpz" style="${lvVars(L, R)}"><div class="lvtl">${svgc}${tag}</div><div class="lvsl" aria-hidden="true"></div></div>` + card + nav +
-    `<p class="bxs">${mxPl(n, 'action située', 'actions situées')} par ESPN : tirs, corners, fautes, hors-jeu. Un tir est tracé de son point de départ à son arrivée, sans la vraie trajectoire du ballon ; sa vitesse à l’écran n’est pas la vraie. ${esc(L.short)} attaque vers la droite.</p>`, 'amb lvbox').replace('<section class="lbx amb lvbox"', `<section class="lbx amb lvbox" data-n="${n}" data-key="${g.id}:${i}"`));
-}
-// la frise de la carte du direct défile jusqu'à l'action montrée
+// la frise de la carte des actions défile jusqu'à l'action montrée
 function lvScroll() {
   // une autre action : fsPatch a gardé le terrain et changé ses attributs, l'animation ne repartirait pas ; on la relance avec un terrain neuf
   const bx_ = document.querySelector('#match .lvbox'); const t = bx_ && bx_.querySelector('.lvtl');
@@ -9131,7 +9077,7 @@ function lvScroll() {
   const on = document.querySelector('#match .lvfr .lvc.on'); if (!on) return; const fr = on.parentNode; fr.scrollLeft = Math.max(0, on.offsetLeft - fr.offsetLeft - (fr.clientWidth - on.offsetWidth) / 2); }
 function mxMatch(g, j) {
   const ps = mxPlays(g, j);
-  return lvLive(g, j, ps) + mxPressure(g, j, ps) + mxRead(g, j, ps) + mxKey(g, j) + mxTop(g) + mxTimeline(g, j);
+  return mxPressure(g, j, ps) + mxRead(g, j, ps) + mxKey(g, j) + mxTop(g) + mxTimeline(g, j);
 }
 // temps forts en miroir (demande de Yancey, 24 décembre 2026) : le club qui reçoit à gauche, celui qui se déplace à droite, la minute au centre
 function mxTimeline(g, j) {
@@ -9971,7 +9917,7 @@ function nfScoring(g, j) {
   return bx('nf-p', 'Les points', '', `<div class="mxth eyebrow"><span>${logo(L.logo, L.abbr)}${esc(L.short)}</span><span>${esc(R.short)}${logo(R.logo, R.abbr)}</span></div>` + rows.join('') +
     `<p class="bxs">Chaque touchdown, field goal et safety, dans l’ordre du match, avec le temps restant dans le quart-temps et le score dans l’ordre de l’en-tête. D’après ESPN.</p>`, 'amb mxev');
 }
-// NFL : la carte du direct. Terrain vert incliné, en-buts aux couleurs des clubs ; l'équipe qui se déplace attaque vers la droite
+// NFL : la carte des actions (onglet Séries). Terrain vert incliné, en-buts aux couleurs des clubs ; l'équipe qui se déplace attaque vers la droite
 // (comme le terrain des séries). Chaque action va de la ligne de mêlée (start) à l'endroit où le ballon s'arrête (end),
 // d'après les séries d'ESPN : passe en arc, course en ligne droite, coup de pied en grand arc, passe incomplète sur place.
 const nfLvKind = ty => /touchdown/i.test(ty) ? 'td' : /sack/i.test(ty) ? 'sack' : /intercept/i.test(ty) ? 'int' : /fumble/i.test(ty) ? 'fum' : /incompletion/i.test(ty) ? 'inc' : /pass/i.test(ty) ? 'pass'
@@ -10039,12 +9985,12 @@ function nfLv(g, j) {
   const chips = acts.slice(from).map((a, k) => { const ix = from + k;
     return `<button class="lvc${ix === i ? ' on' : ''}${a.k === 'td' || a.k === 'fg' ? ' g' : ''}" data-act="lv-i" data-k="${ix}" aria-pressed="${ix === i}" aria-label="${esc(`${a.lab}, ${NF_LV_LAB[a.k]}, ${(a.sd === 'h' ? g.home : g.away).short}`)}"><span class="lvdt ${a.sd}"></span>${esc(a.lab)}<small>${esc(NF_LV_LAB[a.k])}</small></button>`; }).join('');
   const nav = lvNav(i, n, last, chips);
-  const right = live ? `<span class="lvon">${last && !UI.lvp ? 'En direct' : `<button class="lvbk" data-act="lv-i" data-k="-1">Revenir au direct</button>`}</span>` : '';
+  const right = live && (!last || UI.lvp) ? `<span class="lvon"><button class="lvbk" data-act="lv-i" data-k="-1">Dernière action</button></span>` : '';
   const leg = `<div class="nflg lvlg"><span><i class="ls"></i>${glW('football', 'los', 'Ligne de mêlée')}</span><span><i class="fd"></i>${glW('football', 'fd', 'Premier essai à atteindre')}</span></div>`;
-  return tcWrap(g.home, g.away, bx('lv', 'Carte du direct', right, head + `<div class="lvpz nf" style="${lvVars(g.home, g.away)}"><div class="lvtl">${svgc}${tag}</div><div class="lvsl" aria-hidden="true"></div></div>` + leg + card + nav +
+  return tcWrap(g.home, g.away, bx('lv', 'Carte des actions', right, head + `<div class="lvpz nf" style="${lvVars(g.home, g.away)}"><div class="lvtl">${svgc}${tag}</div><div class="lvsl" aria-hidden="true"></div></div>` + leg + card + nav +
     `<p class="bxs">${mxPl(n, 'action', 'actions')} d’après les séries d’ESPN : chacune va de la ligne de mêlée à l’endroit où le ballon s’arrête. Une passe est dessinée en arc, une course en ligne droite ; ESPN ne donne pas l’endroit où la passe est attrapée, ni la vitesse du ballon. ${esc(L.short)} attaque vers la droite.</p>`, 'amb lvbox').replace('<section class="lbx amb lvbox"', `<section class="lbx amb lvbox" data-n="${n}" data-key="${g.id}:${i}"`));
 }
-function nfMatch(g, j) { const ps = nfPlays(g, j); return nfNow(g, j) + nfLv(g, j) + nfChart(g, j) + bkWp(g, j, ps) + nfRead(g, j) + nfKey(g, j) + nfLead(g, j) + nfScoring(g, j); }
+function nfMatch(g, j) { const ps = nfPlays(g, j); return nfNow(g, j) + nfChart(g, j) + bkWp(g, j, ps) + nfRead(g, j) + nfKey(g, j) + nfLead(g, j) + nfScoring(g, j); }
 
 /* ---------- onglet Stats ---------- */
 function nfStats(g, j) {
@@ -10100,6 +10046,9 @@ function nfPlayers(g, j) {
 /* ---------- onglet Séries : chaque série, ses actions en français ---------- */
 function nfSeries(g, j) {
   const dr = nfDrives(g, j); if (!dr.length) return '';
+  return nfLv(g, j) + nfSeriesList(g, j, dr);
+}
+function nfSeriesList(g, j, dr) {
   const only = UI.nff === 'p'; const open = UI.nfo || (UI.nfo = {});
   const F = bkFmt(j); const [L] = amSides(g); const lSide = L === g.home ? 'h' : 'a';
   const sc = p => lSide === 'a' ? `${+p.awayScore || 0}-${+p.homeScore || 0}` : `${+p.homeScore || 0}-${+p.awayScore || 0}`;
