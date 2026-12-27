@@ -7,6 +7,8 @@ import { test, expect, boot, homeReady } from '../support/fixtures.js';
 // équipes du match en avant) à la place du tableau figé d'ESPN ; en football, pendant un match du championnat, le
 // classement recalculé avec les scores en cours (calcul FanSight). Vrais résumés ESPN (fixtures/match/espn.json) :
 // Brighton–Ipswich, et le même match arrêté à la 67e minute (2-0) ; classement de Premier League figé (fixtures/net).
+// Depuis la demande n° 79, c'est le tableau de la page de la ligue (forme, détail en glissant, capsule du bas), en direct
+// (classement-enrichi.spec.js) : on lit ici le rang, le club et les trois premières colonnes (J, Diff., Pts).
 const DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'fixtures', 'match');
 const E = JSON.parse(fs.readFileSync(path.join(DIR, 'espn.json'), 'utf8'));
 const AFM = JSON.parse(fs.readFileSync(path.join(DIR, 'afm-olympiakos.json'), 'utf8'));
@@ -45,25 +47,27 @@ const rows = page => page.locator('#match .cdt .strow');
 const row = (page, n) => page.locator('#match .cdt .strow', { hasText: n });
 async function table(page) { await page.locator('#match .mtabs [data-k="table"]').click(); await expect(rows(page)).toHaveCount(20); }
 
-const txt = async (page, n) => (await row(page, n).innerText()).replace(/\s+/g, ' ').trim();
+const txt = async (page, n) => (await row(page, n).evaluate(e => [...e.children].slice(0, 5).map(c => c.innerText).join(' '))).replace(/\s+/g, ' ').trim();
 
 test('match en cours : le classement avec les scores en cours, les logos, les flèches et la méthode', async ({ page }) => {
   await open(page, LIVE); await table(page);
   await expect(page.locator('#match .ptable')).toHaveCount(0); // plus le tableau figé d'ESPN, sans logos
   await expect(page.locator('#match .cdh')).toHaveText('En direct · 1 match en cours');
   await expect(page.locator('#match .cdt .strow .lg img')).toHaveCount(20); // le logo de chaque club
-  await expect(page.locator('#match .cdt .strow.me')).toHaveCount(2);
-  await expect(page.locator('#match .cdt .strow.me .cdnm')).toHaveText([/^Brighton & Hove Albion/, /^Ipswich Town/]);
+  // les deux équipes du match en avant (et Liverpool, suivi)
+  for (const n of ['Brighton', 'Ipswich']) await expect(row(page, n)).toHaveClass(/\bme\b/);
   // Brighton (27 pts, 3e) mène 2-0 : 30 pts, 2e, une place gagnée ; Manchester City recule d'une place
   expect(await txt(page, 'Brighton')).toBe("2 ▲1 Brighton & Hove Albion 2-0 · 67' 16 +19 30");
-  await expect(row(page, 'Brighton').locator('.cdmv')).toHaveAttribute('aria-label', 'gagne 1 place');
+  await expect(row(page, 'Brighton').locator('.cdmv')).toHaveAttribute('aria-label', 'gagne 1 place depuis le coup d’envoi');
   expect(await txt(page, 'Manchester City')).toBe('3 ▼1 Manchester City 15 +10 28');
   expect(await txt(page, 'Ipswich')).toBe("18 Ipswich Town 0-2 · 67' 16 -15 12");
   expect(await txt(page, 'Arsenal')).toBe('1 Arsenal 15 +13 34');
   // les zones suivent la place
   await expect(row(page, 'Brighton')).toHaveClass(/\bzk\b/);
   await expect(page.locator('#match .cdt .lhleg')).toContainText('Relégation');
-  await expect(page.locator('#match .cdm')).toContainText('Calcul FanSight d’après ESPN : le classement avec les scores en cours');
+  await expect(page.locator('#match .svn')).toContainText('Calcul FanSight d’après ESPN : le classement avec les scores en cours');
+  await expect(page.locator('#match .svn')).toContainText('les places gagnées ou perdues depuis le coup d’envoi');
+  await expect(page.locator('#match .svdock')).toBeVisible();
 });
 
 test('le match fini compte tout de suite, une seule fois, sans « En direct »', async ({ page }) => {
@@ -72,10 +76,10 @@ test('le match fini compte tout de suite, une seule fois, sans « En direct »',
   await expect(page.locator('#match .cdh')).toHaveCount(0);
   expect(await txt(page, 'Brighton')).toBe('2 Brighton & Hove Albion 16 +19 30');
   await expect(page.locator('#match .cdt .cdmv, #match .cdt .cdsc')).toHaveCount(0);
-  await expect(page.locator('#match .cdm')).toContainText('le classement avec le match fini du jour, en attendant la mise à jour d’ESPN');
+  await expect(page.locator('#match .svn')).toContainText('le classement avec le match fini du jour, en attendant la mise à jour d’ESPN');
   // ESPN a compté le match (16 matchs joués) : plus rien n'est ajouté
   await page.evaluate(() => { const gr = D.stand.pl.groups[0]; const e = gr.entries.find(x => x.team.id === '331'); e.stats.forEach(x => { if (x.name === 'gamesPlayed') x.value = 16, x.displayValue = '16'; }); renderMatch(); });
-  await expect(page.locator('#match .cdm')).toHaveCount(0);
+  await expect(page.locator('#match .svn')).not.toContainText('en attendant');
   expect(await txt(page, 'Brighton')).toBe('3 Brighton & Hove Albion 16 +17 27');
 });
 
@@ -93,7 +97,7 @@ test('mode sans spoiler : aucun score en cours dans le classement', async ({ pag
   await expect(page.locator('#match .cdm')).toHaveText('Mode sans spoiler : le classement avant les matchs du jour, sans les scores en cours.');
 });
 
-test('NBA : la conférence avec les logos, un match en cours ne compte pas', async ({ page }) => {
+test('NBA : la conférence avec les logos, un match en cours ne compte pas mais son score est là', async ({ page }) => {
   await boot(page); await homeReady(page);
   const id = await page.evaluate(() => { const g = Object.values(D.days).flatMap(d => d.games).find(x => x.lk === 'nba'); g.state = 'in'; return g.id; });
   await page.evaluate(id => openMatch(id), id);
@@ -102,7 +106,9 @@ test('NBA : la conférence avec les logos, un match en cours ne compte pas', asy
   const n = await page.locator('#match .cdt .strow').count(); expect(n).toBeGreaterThanOrEqual(15);
   await expect(page.locator('#match .cdt .strow .lg img')).toHaveCount(n);
   await expect(page.locator('#match .cdt .strow.me')).not.toHaveCount(0);
-  await expect(page.locator('#match .cdh, #match .cdm, #match .cdt .cdsc')).toHaveCount(0);
+  await expect(page.locator('#match .cdh')).toHaveText('En direct · 1 match en cours');
+  await expect(page.locator('#match .cdt .cdsc')).toHaveCount(2);
+  await expect(page.locator('#match .svn')).toContainText('Un match en cours ne compte pas');
   await expect(page.locator('#match .cdt .sthead').first()).toHaveText(/#\s*Équipe\s*V\s*D\s*%/);
 });
 
