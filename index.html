@@ -2052,6 +2052,10 @@ button.yrmo:active,.yrmo[data-act]:active{transform:scale(.98)}
 @keyframes srin{from{opacity:0;transform:translateY(6px)}}
 .srtm{display:flex;align-items:center;gap:8px;margin:14px 0 0;font-size:13px}.srtm:first-of-type{margin-top:4px}.srtm .lg{width:24px;height:24px;font-size:9px}
 .srno{font-size:12px;color:var(--tx2);margin:6px 0 4px}
+/* les faits du match (demande n° 80) : la tuile du club comme dans le rail */
+.fxr .svtl{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px}
+.fxr .svtl .lg.rt{width:30px;height:30px;font-size:9px}
+.fxr div.srh{cursor:default}.fxw:empty{display:none}
 .car{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.bxsub+.car{border-top:0}
 .car[role=button]{cursor:pointer}.cat{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.cat small{font-size:12px;color:var(--tx2)}.cat b{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
 .cabr{display:block;height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin:5px 0 2px}.cabr i{display:block;height:100%;width:var(--p);background:var(--fg);border-radius:2px;animation:cagrow .7s cubic-bezier(.3,.7,.3,1) both}
@@ -10674,7 +10678,7 @@ function renderMatch() {
   let body = '';
   if (hide && UI.mtab !== 'lineup' && UI.mtab !== 'table') body = `<div class="empty" style="padding:32px 0 0"><b>Score masqué</b><span>Révèle le score pour voir le résumé et les statistiques.</span></div>`;
   else if (UI.mtab === 'pre') body = preHTML(g, j);
-  else if (UI.mtab === 'res') { body = g.sport === 'soccer' ? mxMatch(g, j) : g.sport === 'basketball' ? bkMatch(g, j) : g.sport === 'football' ? nfMatch(g, j) : g.sport === 'hockey' ? nhMatch(g, j) : g.sport === 'baseball' ? mbMatch(g, j) : leadersHTML(g, j); if (body || j) body = (body || '') + cxHTML(g, j); } // demande n° 60 : forme, confrontations et lieu
+  else if (UI.mtab === 'res') { body = g.sport === 'soccer' ? mxMatch(g, j) : g.sport === 'basketball' ? bkMatch(g, j) : g.sport === 'football' ? nfMatch(g, j) : g.sport === 'hockey' ? nhMatch(g, j) : g.sport === 'baseball' ? mbMatch(g, j) : leadersHTML(g, j); if (body || j) body = (body || '') + cxHTML(g, j); const fx = fxBox(g, j); if (fx) body = fx + (body || ''); } // demande n° 60 : forme, confrontations et lieu ; demande n° 80 : les faits du match en tête
   else if (UI.mtab === 'stats') body = g.sport === 'soccer' ? mxStats(g, j) : g.sport === 'basketball' ? bkStats(g, j) : g.sport === 'football' ? nfStats(g, j) : g.sport === 'hockey' ? nhStats(g, j) : g.sport === 'baseball' ? mbStats(g, j) : statsHTML(g, j);
   else if (UI.mtab === 'pbp') body = g.sport === 'hockey' ? nhPbp(g, j) : g.sport === 'baseball' ? mbPbp(g, j) : bkPbp(g, j);
   else if (UI.mtab === 'drv') body = nfSeries(g, j);
@@ -15579,6 +15583,159 @@ function amStreaks(g) {
   if (hid && !SR.rev['m:' + g.id]) return bx('am-sr', 'Les séries', '', `<div class="lhempty"><b>Résultats masqués</b><span>Mode sans spoiler : les séries restent cachées.</span><button class="btn s" data-act="sr-rev" data-k="${esc('m:' + g.id)}">${svg('eye')}Révéler</button></div>`, 'amb srbx');
   const body = sides.filter(x => x.l.length || x.now0 || x.wait).map(({ t, l, key, now0 }) => `<div class="srtm">${logo(t.logo, t.abbr)}<b>${esc(t.short || t.name)}</b></div>` + (l.length ? l.map(s => srRow({ lk: g.lk, id: t.id }, s, 'm' + g.id + ':' + key, soc)).join('') : now0 ? `<p class="srno">${esc(now0)}</p>` : '<div class="skel"></div>')).join('');
   return bx('am-sr', 'Les séries', '', body + `<p class="bxs">Calcul FanSight d’après les résultats d’ESPN, ${soc ? 'toutes compétitions' : 'playoffs compris'}, cette saison, avant ce match.</p>`, 'amb srbx');
+}
+
+/* ---------- les faits du match (demande n° 80) ----------
+   Après le match, trois faits au plus, calculés par FanSight : la saison en cours d'après le calendrier d'ESPN de chaque club
+   (celui des séries : toutes compétitions en football, playoffs compris ailleurs), les saisons passées jusqu'en 2005-06 pour
+   une dernière fois (celles de l'onglet Saisons), le résumé du match (les buts et leur minute, les scores par période) et, en
+   championnat de football, le classement recalculé d'après les résultats (celui du classement enrichi). Rien sur les joueurs,
+   aucune projection : une phrase n'est écrite que si le fait est vrai. */
+const FX = { h: {}, st: {} };
+const fxOk = g => !!g && srOk(g.lk) && !LEAGUES[g.lk].nat && g.state === 'post' && !!g.home.id && !!g.away.id && g.home.score !== '' && g.away.score !== ''
+  && !/postponed|canceled|cancelled|suspended/i.test(g.stName || '');
+const fxRedraw = g => { if (UI.match === g.id && UI.mtab === 'res') renderMatch(); };
+const fxOnce = (pr, g) => { if (pr && !pr.fx) { pr.fx = 1; pr.then(() => fxRedraw(g)); } };
+const fxDate = t => { const d = new Date(t); return (d.getDate() === 1 ? '1er ' : d.getDate() + ' ') + frDay(t, { month: 'long', year: 'numeric' }); };
+const fxDay = t => { const d = new Date(t); return (d.getDate() === 1 ? '1er ' : d.getDate() + ' ') + frDay(t, { month: 'long' }); };
+const fxNo = x => /postponed|canceled|cancelled|suspended/i.test(x.stName || '') || x.slug === 'club.friendly';
+// les matchs terminés d'un club cette saison jusqu'à ce match compris, du plus récent au plus ancien
+function fxSeason(g, id) {
+  const r = srGames(g.lk, id); if (r.c && r.c.p) fxOnce(r.c.p, g);
+  return { gs: [g].concat(r.gs.filter(x => x.id !== g.id && x.date < g.date)), wait: r.wait };
+}
+// les scores d'une équipe : les siens, ceux de l'adversaire
+const fxSc = (x, id) => { const s = wkSide(x, id); return s ? [+x[s].score, +x[s === 'home' ? 'away' : 'home'].score] : [NaN, NaN]; };
+const fxFound = (meet, T, away) => { const w = meet.find(x => wkRes(x, T.id) === 'V'); const wa = away ? meet.find(x => wkRes(x, T.id) === 'V' && wkSide(x, T.id) === 'away') : null; return { w, wa, ok: !!w && (!away || !!wa) }; };
+// une dernière fois : la dernière victoire du club contre cet adversaire (et chez lui, s'il jouait à l'extérieur), saison après saison
+// jusqu'en 2005-06 ; une saison passée n'est lue que si la réponse n'est pas encore trouvée, une à la fois
+function fxDig(g, T, O, cur) {
+  const k = g.id + ':' + T.id; const h = FX.h[k] || (FX.h[k] = { i: 0 }); const p = { lk: g.lk, id: T.id };
+  const vs = x => x.id !== g.id && x.date < g.date && x.state === 'post' && !fxNo(x) && wkSide(x, O.id) && wkSide(x, T.id) && wkRes(x, T.id);
+  const away = wkSide(g, T.id) === 'away'; const meet = cur.filter(vs);
+  const c = tsCur(p, D.team[g.lk + ':' + T.id]);
+  if (!c) { if (!D.stand[g.lk] && !FX.st[g.lk]) { FX.st[g.lk] = 1; pgStand(g.lk).then(() => fxRedraw(g)); return { wait: true, meet, away }; } if (!D.stand[g.lk]) return { wait: true, meet, away };
+    return Object.assign(fxFound(meet, T, away), { meet, away, done: true, c: null }); } // pas de saison connue (une coupe sans classement) : cette saison seulement
+  const ys = tsYears(c).slice(1); let oldest = c.y;
+  const found = () => fxFound(meet, T, away);
+  for (let i = 0; i < ys.length; i++) {
+    let f = found(); if (f.ok) return Object.assign(f, { meet, away, done: true, oldest, c });
+    const e = D.tsea[tsK(p, ys[i])];
+    if (!e || e.p) { if (!e) tsLoad(p, ys[i]).then(() => fxRedraw(g)); else fxOnce(e.p, g); return Object.assign(f, { meet, away, done: false, oldest, c }); }
+    if (e.fail) return Object.assign(f, { meet, away, done: true, oldest, c }); // une saison illisible : rien de plus ancien n'est affirmé
+    e.games.filter(vs).sort((a, b) => b.date - a.date).forEach(x => { if (!meet.some(m => m.id === x.id)) meet.push(x); }); oldest = ys[i];
+  }
+  return Object.assign(found(), { meet, away, done: true, oldest, c, all: true });
+}
+// la suite des buts d'un match de football (le côté qui en profite, la minute), d'après le résumé ; sans les tirs au but
+function fxGoals(g, j) {
+  const ke = j && Array.isArray(j.keyEvents) ? j.keyEvents : []; const out = [];
+  ke.forEach(e => { if (!e.scoringPlay) return; const per = e.period && e.period.number; if (per && per > 4) return;
+    const og = /own goal/i.test(((e.type || {}).text || '') + ' ' + ((e.type || {}).type || '') + ' ' + (e.text || '')); const t = e.team && String(e.team.id);
+    const s = t === g.home.id ? 'h' : t === g.away.id ? 'a' : ''; if (!s) return; const m = /(\d+)'?(?:\s*\+\s*(\d+))?/.exec((e.clock && e.clock.displayValue) || '');
+    const who = (e.participants && e.participants[0] && e.participants[0].athlete && (e.participants[0].athlete.shortName || e.participants[0].athlete.displayName)) || '';
+    out.push({ s: og ? (s === 'h' ? 'a' : 'h') : s, m: m ? +m[1] + (m[2] ? +m[2] / 100 : 0) : 0, lab: m ? `${m[1]}${m[2] ? '+' + m[2] : ''}e` : '', who: og ? '' : who }); });
+  const h = out.filter(x => x.s === 'h').length, a = out.length - h;
+  return h === +g.home.score && a === +g.away.score ? out : null; // la suite ne vaut que si elle redonne le score final
+}
+const FX_PER = { basketball: ['quart-temps', 'le'], football: ['quart-temps', 'le'], hockey: ['période', 'la'], baseball: ['manche', 'la'] };
+// un fait : { t (l'équipe), k (sorte), s (score de rareté), b (la phrase), sm (le détail), gs (les matchs à déplier, du plus ancien au plus récent) }
+function fxFacts(g, j) {
+  const L = LEAGUES[g.lk], soc = L.sport === 'soccer', unit = soc || L.sport === 'hockey' ? ['but', 'buts'] : ['point', 'points'];
+  const out = []; let wait = false;
+  const sides = [g.home, g.away].map(T => ({ T, O: T === g.home ? g.away : g.home, S: fxSeason(g, T.id) }));
+  sides.forEach(({ S }) => { if (S.wait) wait = true; });
+  const R = (x, id) => wkRes(x, id);
+  sides.forEach(({ T, O, S }) => {
+    if (S.wait) return; const gs = S.gs, rest = gs.slice(1), r = R(g, T.id); const nm = T.short || T.name; const hw = wkSide(g, T.id) === 'home' ? 'h' : 'a';
+    const push = f => { if (f.gs && f.gs.some(x => x.id !== g.id && masked(x))) return; out.push(Object.assign({ t: T }, f)); };
+    // une dernière fois (le vainqueur seulement)
+    if (r === 'V') {
+      const d = fxDig(g, T, O, rest); if (d.wait || !d.done) wait = true;
+      const one = (w, at) => { const ms = d.meet.filter(x => !at || wkSide(x, T.id) === 'away'); const since = w ? ms.filter(x => x.date > w.date) : ms; const n = since.length;
+        const dd = w ? (g.date - w.date) / DAY : 0; const where = at ? `chez ${O.short || O.name}` : `contre ${O.short || O.name}`;
+        if (w && dd >= 365 && n >= 2) return { k: at ? 'at' : 'vs', h: !rest.some(x => x.id === w.id), s: dd / 3 + (at ? 5 : 0), b: `Première victoire ${where} depuis le ${fxDate(w.date)}`, sm: `${nm} · ${yrPl(n, 'match', 'matchs')} sans victoire ${where} entre-temps`, gs: [w].concat(since.slice().reverse(), [g]) };
+        if (!w && d.done && d.all && n >= 3) return { k: at ? 'at' : 'vs', h: true, s: 1000 + (at ? 5 : 0), b: `Première victoire ${where} depuis au moins ${tsLab(d.c, d.oldest)}`, sm: `${nm} · ${yrPl(n, 'match', 'matchs')} sans victoire ${where} dans les calendriers d’ESPN`, gs: since.slice().reverse().concat([g]) };
+        return null; };
+      if (d.done || d.w) { const a = one(d.w, false), b = d.away && (d.done || d.wa) ? one(d.wa, true) : null;
+        if (b && (!a || d.wa.id !== (d.w || {}).id)) push(b); if (a && !(b && a.gs[0].id === b.gs[0].id)) push(a); }
+    }
+    // les séries en cours, qui comprennent ce match
+    const P = { v: 'victoire de suite', nd: 'match de suite sans défaite', d: 'défaite de suite', nv: 'match de suite sans victoire', cs: 'match de suite sans encaisser de but' };
+    srList(g.lk, T.id, gs).filter(s => !s.w || s.w === hw).forEach(s => {
+      push({ k: 'sr', s: (s.good ? 60 : 55) + s.n * 8 + (s.top ? 20 : 0) + (s.w ? -4 : 0), b: `${s.n}e ${P[s.k]}${s.w === 'h' ? ' à domicile' : s.w === 'a' ? ' à l’extérieur' : ''}`,
+        sm: [nm, 'depuis le ' + fxDay(s.gs[0].date), srWhere(s, soc)].filter(Boolean).join(' · ') + (s.top ? ' · sa plus longue de la saison' : ''), gs: s.gs, good: s.good }); });
+    // la fin d'une série
+    const ends = r === 'V' ? [[x => soc ? R(x, T.id) !== 'V' : R(x, T.id) === 'D', soc ? 'matchs sans victoire' : 'défaites de suite', true]]
+      : r === 'D' ? [[x => soc ? R(x, T.id) !== 'D' : R(x, T.id) === 'V', soc ? 'matchs sans défaite' : 'victoires de suite', false]]
+      : [[x => R(x, T.id) === 'V', 'victoires de suite', false], [x => R(x, T.id) === 'D', 'défaites de suite', true]];
+    ends.forEach(([f, lab, good]) => { const m = srRun(rest, f); if (m >= 3) push({ k: 'end', s: 50 + m * 9, b: `Fin d’une série de ${m} ${lab}`, sm: `${nm} · depuis le ${fxDay(rest[m - 1].date)}`, gs: rest.slice(0, m).reverse().concat([g]), good }); });
+    if (soc && fxSc(g, T.id)[1] > 0) { const m = srRun(rest, x => fxSc(x, T.id)[1] === 0); if (m >= 3) push({ k: 'end', s: 45 + m * 7, b: `Premier but encaissé après ${m} matchs sans en prendre`, sm: `${nm} · depuis le ${fxDay(rest[m - 1].date)}`, gs: rest.slice(0, m).reverse().concat([g]) }); }
+    // les records de la saison (aucun si un match de la saison est masqué)
+    if (rest.length >= 4 && !rest.some(masked)) {
+      const [me, op] = fxSc(g, T.id); const prev = rest.map(x => fxSc(x, T.id)).filter(([a, b]) => isFinite(a) && isFinite(b));
+      if (r === 'V') { const wins = rest.filter(x => R(x, T.id) === 'V');
+        if (!wins.length) push({ k: 'rec', s: 95 + rest.length * 4, b: 'Première victoire de la saison', sm: `${nm} · après ${yrPl(rest.length, 'match', 'matchs')}`, gs: rest.slice().reverse().concat([g]) });
+        else { const mx = Math.max(...wins.map(x => { const [a, b] = fxSc(x, T.id); return a - b; })); if (me - op > mx) push({ k: 'rec', s: 88, b: 'Sa plus large victoire de la saison', sm: `${nm} · ${me}-${op}${soc ? ' · toutes compétitions' : ''}` }); } }
+      if (r === 'D') { const ls = rest.filter(x => R(x, T.id) === 'D'); const mx = ls.length ? Math.max(...ls.map(x => { const [a, b] = fxSc(x, T.id); return b - a; })) : -1;
+        if (ls.length && op - me > mx) push({ k: 'rec', s: 80, b: 'Sa plus lourde défaite de la saison', sm: `${nm} · ${me}-${op}${soc ? ' · toutes compétitions' : ''}` }); }
+      if (prev.length >= 4 && me > Math.max(...prev.map(x => x[0]))) push({ k: 'rec', s: 78, b: `Son plus gros total de ${unit[1]} de la saison`, sm: `${nm} · ${yrPl(me, unit[0], unit[1])}` });
+    }
+    // une prolongation gagnée (et les autres de la saison) ; en MLB, les manches supplémentaires
+    if (!soc && r === 'V') { const reg = L.sport === 'baseball' ? 9 : L.half ? 2 : L.sport === 'hockey' ? 3 : 4;
+      if (g.period > reg) { const so = L.sport === 'hockey' && (g.period >= 5 || /SO|shootout/i.test(g.short + g.stName)); const n = gs.filter(x => R(x, T.id) === 'V' && x.period > reg && (L.sport !== 'hockey' || ((x.period >= 5 || /SO|shootout/i.test(x.short + x.stName)) === so))).length;
+        push({ k: 'ot', s: 70 + Math.min(n, 5), b: L.sport === 'baseball' ? `Victoire en ${g.period} manches` : so ? 'Victoire aux tirs au but' : 'Victoire en prolongation',
+          sm: `${nm} · ${n > 1 ? `sa ${n}e de la saison` : 'sa première de la saison'}` }); } }
+  });
+  // le scénario du match
+  const W = +g.home.score > +g.away.score ? g.home : +g.away.score > +g.home.score ? g.away : null;
+  if (soc) { const gl = fxGoals(g, j);
+    if (gl && gl.length) { let h = 0, a = 0, worst = 0, at = null, lastLead = null, eq = null;
+      gl.forEach(x => { if (x.s === 'h') h++; else a++; if (W) { const d = W === g.home ? a - h : h - a; if (d > worst) { worst = d; at = W === g.home ? [h, a] : [a, h]; } }
+        const lead = h > a ? 'h' : a > h ? 'a' : ''; if (lead && (h - a === 1 || a - h === 1) && (x.s === lead)) lastLead = x; if (!lead) eq = x; });
+      if (W && worst >= 1) { const O = W === g.home ? g.away : g.home; out.push({ t: W, k: 'cb', s: worst >= 2 ? 175 : 115, b: `Mené ${at[0]}-${at[1]}, ${W.short || W.name} gagne ${W === g.home ? g.home.score : g.away.score}-${W === g.home ? g.away.score : g.home.score}`, sm: `Une remontée face à ${O.short || O.name}` }); }
+      // le but de la victoire, à la 85e minute ou après : celui qui a donné l'avance finale
+      if (W && lastLead && (lastLead.s === 'h') === (W === g.home) && lastLead.m >= 85 && Math.abs(+g.home.score - +g.away.score) === 1)
+        out.push({ t: W, k: 'late', s: 130, b: `But de la victoire à la ${lastLead.lab}`, sm: `${W.short || W.name}${lastLead.who ? ' · ' + lastLead.who : ''}` });
+      if (!W && eq && eq.m >= 85) { const T = eq.s === 'h' ? g.home : g.away; out.push({ t: T, k: 'late', s: 112, b: `Égalisation à la ${eq.lab}`, sm: `${T.short || T.name}${eq.who ? ' · ' + eq.who : ''}` }); }
+    } }
+  else if (W) { const pr = FX_PER[L.sport] || ['période', 'la']; const lim = { basketball: 10, football: 10, hockey: 2, baseball: 3 }[L.sport] || 10;
+    const A = W.lines || [], B = (W === g.home ? g.away : g.home).lines || []; let ca = 0, cb = 0, worst = 0, at = null; const n = Math.min(A.length, B.length);
+    for (let i = 0; i < n - 1; i++) { ca += +A[i] || 0; cb += +B[i] || 0; if (cb - ca > worst) worst = cb - ca, at = { i, ca, cb }; }
+    if (worst >= lim && at) { const O = W === g.home ? g.away : g.home; const per = (L.half && L.sport === 'basketball' && at.i === 0) || (!L.half && ['basketball', 'football'].includes(L.sport) && at.i === 1) ? 'à la mi-temps' : `après ${pr[1]} ${at.i === 0 ? (pr[1] === 'la' ? '1re' : '1er') : at.i + 1 + 'e'} ${pr[0]}`;
+      out.push({ t: W, k: 'cb', s: 160 + worst, b: `Mené ${at.ca}-${at.cb} ${per}, ${W.short || W.name} gagne ${W.score}-${O.score}`, sm: `Une remontée de ${yrPl(worst, unit[0], unit[1])} face à ${O.short || O.name}` }); } }
+  // le classement (championnat de football) : avant et après ce match, recalculé d'après les résultats
+  if (soc && svOk(g.lk) && D.stand[g.lk] && D.stand[g.lk].groups.length === 1) {
+    const c = SVD[g.lk]; if (!c || (!c.gs.length && c.p)) { svLoad(g.lk).then(() => fxRedraw(g)); wait = true; }
+    else if (c.gs.some(x => x.id === g.id && x.done)) { const en = sortEntries(D.stand[g.lk].groups[0].entries); const ids = en.map(e => String(e.team && e.team.id));
+      const rk = (t, id) => svSortT(svTally(c.gs, 'g', t), ids, x => x ? x.pts : 0).indexOf(id) + 1;
+      [g.home, g.away].forEach(T => { if (!ids.includes(T.id)) return; const r0 = rk(g.date, T.id), r1 = rk(g.date + 1, T.id); if (!r0 || !r1 || r0 === r1) return;
+        const z0 = zoneOf(g.lk, en[r0 - 1]), z1 = zoneOf(g.lk, en[r1 - 1]); const mine = c.gs.filter(x => x.done && x.t < g.date && (x.h.id === T.id || x.a.id === T.id));
+        const best = mine.length >= 4 && r1 < Math.min(...mine.map(x => rk(x.t + 1, T.id)));
+        const zt = z1 && (!z0 || z0.z !== z1.z) ? `entre dans la zone « ${z1.l} »` : z0 && !z1 ? `sort de la zone « ${z0.l} »` : '';
+        out.push({ t: T, k: 'cl', s: 60 + Math.abs(r0 - r1) * 6 + (zt ? 45 : 0) + (best ? 25 : 0), b: `${r1 < r0 ? 'Passe' : 'Recule'} de la ${ordFrF(r0)} à la ${ordFrF(r1)} place`, sm: [T.short || T.name, zt, best ? 'son meilleur rang de la saison' : ''].filter(Boolean).join(' · ') }); }); }
+  }
+  // trois faits au plus, deux par équipe, les plus rares ; le club suivi d'abord, sinon le vainqueur
+  const pick = []; out.sort((a, b) => b.s - a.s).forEach(f => { if (pick.length < 3 && pick.filter(x => x.t.id === f.t.id).length < 2 && !pick.some(x => x.b === f.b && x.t.id === f.t.id)) pick.push(f); });
+  const fav = new Set(S.clubs.map(k => TEAMS[k] && TEAMS[k].espn).filter(Boolean).map(String)); const first = [g.home, g.away].find(t => fav.has(t.id)) || W || g.home;
+  pick.sort((a, b) => ((b.t.id === first.id) - (a.t.id === first.id)) || (b.s - a.s));
+  return { list: pick, wait, hist: pick.some(f => f.h), cls: pick.some(f => f.k === 'cl') };
+}
+// une ligne : la tuile du club, le fait, le détail ; un fait sur des matchs se déplie
+function fxRow(g, f, i) {
+  const ok = 'fx:' + g.id + ':' + i, open = !!(f.gs && SR.op[ok]); const soc = g.sport === 'soccer';
+  const tile = svTile(g.lk, { id: f.t.id, abbreviation: f.t.abbr, logos: [{ href: f.t.logo }] });
+  const head = `${tile}<span class="srt"><b>${esc(f.b)}</b><small>${esc(f.sm)}</small></span>`;
+  if (!f.gs) return `<div class="srr fxr"><div class="srh">${head}</div></div>`;
+  return `<div class="srr fxr${open ? ' on' : ''}"><button class="srh" data-act="sr-o" data-k="${esc(ok)}" aria-expanded="${open}">${head}${chevSvg()}</button>${open ? `<div class="fg srfg">${f.gs.map(x => srCell({ lk: g.lk, id: f.t.id }, x, soc)).join('')}</div>` : ''}</div>`;
+}
+function fxBox(g, j) {
+  if (!fxOk(g) || masked(g)) return '';
+  const r = fxFacts(g, j); const soc = g.sport === 'soccer'; svTeamsAsk(g.lk, 'm'); // la couleur des clubs hors catalogue, pour les tuiles
+  // une place toujours là (vide tant qu'il n'y a rien) : la boîte qui arrive ne décale pas le reste de l'onglet (demande n° 61)
+  if (!r.list.length) return '<div class="fxw"></div>';
+  const m = `Calcul FanSight d’après ESPN : les matchs de la saison (${soc ? 'toutes compétitions' : 'playoffs compris'})${r.list.some(f => f.k === 'cb' || f.k === 'late') ? ', le résumé de ce match' : ''}${r.hist ? ', les saisons passées depuis 2005-06 pour une dernière fois' : ''}${r.cls ? ' ; le classement recalculé d’après les résultats du championnat (3 points la victoire, 1 le nul ; à égalité, la différence de buts puis les buts marqués)' : ''}. Aucune projection.`;
+  return '<div class="fxw">' + bx('fx-h', 'Les faits du match', '', r.list.map((f, i) => fxRow(g, f, i)).join('') + `<p class="bxs">${m}${r.wait ? ' Recherche en cours dans les saisons passées.' : ''}</p>`, 'fxbx srbx') + '</div>';
 }
 
 /* les caps : le chiffre rond suivant d'un total en carrière (saison régulière), d'après ESPN */

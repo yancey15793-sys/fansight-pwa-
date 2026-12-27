@@ -17,7 +17,7 @@ const EV = [[BHA, 'pl', FT.ev[BHA]], [NY, 'nba', BK.ev[NY]], [NHL, 'nhl', CX.ev[
 async function open(page, id, { width, spoiler } = {}) {
   const asked = [];
   await page.route(/\/summary\?event=/, r => { const id = new URL(r.request().url()).searchParams.get('event'); return r.fulfill({ json: SUM[id] || {} }); });
-  await page.route(/\/sports\/([a-z]+\/[a-z.0-9-]+)\/teams\/(\d+)\/schedule/, r => { const m = /\/sports\/([a-z]+\/[a-z.0-9-]+)\/teams\/(\d+)\/schedule/.exec(r.request().url()); asked.push(m[1] + ':' + m[2]); return r.fulfill({ json: CX.sch[m[1] + ':' + m[2]] || { events: [] } }); });
+  await page.route(/\/sports\/([a-z]+\/[a-z.0-9-]+)\/teams\/(\d+)\/schedule/, r => { const m = /\/sports\/([a-z]+\/[a-z.0-9-]+)\/teams\/(\d+)\/schedule/.exec(r.request().url()); asked.push(m[1] + ':' + m[2] + new URL(r.request().url()).search); return r.fulfill({ json: CX.sch[m[1] + ':' + m[2]] || { events: [] } }); });
   if (width) await page.setViewportSize({ width, height: 844 });
   await boot(page, spoiler ? { store: { onboarded: true, spoiler } } : undefined); await homeReady(page);
   await page.evaluate(evs => { for (const [id, lk, ev] of evs) { const g = normGame(ev, lk); D.extra[g.id] = g; } const f = findGame; window.findGame = id => D.extra[id] || f(id); }, EV);
@@ -36,7 +36,8 @@ test('football terminé : forme lue dans le résumé, face-à-face, stade avec l
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   const asked = await open(page, BHA);
   expect((await boxes(page)).slice(-3)).toEqual(['Forme', 'Face-à-face', 'Le stade']);
-  expect(asked).toEqual([]); // en football, la forme vient du résumé : aucun calendrier demandé
+  // en football, la forme vient du résumé ; les calendriers demandés sont ceux des faits du match (demande n° 6 de la liste), chacun une fois
+  expect(new Set(asked).size).toBe(asked.length);
   const f = box(page, 'Forme');
   await expect(f.locator('.lhseg button')).toHaveText(['Brighton', 'Ipswich']);
   expect(await cells(f)).toEqual(['0-0', '0-0', '2-2', '2-1', '1-1']);
@@ -57,7 +58,9 @@ test('football terminé : forme lue dans le résumé, face-à-face, stade avec l
 test('NBA terminé : forme lue dans le calendrier, avant ce match, série de la saison sans lui, aréna', async ({ page }) => {
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   const asked = await open(page, NY);
-  expect(asked.sort()).toEqual(['basketball/nba:18', 'basketball/nba:26']);
+  expect([...new Set(asked.map(k => k.split('?')[0]))].sort()).toEqual(['basketball/nba:18', 'basketball/nba:26']);
+  // les faits du match lisent aussi le calendrier de la saison (déjà lu par la forme) et les saisons passées, chacune une fois
+  const past = asked.filter(k => /season=/.test(k)); expect(past.length).toBeGreaterThan(0); expect(new Set(past).size).toBe(past.length);
   expect((await boxes(page)).slice(-3)).toEqual(['Forme', 'Dernière confrontation', 'L’aréna']);
   const f = box(page, 'Forme');
   await expect(f.locator('.lhseg button')).toHaveText(['Jazz', 'Knicks']);
