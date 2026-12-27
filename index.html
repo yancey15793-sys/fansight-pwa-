@@ -1126,8 +1126,8 @@ body.cmp .gmain>.days{top:var(--fixc,var(--fixh,0px))}
 .pzch .pzc{fill:var(--line2);opacity:0}.pzch .pzc.on{opacity:1}
 .pzch .lo{opacity:.4}.pzch .pzg{stroke:var(--line2);stroke-width:1}
 .pzch .pzs{font-size:9px;font-weight:700;fill:var(--tx2);font-variant-numeric:tabular-nums}
-.pzb circle{fill:var(--fg);stroke:var(--box);stroke-width:.9}.pzb .p{fill:var(--box)}.pzb .l{fill:none;stroke:var(--box);stroke-width:.8;stroke-linecap:round}
-.pzb.og circle{fill:var(--red)}.pzb.og .p{fill:#16080a}.pzb.og .l{stroke:#16080a}
+.pzb circle{fill:var(--box);stroke:var(--fg);stroke-width:1.1}.pzb .p{fill:var(--fg)}
+.pzb.og circle{stroke:var(--red)}.pzb.og .p{fill:var(--red)}
 .pzk rect{fill:var(--fg)}.pzk .t{fill:var(--tx2);stroke:var(--box);stroke-width:.6}
 .pzr{fill:var(--red)}
 .pzli{flex:none;overflow:visible;vertical-align:-2px}
@@ -8412,7 +8412,8 @@ const PZ_CC = 0.7; // part de la pression adverse sur les 10 minutes d'avant au-
 function pzIcon(sp, og, x, y, z) {
   const X = x.toFixed(1), Y = y.toFixed(1); const k = z ? ` scale(${z})` : '';
   if (sp === 'nhl') return `<g class="pzk" transform="translate(${X} ${Y})${k}"><rect x="-5.6" y="-1.8" width="11.2" height="4.4" rx="2"/><ellipse class="t" cx="0" cy="-1.8" rx="5.6" ry="1.9"/></g>`;
-  return `<g class="pzb${og ? ' og' : ''}" transform="translate(${X} ${Y})${k}"><circle r="5.5"/><path class="p" d="M0 -2.4 2.28 -0.74 1.41 1.94 -1.41 1.94 -2.28 -0.74zM-2.14 -5.07 2.14 -5.07 0 -3.8zM4.16 -3.6 5.48 0.47 3.61 -1.17zM4.71 2.84 1.24 5.36 2.23 3.07zM-1.24 5.36 -4.71 2.84 -2.23 3.07zM-5.48 0.47 -4.16 -3.6 -3.61 -1.17z"/><path class="l" d="M0 -2.4L0 -3.8M2.28 -0.74L3.61 -1.17M1.41 1.94L2.23 3.07M-1.41 1.94L-2.23 3.07M-2.28 -0.74L-3.61 -1.17"/></g>`;
+  // demande n° 78 : ballon évidé, contour, pentagone central et pièces du bord pleins (variante 4, choisie le 27 décembre 2026)
+  return `<g class="pzb${og ? ' og' : ''}" transform="translate(${X} ${Y})${k}"><circle r="5.5"/><path class="p" d="M0 -2.5 2.38 -0.77 1.47 2.02 -1.47 2.02 -2.38 -0.77zM2.96 -2.22L4.77 -2.74A5.5 5.5 0 0 0 1.14 -5.38L1.19 -3.5zM3.02 2.13L4.08 3.68A5.5 5.5 0 0 0 5.47 -0.58L3.7 0.05zM-1.09 3.53L-2.24 5.02A5.5 5.5 0 0 0 2.24 5.02L1.09 3.53zM-3.7 0.05L-5.47 -0.58A5.5 5.5 0 0 0 -4.08 3.68L-3.02 2.13zM-1.19 -3.5L-1.14 -5.38A5.5 5.5 0 0 0 -4.77 -2.74L-2.96 -2.22z"/></g>`;
 }
 const pzIco = (sp, og) => `<svg class="pzli" viewBox="-6.5 -6.5 13 13" width="13" height="13" aria-hidden="true">${pzIcon(sp, og, 0, 0)}</svg>`;
 const pzRed = '<svg class="pzli" viewBox="0 0 8 11" width="9" height="12" aria-hidden="true"><rect class="pzr" x="1" y="1" width="6" height="9" rx="1"/></svg>';
