@@ -1118,6 +1118,36 @@ body.cmp .gmain>.days{top:var(--fixc,var(--fixh,0px))}
 .tcx .mxch .mxh,.tcx .bkch .h{fill:var(--tl)}.tcx .mxch .mxa,.tcx .bkch .a{fill:var(--tr)}
 .tcx .mxlg i.mxh{background:var(--tl)}.tcx .mxlg i.mxa{background:var(--tr)}
 .tcx .stat .bars span:first-child i{background:var(--tl)}.tcx .stat .bars span:last-child i{background:var(--tr)}.tcx .stat .bars span.lo i{opacity:.45}
+/* pression refaite (demande n° 78) */
+.pzw{position:relative}.pzch{overflow:visible}
+.pzo{position:absolute;left:0;right:0;top:0;bottom:8.7%;display:grid}
+.pzo button{background:none;border:0;padding:0;margin:0;cursor:pointer;border-radius:3px;min-width:0}.pzo button:disabled{cursor:default}
+.pzo button:focus-visible{outline:2px solid var(--fg);outline-offset:-2px}
+.pzch .pzc{fill:var(--line2);opacity:0}.pzch .pzc.on{opacity:1}
+.pzch .lo{opacity:.4}.pzch .pzg{stroke:var(--line2);stroke-width:1}
+.pzch .pzs{font-size:9px;font-weight:700;fill:var(--tx2);font-variant-numeric:tabular-nums}
+.pzb circle{fill:var(--fg);stroke:var(--box);stroke-width:.9}.pzb .p{fill:var(--box)}.pzb .l{fill:none;stroke:var(--box);stroke-width:.8;stroke-linecap:round}
+.pzb.og circle{fill:var(--red)}.pzb.og .p{fill:#16080a}.pzb.og .l{stroke:#16080a}
+.pzk rect{fill:var(--fg)}.pzk .t{fill:var(--tx2);stroke:var(--box);stroke-width:.6}
+.pzr{fill:var(--red)}
+.pzli{flex:none;overflow:visible;vertical-align:-2px}
+.pzd{margin-top:12px;padding:12px 0 2px;border-top:1px solid var(--line2);min-height:44px}
+.pzhint{margin:0;font-size:13px;color:var(--mu)}
+.pzdh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;align-items:baseline;margin-bottom:8px}.pzdh b{font-size:14px;font-weight:600}.pzdh small{font-size:12px;color:var(--mu);font-variant-numeric:tabular-nums}
+.pzdg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.pzdc p{margin:4px 0 0;font-size:13px;line-height:1.4;color:var(--tx2)}.pzdc p.mu{color:var(--mu)}
+.pzdt{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600}.pzdt i,.pzt i{display:inline-block;width:10px;height:10px;border-radius:2px;flex:none}
+.tcx .pzdt i.mxh,.tcx .pzt i.mxh,.tcx .pzpb i.mxh{background:var(--tl)}.tcx .pzdt i.mxa,.tcx .pzt i.mxa,.tcx .pzpb i.mxa{background:var(--tr)}
+.pzev{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.pzev li{display:flex;gap:7px;align-items:flex-start;font-size:13px;line-height:1.35}.pzev li .pzli{margin-top:2px}
+.pzev small{display:block;font-size:12px;color:var(--mu);margin-top:1px}
+.pzsum{margin-top:14px}
+.pzh{margin:14px 0 8px;font-size:12px;font-weight:600;color:var(--mu)}
+.pzp{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"l l l" "x b y";align-items:center;gap:3px 8px;margin-bottom:8px}
+.pzpl{grid-area:l;font-size:12px;color:var(--tx2)}.pzp>b:first-of-type{grid-area:x}.pzp>b:last-of-type{grid-area:y}
+.pzp>b{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.pzpb{grid-area:b;display:flex;height:8px;border-radius:4px;overflow:hidden;gap:2px}.pzpb i{display:block;height:100%}
+.pzt{display:flex;gap:8px;align-items:flex-start;margin:0 0 7px;font-size:14px;line-height:1.4}.pzt i{margin-top:5px}
 .bkch .ax{stroke:var(--line);stroke-width:1}.bkch .ax.mid{stroke-dasharray:3 3}.bkch .sep{stroke:var(--line);stroke-width:1;stroke-dasharray:2 3}
 .bkch .now{stroke:var(--red);stroke-width:1.5}
 .bkch .run{fill:var(--ac);fill-opacity:.22}
@@ -8374,29 +8404,122 @@ function mxBins(ps) {
   ps.forEach(p => { if (p.k !== 'og' || !p.sd) return; const m = mxAt(p); const bi = bins.find(x => x.per === (p.per || 1) && m >= x.a && m < x.b); if (bi) bi[p.sd === 'h' ? 'ga' : 'gh']++; });
   return bins;
 }
+/* ---------- pression refaite (demande n° 78) : graphique commun au football et au hockey ----------
+   ballons ou palets à la minute du but, tranche dominante en couleur pleine, cartons rouges, score après chaque but,
+   détail d'une tranche au toucher, part de la pression par période, temps forts, fin de match en direct, buts contre le cours du jeu */
+const PZD = new Map(); // détail de chaque tranche, par boîte affichée
+const PZ_CC = 0.7; // part de la pression adverse sur les 10 minutes d'avant au-delà de laquelle un but va contre le cours du jeu
+function pzIcon(sp, og, x, y, z) {
+  const X = x.toFixed(1), Y = y.toFixed(1); const k = z ? ` scale(${z})` : '';
+  if (sp === 'nhl') return `<g class="pzk" transform="translate(${X} ${Y})${k}"><rect x="-5.6" y="-1.8" width="11.2" height="4.4" rx="2"/><ellipse class="t" cx="0" cy="-1.8" rx="5.6" ry="1.9"/></g>`;
+  return `<g class="pzb${og ? ' og' : ''}" transform="translate(${X} ${Y})${k}"><circle r="5.5"/><path class="p" d="M0 -2.4 2.28 -0.74 1.41 1.94 -1.41 1.94 -2.28 -0.74zM-2.14 -5.07 2.14 -5.07 0 -3.8zM4.16 -3.6 5.48 0.47 3.61 -1.17zM4.71 2.84 1.24 5.36 2.23 3.07zM-1.24 5.36 -4.71 2.84 -2.23 3.07zM-5.48 0.47 -4.16 -3.6 -3.61 -1.17z"/><path class="l" d="M0 -2.4L0 -3.8M2.28 -0.74L3.61 -1.17M1.41 1.94L2.23 3.07M-1.41 1.94L-2.23 3.07M-2.28 -0.74L-3.61 -1.17"/></g>`;
+}
+const pzIco = (sp, og) => `<svg class="pzli" viewBox="-6.5 -6.5 13 13" width="13" height="13" aria-hidden="true">${pzIcon(sp, og, 0, 0)}</svg>`;
+const pzRed = '<svg class="pzli" viewBox="0 0 8 11" width="9" height="12" aria-hidden="true"><rect class="pzr" x="1" y="1" width="6" height="9" rx="1"/></svg>';
+const pzPct = (a, b) => a + b ? Math.round(a / (a + b) * 100) : 0;
+// o : { k, sp, g, L (domicile, au-dessus), R, bins [{a, b, per, h, aw, d:{h,a}, show}], ev [{k, s, i, m, who, lab, sc}], cur, ci,
+//       guides, seps (indices de tranche), tk (html des repères), lab(b), perName(n), mm(m), win(s, m), cnt(d), meth, aria }
+function pzBox(o) {
+  const { g, L, R, bins, ev, sp } = o; const n = bins.length; if (!n) return '';
+  const key = g.id + ':' + o.k; const sel0 = (UI.pz || {})[key]; const sel = sel0 != null && bins[sel0] && bins[sel0].show ? sel0 : null;
+  // but contre le cours du jeu : l'adversaire avait au moins 70 % de la pression des 10 minutes d'avant
+  ev.forEach(e => { if (e.k === 'red') return; const [me, op] = o.win(e.s, e.m); e.cc = op >= o.ccMin && op / (me + op) >= PZ_CC ? Math.round(op / (me + op) * 100) : 0; });
+  const W = 320, HC = 168, mid = 84, H = HC + 16, gap = 2, bw = (W - gap * (n - 1)) / n;
+  const xi = i => i * (bw + gap); const xm = (i, m) => xi(i) + Math.min(1, Math.max(0, (m - bins[i].a) / (bins[i].b - bins[i].a))) * bw;
+  const top = Math.max(6, ...bins.map(b => Math.max(b.h, b.aw))); const sc = v => v ? Math.max(2, v / top * (mid - 26)) : 0;
+  let s = `<svg class="mxch pzch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria)}">`;
+  bins.forEach((b, i) => { s += `<rect class="pzc${sel === i ? ' on' : ''}" data-pzc="${i}" x="${xi(i).toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${HC}" rx="2"/>`; });
+  o.guides.forEach(i => { const x = xi(i) - gap / 2; s += `<line class="pzg" x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="10" y2="${HC - 10}"/>`; });
+  o.seps.forEach(i => { const x = xi(i) - gap / 2; s += `<line class="mxsep" x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="4" y2="${HC - 4}"/>`; });
+  const hgt = bins.map(b => b.show ? [sc(b.h), sc(b.aw)] : [0, 0]);
+  bins.forEach((b, i) => { if (!b.show) return; const x = xi(i).toFixed(1), w = bw.toFixed(1); const [hh, ha] = hgt[i];
+    if (hh) s += `<rect class="mxh${b.aw > b.h ? ' lo' : ''}" x="${x}" y="${(mid - 1 - hh).toFixed(1)}" width="${w}" height="${hh.toFixed(1)}" rx="2"/>`;
+    if (ha) s += `<rect class="mxa${b.h > b.aw ? ' lo' : ''}" x="${x}" y="${mid + 1}" width="${w}" height="${ha.toFixed(1)}" rx="2"/>`; });
+  s += `<line class="mxax" x1="0" x2="${W}" y1="${mid}" y2="${mid}"/>`;
+  const stack = {}; const goals = ev.filter(e => e.k !== 'red');
+  goals.forEach(e => { const k2 = e.i + e.s; const k = stack[k2] = (stack[k2] || 0) + 1; const x = Math.min(W - 8, Math.max(8, xm(e.i, e.m))); const [hh, ha] = hgt[e.i];
+    s += pzIcon(sp, e.k === 'og', x, e.s === 'h' ? mid - 1 - hh - 11 - (k - 1) * 16 : mid + 1 + ha + 11 + (k - 1) * 16, 1.35); });
+  ev.filter(e => e.k === 'red').forEach(e => { const x = Math.min(W - 5, Math.max(1, xm(e.i, e.m) - 2.5)); s += `<rect class="pzr" x="${x.toFixed(1)}" y="${e.s === 'h' ? 2 : HC - 10}" width="5" height="8" rx=".9"/>`; });
+  if (o.ci != null && o.ci >= 0) { const x = xm(o.ci, o.cur); s += `<line class="mxnow" x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="2" y2="${HC - 2}"/>`; }
+  // le score après chaque but, sous le graphique, sans chevauchement
+  let lx = -99; goals.forEach(e => { let x = Math.min(W - 10, Math.max(10, xm(e.i, e.m))); if (x - lx < 21) x = Math.min(W - 10, lx + 21); lx = x;
+    s += `<text class="pzs" x="${x.toFixed(1)}" y="${HC + 12}" text-anchor="middle">${esc(e.sc)}</text>`; });
+  s += `</svg>`;
+  const ov = `<div class="pzo" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${bins.map((b, i) => `<button type="button" data-act="pz" data-k="${esc(key)}" data-i="${i}" aria-label="${esc(o.lab(b))}"${sel === i ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"'}${b.show ? '' : ' disabled'}></button>`).join('')}</div>`;
+  const det = bins.map((b, i) => pzDet(o, i)); PZD.set(key, det);
+  const og = goals.some(e => e.k === 'og'), red = ev.some(e => e.k === 'red');
+  const legend = `<div class="mxlg"><span><i class="mxh"></i>${logo(L.logo, L.abbr)}${esc(L.short)}</span><span><i class="mxa"></i>${logo(R.logo, R.abbr)}${esc(R.short)}</span><span>${pzIco(sp, false)}But</span>${og ? `<span>${pzIco(sp, true)}Contre son camp</span>` : ''}${red ? `<span>${pzRed}Carton rouge</span>` : ''}</div>`;
+  const body = legend + `<div class="pzw">${s}${ov}</div>` + o.tk + `<div class="pzd" data-pz="${esc(key)}">${sel != null ? det[sel] : '<p class="pzhint">Touche une tranche du graphique pour voir son détail.</p>'}</div>` + pzSum(o);
+  return bx(o.k, 'Pression', g.state === 'in' ? '<span class="pill live">En direct</span>' : '', tcWrap(L, R, body) + `<p class="bxs">${o.meth}</p>`, 'amb mxb');
+}
+const pzEvLine = (o, e) => `<li>${e.k === 'red' ? pzRed : pzIco(o.sp, e.k === 'og')}<span>${e.k === 'red' ? `Carton rouge pour ${esc(e.who)}` : e.k === 'og' ? `But contre son camp ${mxDe(e.who)}` : `But ${mxDe(e.who)}`}${e.lab ? `, ${esc(e.lab)}` : ''}${e.cc ? `<small>Contre le cours du jeu : l’adversaire avait ${e.cc} % de la pression des 10 minutes d’avant.</small>` : ''}</span></li>`;
+function pzDet(o, i) {
+  const b = o.bins[i]; const col = s => { const T = s === 'h' ? o.L : o.R; const li = o.cnt(b.d[s]); const evs = o.ev.filter(e => e.i === i && e.s === s);
+    return `<div class="pzdc"><b class="pzdt"><i class="${s === 'h' ? 'mxh' : 'mxa'}"></i>${esc(T.short)}</b>${li.length ? `<p>${li.map(esc).join(' · ')}</p>` : `<p class="mu">${o.none}</p>`}${evs.length ? `<ul class="pzev">${evs.map(e => pzEvLine(o, e)).join('')}</ul>` : ''}</div>`; };
+  return `<div class="pzdh"><b>${esc(o.lab(b))}</b>${b.h + b.aw ? `<small>${pzPct(b.h, b.aw)} % · ${pzPct(b.aw, b.h)} % de la pression</small>` : ''}</div><div class="pzdg">${col('h')}${col('a')}</div>`;
+}
+function pzSum(o) {
+  const { bins, L, R } = o; const nm = s => esc((s === 'h' ? L : R).short); const sh = bins.filter(b => b.show); const out = [];
+  // part de la pression par période
+  const pers = [...new Set(sh.map(b => b.per))].map(p => { const bs = sh.filter(b => b.per === p); return { p, h: bs.reduce((x, b) => x + b.h, 0), aw: bs.reduce((x, b) => x + b.aw, 0) }; }).filter(x => x.h + x.aw);
+  if (pers.length) out.push(`<h3 class="pzh">Part de la pression</h3>` + pers.map(x => { const ph = pzPct(x.h, x.aw), pa = 100 - ph;
+    return `<div class="pzp"><span class="pzpl">${esc(o.perName(x.p))}</span><b>${ph} %</b><div class="pzpb" role="img" aria-label="${nm('h')} ${ph} %, ${nm('a')} ${pa} %"><i class="mxh" style="width:${ph}%"></i><i class="mxa" style="width:${pa}%"></i></div><b>${pa} %</b></div>`; }).join(''));
+  // temps fort : la plus longue suite d'au moins deux tranches dominées
+  const runs = ['h', 'a'].map(s => { const v = b => s === 'h' ? [b.h, b.aw] : [b.aw, b.h]; let best = null, st = -1;
+    bins.forEach((b, i) => { const [me, op] = v(b); const ok = b.show && me > op; if (ok && st < 0) st = i; if ((!ok || i === bins.length - 1) && st >= 0) { const en = ok ? i : i - 1; const len = en - st + 1;
+      const sum = bins.slice(st, en + 1).reduce((x, y) => x + v(y)[0], 0); if (len >= 2 && (!best || len > best.len || (len === best.len && sum > best.sum))) best = { s, st, en, len, sum }; st = -1; } });
+    return best; }).filter(Boolean);
+  if (runs.length) out.push(`<h3 class="pzh">Temps forts</h3>` + runs.map(r => { const d = {}; bins.slice(r.st, r.en + 1).forEach(b => Object.entries(b.d[r.s]).forEach(([k, v]) => { d[k] = (d[k] || 0) + v; }));
+    const gl = o.ev.filter(e => e.k !== 'red' && e.s === r.s && e.i >= r.st && e.i <= r.en).length; const a = bins[r.st].a; const z = r.en === o.ci && o.cur != null ? o.cur : bins[r.en].b;
+    const li = o.cnt(d, true); if (gl) li.push(`${gl} but${gl > 1 ? 's' : ''}`);
+    return `<p class="pzt"><i class="${r.s === 'h' ? 'mxh' : 'mxa'}"></i><span><b>${nm(r.s)}</b> ${esc(o.mm(a, z))}${li.length ? ' : ' + li.map(esc).join(', ') : ''}.</span></p>`; }).join(''));
+  // en direct : qui pousse sur les 15 dernières minutes
+  if (o.cur != null && o.g.state === 'in') { const [h, aw] = o.last(15); if (h + aw >= 3) { const ph = pzPct(h, aw); const s = ph >= 55 ? 'h' : ph <= 45 ? 'a' : '';
+    out.push(`<h3 class="pzh">Les 15 dernières minutes</h3><p class="pzt">${s ? `<i class="${s === 'h' ? 'mxh' : 'mxa'}"></i><span><b>${nm(s)}</b> pousse${/s$/.test((s === 'h' ? L : R).short) ? 'nt' : ''} : ${s === 'h' ? ph : 100 - ph} % de la pression.</span>` : `<span>Équilibre : ${nm('h')} ${ph} %, ${nm('a')} ${100 - ph} %.</span>`}</p>`); } }
+  // buts contre le cours du jeu
+  const cc = o.ev.filter(e => e.cc);
+  if (cc.length) out.push(`<h3 class="pzh">Contre le cours du jeu</h3><ul class="pzev">${cc.map(e => `<li>${pzIco(o.sp, e.k === 'og')}<span>${e.k === 'og' ? `But contre son camp ${mxDe(e.who)}` : `But ${mxDe(e.who)}`}${e.lab ? `, ${esc(e.lab)}` : ''} pour ${nm(e.s)}<small>L’adversaire avait ${e.cc} % de la pression des 10 minutes d’avant.</small></span></li>`).join('')}</ul>`);
+  return out.length ? `<div class="pzsum">${out.join('')}</div>` : '';
+}
+// toucher une tranche : son détail sous le graphique, sans redessiner la page
+function pzPick(key, i) {
+  UI.pz = UI.pz || {}; const same = UI.pz[key] === i; if (same) delete UI.pz[key]; else UI.pz[key] = i;
+  const d = $$('#match [data-pz]').find(x => x.dataset.pz === key); const det = PZD.get(key); if (!d || !det) return;
+  d.innerHTML = same ? '<p class="pzhint">Touche une tranche du graphique pour voir son détail.</p>' : det[i];
+  const w = d.closest('.lbx'); if (!w) return;
+  w.querySelectorAll('.pzc').forEach(r => r.classList.toggle('on', !same && +r.dataset.pzc === i));
+  w.querySelectorAll('.pzo button').forEach(bt => { const on = !same && +bt.dataset.i === i; bt.classList.toggle('on', on); bt.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+}
+
 function mxPressure(g, j, ps) {
   // sans tirs détaillés (seulement les buts, comme en Grèce), pas de courbe : elle ne dirait rien de juste
   if (ps.filter(p => MX_SHOT.has(p.k) && p.k !== 'goal' && p.sd).length < 4) return '';
   const bins = mxBins(ps); const cur = mxNow(g, ps);
-  const shown = bins.filter(b => cur == null || b.a <= cur); if (!shown.length) return '';
-  const W = 320, H = 132, mid = 66, gap = 2, n = bins.length, bw = (W - gap * (n - 1)) / n;
-  const top = Math.max(6, ...bins.map(b => Math.max(b.h, b.aw))); const sc = v => v ? Math.max(2, v / top * (mid - 18)) : 0;
-  let s = `<svg class="mxch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Pression de chaque équipe, par tranche de 5 minutes">`;
-  bins.forEach((b, i) => { const x = i * (bw + gap); if (i && b.per !== bins[i - 1].per) s += `<line class="mxsep" x1="${x - gap / 2}" x2="${x - gap / 2}" y1="6" y2="${H - 6}"/>`;
-    if (!shown.includes(b)) return;
-    const hh = sc(b.h), ha = sc(b.aw);
-    if (hh) s += `<rect class="mxh" x="${x.toFixed(1)}" y="${(mid - 1 - hh).toFixed(1)}" width="${bw.toFixed(1)}" height="${hh.toFixed(1)}" rx="1.5"/>`;
-    if (ha) s += `<rect class="mxa" x="${x.toFixed(1)}" y="${mid + 1}" width="${bw.toFixed(1)}" height="${ha.toFixed(1)}" rx="1.5"/>`;
-    for (let k = 0; k < b.gh; k++) s += `<circle class="mxgl" cx="${(x + bw / 2).toFixed(1)}" cy="${(mid - 1 - hh - 6 - k * 9).toFixed(1)}" r="3.4"/>`;
-    for (let k = 0; k < b.ga; k++) s += `<circle class="mxgl" cx="${(x + bw / 2).toFixed(1)}" cy="${(mid + 1 + ha + 6 + k * 9).toFixed(1)}" r="3.4"/>`; });
-  s += `<line class="mxax" x1="0" x2="${W}" y1="${mid}" y2="${mid}"/>`;
-  if (cur != null) { const bi = bins.findIndex(b => b.per === bins.filter(x => x.a <= cur).pop().per && cur >= b.a && cur < b.b); if (bi >= 0) { const x = bi * (bw + gap) + (cur - bins[bi].a) / 5 * bw; s += `<line class="mxnow" x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="4" y2="${H - 4}"/>`; } }
-  s += `</svg>`;
+  bins.forEach(b => { b.show = cur == null || b.a <= cur; b.d = { h: {}, a: {} }; });
+  const bOf = p => { const m = mxAt(p); return bins.findIndex(x => x.per === (p.per || 1) && m >= x.a && m < x.b); };
+  const ev = []; let hs = 0, as = 0; const lab = p => String(p.lab || '').replace(/'/g, '′');
+  ps.forEach(p => { if (!p.sd) return; const i = bOf(p); if (i < 0) return; const m = mxAt(p); const who = p.who[0] || '';
+    if (MX_W[p.k]) { const d = bins[i].d[p.sd]; d[p.k] = (d[p.k] || 0) + 1; }
+    if (p.k === 'goal' || p.k === 'og') { const s = p.k === 'og' ? (p.sd === 'h' ? 'a' : 'h') : p.sd; if (s === 'h') hs++; else as++; ev.push({ k: p.k, s, i, m, who, lab: lab(p), sc: `${hs}–${as}` }); }
+    else if (p.ty === 'Red Card') ev.push({ k: 'red', s: p.sd, i, m, who, lab: lab(p) }); });
+  const ci = cur == null ? null : bins.findIndex(b => b.per === bins.filter(x => x.a <= cur).pop().per && cur >= b.a && cur < b.b);
+  const win = (s, a, z) => { const t = { h: 0, a: 0 }; ps.forEach(p => { if (!p.sd || !MX_W[p.k]) return; const m = mxAt(p); if (m >= a && m < z) t[p.sd] += MX_W[p.k]; }); return t; };
   const per2 = bins.some(b => b.per === 3); const ticks = per2 ? ['0′', '45′', '90′', '120′'] : ['0′', 'Mi-temps', '90′'];
   const [L, R] = [g.home, g.away];
-  const legend = `<div class="mxlg"><span><i class="mxh"></i>${logo(L.logo, L.abbr)}${esc(L.short)}</span><span><i class="mxa"></i>${logo(R.logo, R.abbr)}${esc(R.short)}</span><span><i class="mxgl"></i>But</span></div>`;
-  return bx('mx-p', 'Pression', g.state === 'in' ? '<span class="pill live">En direct</span>' : '', tcWrap(L, R, legend + s) + `<div class="mxtk">${ticks.map(t => `<span>${t}</span>`).join('')}</div>` +
-    `<p class="bxs">Calcul FanSight d’après le minute par minute d’ESPN : par tranche de 5 minutes, un tir cadré compte 3, un tir non cadré ou contré 2, un corner 1. Au-dessus de l’axe ${esc(L.short)}, en dessous ${esc(R.short)}.</p>`, 'amb mxb');
+  return pzBox({ k: 'mx-p', sp: 'foot', g, L, R, bins, ev, cur, ci, ccMin: 6, none: 'Aucun tir ni corner',
+    guides: bins.map((b, i) => [15, 30, 60, 75, 105].includes(b.a) ? i : -1).filter(i => i > 0),
+    seps: bins.map((b, i) => i && b.per !== bins[i - 1].per ? i : -1).filter(i => i > 0),
+    tk: `<div class="mxtk">${ticks.map(t => `<span>${t}</span>`).join('')}</div>`,
+    lab: b => `De ${b.a}′ à ${b.b}′`, perName: n => ['1re mi-temps', '2e mi-temps', '1re prolongation', '2e prolongation'][n - 1] || 'Prolongation',
+    mm: (a, z) => `de ${a}′ à ${Math.round(z)}′`,
+    win: (s, m) => { const t = win(s, m - 10, m); return [t[s], t[s === 'h' ? 'a' : 'h']]; },
+    last: k => { const t = win('h', cur - k, cur + 0.01); return [t.h, t.a]; },
+    cnt: (d, tot) => { const sh = (d.goal || 0) + (d.on || 0) + (d.off || 0) + (d.blk || 0) + (d.post || 0), on = (d.goal || 0) + (d.on || 0); const out = [];
+      if (tot) { if (sh) out.push(`${sh} tir${sh > 1 ? 's' : ''}${on ? ` dont ${on} cadré${on > 1 ? 's' : ''}` : ''}`); }
+      else { if (on) out.push(`${on} tir${on > 1 ? 's' : ''} cadré${on > 1 ? 's' : ''}`); if (d.off) out.push(`${d.off} non cadré${d.off > 1 ? 's' : ''}`); if (d.blk) out.push(`${d.blk} contré${d.blk > 1 ? 's' : ''}`); if (d.post) out.push(`${d.post} sur le montant`); }
+      if (d.cor) out.push(`${d.cor} corner${d.cor > 1 ? 's' : ''}`); return out; },
+    aria: 'Pression de chaque équipe, par tranche de 5 minutes',
+    meth: `Calcul FanSight d’après le minute par minute d’ESPN : par tranche de 5 minutes, un tir cadré compte 3, un tir non cadré ou contré 2, un corner 1. Au-dessus de l’axe ${esc(L.short)}, en dessous ${esc(R.short)} ; l’équipe qui pousse le plus dans la tranche est en couleur pleine. Part de la pression : ces points additionnés sur la période. Temps fort : la plus longue suite d’au moins deux tranches dominées. Contre le cours du jeu : un but marqué quand l’adversaire avait au moins 70 % de la pression des 10 minutes d’avant.` });
 }
 
 /* ---------- statistiques d'équipe (ESPN) et xG (API-Football) ---------- */
@@ -9578,32 +9701,37 @@ function nhNow(g, j, ps) {
     (f ? `<p class="nfsl"><small>Dernière action · ${esc(f.p.lab)}</small>${esc(f.f.t)}</p>` : '') +
     `<p class="bxs">D’après l’action par action d’ESPN. La situation est déduite par FanSight des pénalités et des buts : elle peut différer de quelques secondes de celle de la patinoire.</p>`, 'amb');
 }
-// pression : les tentatives de tir de chaque équipe par tranche de 5 minutes (cadrées, non cadrées, contrées), les buts en points
+// hockey : les tentatives de tir de chaque équipe par tranche de 5 minutes (cadrées, non cadrées, contrées), les buts en palets
 function nhPressure(g, j, ps) {
   const at = ps.filter(p => p.ss && p.k && p.pk !== 'so'); if (at.length < 10) return '';
-  const maxPer = Math.max(3, ...at.map(p => p.per)); const T = nhEnd(ps, maxPer); const n = Math.ceil(T / 300);
-  const bins = Array.from({ length: n }, (_, i) => ({ a: i * 300, h: 0, aw: 0, gh: 0, ga: 0 }));
-  at.forEach(p => { const b = bins[Math.min(n - 1, Math.floor(p.sec / 300))]; if (p.ss === 'h') b.h++; else b.aw++; if (p.k === 'goal') { if (p.ss === 'h') b.gh++; else b.ga++; } });
-  const cur = g.state === 'in' ? ps[ps.length - 1].sec : null;
-  const W = 320, H = 132, mid = 66, gap = 2, bw = (W - gap * (n - 1)) / n;
-  const top = Math.max(6, ...bins.map(b => Math.max(b.h, b.aw))); const sc = v => v ? Math.max(2, v / top * (mid - 18)) : 0;
-  let s = `<svg class="mxch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Tentatives de tir de chaque équipe, par tranche de 5 minutes">`;
-  bins.forEach((b, i) => { const x = i * (bw + gap); if (i && b.a % 1200 === 0 && b.a <= 3600) s += `<line class="mxsep" x1="${(x - gap / 2).toFixed(1)}" x2="${(x - gap / 2).toFixed(1)}" y1="6" y2="${H - 6}"/>`;
-    if (cur != null && b.a > cur) return;
-    const hh = sc(b.h), ha = sc(b.aw);
-    if (hh) s += `<rect class="mxh" x="${x.toFixed(1)}" y="${(mid - 1 - hh).toFixed(1)}" width="${bw.toFixed(1)}" height="${hh.toFixed(1)}" rx="1.5"/>`;
-    if (ha) s += `<rect class="mxa" x="${x.toFixed(1)}" y="${mid + 1}" width="${bw.toFixed(1)}" height="${ha.toFixed(1)}" rx="1.5"/>`;
-    for (let k = 0; k < b.gh; k++) s += `<circle class="mxgl" cx="${(x + bw / 2).toFixed(1)}" cy="${(mid - 1 - hh - 6 - k * 9).toFixed(1)}" r="3.4"/>`;
-    for (let k = 0; k < b.ga; k++) s += `<circle class="mxgl" cx="${(x + bw / 2).toFixed(1)}" cy="${(mid + 1 + ha + 6 + k * 9).toFixed(1)}" r="3.4"/>`; });
-  s += `<line class="mxax" x1="0" x2="${W}" y1="${mid}" y2="${mid}"/>`;
-  if (cur != null) { const x = Math.min(W, cur / (n * 300) * (W + gap)); s += `<line class="mxnow" x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="4" y2="${H - 4}"/>`; }
-  s += `</svg>`;
+  const maxPer = Math.max(3, ...at.map(p => p.per)); const T = nhEnd(ps, maxPer); const n = Math.ceil(T / 300); const ot = ps.otLen / 60;
+  const perOf = a => a < 60 ? Math.floor(a / 20) + 1 : 4 + Math.floor((a - 60) / ot);
+  const bins = Array.from({ length: n }, (_, i) => ({ a: i * 5, b: Math.min(i * 5 + 5, T / 60), per: perOf(i * 5), h: 0, aw: 0, d: { h: {}, a: {} } }));
+  const bOf = p => Math.min(n - 1, Math.floor(p.sec / 300));
+  at.forEach(p => { const b = bins[bOf(p)]; if (p.ss === 'h') b.h++; else b.aw++; const d = b.d[p.ss]; d[p.k] = (d[p.k] || 0) + 1; });
+  const cur = g.state === 'in' && ps.length ? ps[ps.length - 1].sec / 60 : null;
+  bins.forEach(b => { b.show = cur == null || b.a <= cur; });
+  const p0 = k => k <= 3 ? (k - 1) * 20 : 60 + (k - 4) * ot; const ms = m => `${Math.floor(m + 1e-6)}:${String(Math.round(((m + 1e-6) % 1) * 60) % 60).padStart(2, '0')}`;
+  const ev = at.filter(p => p.k === 'goal').map(p => { const m = /^(.+?) Goal/.exec(p.t); const w = m ? m[1] : (p.who[0] || {}).n || '';
+    return { k: 'goal', s: p.ss, i: bOf(p), m: p.sec / 60, who: w, lab: `${p.lab}, ${nhPerName(p.per, p.pdv)}`, sc: `${p.hs}–${p.as}` }; });
+  const win = (a, z) => { const t = { h: 0, a: 0 }; at.forEach(p => { const m = p.sec / 60; if (m >= a && m < z) t[p.ss]++; }); return t; };
   const cols = []; for (let k = 1; k <= maxPer; k++) cols.push(k);
   const tk = `<div class="bktk" style="grid-template-columns:${cols.map(k => (k <= 3 ? 1200 : ps.otLen) + 'fr').join(' ')}">${cols.map(k => `<span>${k <= 3 ? nhOrd(k) : maxPer > 4 ? 'P' + (k - 3) : 'Prol.'}</span>`).join('')}</div>`;
+  const pn = k => k <= 3 ? `${nhOrd(k)} période` : maxPer > 4 ? `${k - 3}e prolongation` : 'Prolongation';
   const H0 = g.home, A0 = g.away;
-  const legend = `<div class="mxlg"><span><i class="mxh"></i>${logo(H0.logo, H0.abbr)}${esc(H0.short)}</span><span><i class="mxa"></i>${logo(A0.logo, A0.abbr)}${esc(A0.short)}</span><span><i class="mxgl"></i>But</span></div>`;
-  return bx('nh-p', 'Pression', g.state === 'in' ? '<span class="pill live">En direct</span>' : '', tcWrap(H0, A0, legend + s) + tk +
-    `<p class="bxs">Calcul FanSight d’après l’action par action d’ESPN : par tranche de 5 minutes, les tentatives de tir de chaque équipe, cadrées, non cadrées ou contrées. Au-dessus de l’axe ${esc(H0.short)}, en dessous ${esc(A0.short)}.</p>`, 'amb mxb');
+  return pzBox({ k: 'nh-p', sp: 'nhl', g, L: H0, R: A0, bins, ev, cur, ci: cur == null ? null : Math.min(n - 1, Math.floor(cur / 5)), ccMin: 4, none: 'Aucun tir',
+    guides: bins.map((b, i) => b.a < 60 && b.a % 20 === 10 ? i : -1).filter(i => i > 0),
+    seps: bins.map((b, i) => i && b.per !== bins[i - 1].per ? i : -1).filter(i => i > 0),
+    tk, lab: b => `${nhCap(pn(b.per))}, de ${ms(b.a - p0(b.per))} à ${ms(b.b - p0(b.per))}`,
+    perName: pn, mm: (a, z) => `de la ${Math.round(a) + 1}e à la ${Math.round(z)}e minute de jeu`,
+    win: (s, m) => { const t = win(m - 10, m); return [t[s], t[s === 'h' ? 'a' : 'h']]; },
+    last: k => { const t = win(cur - k, cur + 0.01); return [t.h, t.a]; },
+    cnt: (d, tot) => { const on = (d.goal || 0) + (d.on || 0), all = on + (d.miss || 0) + (d.blk || 0); const out = [];
+      if (tot) { if (all) out.push(`${all} tentative${all > 1 ? 's' : ''} de tir${on ? ` dont ${on} cadrée${on > 1 ? 's' : ''}` : ''}`); }
+      else { if (on) out.push(`${on} tir${on > 1 ? 's' : ''} cadré${on > 1 ? 's' : ''}`); if (d.miss) out.push(`${d.miss} non cadré${d.miss > 1 ? 's' : ''}`); if (d.blk) out.push(`${d.blk} contré${d.blk > 1 ? 's' : ''}`); }
+      return out; },
+    aria: 'Tentatives de tir de chaque équipe, par tranche de 5 minutes',
+    meth: `Calcul FanSight d’après l’action par action d’ESPN : par tranche de 5 minutes, les tentatives de tir de chaque équipe, cadrées, non cadrées ou contrées. Au-dessus de l’axe ${esc(H0.short)}, en dessous ${esc(A0.short)} ; l’équipe qui tire le plus dans la tranche est en couleur pleine. Part de la pression : ces tentatives additionnées sur la période. Temps fort : la plus longue suite d’au moins deux tranches dominées. Contre le cours du jeu : un but marqué quand l’adversaire avait au moins 70 % des tentatives des 10 minutes d’avant.` });
 }
 // lecture du match : règles fixes, deux phrases au plus, chacune avec son chiffre
 function nhRead(g, j, ps) {
@@ -16176,6 +16304,7 @@ document.addEventListener('click', e => {
     case 'ko-rev': { const V = KO[k] && KO[k].v; if (V) V.tree.concat(V.pre).forEach(R => R.ties.forEach(t => { if (t && !t.ph) t.gs.forEach(g => { UI.revealed[g.id] = true; }); })); if (V && V.third) V.third.gs.forEach(g => { UI.revealed[g.id] = true; }); renderAll(); break; }
     case 'sh-go': shGo(t.dataset.id); break;
     case 'mtab': { const m = $('#match'), y0 = m.scrollTop, st = fsStick(m, m.querySelector('.mtabs')); UI.mtY = UI.mtY || {}; UI.mtY[UI.mtab] = y0; UI.mtab = k; FS_TAP = false; const to = UI.mtY[k] != null ? UI.mtY[k] : Math.min(y0, st); $('#match-in').style.minHeight = to ? (to + m.clientHeight) + 'px' : ''; renderMatch(); m.scrollTop = to; break; } // demande n° 61 : l'onglet s'ouvre à son début, sous les onglets, ou là où on l'avait laissé
+    case 'pz': pzPick(k, +t.dataset.i); break;
     case 'mx-t': UI.mxt = k === 'a' ? 'a' : 'h'; renderMatch(); break;
     case 'mx-f': UI.mxf = k === 'k' ? 'k' : 'a'; renderMatch(); break;
     case 'cx-f': UI.cxf = k === '1' ? 1 : 0; renderMatch(); break;
