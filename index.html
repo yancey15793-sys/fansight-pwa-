@@ -5876,7 +5876,7 @@ function allSources() {
 const KEY = 'sifflet.v1';
 const DEF = {
   clubs: [], leagues: [], // aucun suivi d'office (25 décembre 2026) : seuls ceux choisis dans les premiers pas
-  alerts: { kick: true, goal: true, red: true, end: true, week: true, lineup: false, news: true, night: true },
+  alerts: { kick: true, goal: true, red: true, close: true, end: true, week: true, lineup: false, news: true, night: true },
   spoiler: {}, read: {}, off: {}, lastVisit: 0, name: '', onboarded: false, xteams: {}
 };
 /* préférences relues sans confiance : un stockage illisible, d'un ancien format ou aux types faux ne fait jamais planter
@@ -7385,7 +7385,7 @@ function renderNews() {
    ce qu'il doit surveiller (alPayload) dès que ça change. Sur iPhone et iPad, seulement dans l'app installée (iOS 16.4+).
    Clubs suivis (sauf F1, tennis, UFC) et matchs marqués d'une cloche ; les ligues suivies n'envoient rien. */
 const ALR_LATER = ['racing', 'tennis', 'mma'];
-const ALR_TYPES = [['kick', 'Coup d’envoi', '15 min avant, puis au début'], ['goal', 'Buts', 'Le buteur et le score, en football'], ['red', 'Cartons rouges', 'En football'], ['end', 'Fin de match', 'Score final, ou masqué en mode sans spoiler'], ['week', 'Ta semaine', 'Le lundi vers 8 h, sans aucun score'], ['night', 'Nuit calme', '']];
+const ALR_TYPES = [['kick', 'Coup d’envoi', '15 min avant, puis au début'], ['goal', 'Buts', 'Le buteur et le score, en football'], ['red', 'Cartons rouges', 'En football'], ['close', 'Fin serrée', 'Une fois, dans les dernières minutes à petit écart : un but en football et en NHL, 5 points en NBA, 8 en NFL, 2 en MLB'], ['end', 'Fin de match', 'Score final, ou masqué en mode sans spoiler'], ['week', 'Ta semaine', 'Le lundi vers 8 h, sans aucun score'], ['night', 'Nuit calme', '']];
 const ALR_SHARE = '<svg class="alsh" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 10H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1"/></svg>';
 const ALR_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const ALR_DEV = ALR_IOS ? (/iPad/.test(navigator.userAgent) || navigator.platform === 'MacIntel' ? 'cet iPad' : 'cet iPhone') : 'cet appareil';
@@ -7513,7 +7513,7 @@ function alSection() {
   const dis = !ok, night = `Rien entre ${fmtT(new Date(2026, 0, 1, 23).getTime())} et ${fmtT(new Date(2026, 0, 1, 7).getTime())}, sauf fin de match`;
   let h = `<section class="sec" style="padding-top:28px" id="al-sec"><div class="shead"><span class="eyebrow">Notifications</span><h2 class="h2">Alertes</h2><p>Tes clubs suivis et les matchs marqués d’une cloche. Les ligues suivies n’envoient rien.</p></div>${top}`;
   h += `<div class="eyebrow" style="padding:22px 0 4px">Quoi</div>${ALR_TYPES.map(([k, l, s]) => sw(k, S.alerts[k] !== false, l, k === 'night' ? night : s, 'al-t', dis)).join('')}`;
-  h += `<div class="eyebrow" style="padding:22px 0 4px">Pour quels clubs</div>${alClubs().map(k => { const L = LEAGUES[TEAMS[k].l]; return sw(k, !S.alOff[k], esc(TEAMS[k].name), esc(L.name) + (L.sport === 'soccer' ? '' : ' · début et fin de match'), 'al-c', dis); }).join('') || '<p class="muted" style="font-size:13px;padding:6px 0">Suis un club pour recevoir ses alertes.</p>'}`;
+  h += `<div class="eyebrow" style="padding:22px 0 4px">Pour quels clubs</div>${alClubs().map(k => { const L = LEAGUES[TEAMS[k].l]; return sw(k, !S.alOff[k], esc(TEAMS[k].name), esc(L.name) + (L.sport === 'soccer' ? '' : ' · début, fin serrée et fin de match'), 'al-c', dis); }).join('') || '<p class="muted" style="font-size:13px;padding:6px 0">Suis un club pour recevoir ses alertes.</p>'}`;
   const bl = Object.entries(S.bells).filter(([, b]) => b.on && b.d > now() - 6 * HOUR).sort((x, y) => x[1].d - y[1].d);
   h += `<div class="eyebrow" style="padding:22px 0 4px">Matchs avec une cloche</div>${bl.length ? bl.map(([id, b]) => `<button class="prefl" style="width:100%" data-act="al-m" data-id="${esc(id)}"><span style="min-width:0;text-align:left"><b style="display:block;font-weight:600">${esc(b.n)}</b><small class="muted">${esc(b.l)} · ${esc(frDay(b.d, { weekday: 'long', day: 'numeric', month: 'long' }))}, ${fmtT(b.d)}</small></span>${svg('chev', 'chev')}</button>`).join('') : '<p class="muted" style="font-size:13px;padding:6px 0">Touche la cloche d’un match pour le suivre sans suivre ses clubs.</p>'}`;
   h += `<p class="muted" style="font-size:12px;padding-top:14px">F1, tennis et UFC : plus tard.</p>`;

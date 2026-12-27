@@ -219,7 +219,7 @@ const AL_ESPN = 'https://site.api.espn.com/apis/site/v2/sports/';
 const AL = { FAST: 20e3, IDLE: 30 * 60e3, FX_TTL: 6 * 3600e3, BEFORE: 20 * 60e3, AFTER: 5 * 3600e3, BUDGET: 45, FX_MAX: 12, MAX_SUBS: 300, MAX_BODY: 24 * 1024 };
 const AL_SPORTS = ['soccer', 'basketball', 'football', 'hockey', 'baseball'];
 const AL_PUSH_HOST = /^(web\.push\.apple\.com|fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.notify\.windows\.com)$/;
-const AL_TYPES = ['kick', 'goal', 'red', 'end', 'week', 'night'];
+const AL_TYPES = ['kick', 'goal', 'red', 'close', 'end', 'week', 'night'];
 const b64u = buf => { let s = ''; const b = new Uint8Array(buf); for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const unb64u = s => { const t = atob(String(s).replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((String(s).length + 3) % 4)); const o = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) o[i] = t.charCodeAt(i); return o; };
 const cat = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of a) { o.set(x, i); i += x.length; } return o; };
@@ -267,7 +267,8 @@ function alGame(j, sp, lg) {
   const H = (c.competitors || []).find(x => x.homeAway === 'home'), A = (c.competitors || []).find(x => x.homeAway === 'away'); if (!H || !A) return null;
   const st = (c.status && c.status.type) || {};
   const g = { id: String(c.id || j.header.id || ''), sp, lg, soc: sp === 'soccer', d: Date.parse(c.date) || 0, st: st.state || 'pre', off: /POSTPONED|CANCELED|CANCELLED|SUSPENDED|ABANDONED/.test(st.name || ''),
-    H: tm(H), A: tm(A), ln: (j.header.league && j.header.league.name) || '', ev: [] };
+    H: tm(H), A: tm(A), ln: (j.header.league && j.header.league.name) || '', ev: [],
+    per: +(c.status && c.status.period) || 0, clk: String((c.status && c.status.displayClock) || '') }; // la période et l'horloge, pour la fin serrée
   if (g.soc) {
     let h = 0, a = 0;
     for (const e of j.keyEvents || []) {
@@ -288,8 +289,23 @@ function alKeys(g, t) {
   if (g.st === 'pre' && t >= g.d - 15 * 60e3 && t < g.d + 10 * 60e3) out.push({ k: 'kick', key: 'p' });
   if (g.st === 'in' || g.st === 'post') out.push({ k: 'kick', key: 'k' });
   out.push(...g.ev);
+  if (alClose(g)) out.push({ k: 'close', key: 'c' });
   if (g.st === 'post') out.push({ k: 'end', key: 'e' });
   return out;
+}
+/* la fin serrée (demande n° 8 de la liste du 27 décembre 2026) : une fois par match, dans les dernières minutes, à petit écart.
+   Football : dès la 80e minute, au plus un but d'écart. NBA, WNBA : les 5 dernières minutes du 4e quart-temps (de la 2e mi-temps
+   en NCAA), au plus 5 points. NFL : les 5 dernières minutes du 4e quart-temps, au plus 8 points. NHL : les 5 dernières minutes de la
+   3e période, au plus un but. MLB : dès la 9e manche, au plus 2 points. La prolongation compte (l'écart y est petit par nature). */
+const alSecs = c => { const m = /^(\d+):(\d{2})/.exec(String(c || '')); return m ? +m[1] * 60 + +m[2] : /^\d+(\.\d)?$/.test(String(c || '')) ? Math.round(+c) : NaN; };
+function alClose(g) {
+  if (g.st !== 'in' || g.off) return false;
+  const h = +g.H.s, a = +g.A.s; if (!isFinite(h) || !isFinite(a) || g.H.s === '' || g.A.s === '') return false; const d = Math.abs(h - a);
+  if (g.soc) { const m = parseInt(g.clk, 10); return g.per >= 2 && g.per <= 4 && m >= 80 && d <= 1; } // sans les tirs au but
+  const last = { basketball: /college/.test(g.lg) ? 2 : 4, football: 4, hockey: 3 }[g.sp], lim = { basketball: 5, football: 8, hockey: 1, baseball: 2 }[g.sp];
+  if (lim == null || d > lim) return false;
+  if (g.sp === 'baseball') return g.per >= 9;
+  const sec = alSecs(g.clk); return g.per > last || (g.per === last && isFinite(sec) && sec <= 300);
 }
 const alTeamKey = (sp, lg, id) => sp === 'soccer' ? 'soccer:' + id : `${sp}/${lg}:${id}`;
 /* l'heure de l'abonné : jour de la semaine (1 = lundi), heure, minute et date du jour (AAAA-MM-JJ) */
@@ -313,7 +329,7 @@ function alMsg(g, e, sub, t) {
   if (p.night !== false && (hr >= 23 || hr < 7) && e.k !== 'end') return null;
   const kH = alTeamKey(g.sp, g.lg, g.H.id), kA = alTeamKey(g.sp, g.lg, g.A.id), spo = sub.spo || {};
   const hide = (spo.t || []).includes(kH) || (spo.t || []).includes(kA) || (spo.l || []).includes(g.sp + '/' + g.lg);
-  if (hide && (e.k === 'goal' || e.k === 'red')) return null;
+  if (hide && (e.k === 'goal' || e.k === 'red' || e.k === 'close')) return null; // dire qu'un match est serré dévoile le score
   if (!g.soc && (e.k === 'goal' || e.k === 'red')) return null;
   const ln = (sub.L || {})[g.sp + '/' + g.lg] || g.ln;
   const vs = g.soc ? `${g.H.n} – ${g.A.n}` : `${g.A.n} – ${g.H.n}`;
@@ -323,8 +339,18 @@ function alMsg(g, e, sub, t) {
   if (e.key === 'k') return { t: vs, b: `C’est parti${ln ? ' · ' + ln : ''}`, u, ttl: 900 };
   if (e.k === 'goal') return { t: e.noScore ? `But ! ${vs}` : `But ! ${line(e.h, e.a)}`, b: `${e.who || (e.team === g.H.id ? g.H.f : g.A.f)}${e.pen ? ' (penalty)' : e.og ? ' (contre son camp)' : ''}${e.min ? ', ' + e.min : ''}`, u, ttl: 1800 };
   if (e.k === 'red') return { t: `Carton rouge · ${e.team === g.H.id ? g.H.f : g.A.f}`, b: `${e.who}${e.min ? ', ' + e.min : ''}${e.noScore ? '' : ' · ' + line(e.h, e.a)}`, u, ttl: 1800 };
+  if (e.k === 'close') return { t: `Fin serrée · ${line(g.H.s, g.A.s)}`, b: `${alWhen(g)}${ln ? ' · ' + ln : ''}`, u, ttl: 1200 };
   if (e.k === 'end') return hide ? { t: 'Fin du match', b: `${vs} est terminé. Score masqué, mode sans spoiler.`, u, ttl: 10800 } : { t: 'Fin du match', b: `${line(g.H.s, g.A.s)}${ln ? ' · ' + ln : ''}`, u, ttl: 10800 };
   return null;
+}
+/* le moment du match, en français : « 82e minute », « 4e quart-temps, 3:12 à jouer », « Prolongation », « 9e manche » */
+function alWhen(g) {
+  if (g.soc) { const m = alMin(g.clk); return g.per >= 3 ? `Prolongation, ${m}` : /\+/.test(m) ? m : `${m} minute`; } // « 82e minute », « 90e+3 »
+  if (g.sp === 'baseball') return `${g.per}e manche`;
+  const last = { basketball: /college/.test(g.lg) ? 2 : 4, football: 4, hockey: 3 }[g.sp] || 4;
+  if (g.per > last) return g.sp === 'hockey' && g.per >= 5 ? 'Tirs au but' : 'Prolongation';
+  const p = g.sp === 'hockey' ? `${g.per}e période` : last === 2 ? `${g.per}e mi-temps` : `${g.per}e quart-temps`;
+  return isFinite(alSecs(g.clk)) ? `${p}, ${g.clk} à jouer` : p;
 }
 /* un abonné suit-il ce match ? (ses clubs, sauf le match coupé, ou une cloche) */
 const alWants = (sub, g) => (sub.b || []).some(b => b.id === g.id) || (!(sub.m || []).includes(g.id) && [g.H.id, g.A.id].some(id => (sub.t || []).some(x => alTeamKey(x.sp, x.lg, x.id) === alTeamKey(g.sp, g.lg, id))));
