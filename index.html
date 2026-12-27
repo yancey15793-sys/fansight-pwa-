@@ -309,17 +309,21 @@ img{display:block}
 .lineup{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
 /* Compositions sur un terrain (27 décembre 2026) */
 .luhd{display:flex;align-items:center;gap:10px;padding:2px 0 12px}.luhd b{font-size:15px;font-weight:600;flex:1;min-width:0}.luhd-bot{padding:12px 0 2px}.luhd-bn{padding:16px 0 6px}.lubn:first-child .luhd-bn{padding-top:0}
-.lupt{position:relative;border-radius:16px;background:var(--s1);box-shadow:inset 0 0 0 1px var(--line);padding:8px 2px;overflow:hidden}
-.lupt::before{content:'';position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--line2)}
-.lupt::after{content:'';position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border:1px solid var(--line2);border-radius:50%}
-.luh{position:relative;z-index:1;display:flex;flex-direction:column;gap:14px;padding:6px 0}.luh.luhi{padding-bottom:30px}.luh.luho{padding-top:30px}
-.luh::before{content:'';position:absolute;left:24%;right:24%;height:58px;border:1px solid var(--line2);pointer-events:none}.luh.luhi::before{top:-9px;border-top:0}.luh.luho::before{bottom:-9px;border-bottom:0}
+/* pelouse verte rayée, lignes blanches (demande du 27 décembre : « vert comme sur cette image »), la même en sombre et en clair */
+.lupt{position:relative;border-radius:16px;background:repeating-linear-gradient(180deg,#2f7f37 0 48px,#29722f 48px 96px);box-shadow:inset 0 0 0 2px rgba(255,255,255,.6);padding:8px 2px;overflow:hidden;--lul:rgba(255,255,255,.6)}
+.lupt::before{content:'';position:absolute;left:0;right:0;top:50%;border-top:2px solid var(--lul)}
+.lupt::after{content:'';position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border:2px solid var(--lul);border-radius:50%}
+.luh{position:relative;z-index:1;display:flex;flex-direction:column;gap:14px;padding:6px 0}.luh.luhi{padding-bottom:50px}.luh.luho{padding-top:50px}
+.luh::before{content:'';position:absolute;left:24%;right:24%;height:58px;border:2px solid var(--lul);pointer-events:none}.luh.luhi::before{top:-9px;border-top:0}.luh.luho::before{bottom:-9px;border-bottom:0}
 .lul{display:flex;justify-content:space-around;align-items:flex-start;gap:2px}
 .lup{flex:1 1 0;min-width:0;max-width:84px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .luk{position:relative;width:40px;height:40px}
 .lush{width:40px;height:40px;display:block}.lush path{fill:var(--s3);stroke:var(--boxl);stroke-width:.6}.lush.gk path{fill:var(--tx2)}
+.lupt .lush path{stroke:rgba(255,255,255,.75);stroke-width:.7}.lupt .lush.gk path{fill:#d9dadc}.lupt .lush.gk text{fill:#0d0d0f}
+.lupt .lun{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45)}.lupt .luout{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45)}
 .lush text{font-size:7px;font-weight:700;letter-spacing:-.02em;text-anchor:middle;fill:var(--tx);font-variant-numeric:tabular-nums}.lush.gk text{fill:var(--bg)}
-.lun{font-size:11px;font-weight:600;line-height:1.2;text-align:center;overflow-wrap:anywhere;color:var(--tx)}
+.lun{font-size:11px;font-weight:600;line-height:1.2;text-align:center;overflow-wrap:normal;color:var(--tx)}
+@media (max-width:359px){.lun{font-size:10px;letter-spacing:-.01em}.lul{gap:0}}
 .lucap{position:absolute;left:-4px;bottom:-1px;width:15px;height:15px;border-radius:50%;background:var(--tx);color:var(--bg);font-size:9px;font-weight:800;display:grid;place-items:center}
 .luout{position:absolute;left:-12px;top:-4px;display:inline-flex;align-items:center;gap:1px;font-size:9.5px;font-weight:700;color:var(--tx2);font-variant-numeric:tabular-nums}
 .luout svg,.lubt small svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
