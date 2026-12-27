@@ -102,3 +102,47 @@ test('à 320 px, la carte tient dans l’écran', async ({ page }) => {
   await expect(lv(page)).toHaveCount(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
 });
+
+// l'animation (27 décembre 2026) : le ballon suit le tracé, Lecture enchaîne les actions seule, un choix à la main l'arrête
+test('le ballon suit le tracé du tir, Lecture enchaîne les actions puis s’arrête sur la dernière', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-17T22:18:00Z') });
+  await open(page, BHA);
+  const b = lv(page);
+  await expect(b.locator('.lvbl animateMotion')).toHaveCount(1); // le but de la 82e : le ballon part du tireur
+  await expect(b.locator('.lvsh')).toHaveAttribute('pathLength', '1');
+  // Lecture depuis la dernière action : on repart dix actions plus tôt
+  await b.locator('.lvpl').click();
+  await expect(b.locator('.lvpl')).toHaveAttribute('aria-pressed', 'true');
+  await expect(b.locator('.lvpl')).toHaveAttribute('aria-label', 'Mettre en pause');
+  const at = async () => +(await b.locator('.lvc.on').getAttribute('data-k'));
+  const n = await page.evaluate(() => +document.querySelector('#match .lvbox').dataset.n);
+  expect(await at()).toBe(n - 10);
+  await page.clock.runFor(2700); expect(await at()).toBe(n - 9);
+  await page.clock.runFor(2700); expect(await at()).toBe(n - 8);
+  // un choix à la main arrête la lecture
+  await b.locator('.lvb[aria-label="Action précédente"]').click();
+  await expect(b.locator('.lvpl')).toHaveAttribute('aria-pressed', 'false');
+  const k = await at(); await page.clock.runFor(6000); expect(await at()).toBe(k);
+  // jusqu'au bout : la lecture s'arrête sur la dernière action
+  await b.locator('.lvpl').click(); await page.clock.runFor(2700 * 12);
+  expect(await at()).toBe(n - 1); await expect(b.locator('.lvpl')).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('« Réduire les animations » : le ballon est posé à l’arrivée, sans trajet', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, BHA);
+  const b = lv(page);
+  await expect(b.locator('.lvbl')).toHaveCount(1); await expect(b.locator('.lvbl animateMotion')).toHaveCount(0);
+  expect(await b.locator('.lvsh').evaluate(e => getComputedStyle(e).animationName)).toBe('none');
+});
+
+test('l’animation ne se rejoue pas quand la page se redessine sans nouvelle action', async ({ page }) => {
+  await open(page, BHA);
+  const b = lv(page);
+  const same = () => page.evaluate(() => document.querySelector('#match .lvtl')._vu === 1);
+  await page.evaluate(() => { document.querySelector('#match .lvtl')._vu = 1; renderMatch(); });
+  expect(await same()).toBe(true); // le même terrain, pas un neuf : le tracé ne repart pas de zéro
+  await b.locator('.lvb[aria-label="Action précédente"]').click(); // une autre action : un terrain neuf, l'animation repart
+  await expect(b.locator('.lvc.on')).not.toHaveAttribute('data-k', String(await page.evaluate(() => +document.querySelector('#match .lvbox').dataset.n - 1)));
+  expect(await same()).toBe(false);
+});

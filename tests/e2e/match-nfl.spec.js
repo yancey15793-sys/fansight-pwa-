@@ -182,3 +182,13 @@ test('carte du direct NFL à 320 px : rien ne déborde', async ({ page }) => {
   await expect(lv(page)).toHaveCount(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
 });
+
+test('carte du direct NFL : Lecture en direct, puis retour à la dernière action', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-17T22:18:00Z') });
+  await open(page, LIVE);
+  const b = lv(page);
+  await b.locator('.lvpl').click();
+  await expect(b.locator('.lvbk')).toHaveText('Revenir au direct'); // en lecture, on n'est plus sur le direct
+  await page.clock.runFor(2700 * 11);
+  await expect(b.locator('.lvon')).toHaveText('En direct'); await expect(b.locator('.lvc.on small')).toHaveText('Sack');
+});

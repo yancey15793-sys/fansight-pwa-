@@ -1146,7 +1146,7 @@ body.cmp .gmain>.days{top:var(--fixc,var(--fixh,0px))}
 /* demande n° 77 : les graphiques et les barres d'un match aux couleurs des deux équipes (tcVars) */
 .tcx{--tl:var(--tld);--tr:var(--trd)}
 /* Carte du direct (27 décembre 2026) : pelouse verte inclinée, vue de la tribune, avec sa tranche de terre */
-.lvhd{display:flex;justify-content:space-between;gap:12px;margin-bottom:10px;font-size:13px;font-weight:600}.lvhd span{display:flex;align-items:center;gap:6px}
+.lvhd{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin-bottom:10px;font-size:13px;font-weight:600}.lvhd span{display:flex;align-items:center;gap:6px}.lvhd span+span{margin-left:auto}
 .lvhd .lg{width:20px;height:20px;border-radius:0;background:transparent}.lvhd .lg img{width:100%;height:100%}.lvhd svg{width:14px;height:14px;fill:none;stroke:var(--mu);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .lvpz{perspective:760px;padding:0 6px;margin:-34px -4px 0}
 .lvtl{position:relative;transform:rotateX(30deg);transform-origin:50% 100%;border-radius:6px}
@@ -1176,6 +1176,12 @@ body.cmp .gmain>.days{top:var(--fixc,var(--fixh,0px))}
 .lvc.on{background:var(--tx);color:var(--bg)}.lvc.on small{color:var(--bg);opacity:.75}.lvc.g:not(.on){box-shadow:inset 0 0 0 1.5px var(--tx)}
 .lvon{font-size:12px;font-weight:700;color:var(--red);letter-spacing:.02em;text-transform:uppercase}
 .lvpz.nf{margin-top:-26px}
+.lvbl circle{fill:#fff;stroke:#0d0d0f;stroke-width:.45}.lvbl.nf circle{fill:#8a4b26;stroke:#fff}
+.lvsh{stroke-dasharray:1;stroke-dashoffset:0;animation:lvdr .9s cubic-bezier(.35,0,.25,1) both}.lvsh.d{stroke-dasharray:.03 .025;animation:lvfa .9s ease both}
+@keyframes lvdr{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes lvfa{from{opacity:0}to{opacity:1}}
+.lvaf{animation:lvfa .25s ease .85s both}
+.lvpl{width:44px}.lvpl[aria-pressed="true"]{background:var(--tx);color:var(--bg)}.lvpl .ic{fill:currentColor;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}.lvpl[aria-pressed="true"] .ic{fill:none;stroke-width:2.6;stroke-linecap:round}
+@media (prefers-reduced-motion:reduce){.lvsh,.lvsh.d,.lvaf{animation:none}}
 .nflz.h{fill:var(--tl)}.nflz.a{fill:var(--tr)}.nflzt{font-size:4.6px;font-weight:800;letter-spacing:.08em;text-anchor:middle;dominant-baseline:middle;fill:#fff}
 .lvln line.t{stroke-width:.25;stroke:rgba(255,255,255,.55)}.nfyn{font-size:4.2px;font-weight:700;text-anchor:middle;fill:rgba(255,255,255,.85)}
 .nfls{stroke:#fff;stroke-width:.7}.nffl{stroke:#ffd84a;stroke-width:.8}.nfbl{fill:#8a4b26;stroke:#fff;stroke-width:.45}
@@ -9018,6 +9024,38 @@ function mxKeyFr(g, j) {
    de départ jusqu'à son arrivée donnée par ESPN (fieldPosition2). En direct, la carte suit la dernière action ; la frise
    dessous permet de revenir sur les précédentes. Le texte de l'action est celui du minute par minute (mxFr). */
 const LV_N = 14; // actions dans la frise
+// animation (demande de Yancey : « les actions ne peuvent pas bouger toutes seules ? ») : le ballon suit le tracé en 0,9 s,
+// l'arrivée et l'étiquette apparaissent ensuite ; « Réduire les animations » : le ballon est posé à l'arrivée, sans trajet
+// l'étiquette reste dans la carte, même pour une action près d'un bord (à 320 px elle débordait)
+const lvX = v => Math.max(16, Math.min(84, v)).toFixed(1);
+const LV_DUR = 0.9, LV_STEP = 2600;
+// l'animation ne se joue que quand l'action affichée change : fsPatch garde tels quels les nœuds dont le HTML n'a pas changé
+const lvCalm = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+function lvBall(d, x2, y2, cls) {
+  if (lvCalm()) return `<g class="lvbl ${cls}" transform="translate(${x2} ${y2})"><circle r="1.25"/></g>`;
+  return `<g class="lvbl ${cls}"><circle r="1.25"/><animateMotion dur="${LV_DUR}s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".35 0 .25 1" path="${d}"/></g>`;
+}
+// la frise : flèches, actions, et Lecture qui les enchaîne toute seule
+function lvNav(i, n, last, chips) {
+  const on = !!UI.lvp;
+  const play = `<button class="lvb lvpl" data-act="lv-p" aria-pressed="${on}" aria-label="${on ? 'Mettre en pause' : 'Lire les actions à la suite'}">${on ? '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>' : '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>'}</button>`;
+  return `<div class="lvnv">${play}<button class="lvb" data-act="lv-i" data-k="${i - 1}" aria-label="Action précédente"${i ? '' : ' disabled'}>${svg('<path d="m15 6-6 6 6 6"/>')}</button><div class="lvfr hx">${chips}</div><button class="lvb" data-act="lv-i" data-k="${last ? i : i + 1}" aria-label="${last ? 'Dernière action' : 'Action suivante'}"${last ? ' disabled' : ''}>${svg('chev')}</button></div>`;
+}
+// Lecture : une action toutes les 2,6 s jusqu'à la dernière ; depuis la dernière, on repart dix actions plus tôt
+let LV_T = 0;
+function lvStop() { clearTimeout(LV_T); LV_T = 0; UI.lvp = false; }
+function lvTick() {
+  const b = document.querySelector('#match .lvbox'); if (!UI.lvp || !b || UI.mtab !== 'res') { lvStop(); return; }
+  const n = +b.dataset.n || 0; const i = UI.lvi == null ? n - 1 : UI.lvi;
+  if (i >= n - 1) { lvStop(); UI.lvi = null; renderMatch(); return; }
+  UI.lvi = i + 1; renderMatch(); LV_T = setTimeout(lvTick, LV_STEP);
+}
+function lvPlay() {
+  if (UI.lvp) { lvStop(); renderMatch(); return; }
+  const b = document.querySelector('#match .lvbox'); if (!b) return; const n = +b.dataset.n || 0;
+  UI.lvg = UI.match; if (UI.lvi == null || UI.lvi >= n - 1) UI.lvi = Math.max(0, n - 10);
+  UI.lvp = true; renderMatch(); LV_T = setTimeout(lvTick, LV_STEP);
+}
 // sur la pelouse, les couleurs des clubs doivent trancher sur le vert (contraste 3 au moins) : sinon la secondaire, sinon blanc ou noir
 const LV_GRASS = '#2f8a3a';
 function lvCols(L, R) {
@@ -9042,18 +9080,19 @@ function lvPitch() {
 // une action sur la pelouse : point de départ, tracé du tir, étiquette
 function lvMark(r, live) {
   const p = r.p, c = p.sd === 'h' ? 'h' : 'a'; const X = v => (v * 1.05), Y = v => (v * 0.68);
-  const x = X(p.hx), y = Y(p.hy); let s = '';
+  const x = X(p.hx), y = Y(p.hy); let s = '', ball = '';
   if (MX_SHOT.has(p.k) && p.hx2 != null) {
     const x2 = X(p.hx2), y2 = Y(p.hy2); const dash = p.k === 'off' || p.k === 'blk';
     // un léger arc : le ballon monte un peu au-dessus de la ligne droite (dessin seulement, la trajectoire réelle n'est pas donnée)
     const mx = (x + x2) / 2, my = (y + y2) / 2 - Math.min(6, Math.hypot(x2 - x, y2 - y) * 0.18);
-    s += `<path class="lvsh ${c}${dash ? ' d' : ''}" d="M${x.toFixed(1)} ${y.toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}"/>`;
-    if (p.k === 'goal') s += `<circle class="lvgo" cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="2.2"/>`;
-    else s += `<circle class="lven ${c}" cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="1"/>`;
+    const d = `M${x.toFixed(1)} ${y.toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+    s += `<path class="lvsh ${c}${dash ? ' d' : ''}" pathLength="1" d="${d}"/>`;
+    s += p.k === 'goal' ? `<circle class="lvgo lvaf" cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="2.2"/>` : `<circle class="lven lvaf ${c}" cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="1"/>`;
+    ball = lvBall(d, x2.toFixed(1), y2.toFixed(1), 'sc');
   }
   if (live) s += `<circle class="lvpu ${c}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2"/>`;
   s += `<circle class="lvpt ${c}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.9"/>`;
-  return s;
+  return s + ball;
 }
 function lvLive(g, j, ps) {
   const acts = lvActs(g, j, ps); if (acts.length < 3) return '';
@@ -9063,20 +9102,24 @@ function lvLive(g, j, ps) {
   const lab = lvLab(p); const dn = p.hy < 24; // près du bord du haut : l'étiquette passe sous le point
   const svgc = `<svg class="lvsv" viewBox="-2 -2 109 72" role="img" aria-label="${esc(`${p.lab} ${lab}, ${T.short}`)}">${lvPitch()}${lvMark(r, live && last)}</svg>`;
   // l'étiquette de la zone, posée en HTML au-dessus du point (lisible, non déformée par l'inclinaison)
-  const tag = `<span class="lvtg${dn ? ' dn' : ''}" style="left:${((p.hx * 1.05 + 2) / 109 * 100).toFixed(1)}%;top:${((p.hy * 0.68 + 2) / 72 * 100).toFixed(1)}%">${esc(lab)}</span>`;
+  const tag = `<span class="lvtg${dn ? ' dn' : ''}${MX_SHOT.has(p.k) && p.hx2 != null ? ' lvaf' : ''}" style="left:${lvX((p.hx * 1.05 + 2) / 109 * 100)}%;top:${((p.hy * 0.68 + 2) / 72 * 100).toFixed(1)}%">${esc(lab)}</span>`;
   const L = g.home, R = g.away;
   const head = `<div class="lvhd"><span>${logo(L.logo, L.abbr)}${esc(L.short)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m5-5-5 5 5 5"/></svg>${esc(R.short)}${logo(R.logo, R.abbr)}</span></div>`;
   const ic = f => f.ic === 'yellow' ? '<span class="cardy"></span>' : f.ic === 'red' ? '<span class="cardr"></span>' : MX_IC[f.ic] || MX_IC.dot;
   const card = `<div class="lvac" aria-live="polite"><span class="mn">${esc(p.lab)}</span><span class="lvdt ${p.sd === 'h' ? 'h' : 'a'}"></span><p>${r.f.b ? `<b>${esc(r.f.b)}</b> ` : ''}${esc(r.f.t)}</p></div>`;
   const from = Math.max(0, n - LV_N); const chips = acts.slice(from).map((a, k) => { const ix = from + k;
     return `<button class="lvc${ix === i ? ' on' : ''}${a.p.k === 'goal' ? ' g' : ''}" data-act="lv-i" data-k="${ix}" aria-pressed="${ix === i}" aria-label="${esc(`${a.p.lab}, ${lvLab(a.p)}, ${mxSideTm(g, a.p.sd).short}`)}"><span class="lvdt ${a.p.sd === 'h' ? 'h' : 'a'}"></span>${esc(a.p.lab)}<small>${esc(lvLab(a.p))}</small></button>`; }).join('');
-  const nav = `<div class="lvnv"><button class="lvb" data-act="lv-i" data-k="${i - 1}" aria-label="Action précédente"${i ? '' : ' disabled'}>${svg('<path d="m15 6-6 6 6 6"/>')}</button><div class="lvfr hx">${chips}</div><button class="lvb" data-act="lv-i" data-k="${last ? i : i + 1}" aria-label="${last ? 'Dernière action' : 'Action suivante'}"${last ? ' disabled' : ''}>${svg('chev')}</button></div>`;
-  const right = live ? `<span class="lvon">${last ? 'En direct' : `<button class="lvbk" data-act="lv-i" data-k="-1">Revenir au direct</button>`}</span>` : '';
+  const nav = lvNav(i, n, last, chips);
+  const right = live ? `<span class="lvon">${last && !UI.lvp ? 'En direct' : `<button class="lvbk" data-act="lv-i" data-k="-1">Revenir au direct</button>`}</span>` : '';
   return tcWrap(L, R, bx('lv', 'Carte du direct', right, head + `<div class="lvpz" style="${lvVars(L, R)}"><div class="lvtl">${svgc}${tag}</div><div class="lvsl" aria-hidden="true"></div></div>` + card + nav +
-    `<p class="bxs">${mxPl(n, 'action située', 'actions situées')} par ESPN : tirs, corners, fautes, hors-jeu. Un tir est tracé de son point de départ à son arrivée, sans la vraie trajectoire du ballon. ${esc(L.short)} attaque vers la droite.</p>`, 'amb lvbox'));
+    `<p class="bxs">${mxPl(n, 'action située', 'actions situées')} par ESPN : tirs, corners, fautes, hors-jeu. Un tir est tracé de son point de départ à son arrivée, sans la vraie trajectoire du ballon ; sa vitesse à l’écran n’est pas la vraie. ${esc(L.short)} attaque vers la droite.</p>`, 'amb lvbox').replace('<section class="lbx amb lvbox"', `<section class="lbx amb lvbox" data-n="${n}" data-key="${g.id}:${i}"`));
 }
 // la frise de la carte du direct défile jusqu'à l'action montrée
-function lvScroll() { const on = document.querySelector('#match .lvfr .lvc.on'); if (!on) return; const fr = on.parentNode; fr.scrollLeft = Math.max(0, on.offsetLeft - fr.offsetLeft - (fr.clientWidth - on.offsetWidth) / 2); }
+function lvScroll() {
+  // une autre action : fsPatch a gardé le terrain et changé ses attributs, l'animation ne repartirait pas ; on la relance avec un terrain neuf
+  const bx_ = document.querySelector('#match .lvbox'); const t = bx_ && bx_.querySelector('.lvtl');
+  if (t) { const k = bx_.dataset.key; if (t._k != null && t._k !== k) { const c = t.cloneNode(true); c._k = k; t.replaceWith(c); } else t._k = k; }
+  const on = document.querySelector('#match .lvfr .lvc.on'); if (!on) return; const fr = on.parentNode; fr.scrollLeft = Math.max(0, on.offsetLeft - fr.offsetLeft - (fr.clientWidth - on.offsetWidth) / 2); }
 function mxMatch(g, j) {
   const ps = mxPlays(g, j);
   return lvLive(g, j, ps) + mxPressure(g, j, ps) + mxRead(g, j, ps) + mxKey(g, j) + mxTop(g) + mxTimeline(g, j);
@@ -9959,11 +10002,14 @@ function nfLvMark(r, live) {
   const L = Math.abs(x2 - x1);
   if (r.k !== 'inc' && r.k !== 'pen' && L >= 0.5) {
     const h = r.k === 'run' || r.k === 'sack' ? 0 : r.k === 'punt' || r.k === 'ko' || r.k === 'fg' || r.k === 'fgx' ? Math.min(20, 6 + L * 0.3) : Math.min(14, 3 + L * 0.35);
-    s += `<path class="lvsh ${c}" d="M${x1.toFixed(1)} ${y}Q${((x1 + x2) / 2).toFixed(1)} ${(y - h * 2).toFixed(1)} ${x2.toFixed(1)} ${y}"/>`;
-    s += r.k === 'td' ? `<circle class="lvgo" cx="${x2.toFixed(1)}" cy="${y}" r="2.2"/>` : `<circle class="lven ${c}" cx="${x2.toFixed(1)}" cy="${y}" r="1.1"/>`;
+    const d = `M${x1.toFixed(1)} ${y}Q${((x1 + x2) / 2).toFixed(1)} ${(y - h * 2).toFixed(1)} ${x2.toFixed(1)} ${y}`;
+    s += `<path class="lvsh ${c}" pathLength="1" d="${d}"/>`;
+    s += r.k === 'td' ? `<circle class="lvgo lvaf" cx="${x2.toFixed(1)}" cy="${y}" r="2.2"/>` : `<circle class="lven lvaf ${c}" cx="${x2.toFixed(1)}" cy="${y}" r="1.1"/>`;
+    if (live) s += `<circle class="lvpu ${c}" cx="${x1.toFixed(1)}" cy="${y}" r="2"/>`;
+    return s + lvBall(d, x2.toFixed(1), y, 'nf');
   }
   if (live) s += `<circle class="lvpu ${c}" cx="${x1.toFixed(1)}" cy="${y}" r="2"/>`;
-  s += `<ellipse class="nfbl" cx="${x1.toFixed(1)}" cy="${y}" rx="1.9" ry="1.2"/>`;
+  s += `<g class="lvbl nf" transform="translate(${x1.toFixed(1)} ${y})"><circle r="1.25"/></g>`;
   return s;
 }
 function nfLv(g, j) {
@@ -9973,7 +10019,7 @@ function nfLv(g, j) {
   const T = r.sd === 'h' ? g.home : g.away; const lab = NF_LV_LAB[r.k];
   const svgc = `<svg class="lvsv" viewBox="-1 -1 122 55.3" role="img" aria-label="${esc(`${lab}, ${T.short}`)}">${nfLvField(g)}${nfLvMark(r, live && last)}</svg>`;
   const tx = r.k === 'inc' || r.k === 'pen' ? r.a : (r.a + r.b) / 2;
-  const tag = `<span class="lvtg" style="left:${((10 + tx + 1) / 122 * 100).toFixed(1)}%;top:${((26.65 - 4 + 1) / 55.3 * 100).toFixed(1)}%">${esc(lab)}</span>`;
+  const tag = `<span class="lvtg${r.k === 'inc' || r.k === 'pen' ? '' : ' lvaf'}" style="left:${lvX((10 + tx + 1) / 122 * 100)}%;top:${((26.65 - 4 + 1) / 55.3 * 100).toFixed(1)}%">${esc(lab)}</span>`;
   const [L, R] = [g.away, g.home];
   const head = `<div class="lvhd"><span>${logo(L.logo, L.abbr)}${esc(L.short)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m5-5-5 5 5 5"/></svg>${esc(R.short)}${logo(R.logo, R.abbr)}</span></div>`;
   const qd = r.per > 4 ? 'Prol.' : `${nfOrd(r.per)} QT`;
@@ -9981,11 +10027,11 @@ function nfLv(g, j) {
   const from = Math.max(0, n - LV_N);
   const chips = acts.slice(from).map((a, k) => { const ix = from + k;
     return `<button class="lvc${ix === i ? ' on' : ''}${a.k === 'td' || a.k === 'fg' ? ' g' : ''}" data-act="lv-i" data-k="${ix}" aria-pressed="${ix === i}" aria-label="${esc(`${a.lab}, ${NF_LV_LAB[a.k]}, ${(a.sd === 'h' ? g.home : g.away).short}`)}"><span class="lvdt ${a.sd}"></span>${esc(a.lab)}<small>${esc(NF_LV_LAB[a.k])}</small></button>`; }).join('');
-  const nav = `<div class="lvnv"><button class="lvb" data-act="lv-i" data-k="${i - 1}" aria-label="Action précédente"${i ? '' : ' disabled'}>${svg('<path d="m15 6-6 6 6 6"/>')}</button><div class="lvfr hx">${chips}</div><button class="lvb" data-act="lv-i" data-k="${last ? i : i + 1}" aria-label="${last ? 'Dernière action' : 'Action suivante'}"${last ? ' disabled' : ''}>${svg('chev')}</button></div>`;
-  const right = live ? `<span class="lvon">${last ? 'En direct' : `<button class="lvbk" data-act="lv-i" data-k="-1">Revenir au direct</button>`}</span>` : '';
+  const nav = lvNav(i, n, last, chips);
+  const right = live ? `<span class="lvon">${last && !UI.lvp ? 'En direct' : `<button class="lvbk" data-act="lv-i" data-k="-1">Revenir au direct</button>`}</span>` : '';
   const leg = `<div class="nflg lvlg"><span><i class="ls"></i>${glW('football', 'los', 'Ligne de mêlée')}</span><span><i class="fd"></i>${glW('football', 'fd', 'Premier essai à atteindre')}</span></div>`;
   return tcWrap(g.home, g.away, bx('lv', 'Carte du direct', right, head + `<div class="lvpz nf" style="${lvVars(g.home, g.away)}"><div class="lvtl">${svgc}${tag}</div><div class="lvsl" aria-hidden="true"></div></div>` + leg + card + nav +
-    `<p class="bxs">${mxPl(n, 'action', 'actions')} d’après les séries d’ESPN : chacune va de la ligne de mêlée à l’endroit où le ballon s’arrête. Une passe est dessinée en arc, une course en ligne droite ; ESPN ne donne pas l’endroit où la passe est attrapée. ${esc(L.short)} attaque vers la droite.</p>`, 'amb lvbox'));
+    `<p class="bxs">${mxPl(n, 'action', 'actions')} d’après les séries d’ESPN : chacune va de la ligne de mêlée à l’endroit où le ballon s’arrête. Une passe est dessinée en arc, une course en ligne droite ; ESPN ne donne pas l’endroit où la passe est attrapée, ni la vitesse du ballon. ${esc(L.short)} attaque vers la droite.</p>`, 'amb lvbox').replace('<section class="lbx amb lvbox"', `<section class="lbx amb lvbox" data-n="${n}" data-key="${g.id}:${i}"`));
 }
 function nfMatch(g, j) { const ps = nfPlays(g, j); return nfNow(g, j) + nfLv(g, j) + nfChart(g, j) + bkWp(g, j, ps) + nfRead(g, j) + nfKey(g, j) + nfLead(g, j) + nfScoring(g, j); }
 
@@ -17272,7 +17318,8 @@ document.addEventListener('click', e => {
     case 'pz': pzPick(k, +t.dataset.i); break;
     case 'mx-t': UI.mxt = k === 'a' ? 'a' : 'h'; renderMatch(); break;
     case 'mx-f': UI.mxf = k === 'k' ? 'k' : 'a'; renderMatch(); break;
-    case 'lv-i': { const n = parseInt(k, 10); UI.lvg = UI.match; UI.lvi = n < 0 || isNaN(n) ? null : n; renderMatch(); break; }
+    case 'lv-i': { const n = parseInt(k, 10); lvStop(); UI.lvg = UI.match; UI.lvi = n < 0 || isNaN(n) ? null : n; renderMatch(); break; }
+    case 'lv-p': lvPlay(); break;
     case 'cx-f': UI.cxf = k === '1' ? 1 : 0; renderMatch(); break;
     case 'bk-t': UI.bkt = k === 'h' ? 'h' : 'a'; renderMatch(); break;
     case 'bk-f': UI.bkf = k === 'p' ? 'p' : 'a'; renderMatch(); break;
