@@ -48,8 +48,8 @@ test('match terminé : deux onze face à face, formation, maillots, buts, passes
   await expect(p25.locator('.lumk .g')).toHaveText('2'); await expect(p25.locator('.luout')).toHaveText('80’');
   await expect(p25).toHaveAttribute('aria-label', /sorti à la 80e/);
   await expect(shirt(H, '29').locator('.lumk i[title="Passe décisive"]')).toHaveText('2');
-  await expect(shirt(A, '24').locator('.lumk .cardy')).toHaveCount(1);
-  await expect(shirt(A, '28').locator('.lumk .cardy')).toHaveCount(1); // le gardien aussi
+  await expect(shirt(A, "24").locator(".lucd.cardy")).toHaveCount(1);
+  await expect(shirt(A, "28").locator(".lucd.cardy")).toHaveCount(1); // le gardien aussi
   // toucher un joueur ouvre sa page
   await expect(p25).toHaveAttribute('data-act', 'page-ath');
   await expect(lu.locator('.bxs')).toContainText('lus dans les actions d’ESPN');
@@ -89,7 +89,7 @@ test('avant le match, terrain sans marques (et rien ne déborde à 320 px)', asy
   await page.evaluate(() => { const g = findGame('401878739'); g.state = 'pre'; renderMatch(); });
   const lu = box(page, 'Compositions');
   await expect(lu.locator('.lup')).toHaveCount(22);
-  await expect(lu.locator('.lumk, .luout')).toHaveCount(0);
+  await expect(lu.locator(".lumk, .luout, .lucd")).toHaveCount(0);
   await expect(lu.locator('.bxs')).toContainText('Compositions annoncées');
   await expect(box(page, 'Remplaçants').locator('.lubr.in')).toHaveCount(0);
 });
