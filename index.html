@@ -2055,7 +2055,7 @@ button.yrmo:active,.yrmo[data-act]:active{transform:scale(.98)}
 /* les faits du match (demande n° 80) : la tuile du club comme dans le rail */
 .fxr .svtl{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px}
 .fxr .svtl .lg.rt{width:30px;height:30px;font-size:9px}
-.fxr div.srh{cursor:default}
+.fxr div.srh{cursor:default}.fxw:empty{display:none}
 .car{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.bxsub+.car{border-top:0}
 .car[role=button]{cursor:pointer}.cat{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.cat small{font-size:12px;color:var(--tx2)}.cat b{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
 .cabr{display:block;height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin:5px 0 2px}.cabr i{display:block;height:100%;width:var(--p);background:var(--fg);border-radius:2px;animation:cagrow .7s cubic-bezier(.3,.7,.3,1) both}
@@ -15622,6 +15622,7 @@ function fxDig(g, T, O, cur) {
     let f = found(); if (f.ok) return Object.assign(f, { meet, away, done: true, oldest, c });
     const e = D.tsea[tsK(p, ys[i])];
     if (!e || e.p) { if (!e) tsLoad(p, ys[i]).then(() => fxRedraw(g)); else fxOnce(e.p, g); return Object.assign(f, { meet, away, done: false, oldest, c }); }
+    if (e.fail) return Object.assign(f, { meet, away, done: true, oldest, c }); // une saison illisible : rien de plus ancien n'est affirmé
     e.games.filter(vs).sort((a, b) => b.date - a.date).forEach(x => { if (!meet.some(m => m.id === x.id)) meet.push(x); }); oldest = ys[i];
   }
   return Object.assign(found(), { meet, away, done: true, oldest, c, all: true });
@@ -15653,7 +15654,7 @@ function fxFacts(g, j) {
       const d = fxDig(g, T, O, rest); if (d.wait || !d.done) wait = true;
       const one = (w, at) => { const ms = d.meet.filter(x => !at || wkSide(x, T.id) === 'away'); const since = w ? ms.filter(x => x.date > w.date) : ms; const n = since.length;
         const dd = w ? (g.date - w.date) / DAY : 0; const where = at ? `chez ${O.short || O.name}` : `contre ${O.short || O.name}`;
-        if (w && dd >= 365 && n >= 2) return { k: at ? 'at' : 'vs', h: !!w.past, s: dd / 3 + (at ? 5 : 0), b: `Première victoire ${where} depuis le ${fxDate(w.date)}`, sm: `${nm} · ${yrPl(n, 'match', 'matchs')} sans victoire ${where} entre-temps`, gs: [w].concat(since.slice().reverse(), [g]) };
+        if (w && dd >= 365 && n >= 2) return { k: at ? 'at' : 'vs', h: !rest.some(x => x.id === w.id), s: dd / 3 + (at ? 5 : 0), b: `Première victoire ${where} depuis le ${fxDate(w.date)}`, sm: `${nm} · ${yrPl(n, 'match', 'matchs')} sans victoire ${where} entre-temps`, gs: [w].concat(since.slice().reverse(), [g]) };
         if (!w && d.done && d.all && n >= 3) return { k: at ? 'at' : 'vs', h: true, s: 1000 + (at ? 5 : 0), b: `Première victoire ${where} depuis au moins ${tsLab(d.c, d.oldest)}`, sm: `${nm} · ${yrPl(n, 'match', 'matchs')} sans victoire ${where} dans les calendriers d’ESPN`, gs: since.slice().reverse().concat([g]) };
         return null; };
       if (d.done || d.w) { const a = one(d.w, false), b = d.away && (d.done || d.wa) ? one(d.wa, true) : null;
@@ -15731,9 +15732,10 @@ function fxRow(g, f, i) {
 function fxBox(g, j) {
   if (!fxOk(g) || masked(g)) return '';
   const r = fxFacts(g, j); const soc = g.sport === 'soccer'; svTeamsAsk(g.lk, 'm'); // la couleur des clubs hors catalogue, pour les tuiles
-  if (!r.list.length) return r.wait ? bx('fx-h', 'Les faits du match', '', '<div class="skel"></div>', 'fxbx srbx') : '';
+  // une place toujours là (vide tant qu'il n'y a rien) : la boîte qui arrive ne décale pas le reste de l'onglet (demande n° 61)
+  if (!r.list.length) return '<div class="fxw"></div>';
   const m = `Calcul FanSight d’après ESPN : les matchs de la saison (${soc ? 'toutes compétitions' : 'playoffs compris'})${r.list.some(f => f.k === 'cb' || f.k === 'late') ? ', le résumé de ce match' : ''}${r.hist ? ', les saisons passées depuis 2005-06 pour une dernière fois' : ''}${r.cls ? ' ; le classement recalculé d’après les résultats du championnat (3 points la victoire, 1 le nul ; à égalité, la différence de buts puis les buts marqués)' : ''}. Aucune projection.`;
-  return bx('fx-h', 'Les faits du match', '', r.list.map((f, i) => fxRow(g, f, i)).join('') + `<p class="bxs">${m}${r.wait ? ' Recherche en cours dans les saisons passées.' : ''}</p>`, 'fxbx srbx');
+  return '<div class="fxw">' + bx('fx-h', 'Les faits du match', '', r.list.map((f, i) => fxRow(g, f, i)).join('') + `<p class="bxs">${m}${r.wait ? ' Recherche en cours dans les saisons passées.' : ''}</p>`, 'fxbx srbx') + '</div>';
 }
 
 /* les caps : le chiffre rond suivant d'un total en carrière (saison régulière), d'après ESPN */
