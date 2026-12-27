@@ -307,6 +307,31 @@ img{display:block}
 .ev.ld .ph{width:36px;height:36px;font-size:11px}
 .ph .lg.bd{position:absolute;right:-4px;bottom:-4px;width:18px;height:18px;font-size:6px;box-shadow:0 0 0 2px var(--bg)}
 .lineup{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+/* Compositions sur un terrain (27 décembre 2026) */
+.luhd{display:flex;align-items:center;gap:10px;padding:2px 0 12px}.luhd b{font-size:15px;font-weight:600;flex:1;min-width:0}.luhd.bot{padding:12px 0 2px}.luhd.bn{padding:16px 0 6px}
+.lupt{position:relative;border-radius:16px;background:var(--s1);box-shadow:inset 0 0 0 1px var(--line);padding:8px 2px;overflow:hidden}
+.lupt::before{content:'';position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--line2)}
+.lupt::after{content:'';position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border:1px solid var(--line2);border-radius:50%}
+.luh{position:relative;z-index:1;display:flex;flex-direction:column;gap:14px;padding:6px 0}.luh.top{padding-bottom:30px}.luh.bot{padding-top:30px}
+.luh::before{content:'';position:absolute;left:24%;right:24%;height:58px;border:1px solid var(--line2);pointer-events:none}.luh.top::before{top:-9px;border-top:0}.luh.bot::before{bottom:-9px;border-bottom:0}
+.lul{display:flex;justify-content:space-around;align-items:flex-start;gap:2px}
+.lup{flex:1 1 0;min-width:0;max-width:84px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.luk{position:relative;width:40px;height:40px}
+.lush{width:40px;height:40px;display:block}.lush path{fill:var(--s3);stroke:var(--boxl);stroke-width:.6}.lush.gk path{fill:var(--tx2)}
+.lush text{font:700 7.4px/1 var(--fn,inherit);text-anchor:middle;fill:var(--tx);font-variant-numeric:tabular-nums}.lush.gk text{fill:var(--bg)}
+.lun{font-size:11px;font-weight:600;line-height:1.2;text-align:center;overflow-wrap:anywhere;color:var(--tx)}
+.lucap{position:absolute;left:-4px;bottom:-1px;width:15px;height:15px;border-radius:50%;background:var(--tx);color:var(--bg);font-size:9px;font-weight:800;display:grid;place-items:center}
+.luout{position:absolute;left:-12px;top:-4px;display:inline-flex;align-items:center;gap:1px;font-size:9.5px;font-weight:700;color:var(--tx2);font-variant-numeric:tabular-nums}
+.luout svg,.lubt small svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.lumk{position:absolute;right:-14px;top:-4px;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.lumk i{display:inline-flex;align-items:center;gap:1px;height:16px;padding:0 4px;border-radius:8px;background:var(--box);box-shadow:inset 0 0 0 1px var(--boxl);font-style:normal;font-size:9.5px;font-weight:700;color:var(--tx)}
+.lumk i svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.6}.lumk i.og{color:var(--mu)}
+.lumk .cd{padding:0 3px}.lumk .cardy,.lumk .cardr{display:block;width:7px;height:10px;border-radius:1.5px}.lumk .cardy{background:var(--card)}.lumk .cardr{background:var(--red)}
+.lubl{display:flex;flex-direction:column}
+.lubr{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}.lubr:first-child{border-top:0}
+.lubr .lush{width:30px;height:30px;flex:none}.lubr:not(.in){opacity:.55}
+.lubt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.lubt b{font-size:14px;font-weight:600;overflow-wrap:anywhere}.lubt small{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--tx2)}
+.lubr .lumk{position:static;flex-direction:row}
 .lineup div{padding:10px 0;border-bottom:1px solid var(--line);font-size:12px;display:flex;gap:10px}
 .lineup div i{font-style:normal;color:var(--mu);width:22px;text-align:right;font-variant-numeric:tabular-nums}
 
@@ -7808,8 +7833,85 @@ function leadersHTML(g, j) {
   const FR = { points: 'Points', rebounds: 'Rebonds', assists: 'Passes', Points: 'Points', Rebounds: 'Rebonds', Assists: 'Passes', passingYards: 'Passe (yd)', rushingYards: 'Course (yd)', receivingYards: 'Réception (yd)', 'Passing Yards': 'Passe (yd)', 'Rushing Yards': 'Course (yd)', 'Receiving Yards': 'Réception (yd)', goals: 'Buts', Goals: 'Buts', homeRuns: 'Circuits', 'Home Runs': 'Circuits', RBIs: 'Points produits', battingAverage: 'Moyenne', 'Batting Average': 'Moyenne', ERA: 'MPM', Hits: 'Coups sûrs', hits: 'Coups sûrs' };
   return rows.map(r => `<div class="ev ld"><span class="mn" style="font-size:12px;font-family:var(--sans);font-weight:600;color:var(--mu)">${esc(FR[r.cat] || r.cat)}</span>${face(r.h, r.who, '', logo(r.tm.logo, r.tm.abbr, 'bd'))}${String(r.v).length > 7 ? `<div><b>${esc(r.who)}</b><small>${esc(r.v)}</small></div><span></span>` : `<div><b>${esc(r.who)}</b></div><span class="sc">${esc(r.v)}</span>`}</div>`).join(''); // valeur longue (NFL) : sous le nom
 }
+/* ---------- les compositions sur un terrain (demande du 27 décembre 2026) ----------
+   L'onglet Compos d'un match de football : les deux onze face à face sur un seul terrain (domicile en haut, qui attaque vers
+   le bas ; extérieur en bas), placés par la formation et le poste d'ESPN. Chaque joueur porte un maillot dessiné à la couleur
+   du maillot du match (ESPN : uniform.color, sinon la couleur du club), son numéro dessus, son nom dessous. Autour : buts,
+   passes décisives, cartons, but contre son camp et minute de sortie, lus dans les actions du joueur (roster[].plays).
+   Le brassard vient d'API-Football (par notre Worker) quand il couvre le match. Sous le terrain, les remplaçants de chaque
+   équipe : entrés (minute, joueur remplacé), puis les autres en gris. ESPN ne donne ni photo, ni entraîneur : rien n'est ajouté. */
+const LU_SHIRT = 'M8.2 3.5 4 5.6 1.6 10.4l3.6 2 1.4-1.3V21h10.8V11.1l1.4 1.3 3.6-2L20 5.6l-4.2-2.1c-.6 1.6-2 2.6-3.8 2.6S8.8 5.1 8.2 3.5z';
+const luHex = c => { const s = safe.color(c && !/^#/.test(c) ? '#' + c : c); return s && /^#[0-9a-f]{6}$/i.test(s) ? s : ''; };
+const luInk = c => { const [r, g, b] = tcRgb(c); return tlLum(r, g, b) > 0.36 ? '#0d0d0f' : '#ffffff'; };
+function luShirt(col, num, gk) {
+  const f = gk ? '' : col; const ink = f ? luInk(f) : '';
+  return `<svg class="lush${gk ? ' gk' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${LU_SHIRT}"${f ? ` style="fill:${f}"` : ''}/><text x="12" y="16.6"${ink ? ` style="fill:${ink}"` : ''}>${esc(num || '')}</text></svg>`;
+}
+// la minute d'une action d'ESPN (« 74' », « 90'+3' ») en texte français : « 74e », « 90e+3 »
+const luMin = c => { const m = /^(\d+)'(?:\+(\d+)')?/.exec(String((c && c.displayValue) || '').trim()); return m ? m[1] + 'e' + (m[2] ? '+' + m[2] : '') : ''; };
+function luEv(x) {
+  const o = { g: 0, og: 0, as: 0, y: 0, r: false, out: '', inn: '' };
+  (x.plays || []).forEach(p => { if (p.ownGoal) o.og++; else if (p.didScore) o.g++; if (p.didAssist) o.as++; if (p.yellowCard) o.y++; if (p.redCard) o.r = true;
+    if (p.substitution) { if (x.starter) o.out = luMin(p.clock); else if (!o.inn) o.inn = luMin(p.clock); } });
+  if (o.y > 1) o.r = true; return o;
+}
+// les lignes du onze : le gardien, puis de la défense à l'attaque, chaque ligne de gauche à droite pour l'équipe qui attaque vers le haut
+function luLines(st, fm) {
+  const ab = x => (x.position && x.position.abbreviation) || ''; const gk = st.filter(x => XI_DEP(ab(x)) === 0);
+  const out = st.filter(x => XI_DEP(ab(x)) > 0).sort((a, b) => XI_DEP(ab(a)) - XI_DEP(ab(b)) || (+a.formationPlace || 0) - (+b.formationPlace || 0));
+  let cnt = String(fm || '').split('-').map(Number).filter(n => n > 0);
+  if (cnt.reduce((s, n) => s + n, 0) !== out.length) { cnt = []; let last = -1; out.forEach(x => { const d = XI_DEP(ab(x)); if (d !== last) { cnt.push(0); last = d; } cnt[cnt.length - 1]++; }); }
+  const ls = []; let i = 0; cnt.forEach(n => { ls.push(out.slice(i, i + n).sort((a, b) => XI_LAT(ab(a)) - XI_LAT(ab(b)))); i += n; });
+  return gk.length === 1 ? [gk].concat(ls) : null;
+}
+const luNm = x => (x.athlete && (x.athlete.lastName || x.athlete.shortName || x.athlete.displayName)) || '';
+function luMarks(e, hide) {
+  if (hide) return '';
+  const b = []; if (e.g) b.push(`<i class="g" title="But">${xiBall}${e.g > 1 ? e.g : ''}</i>`); if (e.og) b.push(`<i class="og" title="But contre son camp">${xiBall}csc</i>`);
+  if (e.as) b.push(`<i title="Passe décisive">${xiBoot}${e.as > 1 ? e.as : ''}</i>`);
+  if (e.r) b.push('<i class="cd"><span class="cardr" title="Carton rouge"></span></i>'); else if (e.y) b.push('<i class="cd"><span class="cardy" title="Carton jaune"></span></i>');
+  return b.length ? `<span class="lumk">${b.join('')}</span>` : '';
+}
+const LU_OUT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v12m-5-5 5 5 5-5"/></svg>';
+const LU_IN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V7m-5 5 5-5 5 5"/></svg>';
+function luTeam(g, r) {
+  const t = r.team || {}; const tm = String(t.id) === String(g.home.id) ? g.home : g.away; const ro = (r.roster || []).filter(x => x.athlete);
+  const st = ro.filter(x => x.starter); const ls = st.length === 11 ? luLines(st, r.formation) : null;
+  const col = luHex(r.uniform && r.uniform.color) || luHex(tm.col) || '#8e8e92';
+  return { tm, r, ro, st, ls, col, home: tm === g.home, subs: ro.filter(x => !x.starter) };
+}
+// le brassard : API-Football (Worker) donne le capitaine de chaque équipe, retrouvé par son numéro
+function luCap(g, home) {
+  const af = mxAf(g); const pl = af && af.pl && af.pl[home ? 'h' : 'a']; const c = pl && pl.find(p => p.cap); return c && c.num != null ? String(c.num) : '';
+}
+function luPlayer(g, x, T, hide, cap) {
+  const e = luEv(x); const gk = XI_DEP((x.position && x.position.abbreviation) || '') === 0; const nm = luNm(x);
+  const lab = [nm, x.jersey ? 'numéro ' + x.jersey : '', cap ? 'capitaine' : '', !hide && e.out ? 'sorti à la ' + e.out : ''].filter(Boolean).join(', ');
+  return `<div class="lup"${paTap(g.lk, x.athlete)} aria-label="${esc(lab)}"><span class="luk">${luShirt(T.col, x.jersey, gk)}${cap ? '<b class="lucap" title="Capitaine">C</b>' : ''}${!hide && e.out ? `<b class="luout">${LU_OUT}${esc(e.out.replace('e', '’'))}</b>` : ''}${luMarks(e, hide)}</span><span class="lun">${esc(nm)}</span></div>`;
+}
+function luHalf(g, T, hide) {
+  const cap = luCap(g, T.home); let rows = T.ls.map(ln => `<div class="lul">${(T.home ? [...ln].reverse() : ln).map(x => luPlayer(g, x, T, hide, cap && x.jersey === cap)).join('')}</div>`);
+  if (!T.home) rows = rows.reverse(); return `<div class="luh ${T.home ? 'top' : 'bot'}">${rows.join('')}</div>`;
+}
+const luHead = (T, pos) => `<div class="luhd ${pos}">${logo(T.tm.logo, T.tm.abbr)}<b>${esc(T.tm.short || T.tm.name)}</b>${T.r.formation ? `<span class="xifm">${esc(T.r.formation)}</span>` : ''}</div>`;
+function luBench(g, T, hide) {
+  if (!T.subs.length) return '';
+  const nameOf = o => { const a = o && o.athlete; return a ? (a.lastName || a.displayName || '') : ''; };
+  const rows = T.subs.map(x => ({ x, e: luEv(x) })).sort((a, b) => (b.x.subbedIn ? 1 : 0) - (a.x.subbedIn ? 1 : 0) || (parseInt(a.e.inn) || 99) - (parseInt(b.e.inn) || 99));
+  return `<div class="lubn">${luHead(T, 'bn')}<div class="lubl">${rows.map(({ x, e }) => { const inn = !hide && x.subbedIn; const f = x.subbedInFor ? nameOf(x.subbedInFor) : '';
+    return `<div class="lubr${inn ? ' in' : ''}"${paTap(g.lk, x.athlete)}>${luShirt(T.col, x.jersey)}<span class="lubt"><b>${esc(x.athlete.displayName || luNm(x))}</b>${inn ? `<small>${LU_IN}${esc([e.inn ? 'Entré à la ' + e.inn : 'Entré', f ? 'pour ' + f : ''].filter(Boolean).join(' '))}</small>` : ''}</span>${inn ? luMarks(e, hide) : ''}</div>`; }).join('')}</div></div>`;
+}
 function lineupHTML(g, j) {
   const rs = j && j.rosters; if (!Array.isArray(rs) || !rs.length) return '';
+  if (g.sport === 'soccer') {
+    const Ts = rs.map(r => luTeam(g, r)); const H = Ts.find(T => T.home), A = Ts.find(T => !T.home);
+    if (H && A && H.ls && A.ls) {
+      const hide = masked(g) || g.state === 'pre';
+      const note = g.state === 'pre' ? 'Compositions annoncées. Maillots à la couleur du club ; ESPN ne donne pas encore celle du match.' : `Placés selon la formation et le poste donnés par ESPN. Maillot à la couleur portée pendant le match.${H.ro.concat(A.ro).some(x => (x.plays || []).length) ? ' Buts, passes décisives, cartons et sorties lus dans les actions d’ESPN.' : ''}${luCap(g, true) || luCap(g, false) ? ' Brassard : API-Football.' : ''}`;
+      return bx('lu', 'Compositions', '', `${luHead(H, 'top')}<div class="lupt" role="group" aria-label="Les deux onze sur le terrain">${luHalf(g, H, hide)}${luHalf(g, A, hide)}</div>${luHead(A, 'bot')}<p class="bxs">${note}</p>`, 'lubox')
+        + bx('lub', 'Remplaçants', '', luBench(g, H, hide) + luBench(g, A, hide), 'lubox');
+    }
+  }
   return rs.map(r => { const t = r.team || {}; const tm = String(t.id) === g.home.id ? g.home : g.away; const st = (r.roster || []).filter(p => p.starter); if (!st.length) return '';
     return `<div style="padding-top:18px"><div style="display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line)">${logo(tm.logo, tm.abbr)}<b style="font-size:14px">${esc(tm.short)}</b>${r.formation ? `<span class="pill" style="margin-left:auto">${esc(r.formation)}</span>` : ''}</div><div class="lineup">${st.map(p => `<div${paTap(g.lk, p.athlete)}><i>${esc(p.jersey || '')}</i><span>${esc((p.athlete && (p.athlete.shortName || p.athlete.displayName)) || '')}</span></div>`).join('')}</div></div>`; }).join('');
 }
