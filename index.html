@@ -6728,6 +6728,15 @@ function go(v) {
   UI.view = v; $$('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
   window.scrollTo(0, 0); renderNav(); renderView(v); if (UI.vY[v]) window.scrollTo(0, UI.vY[v]); else $('#v-' + v).style.minHeight = '';
 }
+// le bouton Accueil de la barre ramène toujours sur « Pour toi » (demande du 27 décembre 2026) ; venant d'une compétition, en haut de la page.
+// Déjà sur Pour toi, rien ne change : go() remonte en haut, ou la vue retrouve sa position (demande n° 34). Les autres appels de go() gardent la compétition.
+function goNav(v) {
+  if (v !== 'home' || UI.comp === 'all') { go(v); return; }
+  if (UI.view === 'home') { UI.compY.all = 0; pickComp('all'); return; }
+  UI.vY = UI.vY || {}; UI.compY[UI.comp] = UI.vY.home || 0; // la compétition quittée retrouvera sa position
+  UI.comp = 'all'; S.comp = 'all'; save(); UI.filter = null; UI.railEdit = false; UI.vY.home = 0; UI.compY.all = 0;
+  go('home');
+}
 function renderView(v) { ({ home: renderHome, games: renderGames, news: renderNews, me: renderMe })[v](); }
 // la journée choisie est celle de l'onglet Matchs (l'accueil montre toujours aujourd'hui) ; les deux se redessinent quand elle arrive
 const reDay = () => { if (UI.view === 'home') renderHome(); else if (UI.view === 'games') renderGames(); };
@@ -17157,7 +17166,7 @@ document.addEventListener('click', e => {
   if (/^st-(prev|next)$/.test(a) && UI.noClick && now() - UI.noClick < 400) return;
   FS_TAP = t; try { switch (a) {
     case 'rail-done': UI.railEdit = false; renderHome(); break;
-    case 'go': UI.railEdit = false; if (UI.item) closeReader(); if (UI.match) closeMatch(); while (PG.stack.length) pgBack(); closeSheet(); go(t.dataset.v); break;
+    case 'go': UI.railEdit = false; if (UI.item) closeReader(); if (UI.match) closeMatch(); while (PG.stack.length) pgBack(); closeSheet(); goNav(t.dataset.v); break;
     case 'filter': if (t.dataset.kind === 'club') { const T = TEAMS[k]; if (T && T.pa) openAth(T.l, T.ath); else if (T) openTeam(T.l, T.espn); } else openLeague(k); break;
     case 'ptcar-go': { const r = $('#v-home .ptrk'); const pn = r && [...r.children].find(x => x.dataset.k === k); if (!pn) break; UI.ptCar = k;
       r.scrollTo({ left: pn.offsetLeft - r.children[0].offsetLeft, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); break; }
