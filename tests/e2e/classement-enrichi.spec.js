@@ -8,6 +8,7 @@ import { test, expect, boot, homeReady } from '../support/fixtures.js';
 // les logos sur des tuiles à la couleur du club, et le tableau en direct partout : avec les scores en cours en football,
 // avec les matchs finis du jour ailleurs. Classements de Premier League et de NBA figés (fixtures/net) ; le match en cours
 // est le vrai Brighton–Ipswich arrêté à la 67e minute (2-0, fixtures/match/espn.json), comme dans classement-direct.spec.js.
+// Correctif du même jour : la forme (Forme, 10 der., Série) est cachée par défaut ; le filtre « Forme » de la capsule l'affiche (S.svFo).
 const DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'fixtures', 'match');
 const E = JSON.parse(fs.readFileSync(path.join(DIR, 'espn.json'), 'utf8'));
 const BHA = '401878739';
@@ -35,25 +36,38 @@ async function putLive(page, ev) {
   await page.evaluate(ev => { const g = normGame(ev, 'pl'); D.extra[g.id] = g; CD.sb['pl:' + ymd(new Date(now()))] = { at: now(), games: [g], p: null }; }, ev);
 }
 
-test('Premier League : la forme, les tuiles de couleur, la capsule du bas, sans débordement', async ({ page }) => {
+test('Premier League : les tuiles de couleur, la capsule du bas, la forme cachée puis choisie dans la capsule', async ({ page }) => {
   await openTable(page, 'pl');
   await expect(rows(page)).toHaveCount(20);
-  await expect(page.locator('#page .svt .sthead').first()).toHaveText(/#\s*Équipe\s*J\s*Diff\.\s*Pts\s*Forme\s*G\s*N\s*D\s*\+\/-/);
+  // la forme est cachée par défaut (correctif de la demande n° 79, 27 décembre 2026)
+  await expect(page.locator('#page .svt .sthead').first()).toHaveText(/#\s*Équipe\s*J\s*Diff\.\s*Pts\s*G\s*N\s*D\s*\+\/-/);
+  await expect(page.locator('#page .svt .svf')).toHaveCount(0);
   // chaque club sur sa tuile, à sa couleur (comme le rail de l'accueil)
   const tiles = await page.locator('#page .svt .strow .svtl').evaluateAll(a => a.map(e => getComputedStyle(e).backgroundColor));
   expect(tiles).toHaveLength(20);
   // la capsule : Général choisi
   const dock = page.locator('#page .svdock button');
-  await expect(dock).toHaveText(['Général', 'Domicile', 'Extérieur']);
+  await expect(dock).toHaveText(['Général', 'Domicile', 'Extérieur', 'Forme']);
   await expect(dock.first()).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#page .svn')).toContainText('Glisse le tableau pour la suite');
+  await expect(dock.last()).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('#page .svn')).toContainText('ouche un en-tête souligné pour le ranger autrement');
   expect(await txt(page, 'Arsenal')).toBe('1 Arsenal 15 +13 34');
+  // le filtre Forme : la colonne revient, le choix est gardé ; retouché, elle repart
+  await dock.last().click();
+  await expect(dock.last()).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#page .svt .sthead').first()).toHaveText(/#\s*Équipe\s*J\s*Diff\.\s*Pts\s*Forme\s*G\s*N\s*D\s*\+\/-/);
+  await expect(page.locator('#page .svt .strow .svf')).toHaveCount(20);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sifflet.v1')).svFo)).toBe(true);
+  await dock.last().click();
+  await expect(page.locator('#page .svt .svf')).toHaveCount(0);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sifflet.v1')).svFo)).toBe(false);
 });
 
 for (const w of [320, 390]) {
   test(`à ${w} px : le tableau glisse sans faire déborder la page, aucun nom coupé`, async ({ page }) => {
-    await openTable(page, 'pl', { width: w });
-    await expect(page.locator('#page .svw').first()).toHaveClass(/\bmore\b/); // le fondu du bord droit dit qu'il y a une suite
+    await openTable(page, 'pl', { width: w, before: () => { S.svFo = true; } }); // avec la forme, le tableau dépasse
+    await expect(page.locator('#page .svw').first()).toHaveClass(/\bmore\b/);
+    await expect(page.locator('#page .svn')).toHaveClass(/\bslide\b/); // « Glisse le tableau pour la suite » s'affiche // le fondu du bord droit dit qu'il y a une suite
     const r = await page.evaluate(() => { const w = $('#page .svw');
       return { over: $('#page').scrollWidth - $('#page').clientWidth, slides: w.scrollWidth > w.clientWidth,
         cut: $$('#page .svt .cdnm').filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent) }; });
@@ -83,7 +97,7 @@ test('toucher un en-tête range le tableau, le retoucher rend le classement', as
 });
 
 test('Domicile et Extérieur : un calcul FanSight sur les résultats de la saison', async ({ page }) => {
-  await openTable(page, 'pl');
+  await openTable(page, 'pl', { before: () => { S.svFo = true; } });
   // trois résultats de la saison (les vrais sont lus mois par mois chez ESPN, absents des données figées)
   const ids = await page.evaluate(() => { const en = sortEntries(D.stand.pl.groups[0].entries).map(e => String(e.team.id)); const [a, b, c] = en; const t = now() - 20 * DAY;
     SVD.pl = { at: now(), p: null, gs: [{ id: 'x1', t, done: true, h: { id: c, s: 2 }, a: { id: a, s: 0 } }, { id: 'x2', t: t + DAY, done: true, h: { id: c, s: 1 }, a: { id: b, s: 1 } }, { id: 'x3', t: t + 2 * DAY, done: true, h: { id: a, s: 3 }, a: { id: b, s: 1 } }] };
@@ -101,7 +115,7 @@ test('Domicile et Extérieur : un calcul FanSight sur les résultats de la saiso
 });
 
 test('en direct sur la page de la ligue : les scores en cours, les flèches depuis le coup d’envoi, la méthode', async ({ page }) => {
-  await openTable(page, 'pl', { before: () => null });
+  await openTable(page, 'pl', { before: () => { S.svFo = true; } });
   await putLive(page, live67()); await page.evaluate(() => renderPage());
   await expect(page.locator('#page .cdh')).toHaveText('En direct · 1 match en cours');
   // Brighton (27 pts, 3e) mène 2-0 : 30 pts, 2e ; Manchester City recule d'une place
@@ -134,7 +148,7 @@ test('en direct : le match fini compte jusqu’à la mise à jour d’ESPN, une 
 });
 
 test('mode sans spoiler : ni forme, ni score en cours, Domicile masqué', async ({ page }) => {
-  await openTable(page, 'pl', { before: () => { S.spoiler.pl = true; } });
+  await openTable(page, 'pl', { before: () => { S.spoiler.pl = true; S.svFo = true; } });
   await putLive(page, live67()); await page.evaluate(() => renderPage());
   await expect(page.locator('#page .cdh, #page .svt .cdsc, #page .svt .cdmv, #page .svt .svf')).toHaveCount(0);
   expect(await txt(page, 'Brighton')).toBe('3 Brighton & Hove Albion 15 +17 27');
@@ -146,6 +160,8 @@ test('mode sans spoiler : ni forme, ni score en cours, Domicile masqué', async 
 test('NBA : les puces d’avant, la série, le détail ; en direct, le match fini s’ajoute au bilan', async ({ page }) => {
   await openTable(page, 'nba');
   await expect(page.locator('#page .stlv button')).toHaveText(['Conférence', 'Ligue', 'Division']);
+  await expect(page.locator('#page .svt .sthead').first()).toHaveText(/#\s*Équipe\s*V\s*D\s*%\s*Ret\.\s*Marq\.\s*Enc\.\s*Écart/); // la forme cachée
+  await page.locator('#page .svdock button', { hasText: 'Forme' }).click();
   await expect(page.locator('#page .svt .sthead').first()).toHaveText(/#\s*Équipe\s*V\s*D\s*%\s*10 der\.\s*Série\s*Ret\.\s*Marq\.\s*Enc\.\s*Écart/);
   // un match de NBA du jour, en cours : rien ne change, son score est sous le nom des deux équipes
   const g = await page.evaluate(() => { const g = Object.values(D.days).flatMap(d => d.games).find(x => x.lk === 'nba' && x.state === 'post');

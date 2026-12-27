@@ -1486,6 +1486,9 @@ button.hrow.ssr{width:100%;text-align:left;color:inherit;grid-template-columns:m
 .svdock{position:sticky;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:6;display:flex;gap:2px;width:max-content;max-width:100%;margin:20px auto 0;padding:4px;border-radius:26px;background:var(--lg-fill);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);box-shadow:var(--lg-edge),var(--lg-sh);isolation:isolate}
 .svdock button{height:42px;padding:0 16px;border-radius:22px;font-size:12px;font-weight:600;color:var(--tx2)}
 .svdock button.on{background:var(--lg-lens);color:var(--tx);box-shadow:inset 0 1px 0 var(--lg-in)}
+.svn .svgl,.svn.slide .svgl0{display:none}.svn.slide .svgl{display:inline}
+.svdock .svdsp{flex:none;width:1px;margin:10px 2px;background:var(--line2)}
+@media (max-width:374px){.svdock button{padding:0 9px}} /* quatre boutons à 320 px sans déborder */
 .svmask{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 0 0;font-size:11px;color:var(--mu)}
 .svr>span:first-child{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.15}
 .svt .r.svfc{display:flex;justify-content:flex-end}
@@ -2052,7 +2055,7 @@ button.yrmo:active,.yrmo[data-act]:active{transform:scale(.98)}
 @keyframes srin{from{opacity:0;transform:translateY(6px)}}
 .srtm{display:flex;align-items:center;gap:8px;margin:14px 0 0;font-size:13px}.srtm:first-of-type{margin-top:4px}.srtm .lg{width:24px;height:24px;font-size:9px}
 .srno{font-size:12px;color:var(--tx2);margin:6px 0 4px}
-/* les faits du match (demande n° 80) : la tuile du club comme dans le rail */
+/* les faits du match (demande n° 6 de la liste) : la tuile du club comme dans le rail */
 .fxr .svtl{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px}
 .fxr .svtl .lg.rt{width:30px;height:30px;font-size:9px}
 .fxr div.srh{cursor:default}.fxw:empty{display:none}
@@ -5890,6 +5893,7 @@ function normPrefs(v) {
   if ('svAt' in o && !Number.isFinite(o.svAt)) delete o.svAt;
   // calendrier des suivis : le code de l'adresse (22 caractères) et l'empreinte de la liste envoyée au Worker
   if ('cal' in o) { if (isObj(o.cal) && /^[A-Za-z0-9_-]{22}$/.test(o.cal.id || '')) o.cal = { id: o.cal.id, sig: typeof o.cal.sig === 'string' ? o.cal.sig : null, at: Number.isFinite(o.cal.at) ? o.cal.at : 0 }; else delete o.cal; } // dernière sauvegarde copiée ou envoyée (Mon espace)
+  if ('svFo' in o && typeof o.svFo !== 'boolean') delete o.svFo; // la forme au classement, cachée sauf si elle est choisie (correctif de la demande n° 79, 27 décembre 2026)
   if ('glass' in o && typeof o.glass !== 'boolean') delete o.glass; // verre animé de la capsule, actif sauf s'il est coupé
   // alertes : types (un type absent est actif), clubs coupés, cloches des matchs (6 h après le coup d'envoi au plus), abonnement de l'appareil
   Object.keys(DEF.alerts).forEach(k => { if (typeof o.alerts[k] !== 'boolean') o.alerts[k] = DEF.alerts[k]; });
@@ -10678,7 +10682,7 @@ function renderMatch() {
   let body = '';
   if (hide && UI.mtab !== 'lineup' && UI.mtab !== 'table') body = `<div class="empty" style="padding:32px 0 0"><b>Score masqué</b><span>Révèle le score pour voir le résumé et les statistiques.</span></div>`;
   else if (UI.mtab === 'pre') body = preHTML(g, j);
-  else if (UI.mtab === 'res') { body = g.sport === 'soccer' ? mxMatch(g, j) : g.sport === 'basketball' ? bkMatch(g, j) : g.sport === 'football' ? nfMatch(g, j) : g.sport === 'hockey' ? nhMatch(g, j) : g.sport === 'baseball' ? mbMatch(g, j) : leadersHTML(g, j); if (body || j) body = (body || '') + cxHTML(g, j); const fx = fxBox(g, j); if (fx) body = fx + (body || ''); } // demande n° 60 : forme, confrontations et lieu ; demande n° 80 : les faits du match en tête
+  else if (UI.mtab === 'res') { body = g.sport === 'soccer' ? mxMatch(g, j) : g.sport === 'basketball' ? bkMatch(g, j) : g.sport === 'football' ? nfMatch(g, j) : g.sport === 'hockey' ? nhMatch(g, j) : g.sport === 'baseball' ? mbMatch(g, j) : leadersHTML(g, j); if (body || j) body = (body || '') + cxHTML(g, j); const fx = fxBox(g, j); if (fx) body = fx + (body || ''); } // demande n° 60 : forme, confrontations et lieu ; demande n° 6 de la liste : les faits du match en tête
   else if (UI.mtab === 'stats') body = g.sport === 'soccer' ? mxStats(g, j) : g.sport === 'basketball' ? bkStats(g, j) : g.sport === 'football' ? nfStats(g, j) : g.sport === 'hockey' ? nhStats(g, j) : g.sport === 'baseball' ? mbStats(g, j) : statsHTML(g, j);
   else if (UI.mtab === 'pbp') body = g.sport === 'hockey' ? nhPbp(g, j) : g.sport === 'baseball' ? mbPbp(g, j) : bkPbp(g, j);
   else if (UI.mtab === 'drv') body = nfSeries(g, j);
@@ -11938,10 +11942,14 @@ function svTable(lk, rows, cols, hl, mine, ctx, sk) {
   return `<div class="svw"><div class="svt" style="--svmw:${minw}px;--svtpl:${tpl}">${head}${body}</div></div>`;
 }
 // le fondu du bord droit tant qu'il reste des colonnes à glisser
-function svFade(w) { (w ? [w] : $$('.svw')).forEach(x => x.classList.toggle('more', x.scrollWidth - x.scrollLeft - x.clientWidth > 4)); }
+function svFade(w) { (w ? [w] : $$('.svw')).forEach(x => x.classList.toggle('more', x.scrollWidth - x.scrollLeft - x.clientWidth > 4));
+  // « Glisse le tableau pour la suite » seulement quand un tableau dépasse (sans la forme, il tient souvent à 390 px)
+  if (!w) $$('.svn').forEach(n => { const box = n.parentElement; const any = !!box && [...box.querySelectorAll('.svw')].some(x => x.scrollWidth - x.clientWidth > 4); n.classList.toggle('slide', any); }); }
 if (typeof document !== 'undefined') { document.addEventListener('scroll', e => { const t = e.target; if (t && t.classList && t.classList.contains('svw')) svFade(t); }, true); addEventListener('resize', () => svFade()); }
 // la capsule du bas
-const svDock = (lk, ctx) => { const l = svL(ctx); return `<div class="svdock" role="group" aria-label="Matchs pris en compte">${SV_LIEU.map(([k, t]) => `<button data-act="sv-l" data-k="${k}" data-lk="${lk}" data-c="${ctx}" class="${k === l ? 'on' : ''}" aria-pressed="${k === l}">${t}</button>`).join('')}</div>`; };
+// la forme (Forme en football, 10 der. et Série ailleurs) : cachée par défaut, le filtre « Forme » de la capsule l'affiche (correctif de la demande n° 79, 27 décembre 2026)
+const svFo = () => S.svFo === true;
+const svDock = (lk, ctx) => { const l = svL(ctx), f = svFo(); return `<div class="svdock" role="group" aria-label="Filtres du classement">${SV_LIEU.map(([k, t]) => `<button data-act="sv-l" data-k="${k}" data-lk="${lk}" data-c="${ctx}" class="${k === l ? 'on' : ''}" aria-pressed="${k === l}">${t}</button>`).join('')}<span class="svdsp" aria-hidden="true"></span><button data-act="sv-fo" data-c="${ctx}" class="svfo ${f ? 'on' : ''}" aria-pressed="${f}">Forme</button></div>`; };
 const svRedraw = ctx => { if (ctx === 'm') { if (UI.match) renderMatch(); } else if (pgTop()) renderPage(); requestAnimationFrame(() => svFade()); };
 const svWait = (lk, ctx) => { const c = SVD[lk]; if (!c || (!c.p && now() - c.at >= (c.gs.length ? 15 * MIN : 60000))) svLoad(lk).then(() => svRedraw(ctx)); return !SVD[lk] || (SVD[lk].p && !SVD[lk].gs.length); };
 const svMask = (lk, ctx, what) => `<p class="svmask">${what}, mode sans spoiler. <button class="btn s" data-act="sv-rev" data-k="${lk}" data-c="${ctx}">Révéler</button></p>`;
@@ -11961,7 +11969,7 @@ const svSgn = x => x > 0 ? '+' + x : String(x);
 // les tableaux, pour des groupes du classement d'ESPN (une conférence, une division, le championnat)
 function svBody(lk, groups, hl, ctx, opt = {}) {
   const L = LEAGUES[lk]; const soc = L.sport === 'soccer', hoc = L.sport === 'hockey', nfl = L.sport === 'football', mlb = L.sport === 'baseball';
-  const lieu = svL(ctx), sk = svSk(lk), hid = svHid(lk); const mine = new Set(S.clubs.map(k => TEAMS[k]).filter(T => T && famOf(T.l) === famOf(lk)).map(T => T.espn));
+  const fo = svFo(), sk0 = svSk(lk); const lieu = svL(ctx), sk = !fo && ['f', 'l10', 'st'].includes(sk0) ? '' : sk0, hid = svHid(lk); const mine = new Set(S.clubs.map(k => TEAMS[k]).filter(T => T && famOf(T.l) === famOf(lk)).map(T => T.espn)); // fo : la forme choisie dans la capsule
   svTeamsAsk(lk, ctx); requestAnimationFrame(() => svFade());
   const where = lieu === 'h' ? 'à domicile' : 'à l’extérieur';
   if (lieu !== 'g' && hid) return `<div class="empty" style="padding:28px 0 0"><b>Résultats masqués</b><span>Mode sans spoiler : le classement ${where} dirait les derniers résultats.</span><button class="btn s" data-act="sv-rev" data-k="${lk}" data-c="${ctx}">Révéler</button></div>`;
@@ -11987,13 +11995,13 @@ function svBody(lk, groups, hl, ctx, opt = {}) {
         const r = T.get(id) || { j: 0, g: 0, n: 0, d: 0, bp: 0, bc: 0, pts: 0 }; const df = r.bp - r.bc; return { j: r.j, g: r.g, n: r.n, d: r.d, bp: r.bp, bc: r.bc, df: df > 0 ? '+' + df : String(df), pts: r.pts }[k]; };
       // avec les matchs du jour, le classement recalculé : les points, puis la différence de buts et les buts marqués ; à égalité, la place d'ESPN
       let ord = espn ? (moved ? ids.slice().sort((a, b) => (svNum(val(b, 'pts')) - svNum(val(a, 'pts'))) || (svNum(val(b, 'df')) - svNum(val(a, 'df'))) || (svNum(val(b, 'bp')) - svNum(val(a, 'bp'))) || (ids.indexOf(a) - ids.indexOf(b))) : ids) : svSortT(T, ids, r => r ? r.pts : 0); const base = ord;
-      if (sk === 'f' && !hid && !ld) { ord = base.slice().sort((a, b) => (svFp(f5(b)) - svFp(f5(a))) || (f5(b).reduce((n, x) => n + x.gd, 0) - f5(a).reduce((n, x) => n + x.gd, 0)) || (base.indexOf(a) - base.indexOf(b))); sortNote = `Rangé par la forme : les points pris sur les cinq derniers matchs${espn ? '' : ' ' + where}, puis la différence de buts sur ces matchs. Touche encore « Forme » pour revenir au classement.`; }
+      if (sk === 'f' && fo && !hid && !ld) { ord = base.slice().sort((a, b) => (svFp(f5(b)) - svFp(f5(a))) || (f5(b).reduce((n, x) => n + x.gd, 0) - f5(a).reduce((n, x) => n + x.gd, 0)) || (base.indexOf(a) - base.indexOf(b))); sortNote = `Rangé par la forme : les points pris sur les cinq derniers matchs${espn ? '' : ' ' + where}, puis la différence de buts sur ces matchs. Touche encore « Forme » pour revenir au classement.`; }
       else if (sk === 'df') { ord = by(base, id => svNum(val(id, 'df'))); sortNote = 'Rangé par la différence de buts. Touche encore « Diff. » pour revenir au classement.'; }
       else if (sk === 'bp') { ord = base.slice().sort((a, b) => (svNum(val(b, 'bp')) - svNum(val(a, 'bp'))) || (svNum(val(a, 'bc')) - svNum(val(b, 'bc'))) || (base.indexOf(a) - base.indexOf(b))); sortNote = 'Rangé par les buts marqués, puis le moins de buts encaissés. Touche encore « +/- » pour revenir au classement.'; }
       const sorted = ord !== base; const mv = !espn || sorted ? new Map() : LV.live ? new Map(base.map((id, i) => [id, ids.indexOf(id) - i])) : moved ? new Map() : gs0.length ? svMoves(gs0, ids) : new Map();
-      cols = [{ h: 'J', w: 20 }, { h: 'Diff.', w: 30, s: 'df', a: 'différence de buts' }, { h: 'Pts', w: 26, c: 'svpt' }].concat(hid ? [] : [{ h: 'Forme', w: 88, c: 'svfc', s: 'f', a: 'forme' }]).concat([{ h: 'G', w: 20 }, { h: 'N', w: 20 }, { h: 'D', w: 20 }, { h: '+/-', w: 42, s: 'bp', a: 'buts marqués' }]);
+      cols = [{ h: 'J', w: 20 }, { h: 'Diff.', w: 30, s: 'df', a: 'différence de buts' }, { h: 'Pts', w: 26, c: 'svpt' }].concat(hid || !fo ? [] : [{ h: 'Forme', w: 88, c: 'svfc', s: 'f', a: 'forme' }]).concat([{ h: 'G', w: 20 }, { h: 'N', w: 20 }, { h: 'D', w: 20 }, { h: '+/-', w: 42, s: 'bp', a: 'buts marqués' }]);
       rows = ord.map((id, i) => ({ t: eOf.get(id).team || {}, rk: espn && !sorted && !moved ? (stv(eOf.get(id), ['rank']) || i + 1) : i + 1, mv: mv.get(id) || 0, zo: espn && !sorted ? zo(en[i]) : null, sc: svSc(adj(id).lv, id, lieu), mvw: LV.live ? 'depuis le coup d’envoi' : 'en 7 jours',
-        cells: [val(id, 'j'), val(id, 'df'), val(id, 'pts')].map(x => esc(String(x))).concat(hid ? [] : [svPills(ld && !gs.length ? [] : f5(id), 5)]).concat([val(id, 'g'), val(id, 'n'), val(id, 'd'), `${val(id, 'bp')}-${val(id, 'bc')}`].map(x => esc(String(x)))) }));
+        cells: [val(id, 'j'), val(id, 'df'), val(id, 'pts')].map(x => esc(String(x))).concat(hid || !fo ? [] : [svPills(ld && !gs.length ? [] : f5(id), 5)]).concat([val(id, 'g'), val(id, 'n'), val(id, 'd'), `${val(id, 'bp')}-${val(id, 'bc')}`].map(x => esc(String(x)))) }));
       note = espn ? `${LV.live ? 'Calcul FanSight d’après ESPN : le classement avec les scores en cours (3 points la victoire, 1 le nul ; à égalité, la différence de buts puis les buts marqués). ' : moved ? `Calcul FanSight d’après ESPN : le classement avec ${LV.done > 1 ? `les ${LV.done} matchs finis` : 'le match fini'} du jour, en attendant la mise à jour d’ESPN. ` : ''}G victoires, N nuls, D défaites ; +/- buts marqués et encaissés. ${hid ? '' : `La forme : les cinq derniers matchs de championnat, du plus ancien au plus récent${LV.live ? ' (cerclé : le match en cours)' : ''}. `}${mv.size && [...mv.values()].some(Boolean) ? `Les flèches : les places gagnées ou perdues ${LV.live ? 'depuis le coup d’envoi' : 'en 7 jours'}. ` : ''}${hid && !mv.size ? 'D’après ESPN.' : `${hid ? 'Les flèches' : 'La forme et les flèches'} : calcul FanSight d’après les résultats d’ESPN ; le reste : ESPN.`}`
         : `Calcul FanSight d’après les résultats d’ESPN : les matchs de championnat ${where} seulement${LV.live ? ', avec les scores en cours' : ''}, 3 points la victoire, 1 le nul ; à égalité, la différence de buts puis les buts marqués. La forme : les cinq derniers matchs ${where}.`;
     } else if (lieu !== 'g') { // sports américains, domicile ou extérieur : les bilans d'ESPN
@@ -12016,13 +12024,13 @@ function svBody(lk, groups, hl, ctx, opt = {}) {
         return x; };
       const l10 = id => svRec(n(id, ['lasttengames', 'Last Ten Games', 'L10'])); const stk = id => { const m2 = /^([WL])(\d+)$/.exec(n(id, ['streak', 'STRK']) || ''); return m2 ? (m2[1] === 'W' ? 1 : -1) * +m2[2] : 0; };
       const base = ids; let ord = base; const dfk = ['pointDifferential', 'differential', 'DIFF'];
-      if (sk === 'l10' && !hid) { ord = base.slice().sort((a, b) => (((l10(b) || {}).w || 0) - ((l10(a) || {}).w || 0)) || (stk(b) - stk(a)) || (base.indexOf(a) - base.indexOf(b))); sortNote = 'Rangé par les victoires sur les dix derniers matchs, puis la série. Touche encore « 10 der. » pour revenir au classement.'; }
-      else if (sk === 'st' && !hid) { ord = by(base, stk); sortNote = 'Rangé par la série en cours, des victoires aux défaites. Touche encore « Série » pour revenir au classement.'; }
+      if (sk === 'l10' && fo && !hid) { ord = base.slice().sort((a, b) => (((l10(b) || {}).w || 0) - ((l10(a) || {}).w || 0)) || (stk(b) - stk(a)) || (base.indexOf(a) - base.indexOf(b))); sortNote = 'Rangé par les victoires sur les dix derniers matchs, puis la série. Touche encore « 10 der. » pour revenir au classement.'; }
+      else if (sk === 'st' && fo && !hid) { ord = by(base, stk); sortNote = 'Rangé par la série en cours, des victoires aux défaites. Touche encore « Série » pour revenir au classement.'; }
       else if (sk === 'df' && !hoc) { ord = by(base, id => svNum(n(id, dfk))); sortNote = `Rangé par ${nfl || mlb ? 'la différence de points' : 'l’écart moyen'}. Touche encore « ${nfl || mlb ? 'Diff.' : 'Écart'} » pour revenir au classement.`; }
       const sorted = ord !== base; const rkv = (id, i) => sorted || opt.byRec ? i + 1 : (n(id, ['rank']) || n(id, ['playoffSeed']) || i + 1);
       const num = (id, ks, d) => { const x = parseFloat(n(id, ks)); return isFinite(x) ? svDec(x, d) : esc(n(id, ks) || '–'); };
       const head = hoc ? [{ h: 'V', w: 24 }, { h: 'D', w: 24 }, { h: 'Pts', w: 30, c: 'svpt' }] : [{ h: 'V', w: 24 }, { h: 'D', w: 24 }, { h: '%', w: 38, c: 'svpt' }];
-      const form = hid ? [] : [{ h: '10 der.', w: 44, s: 'l10', a: 'dix derniers matchs' }, { h: 'Série', w: 40, s: 'st', a: 'série en cours' }];
+      const form = hid || !fo ? [] : [{ h: '10 der.', w: 44, s: 'l10', a: 'dix derniers matchs' }, { h: 'Série', w: 40, s: 'st', a: 'série en cours' }];
       const det = hoc ? [{ h: 'DP', w: 24 }, { h: 'VTR', w: 30 }, { h: 'BP', w: 30 }, { h: 'BC', w: 30 }]
         : nfl ? [{ h: 'N', w: 22 }, { h: 'PM', w: 32 }, { h: 'PE', w: 32 }, { h: 'Diff.', w: 38, s: 'df', a: 'différence de points' }]
         : mlb ? [{ h: 'Ret.', w: 34 }, { h: 'PM', w: 32 }, { h: 'PE', w: 32 }, { h: 'Diff.', w: 38, s: 'df', a: 'différence de points' }]
@@ -12030,15 +12038,15 @@ function svBody(lk, groups, hl, ctx, opt = {}) {
       cols = head.concat(form, det);
       rows = ord.map((id, i) => { const r = l10(id);
         const a = (hoc ? [n(id, ['wins', 'W']), n(id, ['losses', 'L']), n(id, ['points', 'PTS', 'P'])] : [n(id, ['wins', 'W']), n(id, ['losses', 'L']), n(id, ['winPercent', 'PCT'])]).map(x => esc(x || '–'));
-        const f = hid ? [] : [r ? `${r.w}-${r.l}${hoc ? '-' + r.o : ''}` : '–', svStrk(n(id, ['streak', 'STRK']))];
+        const f = hid || !fo ? [] : [r ? `${r.w}-${r.l}${hoc ? '-' + r.o : ''}` : '–', svStrk(n(id, ['streak', 'STRK']))];
         const d = hoc ? [n(id, ['otLosses', 'OTL']), n(id, ['regWins', 'RW']), n(id, ['pointsFor', 'GF']), n(id, ['pointsAgainst', 'GA'])].map(x => esc(x || '–'))
           : nfl ? [n(id, ['ties', 'T']), n(id, ['pointsFor', 'PF']), n(id, ['pointsAgainst', 'PA']), n(id, dfk)].map(x => esc(x || '–'))
           : mlb ? [svFr(n(id, ['gamesBehind', 'GB'])), n(id, ['pointsFor', 'RS']), n(id, ['pointsAgainst', 'RA']), n(id, dfk)].map(x => esc(x || '–'))
           : [esc(svFr(n(id, ['gamesBehind', 'GB']))), num(id, ['avgPointsFor', 'PPG'], 1), num(id, ['avgPointsAgainst', 'OPP PPG'], 1), esc(svFr(n(id, ['differential'])))];
         return { t: e(id).team || {}, rk: rkv(id, i), zo: sorted ? null : zo(e(id)), sc: svSc(adj(id).lv, id, lieu), cells: a.concat(f, d) }; });
       note = (LV.live ? 'Un match en cours ne compte pas (compter celui qui mène serait une projection) : son score est sous le nom des équipes, et il compte dès qu’il est fini. ' : '')
-        + (moved ? `Calcul FanSight : ${LV.done > 1 ? `les ${LV.done} matchs finis` : 'le match fini'} du jour ${LV.done > 1 ? 'sont ajoutés' : 'est ajouté'} aux bilans${hoc ? ' et aux points' : ''} en attendant la mise à jour d’ESPN${hid ? '' : ' (10 der. et Série restent ceux d’ESPN)'}. ` : '')
-        + (hid ? '' : '10 der. : le bilan des dix derniers matchs ; Série : la série en cours (V victoires, D défaites de suite). ')
+        + (moved ? `Calcul FanSight : ${LV.done > 1 ? `les ${LV.done} matchs finis` : 'le match fini'} du jour ${LV.done > 1 ? 'sont ajoutés' : 'est ajouté'} aux bilans${hoc ? ' et aux points' : ''} en attendant la mise à jour d’ESPN${hid || !fo ? '' : ' (10 der. et Série restent ceux d’ESPN)'}. ` : '')
+        + (hid || !fo ? '' : '10 der. : le bilan des dix derniers matchs ; Série : la série en cours (V victoires, D défaites de suite). ')
         + (hoc ? 'DP défaites en prolongation ou aux tirs au but ; VTR victoires dans le temps réglementaire (le premier critère de départage) ; BP et BC buts pour et contre.'
           : nfl ? 'N nuls ; PM et PE points marqués et encaissés ; Diff. leur différence.'
           : mlb ? 'Ret. retard en matchs sur le premier ; PM et PE points marqués et encaissés ; Diff. leur différence.'
@@ -12047,9 +12055,9 @@ function svBody(lk, groups, hl, ctx, opt = {}) {
     const nm = groups.length > 1 && gr.name ? `<div class="pgsec eyebrow">${esc(opt.gname ? opt.gname(gr.name) : GROUP_FR[gr.name] || gr.name)}</div>` : '';
     return nm + svTable(lk, rows, cols, hl, mine, ctx, sk);
   }).join('');
-  const tip = sortNote || (lieu === 'g' || soc ? 'Glisse le tableau pour la suite ; touche un en-tête souligné pour le ranger autrement.' : '');
+  const tip = sortNote || (lieu === 'g' || soc ? '<span class="svgl">Glisse le tableau pour la suite ; t</span><span class="svgl0">T</span>ouche un en-tête souligné pour le ranger autrement.' : '');
   const top = LV.live ? `<p class="cdh"><span class="dot"></span>En direct · ${yrPl(LV.live, 'match en cours', 'matchs en cours')}</p>` : '';
-  return top + html + zoneLeg(zs) + (hid && lieu === 'g' ? svMask(lk, ctx, 'Forme masquée') : '') + `<p class="bxs svn">${tip ? `<b>${tip}</b> ` : ''}${note}</p>`;
+  return top + html + zoneLeg(zs) + (hid && fo && lieu === 'g' ? svMask(lk, ctx, 'Forme masquée') : '') + `<p class="bxs svn">${tip ? `<b>${tip}</b> ` : ''}${note}</p>`;
 }
 // Ligue et Division : rangées par bilan (points en NHL), comme le tableau d'avant
 const svByRec = lk => { const hoc = LEAGUES[lk].sport === 'hockey'; return en => en.slice().sort((a, b) => (hoc ? (+stv(b, ['points']) || 0) - (+stv(a, ['points']) || 0) : 0) || (parseFloat(stv(b, ['winPercent'])) || 0) - (parseFloat(stv(a, ['winPercent'])) || 0) || (+stv(a, ['playoffSeed']) || 99) - (+stv(b, ['playoffSeed']) || 99)); };
@@ -15585,7 +15593,7 @@ function amStreaks(g) {
   return bx('am-sr', 'Les séries', '', body + `<p class="bxs">Calcul FanSight d’après les résultats d’ESPN, ${soc ? 'toutes compétitions' : 'playoffs compris'}, cette saison, avant ce match.</p>`, 'amb srbx');
 }
 
-/* ---------- les faits du match (demande n° 80) ----------
+/* ---------- les faits du match (demande n° 6 de la liste du 27 décembre 2026) ----------
    Après le match, trois faits au plus, calculés par FanSight : la saison en cours d'après le calendrier d'ESPN de chaque club
    (celui des séries : toutes compétitions en football, playoffs compris ailleurs), les saisons passées jusqu'en 2005-06 pour
    une dernière fois (celles de l'onglet Saisons), le résumé du match (les buts et leur minute, les scores par période) et, en
@@ -16663,6 +16671,7 @@ document.addEventListener('click', e => {
     case 'ss-cat': { const p = pgTop(); const t0 = PG.stack[PG.stack.length - 2]; if (!p || p.kind !== 'sea' || !t0 || t0.kind !== 'team' || t0.id !== p.id) break;
       const c = tsCur(t0, D.team[t0.lk + ':' + t0.id]); t0.tsY = c && p.y === c.y ? 0 : p.y; t0.tsF = k || 'all'; t0.tab = 'matchs'; t0.tmM = t0.tmMa = t0.tmD = ''; if (t0.ys) t0.ys.matchs = 0; pgBack(); break; }
     case 'sv-l': { const c = t.dataset.c === 'm' ? 'm' : 'p'; UI.svL = UI.svL || {}; UI.svL[c] = k; svRedraw(c); break; }
+    case 'sv-fo': { S.svFo = !svFo(); save(); if (!S.svFo && UI.svS) Object.keys(UI.svS).forEach(k => { if (['f', 'l10', 'st'].includes(UI.svS[k])) UI.svS[k] = ''; }); svRedraw(t.dataset.c === 'm' ? 'm' : 'p'); break; }
     case 'sv-s': { const lk = t.dataset.lk; if (!LEAGUES[lk]) break; UI.svS = UI.svS || {}; UI.svS[lk] = UI.svS[lk] === k ? '' : k; svRedraw(t.dataset.c); break; }
     case 'sv-rev': UI.svRev = UI.svRev || {}; UI.svRev[k] = 1; svRedraw(t.dataset.c); break;
     case 'ts-menu': if ($('#cmenu') && $('#cmenu').dataset.g === t.dataset.g) closeCompMenu(); else openTsMenu(t, t.dataset.g); break;
