@@ -308,17 +308,17 @@ img{display:block}
 .ph .lg.bd{position:absolute;right:-4px;bottom:-4px;width:18px;height:18px;font-size:6px;box-shadow:0 0 0 2px var(--bg)}
 .lineup{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
 /* Compositions sur un terrain (27 décembre 2026) */
-.luhd{display:flex;align-items:center;gap:10px;padding:2px 0 12px}.luhd b{font-size:15px;font-weight:600;flex:1;min-width:0}.luhd.bot{padding:12px 0 2px}.luhd.bn{padding:16px 0 6px}
+.luhd{display:flex;align-items:center;gap:10px;padding:2px 0 12px}.luhd b{font-size:15px;font-weight:600;flex:1;min-width:0}.luhd-bot{padding:12px 0 2px}.luhd-bn{padding:16px 0 6px}.lubn:first-child .luhd-bn{padding-top:0}
 .lupt{position:relative;border-radius:16px;background:var(--s1);box-shadow:inset 0 0 0 1px var(--line);padding:8px 2px;overflow:hidden}
 .lupt::before{content:'';position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--line2)}
 .lupt::after{content:'';position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border:1px solid var(--line2);border-radius:50%}
-.luh{position:relative;z-index:1;display:flex;flex-direction:column;gap:14px;padding:6px 0}.luh.top{padding-bottom:30px}.luh.bot{padding-top:30px}
-.luh::before{content:'';position:absolute;left:24%;right:24%;height:58px;border:1px solid var(--line2);pointer-events:none}.luh.top::before{top:-9px;border-top:0}.luh.bot::before{bottom:-9px;border-bottom:0}
+.luh{position:relative;z-index:1;display:flex;flex-direction:column;gap:14px;padding:6px 0}.luh.luhi{padding-bottom:30px}.luh.luho{padding-top:30px}
+.luh::before{content:'';position:absolute;left:24%;right:24%;height:58px;border:1px solid var(--line2);pointer-events:none}.luh.luhi::before{top:-9px;border-top:0}.luh.luho::before{bottom:-9px;border-bottom:0}
 .lul{display:flex;justify-content:space-around;align-items:flex-start;gap:2px}
 .lup{flex:1 1 0;min-width:0;max-width:84px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .luk{position:relative;width:40px;height:40px}
 .lush{width:40px;height:40px;display:block}.lush path{fill:var(--s3);stroke:var(--boxl);stroke-width:.6}.lush.gk path{fill:var(--tx2)}
-.lush text{font:700 7.4px/1 var(--fn,inherit);text-anchor:middle;fill:var(--tx);font-variant-numeric:tabular-nums}.lush.gk text{fill:var(--bg)}
+.lush text{font-size:7px;font-weight:700;letter-spacing:-.02em;text-anchor:middle;fill:var(--tx);font-variant-numeric:tabular-nums}.lush.gk text{fill:var(--bg)}
 .lun{font-size:11px;font-weight:600;line-height:1.2;text-align:center;overflow-wrap:anywhere;color:var(--tx)}
 .lucap{position:absolute;left:-4px;bottom:-1px;width:15px;height:15px;border-radius:50%;background:var(--tx);color:var(--bg);font-size:9px;font-weight:800;display:grid;place-items:center}
 .luout{position:absolute;left:-12px;top:-4px;display:inline-flex;align-items:center;gap:1px;font-size:9.5px;font-weight:700;color:var(--tx2);font-variant-numeric:tabular-nums}
@@ -8068,7 +8068,7 @@ const luHex = c => { const s = safe.color(c && !/^#/.test(c) ? '#' + c : c); ret
 const luInk = c => { const [r, g, b] = tcRgb(c); return tlLum(r, g, b) > 0.36 ? '#0d0d0f' : '#ffffff'; };
 function luShirt(col, num, gk) {
   const f = gk ? '' : col; const ink = f ? luInk(f) : '';
-  return `<svg class="lush${gk ? ' gk' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${LU_SHIRT}"${f ? ` style="fill:${f}"` : ''}/><text x="12" y="16.6"${ink ? ` style="fill:${ink}"` : ''}>${esc(num || '')}</text></svg>`;
+  return `<svg class="lush${gk ? ' gk' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${LU_SHIRT}"${f ? ` style="fill:${f}"` : ''}/><text x="12" y="15.4"${ink ? ` style="fill:${ink}"` : ''}>${esc(num || '')}</text></svg>`;
 }
 // la minute d'une action d'ESPN (« 74' », « 90'+3' ») en texte français : « 74e », « 90e+3 »
 const luMin = c => { const m = /^(\d+)'(?:\+(\d+)')?/.exec(String((c && c.displayValue) || '').trim()); return m ? m[1] + 'e' + (m[2] ? '+' + m[2] : '') : ''; };
@@ -8114,9 +8114,9 @@ function luPlayer(g, x, T, hide, cap) {
 }
 function luHalf(g, T, hide) {
   const cap = luCap(g, T.home); let rows = T.ls.map(ln => `<div class="lul">${(T.home ? [...ln].reverse() : ln).map(x => luPlayer(g, x, T, hide, cap && x.jersey === cap)).join('')}</div>`);
-  if (!T.home) rows = rows.reverse(); return `<div class="luh ${T.home ? 'top' : 'bot'}">${rows.join('')}</div>`;
+  if (!T.home) rows = rows.reverse(); return `<div class="luh ${T.home ? 'luhi' : 'luho'}">${rows.join('')}</div>`;
 }
-const luHead = (T, pos) => `<div class="luhd ${pos}">${logo(T.tm.logo, T.tm.abbr)}<b>${esc(T.tm.short || T.tm.name)}</b>${T.r.formation ? `<span class="xifm">${esc(T.r.formation)}</span>` : ''}</div>`;
+const luHead = (T, pos) => `<div class="luhd luhd-${pos}">${logo(T.tm.logo, T.tm.abbr)}<b>${esc(T.tm.short || T.tm.name)}</b>${T.r.formation && pos !== 'bn' ? `<span class="xifm">${esc(T.r.formation)}</span>` : ''}</div>`;
 function luBench(g, T, hide) {
   if (!T.subs.length) return '';
   const nameOf = o => { const a = o && o.athlete; return a ? (a.lastName || a.displayName || '') : ''; };
@@ -8131,8 +8131,8 @@ function lineupHTML(g, j) {
     if (H && A && H.ls && A.ls) {
       const hide = masked(g) || g.state === 'pre';
       const note = g.state === 'pre' ? 'Compositions annoncées. Maillots à la couleur du club ; ESPN ne donne pas encore celle du match.' : `Placés selon la formation et le poste donnés par ESPN. Maillot à la couleur portée pendant le match.${H.ro.concat(A.ro).some(x => (x.plays || []).length) ? ' Buts, passes décisives, cartons et sorties lus dans les actions d’ESPN.' : ''}${luCap(g, true) || luCap(g, false) ? ' Brassard : API-Football.' : ''}`;
-      return bx('lu', 'Compositions', '', `${luHead(H, 'top')}<div class="lupt" role="group" aria-label="Les deux onze sur le terrain">${luHalf(g, H, hide)}${luHalf(g, A, hide)}</div>${luHead(A, 'bot')}<p class="bxs">${note}</p>`, 'lubox')
-        + bx('lub', 'Remplaçants', '', luBench(g, H, hide) + luBench(g, A, hide), 'lubox');
+      return bx('lu', 'Compositions', '', `${luHead(H, 'top')}<div class="lupt" role="group" aria-label="Les deux onze sur le terrain">${luHalf(g, H, hide)}${luHalf(g, A, hide)}</div>${luHead(A, 'bot')}<p class="bxs">${note}</p>`, 'amb lubox')
+        + bx('lub', 'Remplaçants', '', luBench(g, H, hide) + luBench(g, A, hide), 'amb lubox');
     }
   }
   return rs.map(r => { const t = r.team || {}; const tm = String(t.id) === g.home.id ? g.home : g.away; const st = (r.roster || []).filter(p => p.starter); if (!st.length) return '';
