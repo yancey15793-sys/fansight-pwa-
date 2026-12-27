@@ -109,6 +109,6 @@ test('hors football : le fait déduit de l’écart de score entre deux lectures
     return [f(nhl, [0, 0], [1, 0]), f(nhl, [1, 0], [1, 2]), f(nfl, [0, 0], [7, 0]), f(nfl, [7, 0], [7, 3]), f(nfl, [7, 3], [9, 3]), f(nfl, [9, 3], [9, 9]),
       f(nba, [50, 48], [52, 48]), f(nba, [52, 48], [52, 51]), f(nba, [52, 51], [52, 54]), f(nba, [52, 54], [55, 54]), f(mlb, [0, 0], [0, 2]), f(nhl, [1, 2], [2, 3])];
   });
-  expect(r).toEqual(['But · Canadiens', '2 buts · Bruins', 'Touchdown · Eagles', 'Field goal · Cowboys', '2 points · Eagles', 'Touchdown · Cowboys',
+  expect(r).toEqual(['But · Canadiens', '2 buts · Bruins', 'Touchdown · Eagles', 'Field goal · Cowboys', 'Safety ou transformation à deux points · Eagles', 'Touchdown · Cowboys',
     null, null, 'Celtics passent devant', 'Knicks passent devant', '2 points · Red Sox', null]);
 });
