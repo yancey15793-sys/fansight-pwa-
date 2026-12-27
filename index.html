@@ -1144,7 +1144,50 @@ body.cmp .gmain>.days{top:var(--fixc,var(--fixh,0px))}
 .bkch{display:block;width:100%;height:auto}
 .bkch .h{fill:var(--fg)}.bkch .a{fill:var(--mu)}
 /* demande n° 77 : les graphiques et les barres d'un match aux couleurs des deux équipes (tcVars) */
-.tcx{--tl:var(--tld);--tr:var(--trd)}:root[data-theme="light"] .tcx{--tl:var(--tll);--tr:var(--trl)}
+.tcx{--tl:var(--tld);--tr:var(--trd)}
+/* Carte du direct (27 décembre 2026) : pelouse verte inclinée, vue de la tribune, avec sa tranche de terre */
+.lvhd{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin-bottom:10px;font-size:13px;font-weight:600}.lvhd span{display:flex;align-items:center;gap:6px}.lvhd span+span{margin-left:auto}
+.lvhd .lg{width:20px;height:20px;border-radius:0;background:transparent}.lvhd .lg img{width:100%;height:100%}.lvhd svg{width:14px;height:14px;fill:none;stroke:var(--mu);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lvpz{perspective:760px;padding:0 6px;margin:-34px -4px 0}
+.lvtl{position:relative;transform:rotateX(30deg);transform-origin:50% 100%;border-radius:6px}
+.lvsv{display:block;width:100%;height:auto}
+.lvgr rect{fill:#2f8a3a}.lvgr rect.b{fill:#287a32}
+.lvln rect,.lvln line,.lvln circle,.lvln path{fill:none;stroke:rgba(255,255,255,.85);stroke-width:.45}.lvln .pt{fill:rgba(255,255,255,.85);stroke:none}.lvln .gl{fill:rgba(255,255,255,.9);stroke:none}
+.lvsl{height:14px;margin:-1px 3% 0;border-radius:0 0 6px 6px;background:linear-gradient(180deg,#5b4330,#3a2a1e 55%,#22180f);box-shadow:0 14px 18px -10px rgba(0,0,0,.6)}
+.lvpt{stroke:#fff;stroke-width:.6}.lvpt.h,.lvdt.h{fill:var(--tl);background:var(--tl)}.lvpt.a,.lvdt.a{fill:var(--tr);background:var(--tr)}
+.lvpu{fill:none;stroke-width:.7;transform-box:fill-box;transform-origin:center;animation:lvpu 1.6s ease-out infinite}.lvpu.h{stroke:var(--tl)}.lvpu.a{stroke:var(--tr)}
+@keyframes lvpu{from{transform:scale(1);opacity:.9}to{transform:scale(3.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.lvpu{animation:none;opacity:.5}}
+.lvsh{fill:none;stroke-width:1;stroke-linecap:round}.lvsh.h{stroke:var(--tl)}.lvsh.a{stroke:var(--tr)}.lvsh.d{stroke-dasharray:1.6 1.2}
+.lven{stroke:#fff;stroke-width:.4}.lven.h{fill:var(--tl)}.lven.a{fill:var(--tr)}
+.lvgo{fill:#fff;stroke:#0d0d0f;stroke-width:.5}
+.lvtg{position:absolute;transform:translate(-50%,calc(-100% - 10px));padding:4px 9px;border-radius:999px;background:rgba(13,13,15,.82);color:#fff;font-size:11px;font-weight:700;white-space:nowrap;pointer-events:none}
+.lvtg.dn{transform:translate(-50%,10px)}
+.lvac{display:flex;align-items:flex-start;gap:10px;margin:16px 0 4px;min-height:44px}
+.lvac .mn{flex:none;min-width:42px;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.lvac p{margin:0;font-size:14px;line-height:1.4;color:var(--tx2)}.lvac p b{color:var(--tx)}
+.lvdt{flex:none;display:inline-block;width:10px;height:10px;border-radius:50%;margin-top:5px;box-shadow:0 0 0 1.5px var(--box)}
+.lvnv{display:flex;align-items:center;gap:6px;margin:12px 0 4px}
+.lvb{flex:none;width:36px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--s2);color:var(--tx)}.lvb:disabled{opacity:.35}.lvb .ic{width:18px;height:18px}
+.lvfr{flex:1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0}.lvfr::-webkit-scrollbar{display:none}
+.lvc{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:44px;padding:6px 10px;border-radius:12px;background:var(--s1);box-shadow:inset 0 0 0 1px var(--line);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--tx)}
+.lvc small{font-size:10.5px;font-weight:500;color:var(--mu);white-space:nowrap}.lvc .lvdt{width:7px;height:7px;margin:0;position:relative;top:0}
+.lvc{position:relative;padding-left:22px}.lvc .lvdt{position:absolute;left:9px;top:12px}
+.lvc.on{background:var(--tx);color:var(--bg)}.lvc.on small{color:var(--bg);opacity:.75}.lvc.g:not(.on){box-shadow:inset 0 0 0 1.5px var(--tx)}
+.lvon{font-size:12px;font-weight:700;color:var(--red);letter-spacing:.02em;text-transform:uppercase}
+.lvpz.nf{margin-top:-26px}
+.lvbl circle{fill:#fff;stroke:#0d0d0f;stroke-width:.45}.lvbl.nf circle{fill:#8a4b26;stroke:#fff}
+.lvsh{stroke-dasharray:1;stroke-dashoffset:0;animation:lvdr .9s cubic-bezier(.35,0,.25,1) both}.lvsh.d{stroke-dasharray:.03 .025;animation:lvfa .9s ease both}
+@keyframes lvdr{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes lvfa{from{opacity:0}to{opacity:1}}
+.lvaf{animation:lvfa .25s ease .85s both}
+.lvpl{width:44px}.lvpl[aria-pressed="true"]{background:var(--tx);color:var(--bg)}.lvpl .ic{fill:currentColor;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}.lvpl[aria-pressed="true"] .ic{fill:none;stroke-width:2.6;stroke-linecap:round}
+@media (prefers-reduced-motion:reduce){.lvsh,.lvsh.d,.lvaf{animation:none}}
+.nflz.h{fill:var(--tl)}.nflz.a{fill:var(--tr)}.nflzt{font-size:4.6px;font-weight:800;letter-spacing:.08em;text-anchor:middle;dominant-baseline:middle;fill:#fff}
+.lvln line.t{stroke-width:.25;stroke:rgba(255,255,255,.55)}.nfyn{font-size:4.2px;font-weight:700;text-anchor:middle;fill:rgba(255,255,255,.85)}
+.nfls{stroke:#fff;stroke-width:.7}.nffl{stroke:#ffd84a;stroke-width:.8}.nfbl{fill:#8a4b26;stroke:#fff;stroke-width:.45}
+.lvlg{margin:12px 0 0}.lvlg i.ls{background:#fff;box-shadow:0 0 0 1px var(--line)}.lvlg i.fd{background:#ffd84a}
+.lvac .mn small{display:block;font-size:11px;font-weight:500;color:var(--mu)}
+.lvbk{font-size:12px;font-weight:700;color:var(--red);text-transform:none;min-height:44px;padding:0 4px}:root[data-theme="light"] .tcx{--tl:var(--tll);--tr:var(--trl)}
 .tcx .mxch .mxh,.tcx .bkch .h{fill:var(--tl)}.tcx .mxch .mxa,.tcx .bkch .a{fill:var(--tr)}
 .tcx .mxlg i.mxh{background:var(--tl)}.tcx .mxlg i.mxa{background:var(--tr)}
 .tcx .stat .bars span:first-child i{background:var(--tl)}.tcx .stat .bars span:last-child i{background:var(--tr)}.tcx .stat .bars span.lo i{opacity:.45}
@@ -8747,8 +8790,11 @@ function mxPlays(g, j) {
     const x = p.fieldPositionX, y = p.fieldPositionY; const has = typeof x === 'number' && typeof y === 'number' && (x > 0 || y > 0);
     // positions d'ESPN vues depuis l'équipe de l'action (elle attaque vers 100), ramenées au sens du club qui reçoit
     const hx = has && sd ? (sd === 'h' ? x : 100 - x) : null, hy = has && sd ? (sd === 'h' ? y : 100 - y) : null;
+    // arrivée d'un tir (fieldPosition2), même sens ; la carte du direct trace le tir jusque-là
+    const x2 = p.fieldPosition2X, y2 = p.fieldPosition2Y; const has2 = has && sd && typeof x2 === 'number' && typeof y2 === 'number' && (x2 > 0 || y2 > 0);
+    const hx2 = has2 ? (sd === 'h' ? x2 : 100 - x2) : null, hy2 = has2 ? (sd === 'h' ? y2 : 100 - y2) : null;
     return { i, ty, k: mxKind(ty), sd, min: sec / 60, per: +((p.period || {}).number) || 0, lab: String((c.time || {}).displayValue || (p.clock || {}).displayValue || ''),
-      dup: ty === 'Foul' && !/^Foul by/.test(t), x: has ? x : null, y: has ? y : null, hx, hy, who: (p.participants || []).map(a => a.athlete && a.athlete.displayName).filter(Boolean), t, pt: String(p.text || '') };
+      dup: ty === 'Foul' && !/^Foul by/.test(t), x: has ? x : null, y: has ? y : null, hx, hy, hx2, hy2, who: (p.participants || []).map(a => a.athlete && a.athlete.displayName).filter(Boolean), t, pt: String(p.text || '') };
   });
   // période d'une ligne sans action (annonces) : celle de la ligne d'avant
   let per = 1; out.forEach(p => { if (p.per) per = p.per; else p.per = per; });
@@ -8972,9 +9018,111 @@ function mxKeyFr(g, j) {
 }
 
 /* ---------- onglet Match ---------- */
+/* ---------- la carte du direct (play-by-play, demande du 27 décembre 2026) ----------
+   Football : chaque action située par ESPN (tirs, buts, corners, fautes, hors-jeu, mains) posée sur une pelouse verte
+   inclinée, vue de la tribune, le club qui reçoit attaquant vers la droite. Un tir est tracé en ligne droite de son point
+   de départ jusqu'à son arrivée donnée par ESPN (fieldPosition2). En direct, la carte suit la dernière action ; la frise
+   dessous permet de revenir sur les précédentes. Le texte de l'action est celui du minute par minute (mxFr). */
+const LV_N = 14; // actions dans la frise
+// animation (demande de Yancey : « les actions ne peuvent pas bouger toutes seules ? ») : le ballon suit le tracé en 0,9 s,
+// l'arrivée et l'étiquette apparaissent ensuite ; « Réduire les animations » : le ballon est posé à l'arrivée, sans trajet
+// l'étiquette reste dans la carte, même pour une action près d'un bord (à 320 px elle débordait)
+const lvX = v => Math.max(16, Math.min(84, v)).toFixed(1);
+const LV_DUR = 0.9, LV_STEP = 2600;
+// l'animation ne se joue que quand l'action affichée change : fsPatch garde tels quels les nœuds dont le HTML n'a pas changé
+const lvCalm = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+function lvBall(d, x2, y2, cls) {
+  if (lvCalm()) return `<g class="lvbl ${cls}" transform="translate(${x2} ${y2})"><circle r="1.25"/></g>`;
+  return `<g class="lvbl ${cls}"><circle r="1.25"/><animateMotion dur="${LV_DUR}s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".35 0 .25 1" path="${d}"/></g>`;
+}
+// la frise : flèches, actions, et Lecture qui les enchaîne toute seule
+function lvNav(i, n, last, chips) {
+  const on = !!UI.lvp;
+  const play = `<button class="lvb lvpl" data-act="lv-p" aria-pressed="${on}" aria-label="${on ? 'Mettre en pause' : 'Lire les actions à la suite'}">${on ? '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>' : '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>'}</button>`;
+  return `<div class="lvnv">${play}<button class="lvb" data-act="lv-i" data-k="${i - 1}" aria-label="Action précédente"${i ? '' : ' disabled'}>${svg('<path d="m15 6-6 6 6 6"/>')}</button><div class="lvfr hx">${chips}</div><button class="lvb" data-act="lv-i" data-k="${last ? i : i + 1}" aria-label="${last ? 'Dernière action' : 'Action suivante'}"${last ? ' disabled' : ''}>${svg('chev')}</button></div>`;
+}
+// Lecture : une action toutes les 2,6 s jusqu'à la dernière ; depuis la dernière, on repart dix actions plus tôt
+let LV_T = 0;
+function lvStop() { clearTimeout(LV_T); LV_T = 0; UI.lvp = false; }
+function lvTick() {
+  const b = document.querySelector('#match .lvbox'); if (!UI.lvp || !b || UI.mtab !== 'res') { lvStop(); return; }
+  const n = +b.dataset.n || 0; const i = UI.lvi == null ? n - 1 : UI.lvi;
+  if (i >= n - 1) { lvStop(); UI.lvi = null; renderMatch(); return; }
+  UI.lvi = i + 1; renderMatch(); LV_T = setTimeout(lvTick, LV_STEP);
+}
+function lvPlay() {
+  if (UI.lvp) { lvStop(); renderMatch(); return; }
+  const b = document.querySelector('#match .lvbox'); if (!b) return; const n = +b.dataset.n || 0;
+  UI.lvg = UI.match; if (UI.lvi == null || UI.lvi >= n - 1) UI.lvi = Math.max(0, n - 10);
+  UI.lvp = true; renderMatch(); LV_T = setTimeout(lvTick, LV_STEP);
+}
+// sur la pelouse, les couleurs des clubs doivent trancher sur le vert (contraste 3 au moins) : sinon la secondaire, sinon blanc ou noir
+const LV_GRASS = '#2f8a3a';
+function lvCols(L, R) {
+  const ok = T => [T && T.col, T && T.ac].map(c => safe.color(c)).filter(c => c && /^#[0-9a-f]{6}$/i.test(c) && tcCr(c, LV_GRASS) >= 3);
+  const a = ok(L)[0] || '#ffffff'; const b = ok(R).find(c => tcDist(c, a) >= TC_FAR) || ['#ffffff', '#0d0d0f'].find(c => tcDist(c, a) >= TC_FAR);
+  return [a, b];
+}
+const lvVars = (L, R) => { const [a, b] = lvCols(L, R); return `--tl:${a};--tr:${b}`; };
+const LV_LAB = { goal: 'But', og: 'But contre son camp', on: 'Tir cadré', off: 'Tir non cadré', blk: 'Tir contré', post: 'Sur le montant', cor: 'Corner' };
+const lvLab = p => LV_LAB[p.k] || (p.ty === 'Foul' ? 'Faute' : p.ty === 'Handball' ? 'Main' : p.ty === 'Offside' ? 'Hors-jeu' : '');
+function lvActs(g, j, ps) {
+  return ps.filter(p => p.hx != null && p.sd && !p.dup && lvLab(p)).map(p => ({ p, f: mxFr(g, p) })).filter(r => r.f);
+}
+// la pelouse : bandes verticales vertes, lignes blanches (105 × 68, comme mxPitch)
+function lvPitch() {
+  let s = '<g class="lvgr">'; for (let i = 0; i < 14; i++) s += `<rect x="${(i * 7.5).toFixed(1)}" y="0" width="7.5" height="68"${i % 2 ? ' class="b"' : ''}/>`; s += '</g>';
+  return s + `<g class="lvln"><rect x="0" y="0" width="105" height="68"/><line x1="52.5" y1="0" x2="52.5" y2="68"/><circle cx="52.5" cy="34" r="9.15"/><circle class="pt" cx="52.5" cy="34" r=".5"/>` +
+    `<rect x="0" y="13.85" width="16.5" height="40.3"/><rect x="88.5" y="13.85" width="16.5" height="40.3"/><rect x="0" y="24.85" width="5.5" height="18.3"/><rect x="99.5" y="24.85" width="5.5" height="18.3"/>` +
+    `<circle class="pt" cx="11" cy="34" r=".5"/><circle class="pt" cx="94" cy="34" r=".5"/><path d="M16.5 26.7a9.15 9.15 0 0 1 0 14.6M88.5 26.7a9.15 9.15 0 0 0 0 14.6"/>` +
+    `<rect class="gl" x="-1.6" y="30.34" width="1.6" height="7.32"/><rect class="gl" x="105" y="30.34" width="1.6" height="7.32"/></g>`;
+}
+// une action sur la pelouse : point de départ, tracé du tir, étiquette
+function lvMark(r, live) {
+  const p = r.p, c = p.sd === 'h' ? 'h' : 'a'; const X = v => (v * 1.05), Y = v => (v * 0.68);
+  const x = X(p.hx), y = Y(p.hy); let s = '', ball = '';
+  if (MX_SHOT.has(p.k) && p.hx2 != null) {
+    const x2 = X(p.hx2), y2 = Y(p.hy2); const dash = p.k === 'off' || p.k === 'blk';
+    // un léger arc : le ballon monte un peu au-dessus de la ligne droite (dessin seulement, la trajectoire réelle n'est pas donnée)
+    const mx = (x + x2) / 2, my = (y + y2) / 2 - Math.min(6, Math.hypot(x2 - x, y2 - y) * 0.18);
+    const d = `M${x.toFixed(1)} ${y.toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+    s += `<path class="lvsh ${c}${dash ? ' d' : ''}" pathLength="1" d="${d}"/>`;
+    s += p.k === 'goal' ? `<circle class="lvgo lvaf" cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="2.2"/>` : `<circle class="lven lvaf ${c}" cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="1"/>`;
+    ball = lvBall(d, x2.toFixed(1), y2.toFixed(1), 'sc');
+  }
+  if (live) s += `<circle class="lvpu ${c}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2"/>`;
+  s += `<circle class="lvpt ${c}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.9"/>`;
+  return s + ball;
+}
+function lvLive(g, j, ps) {
+  const acts = lvActs(g, j, ps); if (acts.length < 3) return '';
+  const live = g.state === 'in'; const n = acts.length;
+  let i = UI.lvi != null && UI.lvg === g.id ? Math.min(n - 1, Math.max(0, UI.lvi)) : n - 1; // en direct, sans choix : la dernière action
+  const r = acts[i], p = r.p, T = mxSideTm(g, p.sd); const last = i === n - 1;
+  const lab = lvLab(p); const dn = p.hy < 24; // près du bord du haut : l'étiquette passe sous le point
+  const svgc = `<svg class="lvsv" viewBox="-2 -2 109 72" role="img" aria-label="${esc(`${p.lab} ${lab}, ${T.short}`)}">${lvPitch()}${lvMark(r, live && last)}</svg>`;
+  // l'étiquette de la zone, posée en HTML au-dessus du point (lisible, non déformée par l'inclinaison)
+  const tag = `<span class="lvtg${dn ? ' dn' : ''}${MX_SHOT.has(p.k) && p.hx2 != null ? ' lvaf' : ''}" style="left:${lvX((p.hx * 1.05 + 2) / 109 * 100)}%;top:${((p.hy * 0.68 + 2) / 72 * 100).toFixed(1)}%">${esc(lab)}</span>`;
+  const L = g.home, R = g.away;
+  const head = `<div class="lvhd"><span>${logo(L.logo, L.abbr)}${esc(L.short)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m5-5-5 5 5 5"/></svg>${esc(R.short)}${logo(R.logo, R.abbr)}</span></div>`;
+  const ic = f => f.ic === 'yellow' ? '<span class="cardy"></span>' : f.ic === 'red' ? '<span class="cardr"></span>' : MX_IC[f.ic] || MX_IC.dot;
+  const card = `<div class="lvac" aria-live="polite"><span class="mn">${esc(p.lab)}</span><span class="lvdt ${p.sd === 'h' ? 'h' : 'a'}"></span><p>${r.f.b ? `<b>${esc(r.f.b)}</b> ` : ''}${esc(r.f.t)}</p></div>`;
+  const from = Math.max(0, n - LV_N); const chips = acts.slice(from).map((a, k) => { const ix = from + k;
+    return `<button class="lvc${ix === i ? ' on' : ''}${a.p.k === 'goal' ? ' g' : ''}" data-act="lv-i" data-k="${ix}" aria-pressed="${ix === i}" aria-label="${esc(`${a.p.lab}, ${lvLab(a.p)}, ${mxSideTm(g, a.p.sd).short}`)}"><span class="lvdt ${a.p.sd === 'h' ? 'h' : 'a'}"></span>${esc(a.p.lab)}<small>${esc(lvLab(a.p))}</small></button>`; }).join('');
+  const nav = lvNav(i, n, last, chips);
+  const right = live ? `<span class="lvon">${last && !UI.lvp ? 'En direct' : `<button class="lvbk" data-act="lv-i" data-k="-1">Revenir au direct</button>`}</span>` : '';
+  return tcWrap(L, R, bx('lv', 'Carte du direct', right, head + `<div class="lvpz" style="${lvVars(L, R)}"><div class="lvtl">${svgc}${tag}</div><div class="lvsl" aria-hidden="true"></div></div>` + card + nav +
+    `<p class="bxs">${mxPl(n, 'action située', 'actions situées')} par ESPN : tirs, corners, fautes, hors-jeu. Un tir est tracé de son point de départ à son arrivée, sans la vraie trajectoire du ballon ; sa vitesse à l’écran n’est pas la vraie. ${esc(L.short)} attaque vers la droite.</p>`, 'amb lvbox').replace('<section class="lbx amb lvbox"', `<section class="lbx amb lvbox" data-n="${n}" data-key="${g.id}:${i}"`));
+}
+// la frise de la carte du direct défile jusqu'à l'action montrée
+function lvScroll() {
+  // une autre action : fsPatch a gardé le terrain et changé ses attributs, l'animation ne repartirait pas ; on la relance avec un terrain neuf
+  const bx_ = document.querySelector('#match .lvbox'); const t = bx_ && bx_.querySelector('.lvtl');
+  if (t) { const k = bx_.dataset.key; if (t._k != null && t._k !== k) { const c = t.cloneNode(true); c._k = k; t.replaceWith(c); } else t._k = k; }
+  const on = document.querySelector('#match .lvfr .lvc.on'); if (!on) return; const fr = on.parentNode; fr.scrollLeft = Math.max(0, on.offsetLeft - fr.offsetLeft - (fr.clientWidth - on.offsetWidth) / 2); }
 function mxMatch(g, j) {
   const ps = mxPlays(g, j);
-  return mxPressure(g, j, ps) + mxRead(g, j, ps) + mxKey(g, j) + mxTop(g) + mxTimeline(g, j);
+  return lvLive(g, j, ps) + mxPressure(g, j, ps) + mxRead(g, j, ps) + mxKey(g, j) + mxTop(g) + mxTimeline(g, j);
 }
 // temps forts en miroir (demande de Yancey, 24 décembre 2026) : le club qui reçoit à gauche, celui qui se déplace à droite, la minute au centre
 function mxTimeline(g, j) {
@@ -9082,7 +9230,7 @@ const MX_GOALZ = [[/to the bottom left corner/, 'en bas à gauche'], [/to the bo
 const MX_MISS = [[/is just a bit too high/, 'passe juste au-dessus'], [/is too high/, 'passe au-dessus'], [/is close, but misses the top (?:left|right) corner/, 'frôle la lucarne'], [/is close, but misses to the (?:left|right)/, 'passe juste à côté'],
   [/is high and wide to the (?:left|right)/, 'passe au-dessus et à côté'], [/misses to the (?:left|right)/, 'passe à côté']];
 const MX_ASS = [[/with a cross following a corner/, 'sur un centre après un corner'], [/with a cross following a set piece situation/, 'sur un centre sur coup de pied arrêté'], [/with a cross following a fast break/, 'sur un centre en contre-attaque'], [/with a cross/, 'sur un centre'],
-  [/with a headed pass/, 'd’une remise de la tête'], [/with a through ball/, 'd’une passe en profondeur'], [/following a corner/, 'après un corner'], [/following a fast break/, 'en contre-attaque'], [/following a set piece situation/, 'sur coup de pied arrêté']];
+  [/with a headed pass/, '@Remise de la tête'], [/with a through ball/, '@Passe en profondeur'], [/following a corner/, 'après un corner'], [/following a fast break/, 'en contre-attaque'], [/following a set piece situation/, 'sur coup de pied arrêté']];
 const mxPick = (t, list) => { for (const [re, fr] of list) if (re.test(t)) return fr; return ''; };
 function mxFr(g, p) {
   const t = p.t, tm = p.sd ? mxSideTm(g, p.sd).short : ''; const w0 = p.who[0] || '', w1 = p.who[1] || '';
@@ -9092,7 +9240,9 @@ function mxFr(g, p) {
   // « Tir du droit de X », « Tête de X » ; cadrée, contrée au féminin pour une tête
   const shot = (adj = '') => { const b = mxPick(t, MX_BODY); const a = adj ? ' ' + (hd ? adj.replace(/é$/, 'ée') : adj) : '';
     return hd ? `Tête${a} ${mxDe(who(w0))}` : `Tir${a}${b ? ' ' + b : ''} ${mxDe(who(w0))}`; };
-  const assist = () => { const m = /Assisted by ([^.]+?)(?: with | following |\.)/.exec(t); if (!m) return ''; const how = mxPick(t.slice(m.index), MX_ASS); return ` Passe ${mxDe(m[1])}${how ? ' ' + how : ''}.`; };
+  const assist = () => { const m = /Assisted by ([^.]+?)(?: with | following |\.)/.exec(t); if (!m) return ''; const how = mxPick(t.slice(m.index), MX_ASS);
+    // « Passe en profondeur de X » plutôt que « Passe de X d'une passe en profondeur »
+    return how[0] === '@' ? ` ${how.slice(1)} ${mxDe(m[1])}.` : ` Passe ${mxDe(m[1])}${how ? ' ' + how : ''}.`; };
   const score = () => { const m = /(\d+), [^.]*?(\d+)\.?$/.exec(t.split('.')[0] + '.') || /(\d+), [^.]*? (\d+)/.exec(t); return m ? `${g.home.short} ${m[1]}, ${g.away.short} ${m[2]}` : ''; };
   switch (p.ty) {
     case 'Goal': case 'Goal - Header': case 'Goal - Free-kick': case 'Goal - Volley': { const sc = score(); const z = mxPick(t, MX_GOALZ); const sh = shotOf();
@@ -9110,7 +9260,8 @@ function mxFr(g, p) {
     case 'Corner Awarded': { const m = /Conceded by ([^.]+)\./.exec(t); return { t: `Corner pour ${tm || 'l’équipe'}${m ? `, concédé par ${m[1]}` : ''}.`, ic: 'dot' }; }
     case 'Foul': return p.dup ? null : { t: `Faute ${mxDe(who(w0))}${w1 ? ' sur ' + w1 : ''}.`, ic: 'dot' };
     case 'Handball': return { t: `Main ${mxDe(who(w0))}.`, ic: 'dot' };
-    case 'Offside': return { t: `Hors-jeu ${mxDe(who(w0))}.`, ic: 'dot' };
+    // ESPN met le passeur dans participants ; le joueur hors-jeu est nommé dans le texte (« X is caught offside »)
+    case 'Offside': { const m = /\. (.+?) is caught offside/.exec(t); return { t: `Hors-jeu ${mxDe(who(m ? m[1] : w0))}.`, ic: 'dot' }; }
     case 'Yellow Card': return { t: `Carton jaune pour ${who(w0)}${/bad foul/.test(t) ? ', pour une faute grossière' : /argument|dissent/.test(t) ? ', pour contestation' : ''}.`, ic: 'yellow', hi: true };
     case 'Red Card': return { t: `Carton rouge pour ${who(w0)}.`, ic: 'red', hi: true };
     case 'Substitution': { const m = /\. (.+?) replaces (.+?)(?: because|\.)/.exec(t); if (!m) return null;
@@ -9536,7 +9687,7 @@ function bkPbp(g, j) {
    ========================================================= */
 const NFP = new WeakMap();
 const nfOrd = n => n === 1 ? '1re' : n + 'e';
-const nfNm = s => String(s || '').replace(/\b([A-Z][a-z]?)\.(?=[A-Z])/g, '$1. ').trim(); // « P.Mahomes » → « P. Mahomes »
+const nfNm = s => String(s || '').replace(/\b([A-Z][a-z]?)\.(?=[A-Z])/g, '$1. ').replace(/([a-z]{2,})\.$/, '$1').trim(); // « P.Mahomes » → « P. Mahomes » ; « K.Sadiq. » (fin de phrase d'ESPN) → « K. Sadiq »
 const nfYd = n => { n = Math.abs(+n || 0); return n === 1 ? '1 yard' : `${n} yards`; };
 const nfNet = n => n < 0 ? `perte de ${nfYd(n)}` : nfYd(n); // yards gagnés par une série, une perte après un sack
 const nfAdm = ty => /timeout|two-minute|end period|end of half|end game|end of game|end of regulation|coin toss/i.test(ty);
@@ -9811,7 +9962,80 @@ function nfScoring(g, j) {
   return bx('nf-p', 'Les points', '', `<div class="mxth eyebrow"><span>${logo(L.logo, L.abbr)}${esc(L.short)}</span><span>${esc(R.short)}${logo(R.logo, R.abbr)}</span></div>` + rows.join('') +
     `<p class="bxs">Chaque touchdown, field goal et safety, dans l’ordre du match, avec le temps restant dans le quart-temps et le score dans l’ordre de l’en-tête. D’après ESPN.</p>`, 'amb mxev');
 }
-function nfMatch(g, j) { const ps = nfPlays(g, j); return nfNow(g, j) + nfChart(g, j) + bkWp(g, j, ps) + nfRead(g, j) + nfKey(g, j) + nfLead(g, j) + nfScoring(g, j); }
+// NFL : la carte du direct. Terrain vert incliné, en-buts aux couleurs des clubs ; l'équipe qui se déplace attaque vers la droite
+// (comme le terrain des séries). Chaque action va de la ligne de mêlée (start) à l'endroit où le ballon s'arrête (end),
+// d'après les séries d'ESPN : passe en arc, course en ligne droite, coup de pied en grand arc, passe incomplète sur place.
+const nfLvKind = ty => /touchdown/i.test(ty) ? 'td' : /sack/i.test(ty) ? 'sack' : /intercept/i.test(ty) ? 'int' : /fumble/i.test(ty) ? 'fum' : /incompletion/i.test(ty) ? 'inc' : /pass/i.test(ty) ? 'pass'
+  : /rush/i.test(ty) ? 'run' : /punt/i.test(ty) ? 'punt' : /kickoff/i.test(ty) ? 'ko' : /field goal good/i.test(ty) ? 'fg' : /field goal/i.test(ty) ? 'fgx' : /penalty/i.test(ty) ? 'pen' : '';
+const NF_LV_LAB = { td: 'Touchdown', sack: 'Sack', int: 'Interception', fum: 'Fumble', inc: 'Passe incomplète', pass: 'Passe', run: 'Course', punt: 'Punt', ko: 'Coup d’envoi', fg: 'Field goal réussi', fgx: 'Field goal manqué', pen: 'Pénalité' };
+function nfLvActs(g, j) {
+  // position absolue en yards depuis la ligne de but de gauche : l'équipe qui se déplace attaque vers la droite
+  const A = (tid, yte) => { const sd = nfSide(g, tid); return sd == null || yte == null || isNaN(+yte) ? null : sd === 'a' ? 100 - +yte : +yte; };
+  const out = [];
+  nfDrives(g, j).forEach(d => d.plays.forEach(p => {
+    const ty = String((p.type || {}).text || ''); const k = nfLvKind(ty); if (!k) return;
+    const st = p.start || {}, en = p.end || {}; const tid = st.team && st.team.id; const sd = nfSide(g, tid); if (!sd) return;
+    const a = A(tid, st.yardsToEndzone); if (a == null) return;
+    let b = A((en.team && en.team.id) || tid, en.yardsToEndzone); if (b == null) b = a;
+    const f = nfFr(g, p); if (!f || f.mk) return;
+    // le premier essai à atteindre, dans le sens de l'attaque
+    const dir = sd === 'a' ? 1 : -1; const dist = +st.distance || 0; const goal = /goal/i.test(String(st.downDistanceText || ''));
+    out.push({ p, k, sd, a, b, dir, fd: dist && !goal && k !== 'ko' && k !== 'punt' ? a + dir * dist : null, f, lab: String((p.clock || {}).displayValue || ''), per: +((p.period || {}).number) || 1,
+      dn: nfDown(st) });
+  }));
+  return out;
+}
+function nfLvField(g) {
+  const [ch, ca] = lvCols(g.home, g.away); // le sigle de l'en-but, lisible sur sa couleur
+  // 120 × 53,3 yards ; en-but de gauche : celui du club qui se déplace, de droite : celui du club qui reçoit
+  const X = v => 10 + v; let s = '<g class="lvgr">';
+  for (let i = 0; i < 10; i++) s += `<rect x="${10 + i * 10}" y="0" width="10" height="53.3"${i % 2 ? ' class="b"' : ''}/>`;
+  s += `</g><rect class="nflz a" x="0" y="0" width="10" height="53.3"/><rect class="nflz h" x="110" y="0" width="10" height="53.3"/>`;
+  s += `<text class="nflzt" style="fill:${luInk(ca)}" transform="translate(5.6 26.65) rotate(-90)">${esc(g.away.abbr || '')}</text><text class="nflzt" style="fill:${luInk(ch)}" transform="translate(114.4 26.65) rotate(90)">${esc(g.home.abbr || '')}</text>`;
+  s += '<g class="lvln">'; for (let v = 5; v < 100; v += 5) s += `<line x1="${X(v)}" y1="0" x2="${X(v)}" y2="53.3"${v % 10 ? ' class="t"' : ''}/>`;
+  s += `<rect x="0" y="0" width="120" height="53.3"/><line x1="10" y1="0" x2="10" y2="53.3"/><line x1="110" y1="0" x2="110" y2="53.3"/></g>`;
+  [10, 20, 30, 40, 50, 60, 70, 80, 90].forEach(v => { const n = v > 50 ? 100 - v : v; s += `<text class="nfyn" x="${X(v)}" y="9.5">${n}</text><text class="nfyn" x="${X(v)}" y="47.5">${n}</text>`; });
+  return s;
+}
+function nfLvMark(r, live) {
+  const X = v => 10 + Math.max(-9, Math.min(109, v)); const y = 26.65; const c = r.sd; const x1 = X(r.a), x2 = X(r.b); let s = '';
+  s += `<line class="nfls" x1="${x1.toFixed(1)}" y1="0" x2="${x1.toFixed(1)}" y2="53.3"/>`;
+  if (r.fd != null && r.fd > 0 && r.fd < 100) s += `<line class="nffl" x1="${X(r.fd).toFixed(1)}" y1="0" x2="${X(r.fd).toFixed(1)}" y2="53.3"/>`;
+  const L = Math.abs(x2 - x1);
+  if (r.k !== 'inc' && r.k !== 'pen' && L >= 0.5) {
+    const h = r.k === 'run' || r.k === 'sack' ? 0 : r.k === 'punt' || r.k === 'ko' || r.k === 'fg' || r.k === 'fgx' ? Math.min(20, 6 + L * 0.3) : Math.min(14, 3 + L * 0.35);
+    const d = `M${x1.toFixed(1)} ${y}Q${((x1 + x2) / 2).toFixed(1)} ${(y - h * 2).toFixed(1)} ${x2.toFixed(1)} ${y}`;
+    s += `<path class="lvsh ${c}" pathLength="1" d="${d}"/>`;
+    s += r.k === 'td' ? `<circle class="lvgo lvaf" cx="${x2.toFixed(1)}" cy="${y}" r="2.2"/>` : `<circle class="lven lvaf ${c}" cx="${x2.toFixed(1)}" cy="${y}" r="1.1"/>`;
+    if (live) s += `<circle class="lvpu ${c}" cx="${x1.toFixed(1)}" cy="${y}" r="2"/>`;
+    return s + lvBall(d, x2.toFixed(1), y, 'nf');
+  }
+  if (live) s += `<circle class="lvpu ${c}" cx="${x1.toFixed(1)}" cy="${y}" r="2"/>`;
+  s += `<g class="lvbl nf" transform="translate(${x1.toFixed(1)} ${y})"><circle r="1.25"/></g>`;
+  return s;
+}
+function nfLv(g, j) {
+  const acts = nfLvActs(g, j); if (acts.length < 3) return '';
+  const live = g.state === 'in'; const n = acts.length;
+  const i = UI.lvi != null && UI.lvg === g.id ? Math.min(n - 1, Math.max(0, UI.lvi)) : n - 1; const r = acts[i]; const last = i === n - 1;
+  const T = r.sd === 'h' ? g.home : g.away; const lab = NF_LV_LAB[r.k];
+  const svgc = `<svg class="lvsv" viewBox="-1 -1 122 55.3" role="img" aria-label="${esc(`${lab}, ${T.short}`)}">${nfLvField(g)}${nfLvMark(r, live && last)}</svg>`;
+  const tx = r.k === 'inc' || r.k === 'pen' ? r.a : (r.a + r.b) / 2;
+  const tag = `<span class="lvtg${r.k === 'inc' || r.k === 'pen' ? '' : ' lvaf'}" style="left:${lvX((10 + tx + 1) / 122 * 100)}%;top:${((26.65 - 4 + 1) / 55.3 * 100).toFixed(1)}%">${esc(lab)}</span>`;
+  const [L, R] = [g.away, g.home];
+  const head = `<div class="lvhd"><span>${logo(L.logo, L.abbr)}${esc(L.short)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m5-5-5 5 5 5"/></svg>${esc(R.short)}${logo(R.logo, R.abbr)}</span></div>`;
+  const qd = r.per > 4 ? 'Prol.' : `${nfOrd(r.per)} QT`;
+  const card = `<div class="lvac" aria-live="polite"><span class="mn">${esc(r.lab)}<small>${esc(qd)}</small></span><span class="lvdt ${r.sd}"></span><p>${r.dn ? `<b>${glW('football', 'down', esc(r.dn))}</b> ` : ''}${esc(r.f.t)}</p></div>`;
+  const from = Math.max(0, n - LV_N);
+  const chips = acts.slice(from).map((a, k) => { const ix = from + k;
+    return `<button class="lvc${ix === i ? ' on' : ''}${a.k === 'td' || a.k === 'fg' ? ' g' : ''}" data-act="lv-i" data-k="${ix}" aria-pressed="${ix === i}" aria-label="${esc(`${a.lab}, ${NF_LV_LAB[a.k]}, ${(a.sd === 'h' ? g.home : g.away).short}`)}"><span class="lvdt ${a.sd}"></span>${esc(a.lab)}<small>${esc(NF_LV_LAB[a.k])}</small></button>`; }).join('');
+  const nav = lvNav(i, n, last, chips);
+  const right = live ? `<span class="lvon">${last && !UI.lvp ? 'En direct' : `<button class="lvbk" data-act="lv-i" data-k="-1">Revenir au direct</button>`}</span>` : '';
+  const leg = `<div class="nflg lvlg"><span><i class="ls"></i>${glW('football', 'los', 'Ligne de mêlée')}</span><span><i class="fd"></i>${glW('football', 'fd', 'Premier essai à atteindre')}</span></div>`;
+  return tcWrap(g.home, g.away, bx('lv', 'Carte du direct', right, head + `<div class="lvpz nf" style="${lvVars(g.home, g.away)}"><div class="lvtl">${svgc}${tag}</div><div class="lvsl" aria-hidden="true"></div></div>` + leg + card + nav +
+    `<p class="bxs">${mxPl(n, 'action', 'actions')} d’après les séries d’ESPN : chacune va de la ligne de mêlée à l’endroit où le ballon s’arrête. Une passe est dessinée en arc, une course en ligne droite ; ESPN ne donne pas l’endroit où la passe est attrapée, ni la vitesse du ballon. ${esc(L.short)} attaque vers la droite.</p>`, 'amb lvbox').replace('<section class="lbx amb lvbox"', `<section class="lbx amb lvbox" data-n="${n}" data-key="${g.id}:${i}"`));
+}
+function nfMatch(g, j) { const ps = nfPlays(g, j); return nfNow(g, j) + nfLv(g, j) + nfChart(g, j) + bkWp(g, j, ps) + nfRead(g, j) + nfKey(g, j) + nfLead(g, j) + nfScoring(g, j); }
 
 /* ---------- onglet Stats ---------- */
 function nfStats(g, j) {
@@ -11027,6 +11251,7 @@ function renderMatch() {
   h += body + `</div>`;
   fsPatch($('#match-in'), $('#match'), h, g.id)(); // demande n° 61 : seul ce qui change est remplacé, la vue reste en place
   if (g.sport === 'soccer' && g.state !== 'pre' && !hide) mxAfLoad(g); // xG et notes : API-Football par le Worker
+  lvScroll();
 }
 
 /* =========================================================
@@ -17095,6 +17320,8 @@ document.addEventListener('click', e => {
     case 'pz': pzPick(k, +t.dataset.i); break;
     case 'mx-t': UI.mxt = k === 'a' ? 'a' : 'h'; renderMatch(); break;
     case 'mx-f': UI.mxf = k === 'k' ? 'k' : 'a'; renderMatch(); break;
+    case 'lv-i': { const n = parseInt(k, 10); lvStop(); UI.lvg = UI.match; UI.lvi = n < 0 || isNaN(n) ? null : n; renderMatch(); break; }
+    case 'lv-p': lvPlay(); break;
     case 'cx-f': UI.cxf = k === '1' ? 1 : 0; renderMatch(); break;
     case 'bk-t': UI.bkt = k === 'h' ? 'h' : 'a'; renderMatch(); break;
     case 'bk-f': UI.bkf = k === 'p' ? 'p' : 'a'; renderMatch(); break;

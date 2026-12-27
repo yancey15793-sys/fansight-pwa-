@@ -89,7 +89,7 @@ test('feuilles et chiffres : les sigles mènent au lexique ; à 320 px la bulle 
 test('la page du lexique : le terme touché en évidence, la recherche, les sept sports', async ({ page }) => {
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   await open(page, LIVE);
-  await page.locator('#match .glt[data-k="los"]').click();
+  await box(page, 'En ce moment').locator('.glt[data-k="los"]').click();
   await pop(page).locator('[data-act="gl-page"]').click();
   await expect(page.locator('#page .glhd h1')).toHaveText('Comprendre la NFL');
   await expect(page.locator('#page .gli.on dt')).toHaveText('Ligne de mêlée');

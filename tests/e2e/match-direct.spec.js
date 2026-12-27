@@ -48,7 +48,7 @@ const box = (page, t) => page.locator('#match .amb', { has: page.locator('.bxh h
 test('match terminé : onglets, pression, lecture à règles fixes, chiffres et temps forts en miroir', async ({ page }) => {
   const calls = await open(page, BHA);
   await expect(tabs(page)).toHaveText(['Match', 'Stats', 'Minute par minute', 'Compos', 'Classement']);
-  expect(await boxes(page)).toEqual(['Pression', 'Lecture FanSight', 'En chiffres', 'Temps forts', 'Le stade']); // le lieu en bas depuis la demande n° 60
+  expect(await boxes(page)).toEqual(['Carte du direct', 'Pression', 'Lecture FanSight', 'En chiffres', 'Temps forts', 'Le stade']); // le lieu en bas depuis la demande n° 60
   await expect(box(page, 'Pression').locator('.bxs')).toContainText('Calcul FanSight');
   await expect(box(page, 'Pression').locator('svg .pzb')).not.toHaveCount(0);
   await expect(box(page, 'Lecture FanSight').locator('.mxrd').first()).toHaveText('Brighton a pris le dessus entre la 5e et la 20e minute : 7 tirs contre 0.');
