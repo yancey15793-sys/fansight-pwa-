@@ -9230,7 +9230,7 @@ const MX_GOALZ = [[/to the bottom left corner/, 'en bas à gauche'], [/to the bo
 const MX_MISS = [[/is just a bit too high/, 'passe juste au-dessus'], [/is too high/, 'passe au-dessus'], [/is close, but misses the top (?:left|right) corner/, 'frôle la lucarne'], [/is close, but misses to the (?:left|right)/, 'passe juste à côté'],
   [/is high and wide to the (?:left|right)/, 'passe au-dessus et à côté'], [/misses to the (?:left|right)/, 'passe à côté']];
 const MX_ASS = [[/with a cross following a corner/, 'sur un centre après un corner'], [/with a cross following a set piece situation/, 'sur un centre sur coup de pied arrêté'], [/with a cross following a fast break/, 'sur un centre en contre-attaque'], [/with a cross/, 'sur un centre'],
-  [/with a headed pass/, 'd’une remise de la tête'], [/with a through ball/, 'd’une passe en profondeur'], [/following a corner/, 'après un corner'], [/following a fast break/, 'en contre-attaque'], [/following a set piece situation/, 'sur coup de pied arrêté']];
+  [/with a headed pass/, '@Remise de la tête'], [/with a through ball/, '@Passe en profondeur'], [/following a corner/, 'après un corner'], [/following a fast break/, 'en contre-attaque'], [/following a set piece situation/, 'sur coup de pied arrêté']];
 const mxPick = (t, list) => { for (const [re, fr] of list) if (re.test(t)) return fr; return ''; };
 function mxFr(g, p) {
   const t = p.t, tm = p.sd ? mxSideTm(g, p.sd).short : ''; const w0 = p.who[0] || '', w1 = p.who[1] || '';
@@ -9240,7 +9240,9 @@ function mxFr(g, p) {
   // « Tir du droit de X », « Tête de X » ; cadrée, contrée au féminin pour une tête
   const shot = (adj = '') => { const b = mxPick(t, MX_BODY); const a = adj ? ' ' + (hd ? adj.replace(/é$/, 'ée') : adj) : '';
     return hd ? `Tête${a} ${mxDe(who(w0))}` : `Tir${a}${b ? ' ' + b : ''} ${mxDe(who(w0))}`; };
-  const assist = () => { const m = /Assisted by ([^.]+?)(?: with | following |\.)/.exec(t); if (!m) return ''; const how = mxPick(t.slice(m.index), MX_ASS); return ` Passe ${mxDe(m[1])}${how ? ' ' + how : ''}.`; };
+  const assist = () => { const m = /Assisted by ([^.]+?)(?: with | following |\.)/.exec(t); if (!m) return ''; const how = mxPick(t.slice(m.index), MX_ASS);
+    // « Passe en profondeur de X » plutôt que « Passe de X d'une passe en profondeur »
+    return how[0] === '@' ? ` ${how.slice(1)} ${mxDe(m[1])}.` : ` Passe ${mxDe(m[1])}${how ? ' ' + how : ''}.`; };
   const score = () => { const m = /(\d+), [^.]*?(\d+)\.?$/.exec(t.split('.')[0] + '.') || /(\d+), [^.]*? (\d+)/.exec(t); return m ? `${g.home.short} ${m[1]}, ${g.away.short} ${m[2]}` : ''; };
   switch (p.ty) {
     case 'Goal': case 'Goal - Header': case 'Goal - Free-kick': case 'Goal - Volley': { const sc = score(); const z = mxPick(t, MX_GOALZ); const sh = shotOf();
@@ -9685,7 +9687,7 @@ function bkPbp(g, j) {
    ========================================================= */
 const NFP = new WeakMap();
 const nfOrd = n => n === 1 ? '1re' : n + 'e';
-const nfNm = s => String(s || '').replace(/\b([A-Z][a-z]?)\.(?=[A-Z])/g, '$1. ').trim(); // « P.Mahomes » → « P. Mahomes »
+const nfNm = s => String(s || '').replace(/\b([A-Z][a-z]?)\.(?=[A-Z])/g, '$1. ').replace(/([a-z]{2,})\.$/, '$1').trim(); // « P.Mahomes » → « P. Mahomes » ; « K.Sadiq. » (fin de phrase d'ESPN) → « K. Sadiq »
 const nfYd = n => { n = Math.abs(+n || 0); return n === 1 ? '1 yard' : `${n} yards`; };
 const nfNet = n => n < 0 ? `perte de ${nfYd(n)}` : nfYd(n); // yards gagnés par une série, une perte après un sack
 const nfAdm = ty => /timeout|two-minute|end period|end of half|end game|end of game|end of regulation|coin toss/i.test(ty);
