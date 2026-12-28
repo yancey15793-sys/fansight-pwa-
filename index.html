@@ -1187,6 +1187,20 @@ body.cmp .gmain>.days{top:var(--fixc,var(--fixh,0px))}
 .lvln line.t{stroke-width:.25;stroke:rgba(255,255,255,.55)}.nfyn{font-size:4.2px;font-weight:700;text-anchor:middle;fill:rgba(255,255,255,.85)}
 .nfls{stroke:#fff;stroke-width:.7}.nffl{stroke:#ffd84a;stroke-width:.8}.nfbl{fill:#8a4b26;stroke:#fff;stroke-width:.45}
 .lvlg{margin:12px 0 0}.lvlg i.ls{background:#fff;box-shadow:0 0 0 1px var(--line)}.lvlg i.fd{background:#ffd84a}
+.lvmx{fill:none;stroke:#fff;stroke-width:.35;stroke-dasharray:.6 .5}
+/* la carte des actions du basket, de la NHL et de la MLB (28 décembre 2026) */
+.lvpz.bk,.lvpz.nh{margin-top:-22px}.lvpz.mb{margin-top:-30px}
+.lvpz.bk .bkfl{fill:#2b2b30}.lvpz.bk .lvln *{fill:none;stroke:rgba(255,255,255,.72);stroke-width:.3}
+.lvpz.bk .lvsl{background:linear-gradient(180deg,#38383e,#1d1d21 55%,#111114)}.lvbl.bk circle{fill:#d9641e;stroke:#0d0d0f}
+.lvpz.nh .nhic{fill:#e6eaee}.lvpz.nh .lvln *{fill:none;stroke:rgba(13,13,15,.32);stroke-width:.55}.lvpz.nh .lvln .bl,.lvpz.nh .lvln .cl{stroke:rgba(13,13,15,.55);stroke-width:1.1}
+.lvpz.nh .lvln .dt{fill:rgba(13,13,15,.4);stroke:none}.lvpz.nh .lvln .nt{fill:rgba(13,13,15,.22)}.lvpz.nh .lvln .cr{fill:rgba(13,13,15,.07)}
+.lvpz.nh .lvsl{background:linear-gradient(180deg,#c3c9cf,#959ca3 55%,#6b7178)}.lvbl.nh circle{fill:#0d0d0f;stroke:#fff}.lvpz.nh .lvgo{fill:#0d0d0f;stroke:#fff}.lvpz.nh .lvmx{stroke:#0d0d0f}.lvpz.nh .lven{stroke:#0d0d0f}
+.lvpz.mb .mbof{fill:#2f8a3a}.lvpz.mb .mbif{fill:#287a32}.lvpz.mb .lvln *{fill:none;stroke:rgba(255,255,255,.8);stroke-width:.7}
+.lvpz.mb .mbmd{fill:rgba(255,255,255,.45)}.lvpz.mb .mbhp{fill:#fff}.lvpz.mb .mbbs{fill:#fff;fill-opacity:.85}.lvpz.mb .mbbs.on{stroke:#fff;stroke-width:.8;fill-opacity:1}.mbbs.on.h{fill:var(--tl)}.mbbs.on.a{fill:var(--tr)}
+.lvpz.mb .lvmx{stroke-width:.8;stroke-dasharray:1.6 1.2}.lvbl.mb circle{fill:#fff;stroke:#0d0d0f;stroke-width:.6}
+.lvmb{display:flex;gap:14px;align-items:flex-start;margin:12px 0 4px}.lvmb .lvzn{flex:none;width:112px;max-width:none;margin:0}
+.lvmb ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px;font-size:12.5px;line-height:1.35;color:var(--tx2);min-width:0}.lvmb li b{display:inline-block;min-width:18px;color:var(--tx);font-variant-numeric:tabular-nums}
+.mbzn text.zn{fill:var(--bg);font-weight:700;text-anchor:middle;dominant-baseline:central}.mbzn text.zn.o{fill:var(--tx)}
 .lvac .mn small{display:block;font-size:11px;font-weight:500;color:var(--mu)}
 .lvbk{font-size:12px;font-weight:700;color:var(--red);text-transform:none;min-height:44px;padding:0 4px}:root[data-theme="light"] .tcx{--tl:var(--tll);--tr:var(--trl)}
 .tcx .mxch .mxh,.tcx .bkch .h{fill:var(--tl)}.tcx .mxch .mxa,.tcx .bkch .a{fill:var(--tr)}
@@ -9055,7 +9069,7 @@ function lvNav(i, n, last, chips) {
 let LV_T = 0;
 function lvStop() { clearTimeout(LV_T); LV_T = 0; UI.lvp = false; }
 function lvTick() {
-  const b = document.querySelector('#match .lvbox'); if (!UI.lvp || !b || UI.mtab !== 'drv') { lvStop(); return; }
+  const b = document.querySelector('#match .lvbox'); if (!UI.lvp || !b || (UI.mtab !== 'drv' && UI.mtab !== 'pbp')) { lvStop(); return; }
   const n = +b.dataset.n || 0; const i = UI.lvi == null ? n - 1 : UI.lvi;
   if (i >= n - 1) { lvStop(); UI.lvi = null; renderMatch(); return; }
   UI.lvi = i + 1; renderMatch(); LV_T = setTimeout(lvTick, LV_STEP);
@@ -9068,12 +9082,15 @@ function lvPlay() {
 }
 // sur la pelouse, les couleurs des clubs doivent trancher sur le vert (contraste 3 au moins) : sinon la secondaire, sinon blanc ou noir
 const LV_GRASS = '#2f8a3a';
-function lvCols(L, R) {
-  const ok = T => [T && T.col, T && T.ac].map(c => safe.color(c)).filter(c => c && /^#[0-9a-f]{6}$/i.test(c) && tcCr(c, LV_GRASS) >= 3);
-  const a = ok(L)[0] || '#ffffff'; const b = ok(R).find(c => tcDist(c, a) >= TC_FAR) || ['#ffffff', '#0d0d0f'].find(c => tcDist(c, a) >= TC_FAR);
+// le parquet du basket et la glace de la NHL (28 décembre 2026) : gris neutres, les couleurs des clubs y tranchent de même
+const BK_FLOOR = '#2b2b30', NH_ICE = '#e6eaee';
+function lvCols(L, R, bg = LV_GRASS) {
+  const ok = T => [T && T.col, T && T.ac].map(c => safe.color(c)).filter(c => c && /^#[0-9a-f]{6}$/i.test(c) && tcCr(c, bg) >= 3);
+  const bw = ['#ffffff', '#0d0d0f'].sort((x, y) => tcCr(y, bg) - tcCr(x, bg)); // blanc ou noir, le plus lisible sur le fond d'abord
+  const a = ok(L)[0] || bw[0]; const b = ok(R).find(c => tcDist(c, a) >= TC_FAR) || bw.find(c => tcDist(c, a) >= TC_FAR && tcCr(c, bg) >= 3) || bw.find(c => tcDist(c, a) >= TC_FAR);
   return [a, b];
 }
-const lvVars = (L, R) => { const [a, b] = lvCols(L, R); return `--tl:${a};--tr:${b}`; };
+const lvVars = (L, R, bg) => { const [a, b] = lvCols(L, R, bg); return `--tl:${a};--tr:${b}`; };
 // la frise de la carte des actions défile jusqu'à l'action montrée
 function lvScroll() {
   // une autre action : fsPatch a gardé le terrain et changé ses attributs, l'animation ne repartirait pas ; on la relance avec un terrain neuf
@@ -9995,6 +10012,166 @@ function nfLv(g, j) {
   return tcWrap(g.home, g.away, bx('lv', 'Carte des actions', right, head + `<div class="lvpz nf" style="${lvVars(g.home, g.away)}"><div class="lvtl">${svgc}${tag}</div><div class="lvsl" aria-hidden="true"></div></div>` + leg + card + nav +
     `<p class="bxs">${mxPl(n, 'action', 'actions')} d’après les séries d’ESPN : chacune va de la ligne de mêlée à l’endroit où le ballon s’arrête. Une passe est dessinée en arc, une course en ligne droite ; ESPN ne donne pas l’endroit où la passe est attrapée, ni la vitesse du ballon. ${esc(L.short)} attaque vers la droite.</p>`, 'amb lvbox').replace('<section class="lbx amb lvbox"', `<section class="lbx amb lvbox" data-n="${n}" data-key="${g.id}:${i}"`));
 }
+/* ---------- la carte des actions du basket, de la NHL et de la MLB (demande du 27 décembre 2026, validée le 28 : « Ok commence ») ----------
+   En tête de l'onglet Action par action, comme celle de la NFL : seules les actions qu'ESPN place sur le terrain. Rien d'inventé :
+   ni passe, ni déplacement, ni trajectoire réelle ; le ballon ou le palet va de l'endroit de l'action au panier ou à la cage. */
+const lvPick = (g, n) => UI.lvi != null && UI.lvg === g.id ? Math.min(n - 1, Math.max(0, UI.lvi)) : n - 1;
+// le cadre commun : en-tête, terrain incliné et son étiquette, l'action, la frise, la note
+function lvShell(g, o) {
+  const nav = lvNav(o.i, o.n, o.last, o.chips);
+  const right = o.live && (!o.last || UI.lvp) ? `<span class="lvon"><button class="lvbk" data-act="lv-i" data-k="-1">Dernière action</button></span>` : '';
+  return tcWrap(g.home, g.away, bx('lv', 'Carte des actions', right, o.head + `<div class="lvpz ${o.cls}" style="${lvVars(g.home, g.away, o.bg)}"><div class="lvtl">${o.svg}${o.tag}</div><div class="lvsl" aria-hidden="true"></div></div>` + (o.leg || '') + `<div style="${lvVars(g.home, g.away, o.bg)}">${o.card}${o.extra || ''}${nav}</div>` + /* les points de l'action et de la frise aux couleurs du terrain */
+    `<p class="bxs">${o.note}</p>`, 'amb lvbox').replace('<section class="lbx amb lvbox"', `<section class="lbx amb lvbox" data-n="${o.n}" data-key="${g.id}:${o.i}"`));
+}
+// l'en-tête des sports où chaque équipe attaque un côté : l'équipe à l'extérieur vers la droite
+function lvHeadLR(g) {
+  const [L, R] = [g.away, g.home];
+  return `<div class="lvhd"><span>${logo(L.logo, L.abbr)}${esc(L.short)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m5-5-5 5 5 5"/></svg>${esc(R.short)}${logo(R.logo, R.abbr)}</span></div>`;
+}
+function lvChips(g, acts, i, lab) {
+  const from = Math.max(0, acts.length - LV_N);
+  return acts.slice(from).map((a, k) => { const ix = from + k; const T = a.sd === 'h' ? g.home : g.away;
+    return `<button class="lvc${ix === i ? ' on' : ''}${a.g ? ' g' : ''}" data-act="lv-i" data-k="${ix}" aria-pressed="${ix === i}" aria-label="${esc(`${a.lab}, ${lab(a)}, ${T.short}`)}"><span class="lvdt ${a.sd}"></span>${esc(a.lab)}<small>${esc(lab(a))}</small></button>`; }).join('');
+}
+const lvTagAt = (txt, x, y, W, H, af) => `<span class="lvtg${af ? ' lvaf' : ''}" style="left:${lvX(x / W * 100)}%;top:${Math.max(14, Math.min(92, y / H * 100)).toFixed(1)}%">${esc(txt)}</span>`;
+// un tir : le ballon ou le palet part de l'endroit du tir et va au but en arc ; réussi, un anneau ; manqué, il s'arrête à côté
+function lvShot(cls, x1, y1, x2, y2, h, end, live) {
+  const f = v => v.toFixed(1); const d = `M${f(x1)} ${f(y1)}Q${f((x1 + x2) / 2)} ${f((y1 + y2) / 2 - h)} ${f(x2)} ${f(y2)}`;
+  let s = `<circle class="lven ${cls.sd}" cx="${f(x1)}" cy="${f(y1)}" r="${cls.r}"/>` + `<path class="lvsh ${cls.sd}${cls.dash ? ' d' : ''}" pathLength="1" d="${d}"/>`;
+  if (end === 'g') s += `<circle class="lvgo lvaf" cx="${f(x2)}" cy="${f(y2)}" r="${cls.r * 2}"/>`;
+  else if (end === 'x') s += `<circle class="lvmx lvaf" cx="${f(x2)}" cy="${f(y2)}" r="${cls.r * 1.4}"/>`;
+  if (live) s += `<circle class="lvpu ${cls.sd}" cx="${f(x1)}" cy="${f(y1)}" r="${cls.r * 1.8}"/>`;
+  return s + lvBall(d, f(x2), f(y2), cls.b);
+}
+function lvSpot(sd, x, y, r, b, live) {
+  const f = v => v.toFixed(1);
+  return `<circle class="lven ${sd}" cx="${f(x)}" cy="${f(y)}" r="${r}"/>` + (live ? `<circle class="lvpu ${sd}" cx="${f(x)}" cy="${f(y)}" r="${r * 1.8}"/>` : '') + (b ? `<g class="lvbl ${b}" transform="translate(${f(x)} ${f(y)})"><circle r="${r * 0.9}"/></g>` : '');
+}
+
+/* le basket : terrain entier de 94 × 50 pieds, vu de la tribune ; ESPN place chaque action sur le demi-terrain où elle a lieu (y depuis le panier) */
+const BK_LV_LAB = { m2: 'Panier', m3: 'Panier à 3 pts', x2: 'Tir manqué', x3: '3 pts manqué', ro: 'Rebond offensif', rd: 'Rebond défensif', to: 'Perte de balle', fl: 'Faute' };
+function bkLvKind(p) {
+  if (p.sh && p.pa >= 2) return p.pa === 3 ? (p.sc ? 'm3' : 'x3') : (p.sc ? 'm2' : 'x2');
+  if (/Offensive Rebound/i.test(p.ty)) return 'ro'; if (/Defensive Rebound/i.test(p.ty)) return 'rd';
+  if (/Turnover/i.test(p.ty)) return 'to'; if (/Foul/i.test(p.ty) && !/Technical|Flagrant/i.test(p.ty)) return 'fl'; return null;
+}
+function bkLvActs(g, j) {
+  const ps = bkPlays(g, j); const N = bkNames(j), F = bkFmt(j); const out = [];
+  ps.forEach(p => { if (p.x == null || !p.sd || !p.who.length) return; const k = bkLvKind(p); if (!k) return; /* sans joueur (rebond collectif) : pas d'endroit réel */ const f = bkFr(g, j, p, N, F); if (!f || f.mk) return;
+    // le panier où l'action a lieu : celui qu'attaque l'équipe de l'action, celui qu'elle défend pour un rebond défensif ou une faute en défense
+    const def = k === 'rd' || (k === 'fl' && !/Offensive|Charge/i.test(p.ty)); const att = def ? (p.sd === 'h' ? 'a' : 'h') : p.sd;
+    const right = att === 'a'; const X = right ? 88.75 - p.y : 5.25 + p.y, Y = right ? p.x : 50 - p.x;
+    out.push({ p, k, sd: p.sd, right, x: Math.max(0.6, Math.min(93.4, X)), y: Math.max(0.6, Math.min(49.4, Y)), f, g: k === 'm2' || k === 'm3', lab: p.lab, per: p.per });
+  });
+  return out;
+}
+function bkLvCourt(C) {
+  const half = bkCourtSvg(C).replace('<rect x="0" y="0" width="50" height="35"/>', '').replace(/^<g class="ln">|<\/g>$/g, '');
+  return `<rect class="bkfl" x="0" y="0" width="94" height="50"/><g class="lvln"><rect x="0" y="0" width="94" height="50"/><line x1="47" y1="0" x2="47" y2="50"/><circle cx="47" cy="25" r="6"/><circle cx="47" cy="25" r="2"/>` +
+    `<g transform="matrix(0 1 -1 0 94 0)">${half}</g><g transform="matrix(0 -1 1 0 0 50)">${half}</g></g>`;
+}
+function bkLv(g, j) {
+  const acts = bkLvActs(g, j); if (acts.length < 8) return '';
+  const live = g.state === 'in'; const n = acts.length; const i = lvPick(g, n); const r = acts[i]; const last = i === n - 1;
+  const F = bkFmt(j); const lab = BK_LV_LAB[r.k]; const T = r.sd === 'h' ? g.home : g.away;
+  const rim = r.right ? [88.75, 25] : [5.25, 25]; let mark;
+  if (r.k[0] === 'm' || r.k[0] === 'x') { const dist = Math.hypot(rim[0] - r.x, rim[1] - r.y); const miss = r.k[0] === 'x';
+    const end = miss ? [rim[0] + (r.right ? -2.4 : 2.4), rim[1] + (r.y < 25 ? -2.2 : 2.2)] : rim;
+    mark = lvShot({ sd: r.sd, r: 0.9, b: 'bk' }, r.x, r.y, end[0], end[1], Math.min(9, 1.5 + dist * 0.32), miss ? 'x' : 'g', live && last); }
+  else mark = lvSpot(r.sd, r.x, r.y, 0.9, r.k === 'ro' || r.k === 'rd' || r.k === 'to' ? 'bk' : '', live && last);
+  const svg = `<svg class="lvsv" viewBox="-1 -1 96 52" role="img" aria-label="${esc(`${lab}, ${T.short}`)}">${bkLvCourt(bkCourt(g))}${mark}</svg>`;
+  const tag = lvTagAt(lab, r.x + 1, r.y - 1, 96, 52, r.k[0] === 'm' || r.k[0] === 'x');
+  const qd = r.per > F.n ? 'Prol.' : `${F.half ? 'MT' : 'QT'}${r.per}`;
+  const card = `<div class="lvac" aria-live="polite"><span class="mn">${esc(r.lab)}<small>${esc(qd)}</small></span><span class="lvdt ${r.sd}"></span><p>${esc(r.f.t)}</p></div>`;
+  const all = bkPlays(g, j).filter(p => p.sd && p.who.length && bkLvKind(p)).length;
+  return lvShell(g, { n, i, live, last, cls: 'bk', bg: BK_FLOOR, head: lvHeadLR(g), svg, tag, card, chips: lvChips(g, acts, i, a => BK_LV_LAB[a.k]),
+    note: `${mxPl(n, 'action située', 'actions situées')} par ESPN sur ${all} : les tirs, les rebonds, les pertes de balle et les fautes. ESPN ne place ni les lancers francs, ni les passes, ni la course des joueurs : le ballon va de l’endroit du tir au panier. ${esc(g.away.short)} attaque vers la droite tout le match, côté fixé par FanSight.` });
+}
+
+/* la NHL : patinoire entière de 200 × 85 pieds ; ESPN donne chaque action à sa place sur la glace, les équipes changent de côté à chaque période */
+const NH_LV_LAB = { goal: 'But', on: 'Tir arrêté', miss: 'Tir non cadré', blk: 'Tir contré', hit: 'Mise en échec', fo: 'Mise au jeu', gv: 'Perte du palet', tk: 'Palet récupéré', pen: 'Pénalité' };
+function nhLvKind(p) { return p.k || (p.ty === 'Hit' ? 'hit' : p.ty === 'Face Off' ? 'fo' : p.ty === 'Giveaway' ? 'gv' : p.ty === 'Takeaway' ? 'tk' : p.pm > 0 ? 'pen' : null); }
+function nhLvActs(g, j) {
+  const ps = nhPlays(g, j); const out = [];
+  // le sens de l'équipe à l'extérieur à chaque période, d'après ses tirs (nhPlays) ; sinon l'inverse de celui de l'autre équipe
+  const sg = {}; ps.forEach(p => { if (p.nx != null && p.x && p.ss && sg[p.per] == null) sg[p.per] = (p.ss === 'a' ? 1 : -1) * Math.sign(p.nx / p.x); });
+  ps.forEach(p => { if (p.pk === 'so' || p.x == null || !p.sd) return; const k = nhLvKind(p); if (!k) return; const s = sg[p.per]; if (!s) return;
+    const f = nhFr(g, j, p); if (!f || f.mk) return; const sd = p.ss && p.k ? p.ss : p.sd;
+    out.push({ p, k, sd, x: Math.max(-99, Math.min(99, p.x * s)), y: Math.max(-42, Math.min(42, p.y * s)), f, g: k === 'goal', lab: p.lab, per: p.per }); });
+  return out;
+}
+function nhLvRink() {
+  const h = nhRink().replace(/^<g class="ln">|<\/g>$/g, '');
+  return `<path class="nhic" d="M-72 -42.5H72A28 28 0 0 1 100 -14.5V14.5A28 28 0 0 1 72 42.5H-72A28 28 0 0 1 -100 14.5V-14.5A28 28 0 0 1 -72 -42.5Z"/><g class="lvln nh">${h}<g transform="scale(-1 1)">${h}</g><line class="cl" x1="0" y1="-42.5" x2="0" y2="42.5"/><circle cx="0" cy="0" r="15"/><circle class="dt" cx="0" cy="0" r="1"/></g>`;
+}
+function nhLv(g, j) {
+  const acts = nhLvActs(g, j); if (acts.length < 8) return '';
+  const live = g.state === 'in'; const n = acts.length; const i = lvPick(g, n); const r = acts[i]; const last = i === n - 1;
+  const lab = NH_LV_LAB[r.k]; const T = r.sd === 'h' ? g.home : g.away; const net = r.sd === 'a' ? 89 : -89; let mark;
+  if (r.k === 'goal' || r.k === 'on' || r.k === 'miss' || r.k === 'blk') {
+    const toward = r.k === 'blk' ? [r.x + (net - r.x) * 0.3, r.y * 0.7] : r.k === 'miss' ? [net, r.y < 0 ? -7 : 7] : r.k === 'on' ? [net - Math.sign(net) * 3, r.y * 0.08] : [net, 0];
+    mark = lvShot({ sd: r.sd, r: 1.6, b: 'nh' }, r.x, r.y, toward[0], toward[1], Math.min(6, 1 + Math.hypot(toward[0] - r.x, toward[1] - r.y) * 0.06), r.k === 'goal' ? 'g' : 'x', live && last);
+  } else mark = lvSpot(r.sd, r.x, r.y, 1.6, r.k === 'fo' || r.k === 'gv' || r.k === 'tk' ? 'nh' : '', live && last);
+  const svg = `<svg class="lvsv" viewBox="-101 -43.5 202 87" role="img" aria-label="${esc(`${lab}, ${T.short}`)}">${nhLvRink()}${mark}</svg>`;
+  const tag = lvTagAt(lab, r.x + 101, r.y + 43.5 - 4, 202, 87, r.k === 'goal' || r.k === 'on' || r.k === 'miss' || r.k === 'blk');
+  const pd = r.p.pk === 'ot' ? 'Prol.' : `${nfOrd(r.per)} pér.`;
+  const card = `<div class="lvac" aria-live="polite"><span class="mn">${esc(r.lab)}<small>${esc(pd)}</small></span><span class="lvdt ${r.sd}"></span><p>${esc(r.f.t)}</p></div>`;
+  return lvShell(g, { n, i, live, last, cls: 'nh', bg: NH_ICE, head: lvHeadLR(g), svg, tag, card, chips: lvChips(g, acts, i, a => NH_LV_LAB[a.k]),
+    note: `${mxPl(n, 'action située', 'actions situées')} par ESPN : les tirs, les buts, les mises au jeu, les mises en échec, les palets perdus et récupérés. ESPN ne place ni les passes ni la course des joueurs : le palet va de l’endroit du tir à la cage. ${esc(g.away.short)} attaque vers la droite à chaque période, côté fixé par FanSight.` });
+}
+
+/* la MLB : chaque passage au bâton ; la balle frappée sur le terrain (vu du marbre), les coureurs sur les bases, et ses lancers dans la zone */
+const MB_LV_LAB = { '1b': 'Simple', '2b': 'Double', '3b': 'Triple', hr: 'Coup de circuit', bb: 'But sur balles', hbp: 'Atteint', k: 'Retrait sur prises', out: 'Retrait', dp: 'Double jeu', e: 'Erreur', fc: 'Choix défensif', sf: 'Ballon sacrifice', sh: 'Amorti sacrifice' };
+function mbLvActs(g, j) {
+  const ps = mbPlays(g, j); const out = [];
+  mbRes(ps).forEach(p => { if (!p.btr || !p.bat) return; const f = mbFr(g, j, p.t); if (!f || !MB_LV_LAB[f.k]) return;
+    const pt = mbPitches(ps, p.ab).filter(x => x.i <= p.i); const hp = pt.find(x => x.hx != null); const lp = pt[pt.length - 1];
+    out.push({ p, k: f.k, sd: p.bat, f, pt, hx: hp ? hp.hx : null, hy: hp ? hp.hy : null, traj: hp ? hp.traj : '', on: lp ? lp.on : [false, false, false], g: p.sc || f.k === 'hr', lab: mbHalfName(p, true) }); });
+  return out;
+}
+// la zone des prises, la même que dans « Les lancers » : déduite des prises annoncées sans élan du match
+function mbLvZone(ps) {
+  const cs = ps.filter(p => p.sty === 'P' && p.n && MB_RES(p.ty) === 'cs' && p.px != null); if (cs.length < 20) return null;
+  const v = f => cs.map(f).sort((a, b) => a - b); const lo = a => a[Math.floor(0.05 * (a.length - 1))], hi = a => a[Math.ceil(0.95 * (a.length - 1))];
+  const X = v(p => p.px), Y = v(p => p.py); return { x0: lo(X), x1: hi(X), y0: lo(Y), y1: hi(Y) };
+}
+function mbLvPitches(Z, pt) {
+  const loc = pt.filter(p => p.px != null); if (!Z || !loc.length) return '';
+  const cx = (Z.x0 + Z.x1) / 2, w = Z.x1 - Z.x0, h = Z.y1 - Z.y0; const vb = [cx - w * 1.5, Z.y0 - h * 0.75, w * 3, h * 2.5]; const r = w / 9;
+  let z = `<svg class="mbzn lvzn" viewBox="${vb.map(v => v.toFixed(1)).join(' ')}" role="img" aria-label="Les lancers de ce passage au bâton"><rect class="zb" x="${Z.x0}" y="${Z.y0}" width="${w}" height="${h}"/>`;
+  loc.forEach(p => { const k = MB_RES(p.ty); const x = Math.max(vb[0] + r, Math.min(vb[0] + vb[2] - r, p.px)).toFixed(1), y = Math.max(vb[1] + r, Math.min(vb[1] + vb[3] - r, p.py)).toFixed(1);
+    z += `<circle class="${k === 'ip' ? 'g' : k === 'b' || k === 'hbp' ? 'x' : 'm'}" cx="${x}" cy="${y}" r="${r.toFixed(2)}" style="stroke-width:${(r / 4).toFixed(2)}"/><text class="zn${k === 'b' || k === 'hbp' ? ' o' : ''}" x="${x}" y="${y}" style="font-size:${(r * 1.15).toFixed(2)}px">${p.n}</text>`; });
+  z += `</svg>`;
+  const list = pt.map(p => `<li><b>${p.n}</b>${esc(mbPitchFr(p))}</li>`).join('');
+  return `<div class="lvmb">${z}<ol>${list}</ol></div>`;
+}
+function mbLvField(G, sd) {
+  const H = [125, 208], rr = 172, d = 38 * Math.SQRT1_2; const f = v => v.map(x => x.toFixed(1)).join(' ');
+  const a1 = [H[0] - rr * Math.SQRT1_2, H[1] - rr * Math.SQRT1_2], a2 = [H[0] + rr * Math.SQRT1_2, H[1] - rr * Math.SQRT1_2];
+  const B = [[H[0] + d, H[1] - d], [H[0], H[1] - 2 * d], [H[0] - d, H[1] - d]];
+  return `<path class="mbof" d="M${f(H)} L${f(a1)} A${rr} ${rr} 0 0 1 ${f(a2)} Z"/><path class="mbif" d="M${f(H)} L${f(B[0])} L${f(B[1])} L${f(B[2])} Z"/>` +
+    `<g class="lvln"><path d="M${f(H)} L${f(a1)} A${rr} ${rr} 0 0 1 ${f(a2)} Z"/><path d="M${f([H[0] - 58 * Math.SQRT1_2, H[1] - 58 * Math.SQRT1_2])} A58 58 0 0 1 ${f([H[0] + 58 * Math.SQRT1_2, H[1] - 58 * Math.SQRT1_2])}"/><path d="M${f(H)} L${f(B[0])} L${f(B[1])} L${f(B[2])} Z"/></g>` +
+    `<circle class="mbmd" cx="${H[0]}" cy="${(H[1] - 25.7).toFixed(1)}" r="2.2"/><path class="mbhp" d="M${H[0] - 2.6} ${H[1] - 2.6}h5.2v2.6l-2.6 2.6-2.6-2.6z"/>` +
+    B.map((b, k) => `<rect class="mbbs${G[k] ? ' on ' + sd : ''}" x="${(b[0] - 2.6).toFixed(1)}" y="${(b[1] - 2.6).toFixed(1)}" width="5.2" height="5.2" transform="rotate(45 ${b[0].toFixed(1)} ${b[1].toFixed(1)})"/>`).join('');
+}
+function mbLv(g, j) {
+  const acts = mbLvActs(g, j); if (acts.length < 6) return '';
+  const live = g.state === 'in'; const n = acts.length; const i = lvPick(g, n); const r = acts[i]; const last = i === n - 1;
+  const lab = MB_LV_LAB[r.k]; const T = r.sd === 'h' ? g.home : g.away; const H = [125, 208]; let mark = '';
+  if (r.hx != null) { const L = Math.hypot(r.hx - H[0], r.hy - H[1]); const h = r.traj === 'G' ? 0 : r.traj === 'L' ? L * 0.12 : r.traj === 'P' ? L * 0.7 : L * 0.32;
+    mark = lvShot({ sd: r.sd, r: 2.4, b: 'mb', dash: r.traj === 'G' }, H[0], H[1] - 3, r.hx, r.hy, h, r.k === 'hr' ? 'g' : MB_HIT[r.k] ? '' : 'x', false)
+      .replace(/^<circle class="lven [ah]"[^>]*\/>/, '') + (MB_HIT[r.k] && r.k !== 'hr' ? `<circle class="lven lvaf ${r.sd}" cx="${r.hx.toFixed(1)}" cy="${r.hy.toFixed(1)}" r="2.4"/>` : ''); }
+  if (live && last) mark += `<circle class="lvpu ${r.sd}" cx="${H[0]}" cy="${H[1] - 2}" r="5"/>`;
+  const svg = `<svg class="lvsv" viewBox="0 24 250 192" role="img" aria-label="${esc(`${lab}, ${T.short}`)}">${mbLvField(r.on, r.sd)}${mark}</svg>`;
+  const tag = r.hx != null ? lvTagAt(lab, r.hx, r.hy - 24 - 6, 250, 192, true) : lvTagAt(lab, H[0], H[1] - 24 - 14, 250, 192, false);
+  const B = mbBox(j); const bn = mbName(B, r.p.btr), pn = mbName(B, r.p.pit); const outs = r.p.outs;
+  const head = `<div class="lvhd"><span>${logo(T.logo, T.abbr)}${esc(T.short)} au bâton</span><span>${esc(mxPl(outs, 'retrait', 'retraits'))}${r.on.some(Boolean) ? ` · ${esc(['1re', '2e', '3e'].filter((x, k) => r.on[k]).join(', '))} base${r.on.filter(Boolean).length > 1 ? 's' : ''} occupée${r.on.filter(Boolean).length > 1 ? 's' : ''}` : ''}</span></div>`;
+  const card = `<div class="lvac" aria-live="polite"><span class="mn">${esc(mbOrd(r.p.inn))}<small>${r.p.bat === 'a' ? 'Haut' : 'Bas'}</small></span><span class="lvdt ${r.sd}"></span><p>${bn && pn ? `<b>${esc(bn)}</b> face à ${esc(pn)}. ` : ''}${esc(r.f.t)}</p></div>`;
+  const extra = mbLvPitches(mbLvZone(mbPlays(g, j)), r.pt);
+  return lvShell(g, { n, i, live, last, cls: 'mb', bg: LV_GRASS, head, svg, tag, card, extra, chips: lvChips(g, acts, i, a => MB_LV_LAB[a.k]),
+    note: `${mxPl(n, 'passage au bâton', 'passages au bâton')} d’après le lancer par lancer d’ESPN : la balle frappée à l’endroit où ESPN la place (jouée ou tombée), en arc pour une chandelle ou un ballon, en ligne droite au sol ; les coureurs sur les bases avant le jeu ; chaque lancer dans la zone de prises, indicative, déduite par FanSight des prises annoncées sans élan.` });
+}
+
 function nfMatch(g, j) { const ps = nfPlays(g, j); return nfNow(g, j) + nfChart(g, j) + bkWp(g, j, ps) + nfRead(g, j) + nfKey(g, j) + nfLead(g, j) + nfScoring(g, j); }
 
 /* ---------- onglet Stats ---------- */
@@ -11203,7 +11380,7 @@ function renderMatch() {
   else if (UI.mtab === 'pre') body = preHTML(g, j);
   else if (UI.mtab === 'res') { body = g.sport === 'soccer' ? mxMatch(g, j) : g.sport === 'basketball' ? bkMatch(g, j) : g.sport === 'football' ? nfMatch(g, j) : g.sport === 'hockey' ? nhMatch(g, j) : g.sport === 'baseball' ? mbMatch(g, j) : leadersHTML(g, j); if (body || j) body = (body || '') + cxHTML(g, j); const fx = fxBox(g, j); if (fx) body = fx + (body || ''); } // demande n° 60 : forme, confrontations et lieu ; demande n° 6 de la liste : les faits du match en tête
   else if (UI.mtab === 'stats') body = g.sport === 'soccer' ? mxStats(g, j) : g.sport === 'basketball' ? bkStats(g, j) : g.sport === 'football' ? nfStats(g, j) : g.sport === 'hockey' ? nhStats(g, j) : g.sport === 'baseball' ? mbStats(g, j) : statsHTML(g, j);
-  else if (UI.mtab === 'pbp') body = g.sport === 'hockey' ? nhPbp(g, j) : g.sport === 'baseball' ? mbPbp(g, j) : bkPbp(g, j);
+  else if (UI.mtab === 'pbp') body = g.sport === 'hockey' ? nhLv(g, j) + nhPbp(g, j) : g.sport === 'baseball' ? mbLv(g, j) + mbPbp(g, j) : bkLv(g, j) + bkPbp(g, j); // la carte des actions en tête (28 décembre 2026)
   else if (UI.mtab === 'drv') body = nfSeries(g, j);
   else if (UI.mtab === 'mpm') body = mxMpm(g, j);
   else if (UI.mtab === 'pl') body = mxPlayers(g);
