@@ -7707,9 +7707,10 @@ function glBox(sp) {
    Les alertes partent du Worker Cloudflare (Durable Object Alerts, voir worker.js), pas de l'app : elles arrivent même
    app fermée. L'app demande l'accord, abonne l'appareil au service push (Apple, Google ou Mozilla), puis envoie au Worker
    ce qu'il doit surveiller (alPayload) dès que ça change. Sur iPhone et iPad, seulement dans l'app installée (iOS 16.4+).
-   Clubs suivis (sauf F1, tennis, UFC) et matchs marqués d'une cloche ; les ligues suivies n'envoient rien. */
+   Clubs suivis et matchs marqués d'une cloche ; les ligues suivies n'envoient rien, sauf la F1 et l'UFC (depuis le 28 décembre 2026 :
+   la F1, ses pilotes et ses écuries, les joueurs de tennis, l'UFC et ses combattants, voir alSolo). */
 const ALR_LATER = ['racing', 'tennis', 'mma'];
-const ALR_TYPES = [['kick', 'Coup d’envoi', '15 min avant, puis au début'], ['goal', 'Buts', 'Le buteur et le score, en football'], ['red', 'Cartons rouges', 'En football'], ['close', 'Fin serrée', 'Une fois, dans les dernières minutes à petit écart : un but en football et en NHL, 5 points en NBA, 8 en NFL, 2 en MLB'], ['end', 'Fin de match', 'Score final, ou masqué en mode sans spoiler'], ['week', 'Ta semaine', 'Le lundi vers 8 h, sans aucun score'], ['night', 'Nuit calme', '']];
+const ALR_TYPES = [['kick', 'Coup d’envoi', '15 min avant, puis au début. Aussi le départ en F1, le début d’un gala de l’UFC et d’un match de tennis'], ['goal', 'Buts', 'Le buteur et le score, en football'], ['red', 'Cartons rouges', 'En football'], ['close', 'Fin serrée', 'Une fois, dans les dernières minutes à petit écart : un but en football et en NHL, 5 points en NBA, 8 en NFL, 2 en MLB'], ['end', 'Fin de match', 'Score final, ou masqué en mode sans spoiler. Aussi l’arrivée en F1 et l’issue d’un combat de l’UFC'], ['week', 'Ta semaine', 'Le lundi vers 8 h, sans aucun score'], ['night', 'Nuit calme', '']];
 const ALR_SHARE = '<svg class="alsh" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 10H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1"/></svg>';
 const ALR_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const ALR_DEV = ALR_IOS ? (/iPad/.test(navigator.userAgent) || navigator.platform === 'MacIntel' ? 'cet iPad' : 'cet iPhone') : 'cet appareil';
@@ -7731,6 +7732,22 @@ const alBellOn = g => { const b = S.bells[g.id]; if (b) return b.on; const k = a
 const alGname = g => { const [a, b] = awayFirst(g) ? [g.away, g.home] : [g.home, g.away]; return `${a.short || a.name} – ${b.short || b.name}`; };
 const alKey = (L, id) => L.sport === 'soccer' ? 'soccer:' + id : `${L.sport}/${L.lg}:${id}`;
 const alB64 = s => { const t = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)); return Uint8Array.from(t, c => c.charCodeAt(0)); };
+/* la F1, le tennis et l'UFC (n° 4 de la liste du 27 décembre 2026) : la F1 et l'UFC suivies, chaque pilote, écurie, joueur ou combattant suivi ;
+   [clé, ce qu'en reçoit le Worker, nom, ce qu'il envoie]. Une écurie arrive avec ses pilotes, déduits des points (f1Own) */
+const ALS_F1 = { on: 0 };
+function alSolo() {
+  const o = [];
+  if (S.leagues.includes('f1')) o.push(['f1', { sp: 'racing', lg: 'f1', id: '' }, 'Formule 1', 'Départ des qualifications et de la course, podium']);
+  S.clubs.forEach(k => { const T = TEAMS[k]; if (!T || !/^t?\d{1,12}$/.test(String(T.espn || ''))) return;
+    if (T.f1 === 'd') o.push([k, { sp: 'racing', lg: 'f1', id: String(T.espn) }, T.name, 'Formule 1 · départ des qualifications et de la course, arrivée et sa place']);
+    else if (T.f1 === 'c') { const tid = String(T.espn).slice(1); if (!F1.ok && !ALS_F1.on) { ALS_F1.on = 1; f1Load().then(() => alQueue()).catch(() => { }); } /* ses pilotes viennent des points */ o.push([k, { sp: 'racing', lg: 'f1', id: String(T.espn), d: Object.keys(F1.own || {}).filter(d => F1.own[d] === tid).slice(0, 6) }, T.name, 'Formule 1 · départ des qualifications et de la course, arrivée et la place de ses pilotes']); }
+    else if (T.tn) o.push([k, { sp: 'tennis', lg: T.tn, id: String(T.espn) }, T.name, `${LEAGUES[T.tn].name} · début et fin de ses matchs, avec le score`]);
+    else if (T.mm) o.push([k, { sp: 'mma', lg: 'ufc', id: String(T.espn) }, T.name, 'UFC · début du gala et issue de son combat']); });
+  if (S.leagues.includes('ufc')) o.push(['ufc', { sp: 'mma', lg: 'ufc', id: '' }, 'UFC', 'Début de chaque gala et issue du combat principal']);
+  return o;
+}
+// la clé d'un suivi de la F1, du tennis ou de l'UFC pour le mode sans spoiler (« racing/f1:4665 », « tennis/atp:3782 »)
+const alSoloSpo = k => { const T = TEAMS[k]; if (!T || !/^t?\d{1,12}$/.test(String(T.espn || ''))) return ''; const L = LEAGUES[T.l]; return T.f1 || T.tn || T.mm ? `${L.sport}/${L.lg}:${T.espn}` : ''; };
 /* ce que le Worker doit savoir (rien d'autre : ni nom, ni adresse, ni compte) */
 function alPayload() {
   const t = alClubs().filter(k => !S.alOff[k]).map(k => { const T = TEAMS[k], L = LEAGUES[T.l];
@@ -7738,10 +7755,10 @@ function alPayload() {
   const lim = now() - 6 * HOUR; Object.keys(S.bells).forEach(id => { if (!(S.bells[id].d > lim)) delete S.bells[id]; });
   const bl = Object.entries(S.bells);
   const spo = { t: [], l: [] };
-  Object.keys(S.spoiler).filter(k => S.spoiler[k]).forEach(k => { if (TEAMS[k] && alTeamOk(k)) spo.t.push(alKey(LEAGUES[TEAMS[k].l], TEAMS[k].espn)); else if (LEAGUES[k]) spo.l.push(LEAGUES[k].sport + '/' + LEAGUES[k].lg); });
+  Object.keys(S.spoiler).filter(k => S.spoiler[k]).forEach(k => { if (TEAMS[k] && alTeamOk(k)) spo.t.push(alKey(LEAGUES[TEAMS[k].l], TEAMS[k].espn)); else if (alSoloSpo(k)) spo.t.push(alSoloSpo(k)); else if (LEAGUES[k]) spo.l.push(LEAGUES[k].sport + '/' + LEAGUES[k].lg); });
   const Ln = {}; Object.values(LEAGUES).forEach(L => { if (!ALR_LATER.includes(L.sport)) Ln[L.sport + '/' + L.lg] = L.name; });
   const a = {}; ALR_TYPES.forEach(([k]) => { a[k] = S.alerts[k] !== false; });
-  return { a, tz: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC', t, b: bl.filter(([, b]) => b.on).map(([id, b]) => ({ id, sp: b.sp, lg: b.lg, d: b.d })), m: bl.filter(([, b]) => !b.on).map(([id]) => id), spo, L: Ln };
+  return { a, tz: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC', t, b: bl.filter(([, b]) => b.on).map(([id, b]) => ({ id, sp: b.sp, lg: b.lg, d: b.d })), m: bl.filter(([, b]) => !b.on).map(([id]) => id), x: alSolo().filter(([k]) => !S.alOff[k]).map(([, x]) => x), spo, L: Ln };
 }
 const alPost = (p, body) => fetch(OWN_PROXY + '/push/' + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store' });
 /* abonne l'appareil au service push (une nouvelle clé du Worker refait l'abonnement), puis envoie les réglages */
@@ -7832,15 +7849,15 @@ function alSection() {
   else if (st === 'none') top = `<div class="alc"><b>Pas d’alertes dans ce navigateur</b><p>Il ne reçoit pas les notifications. Sur iPhone et iPad, ajoute FanSight à l’écran d’accueil depuis Safari.</p></div>`;
   else if (st === 'no') top = `<div class="alc"><b>Alertes refusées sur ${ALR_DEV}</b><p>Pour les recevoir, ${alDenied()}.</p></div>`;
   else if (st === 'inst') top = `<div class="alc"><b>Reçois les buts de tes clubs</b><p>Coup d’envoi, buts, cartons rouges et fin de match de tes clubs suivis et des matchs marqués d’une cloche. ${ALR_IOS ? 'iOS' : 'Ton navigateur'} va te demander ton accord ; tu pourras couper les alertes à tout moment.</p><button class="btn s" data-act="al-ask"${ALR.busy ? ' disabled' : ''}>${alBellSvg(false)}Activer les alertes</button></div>`;
-  else { const c = alClubs().filter(k => !S.alOff[k]).length, b = Object.values(S.bells).filter(x => x.on && x.d > now() - 6 * HOUR).length;
-    top = `<div class="alc on"><b><span class="dot ok"></span>Alertes actives sur ${ALR_DEV}</b><p>${[c ? `${c} club${c > 1 ? 's' : ''}` : '', b ? `${b} match${b > 1 ? 's' : ''} avec une cloche` : ''].filter(Boolean).join(' et ') || 'Aucun club ni match'}.</p><button class="btn s line" data-act="al-test">Envoyer une alerte d’essai</button></div>`; }
+  else { const c = alClubs().filter(k => !S.alOff[k]).length, b = Object.values(S.bells).filter(x => x.on && x.d > now() - 6 * HOUR).length, x = alSolo().filter(([k]) => !S.alOff[k]).length;
+    top = `<div class="alc on"><b><span class="dot ok"></span>Alertes actives sur ${ALR_DEV}</b><p>${[c ? `${c} club${c > 1 ? 's' : ''}` : '', x ? `${x} suivi${x > 1 ? 's' : ''} en F1, au tennis ou à l’UFC` : '', b ? `${b} match${b > 1 ? 's' : ''} avec une cloche` : ''].filter(Boolean).reduce((o, v, i, l) => o + (i ? (i === l.length - 1 ? ' et ' : ', ') : '') + v, '') || 'Aucun club ni match'}.</p><button class="btn s line" data-act="al-test">Envoyer une alerte d’essai</button></div>`; }
   const dis = !ok, night = `Rien entre ${fmtT(new Date(2026, 0, 1, 23).getTime())} et ${fmtT(new Date(2026, 0, 1, 7).getTime())}, sauf fin de match`;
-  let h = `<section class="sec" style="padding-top:28px" id="al-sec"><div class="shead"><span class="eyebrow">Notifications</span><h2 class="h2">Alertes</h2><p>Tes clubs suivis et les matchs marqués d’une cloche. Les ligues suivies n’envoient rien.</p></div>${top}`;
+  let h = `<section class="sec" style="padding-top:28px" id="al-sec"><div class="shead"><span class="eyebrow">Notifications</span><h2 class="h2">Alertes</h2><p>Tes clubs suivis et les matchs marqués d’une cloche, la F1 et l’UFC si tu les suis, tes pilotes, joueurs de tennis et combattants. Les autres ligues suivies n’envoient rien.</p></div>${top}`;
   h += `<div class="eyebrow" style="padding:22px 0 4px">Quoi</div>${ALR_TYPES.map(([k, l, s]) => sw(k, S.alerts[k] !== false, l, k === 'night' ? night : s, 'al-t', dis)).join('')}`;
   h += `<div class="eyebrow" style="padding:22px 0 4px">Pour quels clubs</div>${alClubs().map(k => { const L = LEAGUES[TEAMS[k].l]; return sw(k, !S.alOff[k], esc(TEAMS[k].name), esc(L.name) + (L.sport === 'soccer' ? '' : ' · début, fin serrée et fin de match'), 'al-c', dis); }).join('') || '<p class="muted" style="font-size:13px;padding:6px 0">Suis un club pour recevoir ses alertes.</p>'}`;
+  const xs = alSolo(); if (xs.length) h += `<div class="eyebrow" style="padding:22px 0 4px">F1, tennis et UFC</div>${xs.map(([k, , n, d]) => sw(k, !S.alOff[k], esc(n), esc(d), 'al-c', dis)).join('')}`;
   const bl = Object.entries(S.bells).filter(([, b]) => b.on && b.d > now() - 6 * HOUR).sort((x, y) => x[1].d - y[1].d);
   h += `<div class="eyebrow" style="padding:22px 0 4px">Matchs avec une cloche</div>${bl.length ? bl.map(([id, b]) => `<button class="prefl" style="width:100%" data-act="al-m" data-id="${esc(id)}"><span style="min-width:0;text-align:left"><b style="display:block;font-weight:600">${esc(b.n)}</b><small class="muted">${esc(b.l)} · ${esc(frDay(b.d, { weekday: 'long', day: 'numeric', month: 'long' }))}, ${fmtT(b.d)}</small></span>${svg('chev', 'chev')}</button>`).join('') : '<p class="muted" style="font-size:13px;padding:6px 0">Touche la cloche d’un match pour le suivre sans suivre ses clubs.</p>'}`;
-  h += `<p class="muted" style="font-size:12px;padding-top:14px">F1, tennis et UFC : plus tard.</p>`;
   if (ok) h += `<div style="padding-top:12px"><button class="btn s line" data-act="al-stop"${ALR.busy ? ' disabled' : ''}>Couper les alertes sur ${ALR_DEV}</button></div>`;
   return h + '</section>';
 }
@@ -7855,6 +7872,15 @@ async function alOpen(id, d) {
   const near = /^\d{8}$/.test(d || '') ? [0, -1, 1].map(o => ymd(new Date(Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8) + o, 12)))) : [];
   for (const k of near.concat([0, -1, 1].map(o => ymd(dayOf(o))))) { if (findGame(id)) break; await loadDay(k).catch(() => { }); }
   if (findGame(id)) { if (UI.item) closeReader(); while (PG.stack.length) pgBack(); closeSheet(); openMatch(id); }
+}
+/* ouvrir un Grand Prix (?gp=), un match de tennis (?tn=atp.<id>), un gala (?mmev=) ou un combat (?mmb=) d'une notification */
+async function alOpenX(q) {
+  const gp = q.get('gp'), tn = /^(atp|wta)\.(\d{1,12})$/.exec(q.get('tn') || ''), ev = q.get('mmev'), mb = q.get('mmb'), ok = v => /^\d{1,12}$/.test(v || '');
+  const top = () => { if (UI.item) closeReader(); closeMatch(); while (PG.stack.length) pgBack(); closeSheet(); };
+  if (ok(gp)) { await f1Load().catch(() => { }); if (F1.gp.some(x => x.id === gp)) { top(); openGP(gp); } return true; }
+  if (tn) { await tnLoad(tn[1]).catch(() => { }); if (tnFind(tn[1], tn[2])[0]) { top(); openTnM(tn[1], tn[2]); } return true; }
+  if (ok(ev) || ok(mb)) { await mmLoad().catch(() => { }); top(); if (ok(mb) && mmFind(mb)[0]) openMmB(mb); else if (ok(ev)) openMmEv(ev); return true; }
+  return false;
 }
 function alAct(a, k, t) {
   switch (a) {
@@ -7872,8 +7898,9 @@ function alBoot() {
   if (ALR.boot) return; ALR.boot = true;
   const q = new URLSearchParams(location.search), m = q.get('m'), md = q.get('d');
   if (m) { try { history.replaceState(null, '', location.pathname); } catch (e) { } setTimeout(() => alOpen(m, md), 300); }
+  else if (['gp', 'tn', 'mmev', 'mmb'].some(k => q.has(k))) { try { history.replaceState(null, '', location.pathname); } catch (e) { } setTimeout(() => alOpenX(q), 300); }
   if (!alCan()) return;
-  navigator.serviceWorker.addEventListener('message', e => { const d = e.data; if (d && d.fs === 'open' && typeof d.u === 'string') { const q = /[?&]m=([\w.-]+)/.exec(d.u); if (q) alOpen(q[1]); } });
+  navigator.serviceWorker.addEventListener('message', e => { const d = e.data; if (d && d.fs === 'open' && typeof d.u === 'string') { const q = /[?&]m=([\w.-]+)/.exec(d.u); if (q) alOpen(q[1]); else alOpenX(new URLSearchParams(d.u.replace(/^[^?]*/, ''))); } });
   document.addEventListener('click', () => { if (S.push) alQueue(); }); // suivis, mode sans spoiler : comparés à ce que le Worker a déjà
   document.addEventListener('visibilitychange', () => { if (!document.hidden && S.push) alQueue(); });
   if (S.push && Notification.permission !== 'granted') { delete S.push; save(); return; }
