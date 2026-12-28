@@ -173,3 +173,38 @@ test('MLB à 320 px : aucun onglet ne déborde, hors des tableaux de joueurs qui
     expect(out, k).toBe(0);
   }
 });
+
+// Carte des actions (demande du 27 décembre 2026, validée le 28) : en tête de l'onglet Action par action, les actions qu'ESPN place sur le terrain
+const lv = page => box(page, 'Carte des actions');
+const lvPick = (page, id, k) => page.evaluate(([id, k]) => { const g = findGame(id); const J = D.summary[id].j; const A = g.sport === 'basketball' ? bkLvActs(g, J) : g.sport === 'hockey' ? nhLvActs(g, J) : mbLvActs(g, J);
+  let ix = -1; A.forEach((a, n) => { if (a.k === k) ix = n; }); UI.lvg = id; UI.lvi = ix; renderMatch(); return ix; }, [id, k]);
+
+test('carte des actions MLB : le passage au bâton, la balle frappée, les coureurs et les lancers dans la zone', async ({ page }) => {
+  await open(page, FIN); await tab(page, 'pbp');
+  expect((await boxes(page))[0]).toBe('Carte des actions');
+  const b = lv(page);
+  await expect(b.locator('.mbof')).toHaveCount(1); await expect(b.locator('.mbbs')).toHaveCount(3);
+  await expect(b.locator('.lvhd')).toContainText('au bâton');
+  for (let k = 0; k < 14; k++) {
+    await b.locator('.lvc').nth(k).click();
+    const t = await b.locator('.lvac p').textContent(); expect(t).not.toMatch(EN); expect(t).toContain(' face à ');
+    // un lancer numéroté par ligne, autant dans la zone que dans la liste
+    const n = await b.locator('.lvmb li').count(); expect(n).toBeGreaterThan(0);
+    expect(await b.locator('.lvmb text.zn').count()).toBeLessThanOrEqual(n);
+  }
+  expect(await lvPick(page, FIN, '2b')).toBeGreaterThan(0);
+  await expect(b.locator('.lvtg')).toHaveText('Double'); await expect(b.locator('.lvsh')).toHaveCount(1);
+  await expect(b.locator('.lvac p')).toContainText('double');
+  // les coureurs : autant de bases pleines que l'en-tête en dit
+  const on = await b.locator('.mbbs.on').count(); const hd = await b.locator('.lvhd').textContent();
+  expect(on ? /base/.test(hd) : !/base/.test(hd)).toBe(true);
+  await lvPick(page, FIN, 'k');
+  await expect(b.locator('.lvtg')).toHaveText('Retrait sur prises'); await expect(b.locator('.lvsh')).toHaveCount(0);
+  await expect(b.locator('.bxs')).toContainText('passages au bâton');
+});
+
+test('carte des actions MLB pendant le match (simulation) et à 320 px', async ({ page }) => {
+  await open(page, LIVE, { width: 320 }); await tab(page, 'pbp'); const b = lv(page);
+  await expect(b.locator('.lvpu')).toHaveCount(1); await expect(b).not.toContainText('direct');
+  expect(await page.evaluate(() => document.querySelector('#match').scrollWidth - document.querySelector('#match').clientWidth)).toBe(0);
+});
