@@ -355,6 +355,127 @@ function alWhen(g) {
 /* un abonné suit-il ce match ? (ses clubs, sauf le match coupé, ou une cloche) */
 const alWants = (sub, g) => (sub.b || []).some(b => b.id === g.id) || (!(sub.m || []).includes(g.id) && [g.H.id, g.A.id].some(id => (sub.t || []).some(x => alTeamKey(x.sp, x.lg, x.id) === alTeamKey(g.sp, g.lg, id))));
 
+/* ---- F1, tennis et UFC (n° 4 de la liste du 27 décembre 2026) ----
+   ESPN n'a pas de résumé par séance, par match ou par combat dans ces sports : le tableau du jour (scoreboard?dates=AAAAMMJJ,
+   40 à 100 Ko) donne toutes les séances d'un Grand Prix, tous les matchs d'un tournoi et tous les combats d'un gala, avec leur état.
+   Le programme de la F1 et de l'UFC (les 21 jours à venir) est relu toutes les 6 h ; le tableau du jour, toutes les 20 s pendant
+   une séance ou un gala suivi, et pour le tennis (l'horaire n'est connu que la veille) toutes les 30 min, puis toutes les 20 s
+   dès qu'un match d'un joueur suivi va commencer ou a commencé.
+   F1 : le départ des qualifications et de la course (15 min avant, puis au début), l'arrivée de la course (le podium et la place
+   de tes pilotes). Tennis : le début et la fin des matchs de tes joueurs, avec le score. UFC : le début du gala (15 min avant,
+   puis au premier combat) et l'issue des combats de tes combattants, ou du combat principal si tu suis l'UFC. */
+const AL_SOLO = { racing: ['f1'], tennis: ['atp', 'wta'], mma: ['ufc'] };
+const AL_SX = { TTL: 6 * 3600e3, TN_IDLE: 30 * 60e3, LIVE: 4 * 3600e3, TN_LATE: 3 * 3600e3 };
+// les tournois en français (TN_NM d'index.html)
+const AL_TN = [[/^Australian Open/, 'Open d’Australie'], [/^(French Open|Roland Garros)/, 'Roland-Garros'], [/^Wimbledon/, 'Wimbledon'], [/^US Open/, 'US Open'],
+  [/Next Gen ATP Finals/, 'Next Gen ATP Finals'], [/ATP Finals/, 'ATP Finals'], [/WTA Finals/, 'WTA Finals'], [/Paris Masters/, 'Masters de Paris'], [/Monte-?Carlo Masters/, 'Masters de Monte-Carlo'], [/Shanghai Masters/, 'Masters de Shanghai']];
+const alTnName = en => { for (const [re, fr] of AL_TN) if (re.test(en || '')) return fr; return String(en || '').replace(/\s+(presented|powered|sponsored)\s+by\s+.*$/i, '').replace(/\s+by\s+[A-Z].*$/, '').trim(); };
+const alOrd = n => n === 1 ? '1er' : n + 'e';
+// le nom court d'un pilote, d'un joueur ou d'un combattant : « M. Verstappen » donne « Verstappen »
+const alLast = x => { const a = (x && x.athlete) || {}; const s = String(a.shortName || '').replace(/^(\p{Lu}[\p{Ll}]?\.[\s-]*)+/u, '').trim(); return s || String(a.displayName || a.fullName || '').trim().split(/\s+/).slice(-1)[0] || ''; };
+const alYmd = t => new Date(t).toISOString().slice(0, 10).replace(/-/g, '');
+const alSt = c => { const s = (c && c.status && c.status.type) || {}; return { st: s.state || 'pre', done: !!s.completed, stn: s.name || '', off: /CANCEL|POSTPONED/.test(s.name || '') }; };
+
+/* un Grand Prix : les qualifications et la course, avec l'ordre d'ESPN */
+function alF1(e) {
+  if (!e || !Array.isArray(e.competitions)) return null;
+  const ses = e.competitions.map(c => { const ab = (c.type && c.type.abbreviation) || '';
+    return Object.assign({ id: String(c.id || ''), ab, d: Date.parse(c.date) || 0,
+      ord: (c.competitors || []).filter(x => x && x.id).map(x => ({ id: String(x.id), n: alLast(x), o: +x.order || 99 })).sort((a, b) => a.o - b.o) }, alSt(c)); })
+    .filter(s => /^\d{1,12}$/.test(s.id) && (s.ab === 'Qual' || s.ab === 'Race'));
+  return { id: String(e.id || ''), gp: calGp(e.name), ses };
+}
+/* un gala : chaque combat dans l'ordre de la carte, le dernier est le combat principal */
+function alUfc(e) {
+  if (!e || !Array.isArray(e.competitions) || /Contender Series/i.test(e.name || '')) return null;
+  const m = /^(.*?):\s*(.+)$/.exec(e.name || ''); const n = m ? `${m[1].trim()} · ${m[2].replace(/\s+vs\.?\s+/gi, ' vs ').trim()}` : String(e.name || 'UFC');
+  const bs = e.competitions.map(c => { const det = (c.details || []).map(d => (d.type && d.type.text) || '');
+    return Object.assign({ id: String(c.id || ''), d: Date.parse(c.date) || 0, rd: +(c.status && c.status.period) || 0, clk: String((c.status && c.status.displayClock) || ''),
+      how: det.some(x => /Winner Kotko/i.test(x)) ? 'ko' : det.some(x => /Winner Submission/i.test(x)) ? 'sub' : det.some(x => /Winner Decision/i.test(x)) ? 'dec' : '',
+      p: (c.competitors || []).slice().sort((a, b) => (+a.order || 0) - (+b.order || 0)).map(x => ({ id: String(x.id || ''), n: alLast(x), w: !!x.winner,
+        sc: ((((x.linescores || [])[0] || {}).linescores) || []).map(l => +l.value).filter(v => isFinite(v) && v > 0) })) }, alSt(c)); })
+    .filter(b => /^\d{1,12}$/.test(b.id) && b.p.length === 2 && b.p.every(x => x.id));
+  bs.forEach((b, i) => { b.main = i === bs.length - 1; });
+  return { id: String(e.id || ''), n, d: Date.parse(e.date) || (bs[0] && bs[0].d) || 0, bs };
+}
+/* les matchs du tableau principal d'un tournoi, en simple */
+function alTnMs(e, lg) {
+  const g = (e.groupings || []).find(x => x.grouping && x.grouping.slug === (lg === 'wta' ? 'womens-singles' : 'mens-singles')); if (!g) return [];
+  const tn = alTnName(e.name);
+  return (g.competitions || []).filter(c => !/Qualif/i.test((c.round && c.round.displayName) || '')).map(c => Object.assign({ id: String(c.id || ''), d: Date.parse(c.date) || 0, tv: c.timeValid !== false, tn,
+    p: (c.competitors || []).slice().sort((a, b) => (+a.order || 0) - (+b.order || 0)).map(x => ({ id: String(x.id || ''), n: alLast(x), w: !!x.winner,
+      s: (x.linescores || []).map(l => ({ v: l.value != null && isFinite(+l.value) ? Math.round(+l.value) : null, tb: l.tiebreak != null && isFinite(+l.tiebreak) ? +l.tiebreak : null })) })) }, alSt(c)))
+    .filter(m => /^\d{1,12}$/.test(m.id) && m.p.length === 2 && m.p.every(x => +x.id > 0));
+}
+// le score d'un match vu du vainqueur : « 6-4 3-6 7-6 »
+const alTnScore = (w, l) => w.s.map((x, i) => [x.v, (l.s[i] || {}).v]).filter(([a, b]) => a != null && b != null).map(([a, b]) => `${a}-${b}`).join(' ');
+// l'issue d'un combat, en français (comme mmRes d'index.html)
+function alHow(b) {
+  const w = b.p.find(x => x.w), l = b.p.find(x => !x.w); const when = b.rd ? `${alOrd(b.rd)} round${b.clk ? ', ' + b.clk : ''}` : '';
+  if (!w) return b.p[0].sc.length && b.p[0].sc.length === b.p[1].sc.length ? 'Match nul' : 'Sans décision';
+  const sc = w.sc.length && w.sc.length === l.sc.length ? w.sc.map((v, i) => [v, l.sc[i]]) : null;
+  if (b.how === 'dec' || (b.how === '' && sc)) { let lab = 'Décision'; if (sc) { const n = sc.filter(([x, y]) => x > y).length, eq = sc.filter(([x, y]) => x === y).length; lab = n === sc.length ? 'Décision unanime' : eq ? 'Décision majoritaire' : 'Décision partagée'; }
+    return sc ? `${lab} · ${sc.map(([x, y]) => `${x}-${y}`).join(', ')}` : lab; }
+  return [b.how === 'ko' ? 'KO/TKO' : b.how === 'sub' ? 'Soumission' : 'Avant la limite', when].filter(Boolean).join(' · ');
+}
+
+/* ce qu'un abonné suit dans ces sports : s.x = [{ sp, lg, id, d }] (id vide : toute la compétition ; d : les pilotes d'une écurie) */
+const alX = (s, lg) => (s.x || []).filter(x => x.lg === lg);
+const alXids = (s, lg) => { const o = new Set(); alX(s, lg).forEach(x => { if (/^\d/.test(x.id)) o.add(x.id); (x.d || []).forEach(d => o.add(d)); }); return o; };
+const alSpo = (s, lg, ids) => { const p = (s.spo || {}); const sp = lg === 'f1' ? 'racing' : lg === 'ufc' ? 'mma' : 'tennis';
+  return (p.l || []).includes(`${sp}/${lg}`) || (p.t || []).some(k => k.startsWith(`${sp}/${lg}:`) && (lg === 'f1' || ids.includes(k.slice(sp.length + lg.length + 2)))); };
+// la nuit calme et les types d'alertes coupés, comme pour les matchs
+function alQuiet(s, k, t) { const p = s.a || {}; if (p[k] === false) return true; const hr = alLocalHour(s.tz, t); return p.night !== false && (hr >= 23 || hr < 7) && k !== 'end'; }
+
+/* les événements d'une séance, d'un match ou d'un combat à l'instant t : 15 min avant (si l'heure est sûre), le début, la fin */
+function alSoloKeys(x, t, pre = true) {
+  const out = []; if (x.off) return out;
+  if (pre && x.st === 'pre' && t >= x.d - 15 * 60e3 && t < x.d + 10 * 60e3) out.push('p');
+  if (x.st === 'in' || x.st === 'post') out.push('k');
+  if (x.st === 'post') out.push('e');
+  return out;
+}
+/* le texte d'une notification de F1 (null : rien pour cet abonné) */
+function alF1Msg(gp, ses, key, s, t) {
+  if (!alX(s, 'f1').length) return null;
+  const k = key === 'e' ? 'end' : 'kick'; if (alQuiet(s, k, t)) return null;
+  const race = ses.ab === 'Race', u = './?gp=' + encodeURIComponent(gp.id);
+  if (key === 'p') return { t: gp.gp, b: race ? 'Départ de la course dans 15 min' : 'Qualifications dans 15 min', u, ttl: 900 };
+  if (key === 'k') return { t: gp.gp, b: race ? 'La course est partie' : 'Les qualifications commencent', u, ttl: 900 };
+  if (!race) return null; // l'arrivée de la course seulement
+  const ids = alXids(s, 'f1');
+  if (alSpo(s, 'f1', [...ids])) return { t: gp.gp, b: 'La course est terminée. Résultat masqué, mode sans spoiler.', u, ttl: 10800 };
+  const pod = ses.ord.slice(0, 3); if (pod.length < 3) return null;
+  const mine = ses.ord.filter((x, i) => i >= 3 && ids.has(x.id)).slice(0, 2).map(x => `${x.n} ${alOrd(ses.ord.indexOf(x) + 1)}`);
+  return { t: `${gp.gp} · Arrivée`, b: pod.map((x, i) => `${i + 1}. ${x.n}`).join(' · ') + (mine.length ? ' · ' + mine.join(', ') : ''), u, ttl: 10800 };
+}
+/* tennis : le début et la fin d'un match d'un joueur suivi */
+function alTnMsg(m, lg, key, s, t) {
+  const ids = alXids(s, lg); if (!m.p.some(x => ids.has(x.id)) || key === 'p') return null;
+  const k = key === 'e' ? 'end' : 'kick'; if (alQuiet(s, k, t)) return null;
+  const vs = `${m.p[0].n} – ${m.p[1].n}`, u = `./?tn=${lg}.${encodeURIComponent(m.id)}`;
+  if (key === 'k') return { t: vs, b: `Le match commence · ${m.tn}`, u, ttl: 900 };
+  if (alSpo(s, lg, m.p.map(x => x.id))) return { t: 'Fin du match', b: `${vs} est terminé. Score masqué, mode sans spoiler.`, u, ttl: 10800 };
+  const w = m.p.find(x => x.w), l = m.p.find(x => !x.w); if (!w || !l) return m.stn === 'STATUS_CANCELED' ? null : { t: 'Fin du match', b: `${vs} · ${m.tn}`, u, ttl: 10800 };
+  if (m.stn === 'STATUS_WALKOVER') return { t: `${w.n} passe au tour suivant`, b: `Forfait de ${l.n} · ${m.tn}`, u, ttl: 10800 };
+  const sc = alTnScore(w, l);
+  return { t: `${w.n} bat ${l.n}`, b: [sc + (m.stn === 'STATUS_RETIRED' ? ', abandon de ' + l.n : ''), m.tn].filter(Boolean).join(' · '), u, ttl: 10800 };
+}
+/* UFC : le début du gala, puis l'issue des combats suivis */
+function alUfcMsg(ev, b, key, s, t) {
+  const all = alX(s, 'ufc').some(x => !x.id), ids = alXids(s, 'ufc');
+  const mineEv = ev.bs.some(x => x.p.some(y => ids.has(y.id)));
+  if (!b) { // le gala
+    if (!all && !mineEv) return null; if (alQuiet(s, 'kick', t)) return null;
+    return { t: ev.n, b: key === 'p' ? 'Le gala commence dans 15 min' : 'Le gala commence', u: './?mmev=' + encodeURIComponent(ev.id), ttl: 900 };
+  }
+  if (!(b.p.some(y => ids.has(y.id)) || (all && b.main)) || alQuiet(s, 'end', t)) return null;
+  const vs = `${b.p[0].n} – ${b.p[1].n}`, u = './?mmb=' + encodeURIComponent(b.id);
+  if (alSpo(s, 'ufc', b.p.map(x => x.id))) return { t: 'Combat terminé', b: `${vs} est terminé. Résultat masqué, mode sans spoiler.`, u, ttl: 10800 };
+  const w = b.p.find(x => x.w), l = b.p.find(x => !x.w);
+  return { t: w ? `${w.n} bat ${l.n}` : vs, b: `${alHow(b)} · ${ev.n}`, u, ttl: 10800 };
+}
+
 /* ce que l'app envoie : tout est vérifié, le reste est écarté */
 function alClean(o) {
   if (!o || typeof o !== 'object') return null;
@@ -368,9 +489,12 @@ function alClean(o) {
   const t = (Array.isArray(o.t) ? o.t : []).slice(0, 40).filter(x => x && spOk(x.sp) && lgOk(x.lg) && idOk(x.id)).map(x => ({ sp: x.sp, lg: x.lg, id: x.id, c: (Array.isArray(x.c) ? x.c : []).filter(lgOk).slice(0, 16), n: isStr(x.n, null, 60) ? x.n.replace(/[\u0000-\u001f]/g, '') : '' }));
   const b = (Array.isArray(o.b) ? o.b : []).slice(0, 40).filter(x => x && idOk(x.id) && spOk(x.sp) && lgOk(x.lg) && Number.isFinite(x.d)).map(x => ({ id: x.id, sp: x.sp, lg: x.lg, d: x.d }));
   const m = (Array.isArray(o.m) ? o.m : []).filter(idOk).slice(0, 100);
-  const spo = { t: (o.spo && Array.isArray(o.spo.t) ? o.spo.t : []).filter(v => isStr(v, /^[a-z]+(\/[a-z0-9._]+)?:\d{1,12}$/, 60)).slice(0, 60), l: (o.spo && Array.isArray(o.spo.l) ? o.spo.l : []).filter(v => isStr(v, /^[a-z]+\/[a-z0-9._]{1,40}$/, 60)).slice(0, 60) };
+  // F1, tennis, UFC : la compétition entière (id vide, F1 et UFC), un pilote, une écurie (t…, avec ses pilotes), un joueur, un combattant
+  const x = (Array.isArray(o.x) ? o.x : []).slice(0, 40).filter(v => v && AL_SOLO[v.sp] && AL_SOLO[v.sp].includes(v.lg) && (v.id === '' ? v.lg === 'f1' || v.lg === 'ufc' : isStr(v.id, /^t?\d{1,12}$/)))
+    .map(v => ({ sp: v.sp, lg: v.lg, id: v.id, d: (Array.isArray(v.d) ? v.d : []).filter(idOk).slice(0, 6) }));
+  const spo = { t: (o.spo && Array.isArray(o.spo.t) ? o.spo.t : []).filter(v => isStr(v, /^[a-z]+(\/[a-z0-9._]+)?:t?\d{1,12}$/, 60)).slice(0, 60), l: (o.spo && Array.isArray(o.spo.l) ? o.spo.l : []).filter(v => isStr(v, /^[a-z]+\/[a-z0-9._]{1,40}$/, 60)).slice(0, 60) };
   const L = {}; if (o.L && typeof o.L === 'object') Object.entries(o.L).slice(0, 200).forEach(([kk, v]) => { if (isStr(kk, /^[a-z]+\/[a-z0-9._]{1,40}$/, 60) && isStr(v, null, 80)) L[kk] = v.replace(/[\u0000-\u001f]/g, ''); });
-  return { s: { endpoint: String(s.endpoint), keys: { p256dh: k.p256dh, auth: k.auth } }, a, tz, t, b, m, spo, L };
+  return { s: { endpoint: String(s.endpoint), keys: { p256dh: k.p256dh, auth: k.auth } }, a, tz, t, b, m, x, spo, L };
 }
 const alId = async ep => b64u(await crypto.subtle.digest('SHA-256', utf8(ep))).slice(0, 24);
 const etDay = t => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(t)).replace(/-/g, '');
@@ -481,6 +605,8 @@ export class Alerts {
       }
       if (!rec.done) live = true;
     }
+    // 3 bis. la F1, le tennis et l'UFC (même budget de requêtes)
+    { const B = { n: budget }, r = await this.solo(subs, t, B, q); budget = B.n; if (r.live) live = true; next = Math.min(next, r.next); }
     // 4. le lundi matin, « Ta semaine est prête » (une fois par semaine et par abonné), puis le prochain lundi 8 h
     let wkNext = Infinity;
     for (const [id, s] of subs) { const w = alWeek(s, t); if (w) { q.push({ id, m: w.m }); s.wk = w.day; await this.st.put(id, s); }
@@ -496,6 +622,76 @@ export class Alerts {
     if (Math.random() < 0.02) { for (const [k, v] of await this.st.list({ prefix: 'g:' })) if (v.done && t - v.at > 2 * 86400e3) await this.st.delete(k); }
   }
 
+  /* F1, tennis et UFC (voir « F1, tennis et UFC ») : le programme, le tableau du jour, puis les événements nouveaux */
+  async solo(subs, t, B, q) {
+    let live = false, next = Infinity;
+    const want = lg => subs.some(([, s]) => alX(s, lg).length);
+    const get = async u => { if (B.n <= 0) { live = true; return null; } B.n--; try { const r = await fetch(AL_ESPN + u, { headers: { 'Accept': 'application/json' } }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
+    // une séance, un match, un combat ou un gala : ce qui est déjà parti est gardé (g:x…) ; vu pour la première fois après son début, rien de rétroactif
+    const step = async (gid, st, keys, done, mk) => {
+      let rec = await this.st.get('g:' + gid);
+      if (!rec && st !== 'pre') { await this.st.put('g:' + gid, { sent: keys, done, at: t }); return; }
+      if (!rec) rec = { sent: [], done: false, at: t, nw: 1 }; // pas encore commencé : « 15 min avant » peut partir dès ce premier regard
+      const fresh = keys.filter(k => !rec.sent.includes(k));
+      for (const k of fresh) for (const [id, s] of subs) { const m = mk(k, s); if (m) q.push({ id, m }); }
+      if (fresh.length || done !== !!rec.done || rec.nw) { delete rec.nw; rec.sent.push(...fresh); rec.done = done; rec.at = t; await this.st.put('g:' + gid, rec); }
+    };
+    const isDone = async gid => { const r = await this.st.get('g:' + gid); return !!(r && r.done); };
+    // le programme des 21 jours à venir, relu toutes les 6 h (un échec : 15 min)
+    const prog = async (lg, path, parse) => {
+      const p = await this.st.get('sx:' + lg); if (p && t - p.at < AL_SX.TTL) return p.ev;
+      const j = await get(`${path}/scoreboard?dates=${alYmd(t - 86400e3)}-${alYmd(t + 21 * 86400e3)}`);
+      const ev = j && Array.isArray(j.events) ? j.events.map(parse).filter(Boolean) : (p ? p.ev : []);
+      await this.st.put('sx:' + lg, { at: j ? t : t - AL_SX.TTL + 15 * 60e3, ev }); return ev;
+    };
+    // F1 : les qualifications et la course de 20 min avant à 4 h après le départ
+    if (want('f1')) {
+      const ev = await prog('f1', 'racing/f1', e => { const g = alF1(e); return g && g.ses.length ? { id: g.id, s: g.ses.map(x => ({ id: x.id, d: x.d })) } : null; });
+      const act = new Map();
+      for (const g of ev) for (const x of g.s) {
+        if (x.d - AL.BEFORE > t) { next = Math.min(next, x.d - AL.BEFORE); continue; }
+        if (t - x.d > AL_SX.LIVE || await isDone('x' + x.id)) continue;
+        if (!act.has(g.id)) act.set(g.id, { d: x.d, s: new Set() }); act.get(g.id).s.add(x.id);
+      }
+      for (const [gid, a] of act) {
+        const j = await get(`racing/f1/scoreboard?dates=${etDay(a.d)}`); const e = j && (j.events || []).find(x => String(x.id) === gid); const g = e && alF1(e);
+        if (!g) { live = true; continue; }
+        for (const ses of g.ses) { if (!a.s.has(ses.id)) continue; const done = ses.st === 'post' || ses.off;
+          await step('x' + ses.id, ses.st, alSoloKeys(ses, t), done, (k, s) => alF1Msg(g, ses, k, s, t)); if (!done) live = true; }
+      }
+    }
+    // UFC : chaque gala de 20 min avant son début à 8 h après le dernier combat prévu
+    if (want('ufc')) {
+      const ev = await prog('ufc', 'mma/ufc', e => { const g = alUfc(e); return g && g.bs.length ? { id: g.id, d: g.d, end: Math.max(g.d, ...g.bs.map(b => b.d)) } : null; });
+      for (const x of ev) {
+        if (x.d - AL.BEFORE > t) { next = Math.min(next, x.d - AL.BEFORE); continue; }
+        if (t - x.end > 2 * AL_SX.LIVE || await isDone('xu' + x.id)) continue;
+        const j = await get(`mma/ufc/scoreboard?dates=${etDay(x.d)}`); const e = j && (j.events || []).find(y => String(y.id) === x.id); const g = e && alUfc(e);
+        if (!g) { live = true; continue; }
+        const on = g.bs.some(b => b.st !== 'pre'), done = g.bs.every(b => b.st === 'post' || b.off);
+        const keys = done && !on ? [] : [...(!on && t >= g.d - 15 * 60e3 && t < g.d + 10 * 60e3 ? ['p'] : []), ...(on ? ['k'] : [])];
+        await step('xu' + g.id, on ? 'in' : 'pre', keys, done, (k, s) => alUfcMsg(g, null, k, s, t));
+        for (const b of g.bs) await step('x' + b.id, b.st, b.st === 'post' && !b.off ? ['e'] : [], b.st === 'post' || b.off, (k, s) => alUfcMsg(g, b, k, s, t));
+        if (!done) live = true;
+      }
+    }
+    // tennis : le tableau du jour toutes les 30 min, toutes les 20 s autour des matchs de tes joueurs
+    for (const lg of AL_SOLO.tennis) {
+      if (!want(lg)) continue;
+      const ids = new Set(); subs.forEach(([, s]) => alXids(s, lg).forEach(i => ids.add(i))); const sig = [...ids].sort().join(',');
+      const hot = m => m.st === 'in' || (m.st === 'pre' && t >= m.d - AL.BEFORE && t - m.d < AL_SX.TN_LATE * 4);
+      const p = await this.st.get('sx:tn:' + lg);
+      if (p && p.sig === sig && t - p.at < AL_SX.TN_IDLE && !p.ms.some(hot)) { next = Math.min(next, p.at + AL_SX.TN_IDLE, ...p.ms.filter(m => m.st === 'pre').map(m => m.d - AL.BEFORE)); continue; }
+      const j = await get(`tennis/${lg}/scoreboard?dates=${etDay(t)}`);
+      if (!j) { live = true; continue; }
+      const ms = (j.events || []).flatMap(e => alTnMs(e, lg)).filter(m => m.p.some(x => ids.has(x.id)));
+      for (const m of ms) await step('x' + m.id, m.st, alSoloKeys(m, t, false), m.st === 'post' || m.off, (k, s) => alTnMsg(m, lg, k, s, t));
+      const sm = ms.filter(m => m.st !== 'post' && !m.off).map(m => ({ id: m.id, st: m.st, d: m.d }));
+      await this.st.put('sx:tn:' + lg, { at: t, sig, ms: sm });
+      if (sm.some(hot)) live = true; else next = Math.min(next, t + AL_SX.TN_IDLE, ...sm.filter(m => m.st === 'pre').map(m => m.d - AL.BEFORE));
+    }
+    return { live, next };
+  }
   /* ---- Centre de match (demande n° 58) : API-Football, gardé ici pour toujours ----
      Offre gratuite : 100 requêtes par jour, 10 par minute, et seulement les matchs d'hier à demain. D'où : la liste des
      matchs du jour relue au plus toutes les 20 min pendant un match (3 h sinon), les statistiques d'un match toutes les

@@ -29,13 +29,14 @@ function store() {
 }
 
 /* ---- faux réseau ---- */
-const NET = { sched: {}, sum: {}, push: [], status: {}, espn: [] };
+const NET = { sched: {}, sum: {}, sb: {}, push: [], status: {}, espn: [] };
 globalThis.fetch = async (url, init = {}) => {
   const u = String(url);
   if (u.startsWith(ESPN)) {
     NET.espn.push(u);
     const m = u.match(/sports\/(.+?)\/teams\/(\d+)\/schedule/); if (m) return Response.json(NET.sched[`${m[1]}:${m[2]}`] || { events: [] });
     const s = u.match(/sports\/(.+?)\/summary\?event=(\d+)/); if (s && NET.sum[s[2]]) return Response.json(NET.sum[s[2]]);
+    const sb = u.match(/sports\/(.+?)\/scoreboard\?dates=/); if (sb && NET.sb[sb[1]]) return Response.json({ events: [NET.sb[sb[1]]] }); // F1, tennis, UFC : le tableau du jour
     return new Response('{}', { status: 404 });
   }
   if (/^https:\/\/(web\.push\.apple\.com|fcm\.googleapis\.com)\//.test(u)) { NET.push.push({ url: u, init }); return new Response('', { status: NET.status[u] || 201 }); }
@@ -316,6 +317,129 @@ await t('fin serrée : NBA (5 dernières minutes, 5 points), NFL (8 points), NHL
     `Fin serrée · ${n('away')} 3 – 3 ${n('home')} / Prolongation`, `Fin serrée · ${n('away')} 3 – 4 ${n('home')} / 9e manche`];
   const got = fin.map(x => `${x.t} / ${x.b}`.replace(/ · (NFL|NHL|MLB|National.*|.*League.*)$/, ''));
   return JSON.stringify(got) === JSON.stringify(want) ? '' : got.join(' | ');
+});
+
+// ---- F1, tennis et UFC (n° 4 de la liste du 27 décembre 2026) : vrais tableaux du jour d'ESPN, l'état réglé à la main ----
+const SOLO = JSON.parse(readFileSync(join(ROOT, 'tests/fixtures/alertes/solo.json'), 'utf8'));
+const stOf = st => ({ name: st === 'pre' ? 'STATUS_SCHEDULED' : st === 'in' ? 'STATUS_IN_PROGRESS' : 'STATUS_FINAL', state: st, completed: st === 'post' });
+// une copie du tableau où chaque séance, match ou combat a l'état que donne f (son numéro, l'objet) ; sans réponse, l'état d'ESPN
+function solo(k, f) { const e = structuredClone(SOLO[k]); const cs = e.competitions || e.groupings[0].competitions;
+  cs.forEach(c => { const st = f(c); if (!st) return; c.status.type = stOf(st); if (st !== 'post') c.competitors.forEach(x => { x.winner = false; delete x.linescores; }); if (st === 'pre') c.details = []; }); return e; }
+const bodyX = (ph, x, o = {}) => body(ph, Object.assign({ t: [], x }, o));
+const runX = async (W0, at) => { W0.set(at); await W0.d.alarm(); };
+const RACE = SOLO.f1.competitions.find(c => c.type.abbreviation === 'Race'), QUAL = SOLO.f1.competitions.find(c => c.type.abbreviation === 'Qual');
+const RT = Date.parse(RACE.date), QT = Date.parse(QUAL.date);
+const DRV = id => RACE.competitors.find(c => c.id === id), LEC = RACE.competitors[4].id; // le 5e de la course
+
+await t('F1 : qualifications et course 15 min avant puis au départ, l\'arrivée avec le podium et la place de ton pilote', async () => {
+  const C = make(); const p1 = Object.assign(await phone(40), { n: 'suit un pilote' }), p2 = Object.assign(await phone(41), { n: 'suit la F1' }), p3 = Object.assign(await phone(42), { n: 'suit Liverpool' });
+  C.set(QT - 3 * 86400e3);
+  await C.call('/push/sub', bodyX(p1, [{ sp: 'racing', lg: 'f1', id: LEC }])); await C.call('/push/sub', bodyX(p2, [{ sp: 'racing', lg: 'f1', id: '' }])); await C.call('/push/sub', body(p3));
+  NET.sb['racing/f1'] = solo('f1', () => 'pre'); await runX(C, QT - 3 * 86400e3); await sent([p1, p2, p3]);
+  const out = [];
+  await runX(C, QT - 14 * 60e3); out.push(...await sent([p1, p2, p3]));
+  NET.sb['racing/f1'] = solo('f1', c => c.id === QUAL.id ? 'in' : 'pre'); await runX(C, QT + 60e3); out.push(...await sent([p1, p2, p3]));
+  NET.sb['racing/f1'] = solo('f1', c => c.id === QUAL.id ? 'post' : 'pre'); await runX(C, QT + 3600e3); out.push(...await sent([p1, p2, p3])); // la fin des qualifications : rien
+  await runX(C, RT - 14 * 60e3); out.push(...await sent([p1, p2, p3]));
+  NET.sb['racing/f1'] = solo('f1', c => c.id === QUAL.id ? 'post' : 'in'); await runX(C, RT + 60e3); out.push(...await sent([p1, p2, p3]));
+  NET.sb['racing/f1'] = solo('f1', () => 'post'); await runX(C, RT + 100 * 60e3); out.push(...await sent([p1, p2, p3]));
+  await runX(C, RT + 101 * 60e3); out.push(...await sent([p1, p2, p3])); // rien deux fois
+  const n = DRV(LEC).athlete.shortName.replace(/^\S+\s/, ''), pod = RACE.competitors.slice(0, 3).map((c, i) => `${i + 1}. ${c.athlete.shortName.replace(/^\S+\s/, '')}`).join(' · ');
+  const want = ['Qualifications dans 15 min', 'Qualifications dans 15 min', 'Les qualifications commencent', 'Les qualifications commencent', 'Départ de la course dans 15 min', 'Départ de la course dans 15 min',
+    'La course est partie', 'La course est partie'].map((b, i) => `${i % 2 ? 'suit la F1' : 'suit un pilote'}: Grand Prix d’Abou Dhabi / ${b}`)
+    .concat([`suit un pilote: Grand Prix d’Abou Dhabi · Arrivée / ${pod} · ${n} 5e`, `suit la F1: Grand Prix d’Abou Dhabi · Arrivée / ${pod}`]);
+  const got = out.map(x => `${x.who}: ${x.t} / ${x.b}`);
+  if (JSON.stringify(got.slice().sort()) !== JSON.stringify(want.slice().sort()) || got.filter(x => /Arrivée/.test(x)).length !== 2 || !/Arrivée/.test(got[got.length - 1])) return got.join(' | ');
+  return out.every(x => /^\.\/\?gp=\d+$/.test(x.u)) ? '' : 'lien ' + out[0].u;
+});
+await t('F1 en mode sans spoiler : l\'arrivée sans le podium ; la nuit, rien avant l\'arrivée', async () => {
+  const C = make(); const p1 = Object.assign(await phone(43), { n: 'masque son pilote' }), p2 = Object.assign(await phone(44), { n: 'à Tokyo' });
+  C.set(RT - 3 * 86400e3);
+  await C.call('/push/sub', bodyX(p1, [{ sp: 'racing', lg: 'f1', id: LEC }], { spo: { t: ['racing/f1:' + LEC], l: [] } }));
+  await C.call('/push/sub', bodyX(p2, [{ sp: 'racing', lg: 'f1', id: '' }], { tz: 'Asia/Tokyo' })); // départ à 22 h à Tokyo : pas de nuit calme encore ; 15 min avant, 21 h 45
+  NET.sb['racing/f1'] = solo('f1', c => c.id === QUAL.id ? 'post' : 'pre'); await runX(C, RT - 3 * 86400e3); await sent([p1, p2]);
+  NET.sb['racing/f1'] = solo('f1', c => c.id === QUAL.id ? 'post' : 'in'); await runX(C, RT + 60e3); await sent([p1, p2]);
+  NET.sb['racing/f1'] = solo('f1', () => 'post'); await runX(C, RT + 100 * 60e3); const out = await sent([p1, p2]);
+  const got = out.map(x => `${x.who}: ${x.t} / ${x.b}`).sort();
+  const pod = RACE.competitors.slice(0, 3).map((c, i) => `${i + 1}. ${c.athlete.shortName.replace(/^\S+\s/, '')}`).join(' · ');
+  return JSON.stringify(got) === JSON.stringify([`masque son pilote: Grand Prix d’Abou Dhabi / La course est terminée. Résultat masqué, mode sans spoiler.`, `à Tokyo: Grand Prix d’Abou Dhabi · Arrivée / ${pod}`]) ? '' : got.join(' | ');
+});
+
+const TF = SOLO.atp.groupings[0].competitions.find(c => c.round.displayName === 'Final'), TFT = Date.parse(TF.date);
+const ALC = TF.competitors.find(c => c.winner).id, ZVE = TF.competitors.find(c => !c.winner).id;
+await t('tennis : le début et la fin du match de ton joueur, avec le score vu du vainqueur ; un autre joueur suivi n\'y joue pas', async () => {
+  const C = make(); const p1 = Object.assign(await phone(50), { n: 'suit Zverev' }), p2 = Object.assign(await phone(51), { n: 'suit Jodar' }), p3 = Object.assign(await phone(52), { n: 'suit l’ATP' });
+  C.set(TFT - 5 * 3600e3);
+  await C.call('/push/sub', bodyX(p1, [{ sp: 'tennis', lg: 'atp', id: ZVE }])); await C.call('/push/sub', bodyX(p2, [{ sp: 'tennis', lg: 'atp', id: SOLO.atp.groupings[0].competitions[0].competitors[0].id }]));
+  await C.call('/push/sub', bodyX(p3, [{ sp: 'tennis', lg: 'atp', id: '' }]));
+  NET.sb['tennis/atp'] = solo('atp', c => c.id === TF.id ? 'pre' : null); await runX(C, TFT - 5 * 3600e3);
+  const n0 = NET.espn.length; await runX(C, TFT - 5 * 3600e3 + 60e3); const idle = NET.espn.length - n0; // relu toutes les 30 min loin du match
+  const out = [];
+  await runX(C, TFT - 10 * 60e3); out.push(...await sent([p1, p2, p3]));
+  NET.sb['tennis/atp'] = solo('atp', c => c.id === TF.id ? 'in' : null); await runX(C, TFT + 2 * 60e3); out.push(...await sent([p1, p2, p3]));
+  const fast = C.st.alarm - C.T;
+  NET.sb['tennis/atp'] = solo('atp', () => null); await runX(C, TFT + 2 * 3600e3); out.push(...await sent([p1, p2, p3]));
+  const w = TF.competitors.find(c => c.winner), l = TF.competitors.find(c => !c.winner);
+  const sc = w.linescores.map((x, i) => `${x.value}-${l.linescores[i].value}`).join(' ');
+  const got = out.map(x => `${x.who}: ${x.t} / ${x.b}`);
+  const want = [`suit Zverev: Zverev – Alcaraz / Le match commence · ATP Finals`, `suit Zverev: Alcaraz bat Zverev / ${sc} · ATP Finals`]; // dans l'ordre d'ESPN, comme la page du match
+  if (idle !== 0) return 'tableau relu loin du match : ' + idle;
+  if (fast > 20e3) return 'réveil pendant le match ' + fast;
+  if (JSON.stringify(got) !== JSON.stringify(want)) return got.join(' | ');
+  return /^\.\/\?tn=atp\.\d+$/.test(out[0].u) ? '' : 'lien ' + out[0].u;
+});
+await t('tennis en mode sans spoiler : la fin sans le score', async () => {
+  const C = make(); const p1 = Object.assign(await phone(53), { n: 'masque Alcaraz' }); C.set(TFT - 3600e3);
+  await C.call('/push/sub', bodyX(p1, [{ sp: 'tennis', lg: 'atp', id: ALC }], { spo: { t: ['tennis/atp:' + ALC], l: [] } }));
+  NET.sb['tennis/atp'] = solo('atp', c => c.id === TF.id ? 'in' : null); await runX(C, TFT + 60e3); await runX(C, TFT + 120e3); await sent([p1]);
+  NET.sb['tennis/atp'] = solo('atp', () => null); await runX(C, TFT + 2 * 3600e3); const out = await sent([p1]);
+  return out.length === 1 && out[0].t === 'Fin du match' && out[0].b === 'Zverev – Alcaraz est terminé. Score masqué, mode sans spoiler.' ? '' : fmt(out);
+});
+
+const UB = SOLO.ufc.competitions, UM = UB[UB.length - 1], UT = Date.parse(SOLO.ufc.date);
+const UPAD = UB.find(c => c.competitors[0].athlete.shortName === 'C. Padilla'), UTAF = UB.find(c => c.competitors[0].athlete.shortName === 'J. Tafa');
+await t('UFC : le début du gala, l\'issue du combat de ton combattant, le combat principal pour qui suit l\'UFC', async () => {
+  const C = make(); const p1 = Object.assign(await phone(60), { n: 'suit Pasley' }), p2 = Object.assign(await phone(61), { n: 'suit l’UFC' }), p3 = Object.assign(await phone(62), { n: 'suit un absent' });
+  C.set(UT - 2 * 86400e3);
+  await C.call('/push/sub', bodyX(p1, [{ sp: 'mma', lg: 'ufc', id: UTAF.competitors[1].id }])); await C.call('/push/sub', bodyX(p2, [{ sp: 'mma', lg: 'ufc', id: '' }])); await C.call('/push/sub', bodyX(p3, [{ sp: 'mma', lg: 'ufc', id: '999999' }]));
+  NET.sb['mma/ufc'] = solo('ufc', () => 'pre'); await runX(C, UT - 2 * 86400e3);
+  const out = [];
+  await runX(C, UT - 14 * 60e3); out.push(...await sent([p1, p2, p3]));
+  const i0 = UB.indexOf(UTAF), im = UB.length - 1;
+  NET.sb['mma/ufc'] = solo('ufc', c => UB.indexOf(c) === 0 ? 'in' : 'pre'); await runX(C, UT + 60e3); out.push(...await sent([p1, p2, p3]));
+  NET.sb['mma/ufc'] = solo('ufc', c => UB.indexOf(c) <= i0 ? null : 'pre'); await runX(C, UT + 2 * 3600e3); out.push(...await sent([p1, p2, p3]));
+  NET.sb['mma/ufc'] = solo('ufc', c => UB.indexOf(c) < im ? null : 'in'); await runX(C, UT + 4 * 3600e3); out.push(...await sent([p1, p2, p3]));
+  NET.sb['mma/ufc'] = solo('ufc', () => null); await runX(C, UT + 5 * 3600e3); out.push(...await sent([p1, p2, p3]));
+  await runX(C, UT + 6 * 3600e3); out.push(...await sent([p1, p2, p3]));
+  const got = out.map(x => `${x.who}: ${x.t} / ${x.b}`);
+  const want = ['suit Pasley: UFC 335 · Oliveira vs Lopes / Le gala commence dans 15 min', 'suit l’UFC: UFC 335 · Oliveira vs Lopes / Le gala commence dans 15 min',
+    'suit Pasley: UFC 335 · Oliveira vs Lopes / Le gala commence', 'suit l’UFC: UFC 335 · Oliveira vs Lopes / Le gala commence',
+    'suit Pasley: Tafa bat Pasley / KO/TKO · 1er round, 3:54 · UFC 335 · Oliveira vs Lopes', 'suit l’UFC: Lopes bat Oliveira / KO/TKO · 1er round, 0:58 · UFC 335 · Oliveira vs Lopes'];
+  if (JSON.stringify(got.slice().sort()) !== JSON.stringify(want.slice().sort())) return got.join(' | ');
+  return /^\.\/\?mmev=\d+$/.test(out[0].u) && /^\.\/\?mmb=\d+$/.test(out[5].u) ? '' : 'liens ' + out[0].u + ' ' + out[5].u;
+});
+await t('UFC : décision avec les cartons des juges, fin sans façon connue, sans spoiler', async () => {
+  const C = make(); const ids = [UB[0].competitors[0].id, UPAD.competitors[1].id];
+  const p1 = Object.assign(await phone(63), { n: 'suit deux combattants' }), p2 = Object.assign(await phone(64), { n: 'masque l’UFC' }); C.set(UT - 3600e3);
+  await C.call('/push/sub', bodyX(p1, ids.map(id => ({ sp: 'mma', lg: 'ufc', id }))));
+  await C.call('/push/sub', bodyX(p2, [{ sp: 'mma', lg: 'ufc', id: '' }], { spo: { t: [], l: ['mma/ufc'] } }));
+  NET.sb['mma/ufc'] = solo('ufc', () => 'pre'); await runX(C, UT - 3600e3); NET.sb['mma/ufc'] = solo('ufc', c => UB.indexOf(c) === 0 ? 'in' : 'pre'); await runX(C, UT + 60e3); await sent([p1, p2]);
+  NET.sb['mma/ufc'] = solo('ufc', () => null); await runX(C, UT + 6 * 3600e3); const out = await sent([p1, p2]);
+  const got = out.map(x => `${x.who}: ${x.t} / ${x.b}`);
+  const c0 = UB[0].competitors, w = c0.find(x => x.winner), l = c0.find(x => !x.winner);
+  const cards = (w.linescores[0].linescores || []).map((v, i) => `${v.value}-${l.linescores[0].linescores[i].value}`).join(', ');
+  const n = c => c.athlete.shortName.replace(/^\S+\s/, '');
+  const unan = (w.linescores[0].linescores || []).every((v, i) => v.value > l.linescores[0].linescores[i].value);
+  const want = [`suit deux combattants: ${n(w)} bat ${n(l)} / Décision ${unan ? 'unanime' : 'partagée'} · ${cards} · UFC 335 · Oliveira vs Lopes`,
+    `suit deux combattants: Hooper – Padilla / Sans décision · UFC 335 · Oliveira vs Lopes`, // ESPN n'y donne ni vainqueur ni façon
+    'masque l’UFC: Combat terminé / Oliveira – Lopes est terminé. Résultat masqué, mode sans spoiler.'];
+  return JSON.stringify(got.slice().sort()) === JSON.stringify(want.slice().sort()) ? '' : got.join(' | ');
+});
+await t('abonnement : suivis de la F1, du tennis et de l\'UFC nettoyés (compétition entière, écurie et ses pilotes, rien d\'autre)', async () => {
+  const C = make(); const p = await phone(70);
+  await C.call('/push/sub', bodyX(p, [{ sp: 'racing', lg: 'f1', id: 't106892', d: ['4665', 'x', '5503'] }, { sp: 'tennis', lg: 'atp', id: '' }, { sp: 'tennis', lg: 'wta', id: '123' }, { sp: 'mma', lg: 'f1', id: '1' }, { sp: 'golf', lg: 'pga', id: '1' }, { sp: 'mma', lg: 'ufc', id: '' }]));
+  const s = [...(await C.st.list({ prefix: 's:' })).values()][0];
+  return JSON.stringify(s.x) === JSON.stringify([{ sp: 'racing', lg: 'f1', id: 't106892', d: ['4665', '5503'] }, { sp: 'tennis', lg: 'wta', id: '123', d: [] }, { sp: 'mma', lg: 'ufc', id: '', d: [] }]) ? '' : JSON.stringify(s.x);
 });
 
 // ---- filet de sécurité (tâche planifiée toutes les 30 min) ----

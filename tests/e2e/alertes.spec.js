@@ -76,7 +76,7 @@ test('activer : accord demandé une fois, abonnement avec la clé du Worker, ré
   expect(b.L['soccer/eng.1']).toBe('Premier League');
   expect(Object.keys(b.L).some(k => /^(racing|tennis|mma)\//.test(k))).toBe(false);
   // rien de personnel : ni nom, ni suivis bruts, ni actus
-  expect(Object.keys(b).sort()).toEqual(['L', 'a', 'b', 'm', 's', 'spo', 't', 'tz']);
+  expect(Object.keys(b).sort()).toEqual(['L', 'a', 'b', 'm', 's', 'spo', 't', 'tz', 'x']); expect(b.x).toEqual([]);
   // les interrupteurs s'allument
   for (const x of await meAl(page).locator('.sw').all()) await expect(x).toBeEnabled();
   await expect(meAl(page).locator('[data-act="al-stop"]')).toHaveText('Couper les alertes sur cet appareil');
@@ -207,4 +207,49 @@ test('préférences gardées relues sans confiance : cloches, clubs coupés et a
   const s = await page.evaluate(() => ({ a: S.alerts, off: S.alOff, b: Object.keys(S.bells), push: 'push' in S }));
   expect(s.a.kick).toBe(true); expect(s.a.goal).toBe(false); expect(s.a.red).toBe(true);
   expect(s.off).toEqual({ liv: true }); expect(s.b).toEqual(['401']); expect(s.push).toBe(false);
+});
+
+// ---- F1, tennis et UFC (28 décembre 2026, n° 4 de la liste du 27 décembre) ----
+const hs = id => `https://a.espncdn.com/i/headshots/x/${id}.png`;
+const XS = { xrc4665: { name: 'Max Verstappen', abbr: 'VER', short: 'Verstappen', l: 'f1', espn: '4665', m: [], kw: [], logo: hs(1), col: '#2a2b2e', x: true, f1: 'd' },
+  xrt106892: { name: 'McLaren', abbr: 'MCL', l: 'f1', espn: 't106892', m: [], kw: [], logo: '', col: '#2a2b2e', x: true, f1: 'c' },
+  xtn3623: { name: 'Jannik Sinner', abbr: 'SIN', short: 'Sinner', l: 'atp', espn: '3623', m: [], kw: [], logo: '', col: '#2a2b2e', x: true, tn: 'atp' },
+  xmm4881999: { name: 'Diego Lopes', abbr: 'LOP', short: 'Lopes', l: 'ufc', espn: '4881999', m: [], kw: [], logo: '', col: '#2a2b2e', x: true, mm: 1 } };
+const soloStore = (extra = {}) => ({ onboarded: true, spo0: 1, fav: ['C:liv', 'L:f1', 'C:xrc4665', 'C:xrt106892', 'C:xtn3623', 'L:atp', 'L:ufc', 'C:xmm4881999', 'L:pl'], xteams: XS, ...extra });
+
+test('F1, tennis et UFC : suivis envoyés au Worker (compétitions, pilote, écurie et ses pilotes, joueur, combattant), coupés et masqués compris', async ({ page }) => {
+  await fakePush(page); const calls = await worker(page);
+  await boot(page, { store: soloStore({ spoiler: { xtn3623: true }, alOff: { xmm4881999: true } }) }); await openMe(page);
+  await meAl(page).locator('[data-act="al-ask"]').click();
+  await expect(meAl(page).locator('.alc > p')).toHaveText('1 club et 5 suivis en F1, au tennis ou à l’UFC.');
+  await expect(meAl(page)).not.toContainText('plus tard');
+  const rows = meAl(page).locator('[data-act="al-c"]');
+  await expect(meAl(page)).toContainText('F1, tennis et UFC');
+  await expect(meAl(page)).toContainText('Formule 1Départ des qualifications et de la course, podium');
+  await expect(meAl(page)).toContainText('Jannik SinnerATP · début et fin de ses matchs, avec le score');
+  expect(await rows.count()).toBe(7);
+  await page.waitForFunction(() => F1.ok, null, { timeout: 15000 });
+  const own = await page.evaluate(() => Object.keys(F1.own).filter(d => F1.own[d] === '106892').sort());
+  expect(own.length).toBeGreaterThan(0);
+  await expect.poll(() => { const s = subs(calls); const x = s.length && s[s.length - 1].body.x; return x && JSON.stringify((x.find(v => v.id === 't106892') || {}).d || []); }, { timeout: 10000 }).toBe(JSON.stringify(own));
+  const b = subs(calls).pop().body;
+  expect(b.x.map(v => [v.sp, v.lg, v.id])).toEqual([['racing', 'f1', ''], ['racing', 'f1', '4665'], ['racing', 'f1', 't106892'], ['tennis', 'atp', '3623'], ['mma', 'ufc', '']]);
+  expect(b.spo.t).toContain('tennis/atp:3623');
+  expect(b.t.map(x => x.id)).toEqual(['364']); // les suivis de la F1, du tennis et de l'UFC ne sont pas des clubs
+});
+
+test('liens d\'une notification de la F1, du tennis et de l\'UFC : le Grand Prix, le match et le combat s\'ouvrent', async ({ page }) => {
+  await fakePush(page); await worker(page); await boot(page, { store: soloStore() }); await homeReady(page);
+  await page.evaluate(() => Promise.all([f1Load(), tnLoad('atp'), mmLoad()]));
+  const ids = await page.evaluate(() => { const g = F1.gp.filter(x => x.ses.some(s => s.done)).pop();
+    const m = Object.values(TN.atp.ev).flatMap(e => e.ms).find(m => m.state === 'post'); const ev = mmEvs().find(e => e.bs.some(b => b.state === 'post'));
+    return { gp: g.id, tn: m.id, mmb: ev.bs[ev.bs.length - 1].id, mmev: ev.id }; });
+  for (const [q, kind, id] of [['gp=' + ids.gp, 'gp', ids.gp], ['tn=atp.' + ids.tn, 'tnm', ids.tn], ['mmb=' + ids.mmb, 'mmb', ids.mmb], ['mmev=' + ids.mmev, 'mmev', ids.mmev]]) {
+    await page.goto('/?' + q);
+    await page.waitForFunction(([k, id]) => PG.stack.length && PG.stack[PG.stack.length - 1].kind === k && String(PG.stack[PG.stack.length - 1].id) === id, [kind, id], { timeout: 15000 });
+    expect(await page.evaluate(() => location.search)).toBe('');
+  }
+  // un lien mal formé n'ouvre rien
+  await page.goto('/?tn=xyz.12'); await homeReady(page); await page.waitForTimeout(800);
+  expect(await page.evaluate(() => PG.stack.length)).toBe(0);
 });
