@@ -139,3 +139,54 @@ test('NCAA : mi-temps, pas de plus-moins, actions écrites autrement par ESPN lu
   expect(txt).not.toMatch(/\b(subbing|Foul on|Jump Ball|MadeFreeThrow)\b/);
   expect(errs).toEqual([]);
 });
+
+// Carte des actions (demande du 27 décembre 2026, validée le 28) : en tête de l'onglet Action par action, les actions qu'ESPN place sur le terrain
+const lv = page => box(page, 'Carte des actions');
+const lvPick = (page, id, k) => page.evaluate(([id, k]) => { const g = findGame(id); const J = D.summary[id].j; const A = g.sport === 'basketball' ? bkLvActs(g, J) : g.sport === 'hockey' ? nhLvActs(g, J) : mbLvActs(g, J);
+  let ix = -1; A.forEach((a, n) => { if (a.k === k) ix = n; }); UI.lvg = id; UI.lvi = ix; renderMatch(); return ix; }, [id, k]);
+
+test('carte des actions NBA, match terminé : en tête, la dernière action, la frise en français', async ({ page }) => {
+  await open(page, NY);
+  await expect(lv(page)).toHaveCount(0);
+  await tab(page, 'pbp');
+  expect((await boxes(page))[0]).toBe('Carte des actions');
+  const b = lv(page);
+  await expect(b.locator('.bkfl')).toHaveCount(1); await expect(b.locator('.lvon')).toHaveCount(0); await expect(b.locator('.lvpu')).toHaveCount(0);
+  await expect(b.locator('.lvc')).toHaveCount(14); await expect(b.locator('.lvc').last()).toHaveClass(/on/);
+  for (let k = 0; k < 14; k++) {
+    await b.locator('.lvc').nth(k).click();
+    expect(await b.locator('.lvac p').textContent()).not.toMatch(/\b(makes|misses|rebound|turnover|foul|assists)\b/i);
+    expect(['Panier', 'Panier à 3 pts', 'Tir manqué', '3 pts manqué', 'Rebond offensif', 'Rebond défensif', 'Perte de balle', 'Faute']).toContain(await b.locator('.lvtg').textContent());
+  }
+  await expect(b.locator('.bxs')).toContainText('actions situées par ESPN');
+  await expect(page.locator('#match .bkp').first()).toBeVisible(); // l'action par action reste dessous
+});
+
+test('carte des actions NBA : un panier à 3 points va au panier et s’allume, un tir manqué s’arrête à côté', async ({ page }) => {
+  await open(page, NY); await tab(page, 'pbp'); const b = lv(page);
+  expect(await lvPick(page, NY, 'm3')).toBeGreaterThan(0);
+  await expect(b.locator('.lvtg')).toHaveText('Panier à 3 pts'); await expect(b.locator('.lvsh')).toHaveCount(1); await expect(b.locator('.lvgo')).toHaveCount(1);
+  await expect(b.locator('.lvac p')).toContainText('réussit un tir à 3 points');
+  await lvPick(page, NY, 'x2');
+  await expect(b.locator('.lvtg')).toHaveText('Tir manqué'); await expect(b.locator('.lvmx')).toHaveCount(1); await expect(b.locator('.lvgo')).toHaveCount(0);
+  await lvPick(page, NY, 'rd');
+  await expect(b.locator('.lvtg')).toHaveText('Rebond défensif'); await expect(b.locator('.lvsh')).toHaveCount(0);
+});
+
+test('carte des actions NBA pendant le match (simulation) : la dernière action bat, « Dernière action », et Lecture', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-17T22:18:00Z') });
+  await open(page, LIVE); await tab(page, 'pbp'); const b = lv(page);
+  await expect(b).not.toContainText('direct'); await expect(b.locator('.lvpu')).toHaveCount(1);
+  await b.locator('.lvb').nth(1).click();
+  await expect(b.locator('.lvbk')).toHaveText('Dernière action'); await expect(b.locator('.lvpu')).toHaveCount(0);
+  await b.locator('.lvbk').click(); await expect(b.locator('.lvbk')).toHaveCount(0);
+  await b.locator('.lvpl').click(); await expect(b.locator('.lvbk')).toHaveText('Dernière action');
+  await page.clock.runFor(2700 * 11);
+  await expect(b.locator('.lvbk')).toHaveCount(0); await expect(b.locator('.lvc').last()).toHaveClass(/on/);
+});
+
+test('carte des actions NBA à 320 px : rien ne déborde', async ({ page }) => {
+  await open(page, NY, { width: 320 }); await tab(page, 'pbp');
+  await expect(lv(page)).toHaveCount(1);
+  expect(await noScroll(page)).toBe(0);
+});

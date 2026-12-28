@@ -168,3 +168,32 @@ test('Pression NHL : palets, score après chaque but, tranche en temps de pério
   await P.locator('.pzo button').nth(2).click();
   await expect(P.locator('.pzd .pzdh b')).toHaveText('1re période, de 10:00 à 15:00');
 });
+
+// Carte des actions (demande du 27 décembre 2026, validée le 28) : en tête de l'onglet Action par action, les actions qu'ESPN place sur le terrain
+const lv = page => box(page, 'Carte des actions');
+const lvPick = (page, id, k) => page.evaluate(([id, k]) => { const g = findGame(id); const J = D.summary[id].j; const A = g.sport === 'basketball' ? bkLvActs(g, J) : g.sport === 'hockey' ? nhLvActs(g, J) : mbLvActs(g, J);
+  let ix = -1; A.forEach((a, n) => { if (a.k === k) ix = n; }); UI.lvg = id; UI.lvi = ix; renderMatch(); return ix; }, [id, k]);
+
+test('carte des actions NHL : la patinoire entière, un but va dans la cage, les actions en français', async ({ page }) => {
+  await open(page, SO); await tab(page, 'pbp');
+  expect((await boxes(page))[0]).toBe('Carte des actions');
+  const b = lv(page);
+  await expect(b.locator('.nhic')).toHaveCount(1); await expect(b.locator('.lvc')).toHaveCount(14);
+  for (let k = 0; k < 14; k++) {
+    await b.locator('.lvc').nth(k).click();
+    expect(await b.locator('.lvac p').textContent()).not.toMatch(/\b(shot|saved by|blocked by|faceoff|won|hit|giveaway|takeaway)\b/i);
+  }
+  expect(await lvPick(page, SO, 'goal')).toBeGreaterThan(0);
+  await expect(b.locator('.lvtg')).toHaveText('But'); await expect(b.locator('.lvgo')).toHaveCount(1);
+  await expect(b.locator('.lvac p')).toContainText('But de');
+  await lvPick(page, SO, 'hit');
+  await expect(b.locator('.lvtg')).toHaveText('Mise en échec'); await expect(b.locator('.lvsh')).toHaveCount(0);
+  await expect(b.locator('.bxs')).toContainText('actions situées par ESPN');
+  await expect(b).not.toContainText('Tirs au but'); // la séance de tirs au but n'est pas sur la carte
+});
+
+test('carte des actions NHL pendant le match (simulation) et à 320 px', async ({ page }) => {
+  await open(page, LIVE, { width: 320 }); await tab(page, 'pbp'); const b = lv(page);
+  await expect(b.locator('.lvpu')).toHaveCount(1); await expect(b).not.toContainText('direct');
+  expect(await page.evaluate(() => document.querySelector('#match').scrollWidth - document.querySelector('#match').clientWidth)).toBe(0);
+});
