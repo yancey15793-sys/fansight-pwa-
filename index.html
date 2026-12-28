@@ -11375,6 +11375,154 @@ async function shSheet(g) {
     + (can ? '' : `<p class="muted shnt">Sur iPhone et iPad, touche l’image longuement pour l’ajouter à Photos.</p>`);
 }
 function shGo(id) { const g = findGame(id); if (!g || !shCan(SH.file)) return; navigator.share({ files: [SH.file], text: shText(g) }).catch(() => { }); }
+/* ---- Partager en image un Grand Prix, un match de tennis ou un combat de l'UFC (n° 5 de la liste du 27 décembre 2026) ----
+   Même carte que celle d'un match (1080 × 1350, fond noir, Anton et Inter, signature FanSight), dessinée d'après la page affichée.
+   Une fois la course, le match ou le combat terminé ; jamais tant que le résultat est masqué en mode sans spoiler. ESPN ne donne
+   ni les écarts ni le meilleur tour d'une course : seulement l'ordre d'arrivée. */
+const shLn = p => String((p && (p.short || p.name)) || '').replace(/^(\S+\.\s+)+/, '') || String((p && p.name) || '');
+const shAsc = s => String(s || '').normalize('NFD').replace(/[^\w]/g, '').slice(0, 16) || 'X';
+const shDay = t => { const d = new Date(t).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); return d.charAt(0).toUpperCase() + d.slice(1); };
+// ce qu'on partage depuis une page : { id, sig, draw, text, name } ; null s'il n'y a rien à partager
+function shX(p) {
+  if (!p) return null;
+  if (p.kind === 'gp') { const g = F1.gp.find(x => x.id === p.id); const s = g && g.ses.find(x => x.t === 'Race');
+    if (!s || !s.done || s.cx || s.res.length < 3 || f1Masked(s)) return null; const q = g.ses.find(x => x.t === 'Qual' && x.done && x.res.length);
+    return { id: 'gp:' + g.id, sig: ['gp', g.id, s.res.slice(0, 10).map(r => r.id).join(','), q ? q.res[0].id : ''].join('|'), draw: () => shDrawGp(g, s, q),
+      text: `${g.name} · ${s.res.slice(0, 3).map((r, i) => `${i + 1}. ${shLn(r)}`).join(', ')} · Formule 1`, name: `FanSight-${shAsc(g.name.replace(/^Grand Prix (de |du |des |d’|d')?/i, ''))}.png` }; }
+  if (p.kind === 'tnm') { const T = TN[p.lk]; const ev = T && T.ev[p.ev]; const m = ev && ev.ms.find(x => x.id === p.id);
+    if (!m || !m.done || m.p.some(x => x.tbd) || !m.p.some(x => x.w) || tnMasked(m, p.lk)) return null;
+    return { id: 'tn:' + m.id, sig: ['tn', m.id, m.stn, m.p.map(x => x.sets.map(s => s.v + '.' + (s.tb == null ? '' : s.tb)).join(',')).join('/')].join('|'), draw: () => shDrawTn(p.lk, ev, m),
+      text: `${tnSum(m).replace(/\.$/, '')} · ${ev.name} · ${LEAGUES[p.lk].name}`, name: `FanSight-${shAsc(shLn(m.p[0]))}-${shAsc(shLn(m.p[1]))}.png` }; }
+  if (p.kind === 'mmb') { const [b, ev] = mmFind(p.id); const r = b && b.done && mmRes(b);
+    if (!r || r.lab === 'Annulé' || mmMasked(b)) return null; const w = b.p.find(x => x.w), l = b.p.find(x => !x.w);
+    return { id: 'mm:' + b.id, sig: ['mm', b.id, b.stn, w ? w.id : '', r.lab, r.when].join('|'), draw: () => shDrawMm(ev, b, r),
+      text: `${w && l ? `${shLn(w)} bat ${shLn(l)}` : `${shLn(b.p[0])} – ${shLn(b.p[1])}`} · ${[r.lab, r.when].filter(Boolean).join(' · ')} · ${ev.t}`, name: `FanSight-${shAsc(shLn(b.p[0]))}-${shAsc(shLn(b.p[1]))}.png` }; }
+  return null;
+}
+const shXBtn = p => shX(p) ? `<button class="gb" data-act="pg-share" aria-label="Partager le résultat en image">${svg('share')}</button>` : '';
+// le cadre : fond, filet, compétition et phase en haut ; renvoie où continuer
+function shTop(x, il, L, ph) {
+  const W = 1080; x.fillStyle = '#000'; x.fillRect(0, 0, W, 1350); x.fillStyle = SH_AC; x.fillRect(0, 0, W, 8);
+  const lt = shFit(x, L.name, 760, 34, 26, 2, s => SH_F(600, s)); x.font = SH_F(600, lt.s); const tw = Math.max(...lt.lines.map(l => x.measureText(l).width));
+  const lsz = 72, lx = (W - (lsz + 22 + tw)) / 2, lh = lt.s * 1.2, top = 74, bh = Math.max(lsz, lh * lt.lines.length);
+  shLogo(x, il, L.abbr, lx + lsz / 2, top + bh / 2, lsz, lsz / 2, '#fff');
+  x.fillStyle = '#fff'; x.textAlign = 'left'; lt.lines.forEach((l, i) => x.fillText(l, lx + lsz + 22, top + (bh - lh * lt.lines.length) / 2 + lh * (i + .78)));
+  let y = top + bh + 44;
+  if (ph) { const p = shFit(x, ph, 940, 28, 22, 2, s => SH_F(500, s)); x.fillStyle = SH_MU; x.textAlign = 'center'; p.lines.forEach((l, i) => x.fillText(l, W / 2, y + i * p.s * 1.25)); y += p.s * 1.25 * (p.lines.length - 1) + 20; }
+  return y;
+}
+function shSign(x, ims) {
+  const W = 1080; x.font = SH_A(46); x.textAlign = 'left'; const sg = 'FANSIGHT', sgw = x.measureText(sg).width, fw = x.measureText('F').width; const gx = (W - sgw) / 2;
+  x.fillStyle = '#fff'; x.fillText(sg, gx, 1296); x.fillStyle = SH_AC; x.fillRect(gx, 1306, fw, 6);
+  ims.forEach(im => { if (im && im._u) URL.revokeObjectURL(im._u); });
+}
+const shCanvas = () => { const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; return [c, c.getContext('2d')]; };
+const shBlob = c => new Promise(r => { try { c.toBlob(r, 'image/png'); } catch (e) { r(null); } });
+const shFonts = async () => { try { await Promise.all(['400 100px Anton', '700 40px Inter', '600 40px Inter', '500 40px Inter'].map(f => document.fonts.load(f))); } catch (e) { } };
+// une photo ronde sur une tuile (couleur de l'écurie en F1), les initiales sans photo
+function shFace(x, im, name, cx, cy, sz, bg) {
+  x.save(); x.fillStyle = bg || SH_TILE; x.beginPath(); x.arc(cx, cy, sz / 2, 0, Math.PI * 2); x.fill(); x.clip();
+  if (im) { const k = sz / Math.min(im.naturalWidth || 1, im.naturalHeight || 1); const w = (im.naturalWidth || 1) * k, h = (im.naturalHeight || 1) * k; x.drawImage(im, cx - w / 2, cy - sz / 2, w, h); }
+  else { x.fillStyle = isLight(bg || SH_TILE) ? '#111' : '#fff'; x.font = SH_F(700, Math.round(sz * .3)); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(initials(name), cx, cy); x.textBaseline = 'alphabetic'; }
+  x.restore();
+}
+// Grand Prix : le podium sur trois marches, puis les places 4 à 10 et la pole
+async function shDrawGp(g, s, q) {
+  await shFonts(); const L = LEAGUES.f1; const pod = s.res.slice(0, 3);
+  const ims = await Promise.all([shImg(L.logo), ...pod.map(r => shImg(f1Hs2(r.id)))]); const [il, ...ph] = ims;
+  const [c, x] = shCanvas(); const W = 1080; const r = f1Round(g);
+  let y = shTop(x, il, L, [r ? `Manche ${r}` : '', 'Course'].filter(Boolean).join(' · '));
+  const nt = shFit(x, g.name.toUpperCase(), 940, 84, 54, 2, s2 => SH_A(s2)); x.fillStyle = '#fff'; x.textAlign = 'center';
+  y += 30 + nt.s * .86; nt.lines.forEach((l, i) => x.fillText(l, W / 2, y + i * nt.s * 1.02)); y += nt.s * 1.02 * (nt.lines.length - 1);
+  const where = [g.circuit, f1Cty(g.country)].filter(Boolean).join(', '); if (where) { const wf = shFit(x, where, 940, 28, 22, 2, s2 => SH_F(500, s2)); y += 46; x.fillStyle = SH_MU; wf.lines.forEach((l, i) => x.fillText(l, W / 2, y + i * wf.s * 1.25)); y += wf.s * 1.25 * (wf.lines.length - 1); }
+  // les trois marches : le 2e à gauche, le 1er au centre, le 3e à droite
+  const tm = id => F1.tm[F1.own[id]] || null; const cols = [[1, 200, 150, 120], [0, 540, 200, 170], [2, 880, 150, 90]];
+  const base = y + 560;
+  cols.forEach(([k, cx, sz, stepH]) => { const d = pod[k]; if (!d) return; const t = tm(d.id); const faceY = base - stepH - 140 - sz / 2;
+    shFace(x, ph[k], d.name, cx, faceY, sz, t ? t.col : SH_TILE);
+    const nf = shFit(x, d.name, 300, 32, 24, 2, s2 => SH_F(700, s2)); x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = SH_F(700, nf.s);
+    nf.lines.forEach((l, i) => x.fillText(l, cx, faceY + sz / 2 + 44 + i * nf.s * 1.18));
+    if (t) { x.font = SH_F(500, 24); x.fillStyle = SH_TX2; x.fillText(t.name, cx, faceY + sz / 2 + 44 + nf.lines.length * nf.s * 1.18 + 4); }
+    x.fillStyle = k === 0 ? '#2c2c30' : SH_TILE; x.fillRect(cx - 150, base - stepH, 300, stepH);
+    x.font = SH_A(k === 0 ? 100 : 76); x.fillStyle = k === 0 ? '#fff' : SH_TX2; x.fillText(String(k + 1), cx, base - stepH / 2 + (k === 0 ? 38 : 28)); });
+  y = base + 40;
+  // les places 4 à 10 et la pole (d'après ESPN)
+  const rest = s.res.slice(3, 10); const fs = 26;
+  if (rest.length) { x.font = SH_F(500, fs); const half = Math.ceil(rest.length / 2);
+    [[rest.slice(0, half), 120], [rest.slice(half), 580]].forEach(([l, X]) => l.forEach((d, i) => { const Y = y + 30 + i * fs * 1.6;
+      x.textAlign = 'left'; x.font = SH_F(700, fs); x.fillStyle = SH_TX2; x.fillText(`${d.pos}.`, X, Y); x.font = SH_F(500, fs); x.fillStyle = '#fff'; x.fillText(d.name, X + 52, Y); }));
+    y += 30 + half * fs * 1.6; }
+  const pole = q && q.res[0]; const dt = [shDay(s.date), pole ? `Pole : ${pole.name}` : ''].filter(Boolean).join(' · ');
+  const df = shFit(x, dt, 940, 26, 22, 2, s2 => SH_F(500, s2)); x.fillStyle = SH_MU; x.textAlign = 'center'; df.lines.forEach((l, i) => x.fillText(l, W / 2, Math.min(1230, y + 40) + i * df.s * 1.25));
+  shSign(x, ims); return shBlob(c);
+}
+// tennis : les deux joueurs l'un sous l'autre, les jeux de chaque set, le vainqueur en blanc
+async function shDrawTn(lk, ev, m) {
+  await shFonts(); const L = LEAGUES[lk]; const ims = await Promise.all([shImg(L.logo), ...m.p.map(p => shImg(tnHs2(p.id)))]); const [il, ...ph] = ims;
+  const [c, x] = shCanvas(); const W = 1080;
+  let y = shTop(x, il, L, [ev.name, ev.rdLab[m.rd] || m.rd].filter(Boolean).join(' · '));
+  const n = Math.max(...m.p.map(p => p.sets.length)); const cw = n > 3 ? 92 : 110; const sx0 = W - 90 - n * cw;
+  y += 90;
+  m.p.forEach((p, k) => { const cy = y + 120 + k * 300; const won = !!p.w;
+    x.globalAlpha = won ? 1 : .55; shFace(x, ph[k], p.name, 180, cy, 200); x.globalAlpha = 1;
+    const nf = shFit(x, p.name, sx0 - 320, 46, 30, 2, s2 => SH_F(700, s2)); x.font = SH_F(700, nf.s); x.textAlign = 'left'; x.fillStyle = won ? '#fff' : '#8e8e92';
+    const ty = cy - (nf.lines.length - 1) * nf.s * .6 - 6; nf.lines.forEach((l, i) => x.fillText(l, 310, ty + i * nf.s * 1.18));
+    const sub = [tnCty(p.flag, p.cty), p.seed ? `tête de série n° ${p.seed}` : ''].filter(Boolean).join(' · '); x.font = SH_F(500, 26); x.fillStyle = SH_MU; x.fillText(sub, 310, ty + (nf.lines.length - 1) * nf.s * 1.18 + 42);
+    if (won) { x.font = SH_F(700, 22); const lab = 'VAINQUEUR', lw = x.measureText(lab).width + 28; x.fillStyle = '#fff'; shRound(x, 310, ty + (nf.lines.length - 1) * nf.s * 1.18 + 62, lw, 38, 19); x.fill(); x.fillStyle = '#000'; x.fillText(lab, 324, ty + (nf.lines.length - 1) * nf.s * 1.18 + 89); }
+    p.sets.forEach((s, i) => { const X = sx0 + i * cw + cw / 2; x.font = SH_A(100); x.textAlign = 'center'; x.fillStyle = s.w ? '#fff' : '#6b6b70'; x.fillText(String(s.v), X, cy + 36);
+      if (s.tb != null) { x.font = SH_F(600, 28); x.fillText(String(s.tb), X + 40, cy - 34); } }); });
+  x.fillStyle = '#2a2a2d'; x.fillRect(90, y + 270, 900, 2);
+  y += 690;
+  const sm = tnSum(m); const sf = shFit(x, sm, 900, 36, 26, 3, s2 => SH_F(600, s2)); x.fillStyle = '#fff'; x.textAlign = 'center'; sf.lines.forEach((l, i) => x.fillText(l, W / 2, y + i * sf.s * 1.3)); y += sf.s * 1.3 * (sf.lines.length - 1);
+  const dt = [shDay(m.date), m.court, tnPlace(ev)].filter(Boolean).join(' · ');
+  const df = shFit(x, dt, 940, 26, 22, 3, s2 => SH_F(500, s2)); x.fillStyle = SH_MU; df.lines.forEach((l, i) => x.fillText(l, W / 2, y + 64 + i * df.s * 1.25));
+  shSign(x, ims); return shBlob(c);
+}
+// UFC : les deux combattants face à face, le vaincu pâli, puis l'issue en grand
+async function shDrawMm(ev, b, r) {
+  await shFonts(); const L = LEAGUES.ufc; const ims = await Promise.all([shImg(L.logo), ...b.p.map(p => shImg(mmHs2(p.id)))]); const [il, ...ph] = ims;
+  const [c, x] = shCanvas(); const W = 1080; const n = ev.bs.length;
+  const place = b.main ? 'Combat principal' : b.co ? 'Combat co-principal' : `${mmOrd(b.pos + 1)} combat de la soirée sur ${n}`;
+  let y = shTop(x, il, L, [ev.t, place].join(' · '));
+  const wc = [mmWc(b.wc), b.rds ? `${b.rds} rounds` : ''].filter(Boolean).join(' · '); if (wc) { x.font = SH_F(500, 28); x.fillStyle = SH_TX2; x.textAlign = 'center'; x.fillText(wc, W / 2, y + 16); y += 16; }
+  const cy = y + 230, cxs = [290, 790];
+  b.p.forEach((p, k) => { const lost = b.p.some(z => z.w) && !p.w; x.globalAlpha = lost ? .45 : 1; shFace(x, ph[k], p.name, cxs[k], cy, 280); x.globalAlpha = 1;
+    const nf = shFit(x, p.name, 420, 38, 28, 2, s2 => SH_F(700, s2)); x.font = SH_F(700, nf.s); x.textAlign = 'center'; x.fillStyle = lost ? '#8e8e92' : '#fff';
+    nf.lines.forEach((l, i) => x.fillText(l, cxs[k], cy + 140 + 52 + i * nf.s * 1.18));
+    const yy = cy + 140 + 52 + (nf.lines.length - 1) * nf.s * 1.18; const ct = tnCty(p.flag, p.cty); if (ct) { x.font = SH_F(500, 26); x.fillStyle = SH_MU; x.fillText(ct, cxs[k], yy + 40); }
+    if (p.w) { x.font = SH_F(700, 22); const lab = 'VAINQUEUR', lw = x.measureText(lab).width + 28; x.fillStyle = '#fff'; shRound(x, cxs[k] - lw / 2, yy + 62, lw, 38, 19); x.fill(); x.fillStyle = '#000'; x.fillText(lab, cxs[k], yy + 89); } });
+  x.font = SH_A(60); x.fillStyle = SH_MU; x.textAlign = 'center'; x.fillText('VS', W / 2, cy + 22);
+  y = cy + 140 + 52 + 250;
+  const lf = shFit(x, r.lab.toUpperCase(), 940, 120, 64, 2, s2 => SH_A(s2)); x.fillStyle = '#fff'; y += lf.s * .86; lf.lines.forEach((l, i) => x.fillText(l, W / 2, y + i * lf.s * 1.02)); y += lf.s * 1.02 * (lf.lines.length - 1);
+  if (r.when) { const wf = shFit(x, r.when, 940, 34, 24, 2, s2 => SH_F(600, s2)); y += 58; x.fillStyle = SH_TX2; wf.lines.forEach((l, i) => x.fillText(l, W / 2, y + i * wf.s * 1.25)); y += wf.s * 1.25 * (wf.lines.length - 1); }
+  const dt = [shDay(b.date), ev.venue, mmPlace(ev)].filter(Boolean).join(' · ');
+  const df = shFit(x, dt, 940, 26, 22, 3, s2 => SH_F(500, s2)); x.fillStyle = SH_MU; df.lines.forEach((l, i) => x.fillText(l, W / 2, Math.min(1215, y + 80) + i * df.s * 1.25));
+  shSign(x, ims); return shBlob(c);
+}
+// la carte prête avant le toucher (comme pour un match), le toucher, la feuille
+function shXPrep(p) { const a = shX(p); if (!a) return; if (SH.sig === a.sig && (SH.file || SH.busy)) return;
+  clearTimeout(SH.t); SH.t = setTimeout(() => { const b = shX(pgTop()); if (!b || b.sig !== a.sig || (SH.sig === a.sig && (SH.file || SH.busy))) return; shReadyA(a).catch(() => { }); }, 500); }
+async function shReadyA(a) {
+  if (SH.id === a.id && SH.sig === a.sig && SH.blob) return true;
+  if (SH.busy && SH.sig === a.sig) await SH.busy.catch(() => { }); if (SH.id === a.id && SH.sig === a.sig && SH.blob) return true;
+  SH.sig = a.sig; const p = SH.busy = a.draw(); const bl = await p.catch(() => null); if (SH.busy === p) SH.busy = null; if (!bl || SH.sig !== a.sig) return false;
+  SH.id = a.id; SH.blob = bl; SH.file = typeof File === 'function' ? new File([bl], a.name, { type: 'image/png' }) : null; return true;
+}
+function shXTap() { const a = shX(pgTop()); if (!a) return;
+  if (SH.id === a.id && SH.sig === a.sig && shCan(SH.file)) { navigator.share({ files: [SH.file], text: a.text }).catch(e => { if (e && e.name === 'NotAllowedError') shXSheet(a); }); return; }
+  shXSheet(a); }
+async function shXSheet(a) {
+  const hd = `<div class="grab"></div><h2 class="h2" style="margin-bottom:8px">Partager le résultat</h2>`;
+  $('#sheet-in').innerHTML = hd + `<div class="shpv"><div class="skel"></div></div>`; $('#sheet').classList.add('on'); $('#sheet').setAttribute('aria-hidden', 'false');
+  const ok = await shReadyA(a); if (!$('#sheet').classList.contains('on') || !$('#sheet-in .shpv')) return;
+  if (!ok) { $('#sheet-in .shpv').outerHTML = `<p class="muted">L’image n’a pas pu être préparée. Réessaie dans un instant.</p>`; return; }
+  if (SH.url) URL.revokeObjectURL(SH.url); SH.url = URL.createObjectURL(SH.blob); const can = shCan(SH.file);
+  $('#sheet-in').innerHTML = hd + `<div class="shpv"><img src="${SH.url}" alt="${esc(a.text)}" width="1080" height="1350"></div>`
+    + (can ? `<button class="btn" style="width:100%" data-act="pg-sh-go">Partager</button>` : '')
+    + `<a class="btn ${can ? 'ghost' : ''}" style="width:100%;margin-top:8px" href="${SH.url}" download="${esc(a.name)}">Enregistrer l’image</a>`
+    + (can ? '' : `<p class="muted shnt">Sur iPhone et iPad, touche l’image longuement pour l’ajouter à Photos.</p>`);
+}
+function shXGo() { const a = shX(pgTop()); if (!a || SH.id !== a.id || !shCan(SH.file)) return; navigator.share({ files: [SH.file], text: a.text }).catch(() => { }); }
 function renderMatch() {
   const g = findGame(UI.match); if (!g) return;
   const L = LEAGUES[g.lk]; const hide = masked(g); const s = gStatus(g); const sm = D.summary[g.id]; const j = sm && sm.j;
@@ -11685,7 +11833,7 @@ const ordFr = n => n === 1 ? '1er' : n + 'e';
 const standEntry = (lk, id) => { const s = D.stand[lk]; if (!s) return null; for (const g of s.groups) { const e = g.entries.find(x => x.team && String(x.team.id) === String(id)); if (e) return e; } return null; };
 function pgHeader(p, o) {
   const light = isLight(o.hc); const tc = light ? '#111' : '#fff';
-  const right = o.followable ? `<div style="display:flex;gap:10px">${o.spoOk === false ? '' : `<button class="gb ${o.spo ? 'on' : ''}" data-act="pg-spo" aria-pressed="${!!o.spo}" aria-label="${o.spo ? 'Afficher les scores' : 'Mode sans spoiler'}">${svg('eye')}</button>`}<button class="pgfollow ${o.fol ? '' : 'off'}" data-act="pg-follow" aria-pressed="${!!o.fol}">${svg(o.fol ? 'Officiel' : 'plus')}${o.fol ? o.folLab : 'Suivre'}</button></div>` : '';
+  const right = o.followable ? `<div style="display:flex;gap:10px">${o.spoOk === false ? '' : `<button class="gb ${o.spo ? 'on' : ''}" data-act="pg-spo" aria-pressed="${!!o.spo}" aria-label="${o.spo ? 'Afficher les scores' : 'Mode sans spoiler'}">${svg('eye')}</button>`}<button class="pgfollow ${o.fol ? '' : 'off'}" data-act="pg-follow" aria-pressed="${!!o.fol}">${svg(o.fol ? 'Officiel' : 'plus')}${o.fol ? o.folLab : 'Suivre'}</button></div>` : (o.sh || '');
   return `<div class="pgbar ${light ? 'light' : ''}" style="background:${o.hc};color:${tc}"><button class="gb" data-act="pg-back" aria-label="Retour">${svg('back')}</button><b class="pgt" aria-hidden="true">${esc(o.name)}</b>${right}</div><header class="pghd ${light ? 'light' : ''}" style="background:${o.hc};color:${tc}">
   <div class="pgid"><span class="pgtile"${o.tl && o.tl.id ? ` data-tl="${esc(o.tl.id)}"` : ''} style="background:${(o.tl && o.tl.c) || o.tile};color:${isLight((o.tl && o.tl.c) || o.tile) ? '#111' : '#fff'}">${logo((o.tl && o.tl.l) || o.logo, o.abbr, 'pt')}</span><div style="min-width:0"><h1>${esc(o.name)}</h1><p>${o.sub}</p></div></div>${o.stats.length ? `<div class="pgstats">${o.stats.map(([v, l]) => `<span><b>${esc(v)}</b><small>${esc(l)}</small></span>`).join('')}</div>` : ''}</header>
   <nav class="tabs scroll" aria-label="Sections">${o.tabs.map(([k, l]) => `<button data-act="pg-tab" data-k="${k}" class="${p.tab === k ? 'on' : ''}" aria-pressed="${p.tab === k}">${l}</button>`).join('')}</nav>`;
@@ -14339,7 +14487,7 @@ function f1GpPage(p) {
   const tabs = [['prog', 'Programme']].concat(F1_TAB.filter(t => g.ses.some(s => s.t === t && ((s.done && s.res.length) || f1On(s)))).map(t => [t, F1_SES[t][1] === 'Qualif.' ? 'Qualifications' : F1_SES[t][1]]));
   if (!tabs.some(x => x[0] === p.tab)) p.tab = 'prog';
   const r = f1Round(g);
-  let h = pgHeader(p, { hc: L.col, tile: '#ffffff', logo: L.logo, abbr: L.abbr, name: g.name, sub: `<button class="pglink" data-act="page-league" data-k="f1">${esc(L.name)}</button>${r ? ' · Manche ' + r : ''} · ${esc(f1Span(g))}`, stats: [], tabs });
+  let h = pgHeader(p, { hc: L.col, tile: '#ffffff', logo: L.logo, abbr: L.abbr, name: g.name, sh: shXBtn(p), sub: `<button class="pglink" data-act="page-league" data-k="f1">${esc(L.name)}</button>${r ? ' · Manche ' + r : ''} · ${esc(f1Span(g))}`, stats: [], tabs });
   let b = '';
   if (p.tab === 'prog') {
     const c = f1Count(g); const tv = TV_FR.f1 ? `<p class="f1tv">Diffuseur habituel en France : ${esc(TV_FR.f1)}</p>` : '';
@@ -14903,7 +15051,7 @@ function tnMPage(p) {
   const L = LEAGUES[p.lk]; const T = TN[p.lk]; const ev = T && T.ev[p.ev]; const m = ev && ev.ms.find(x => x.id === p.id);
   if (!m) return pgHeader(p, { hc: '#1b1c1e', tile: '#ffffff', logo: L.logo, abbr: L.abbr, name: 'Match', sub: esc(L.name), stats: [], tabs: [['res', 'Match']] }) + `<div class="pgbody">${T.p || !T.at ? pgSkel() : pgEmpty()}</div>`;
   const tabs = [['res', 'Match']].concat(m.p.some(x => x.tbd) ? [] : [['par', 'Parcours']]); if (!tabs.some(x => x[0] === p.tab)) p.tab = 'res';
-  const h = pgHeader(p, { hc: '#1b1c1e', tile: '#ffffff', logo: L.logo, abbr: L.abbr, name: ev.name, sub: `<button class="pglink" data-act="tn-ev" data-lk="${p.lk}" data-id="${ev.id}" data-r="${esc(m.rd)}">${esc(ev.rdLab[m.rd] || m.rd)}</button> · ${esc(L.name)}`, stats: [], tabs });
+  const h = pgHeader(p, { hc: '#1b1c1e', tile: '#ffffff', logo: L.logo, abbr: L.abbr, name: ev.name, sh: shXBtn(p), sub: `<button class="pglink" data-act="tn-ev" data-lk="${p.lk}" data-id="${ev.id}" data-r="${esc(m.rd)}">${esc(ev.rdLab[m.rd] || m.rd)}</button> · ${esc(L.name)}`, stats: [], tabs });
   const hide = tnMasked(m, p.lk); let b = '';
   if (p.tab === 'res') {
     b += bx('tnmb', 'Le score', '', tnBoard(m, ev), 'tnbox');
@@ -15400,7 +15548,7 @@ function mmBPage(p) {
   const L = LEAGUES.ufc; const [b, ev] = mmFind(p.id);
   if (!b) return pgHeader(p, { hc: L.col, tile: '#ffffff', logo: L.logo, abbr: L.abbr, name: 'Combat', sub: esc(L.name), stats: [], tabs: [['res', 'Combat']] }) + `<div class="pgbody">${MM.p || !MM.at ? pgSkel() : pgEmpty()}</div>`;
   const tabs = [['res', 'Combat'], ['par', 'Derniers combats']]; if (!tabs.some(x => x[0] === p.tab)) p.tab = 'res';
-  const h = pgHeader(p, { hc: L.col, tile: '#ffffff', logo: L.logo, abbr: L.abbr, name: ev.t, sub: `<button class="pglink" data-act="mm-ev" data-id="${ev.id}">${esc(ev.sub || 'La carte')}</button> · ${esc(L.name)}`, stats: [], tabs });
+  const h = pgHeader(p, { hc: L.col, tile: '#ffffff', logo: L.logo, abbr: L.abbr, name: ev.t, sh: shXBtn(p), sub: `<button class="pglink" data-act="mm-ev" data-id="${ev.id}">${esc(ev.sub || 'La carte')}</button> · ${esc(L.name)}`, stats: [], tabs });
   b.p.forEach(x => { if (!MM.bio[x.id]) mmBio(x.id); });
   const before = x => mmBoutsOf(x.id).filter(([y]) => y.id !== b.id && y.done && y.date < b.date);
   if (MM.ok && !MM.old && b.p.some(x => before(x).length < 3)) mmOld().then(() => { if (pgTop() === p) renderPage(); });
@@ -17309,7 +17457,7 @@ function duAthPage(p) {
   return head + `<div class="pgbody"><div class="duw">${duQuiz(q)}${sec.join('')}</div></div>`;
 }
 const duPage = p => p.w === 'p' ? duAthPage(p) : duTeamsPage(p);
-function renderPage() { const p = pgTop(); if (!p) return; const fix = fsPatch($('#page-in'), $('#page'), p.kind === 'ath' ? paPage(p) : p.kind === 'duel' ? duPage(p) : p.kind === 'mpx' ? mpPage(p) : p.kind === 'gl' ? glPage(p) : p.kind === 'sea' ? ssPage(p) : p.kind === 'gp' ? f1GpPage(p) : p.kind === 'tnev' ? tnEvPage(p) : p.kind === 'tnm' ? tnMPage(p) : p.kind === 'mmev' ? mmEvPage(p) : p.kind === 'mmb' ? mmBPage(p) : p.kind === 'team' ? (isRace(p.lk) ? f1Person(p) : isTen(p.lk) ? tnPerson(p) : isMma(p.lk) ? mmPerson(p) : teamPage(p)) : isRace(p.lk) ? f1League(p) : isTen(p.lk) ? tnLeague(p) : isMma(p.lk) ? mmLeague(p) : leaguePage(p), p); seaAfterRender(p); mlFit('#page'); fix(); tmPlace(p); }
+function renderPage() { const p = pgTop(); if (!p) return; const fix = fsPatch($('#page-in'), $('#page'), p.kind === 'ath' ? paPage(p) : p.kind === 'duel' ? duPage(p) : p.kind === 'mpx' ? mpPage(p) : p.kind === 'gl' ? glPage(p) : p.kind === 'sea' ? ssPage(p) : p.kind === 'gp' ? f1GpPage(p) : p.kind === 'tnev' ? tnEvPage(p) : p.kind === 'tnm' ? tnMPage(p) : p.kind === 'mmev' ? mmEvPage(p) : p.kind === 'mmb' ? mmBPage(p) : p.kind === 'team' ? (isRace(p.lk) ? f1Person(p) : isTen(p.lk) ? tnPerson(p) : isMma(p.lk) ? mmPerson(p) : teamPage(p)) : isRace(p.lk) ? f1League(p) : isTen(p.lk) ? tnLeague(p) : isMma(p.lk) ? mmLeague(p) : leaguePage(p), p); seaAfterRender(p); mlFit('#page'); fix(); tmPlace(p); if (p.kind === 'gp' || p.kind === 'tnm' || p.kind === 'mmb') shXPrep(p); }
 
 /* =========================================================
    RANGEMENT AU DOIGT (rail, Mon espace, premiers pas)
@@ -17531,6 +17679,8 @@ document.addEventListener('click', e => {
     case 'ko-ed': { const p = pgTop(); if (p && p.kind === 'league' && p.lk === k) { p.kb = +t.dataset.n || 0; UI.koF = null; if (t.dataset.re) delete KOH[k + ':' + p.kb]; renderPage(); } break; } // l'historique
     case 'ko-rev': { const V = koV(k); if (V) V.tree.concat(V.pre).forEach(R => R.ties.forEach(t => { if (t && !t.ph) t.gs.forEach(g => { UI.revealed[g.id] = true; }); })); if (V && V.third) V.third.gs.forEach(g => { UI.revealed[g.id] = true; }); renderAll(); break; }
     case 'sh-go': shGo(t.dataset.id); break;
+    case 'pg-share': shXTap(); break;
+    case 'pg-sh-go': shXGo(); break;
     case 'mtab': { const m = $('#match'), y0 = m.scrollTop, st = fsStick(m, m.querySelector('.mtabs')); UI.mtY = UI.mtY || {}; UI.mtY[UI.mtab] = y0; UI.mtab = k; FS_TAP = false; const to = UI.mtY[k] != null ? UI.mtY[k] : Math.min(y0, st); $('#match-in').style.minHeight = to ? (to + m.clientHeight) + 'px' : ''; renderMatch(); m.scrollTop = to; break; } // demande n° 61 : l'onglet s'ouvre à son début, sous les onglets, ou là où on l'avait laissé
     case 'pz': pzPick(k, +t.dataset.i); break;
     case 'mx-t': UI.mxt = k === 'a' ? 'a' : 'h'; renderMatch(); break;
