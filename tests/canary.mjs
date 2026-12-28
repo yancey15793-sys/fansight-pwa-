@@ -18,19 +18,28 @@ const WAIT = +(process.env.FS_WAIT || 20000); // délai avant le second essai
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 
 // ligues et sources lues dans l'app elle-même : la veille suit l'app quand elle change
-const LEAGUES = [...html.matchAll(/^\s+(\w+):\s+\{ name: [^\n]*?sport: '(\w+)', lg: '([\w.]+)'/gm)].map(m => ({ k: m[1], sport: m[2], lg: m[3] }));
+// (le catalogue seulement : une compétition par ligne, quel que soit son premier champ ; CATALOGUE compte les lignes, pour n'en oublier aucune)
+const CAT = html.slice(html.indexOf('\nconst LEAGUES = {'), html.indexOf('\n};', html.indexOf('\nconst LEAGUES = {')));
+const CATALOGUE = (CAT.match(/^\s+\w+:\s+\{ /gm) || []).length;
+const LEAGUES = [...CAT.matchAll(/^\s+(\w+):\s+\{ [^\n]*?sport: '([\w-]+)', lg: '([\w.-]+)'/gm)].map(m => ({ k: m[1], sport: m[2], lg: m[3] }));
+// la F1, le tennis et l'UFC n'ont ni équipes, ni classement de ligue, ni centre de match chez ESPN : leurs propres vérifications (2 bis)
+const SOLO = ['racing', 'tennis', 'mma']; const isSolo = L => SOLO.includes(L.sport);
 const SOURCES = [...html.slice(html.indexOf('const BASE_SOURCES'), html.indexOf('];', html.indexOf('const BASE_SOURCES'))).matchAll(/\{ id: '([\w-]+)', name: (?:"([^"]+)"|'([^']+)'), label: '([^']+)'[^}]*url: '([^']+)' \}/g)].map(m => ({ id: m[1], name: (m[2] || m[3]) + ' ' + m[4], url: m[5] }));
 
 // scripts du lecteur et leur empreinte (READER_LIBS d'index.html)
 const LIBS = [...html.matchAll(/\['(https:\/\/cdn\.jsdelivr\.net\/[^']+)', '(sha384-[^']+)'\]/g)].map(m => ({ url: m[1], sri: m[2] }));
 
-if (LEAGUES.length < 10 || SOURCES.length < 8 || LIBS.length < 2) { console.error(`Lecture d'index.html ratée (${LEAGUES.length} ligues, ${SOURCES.length} sources, ${LIBS.length} scripts du lecteur) : adapter canary.mjs au nouveau format.`); process.exit(1); }
+if (LEAGUES.length < 10 || LEAGUES.length !== CATALOGUE || SOURCES.length < 8 || LIBS.length < 2) { console.error(`Lecture d'index.html ratée (${LEAGUES.length} ligues sur ${CATALOGUE}, ${SOURCES.length} sources, ${LIBS.length} scripts du lecteur) : adapter canary.mjs au nouveau format.`); process.exit(1); }
 
 const pad = n => String(n).padStart(2, '0');
 const today = (() => { const d = new Date(Date.now() - 4 * 3600e3); return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()); })(); // jour en Guadeloupe
 const espn = (sport, lg, path) => `https://site.api.espn.com/apis/site/v2/sports/${sport}/${lg}/${path}`;
 
-async function get(url, { origin = ORIGIN, timeout = 20000 } = {}) {
+// dix demandes à la fois au plus : tout le catalogue d'un coup ressemblerait à une attaque
+let busy = 0; const queue = [];
+const slot = async fn => { if (busy >= 10) await new Promise(r => queue.push(r)); else busy++; try { return await fn(); } finally { const n = queue.shift(); if (n) n(); else busy--; } };
+const get = (url, o) => slot(() => get1(url, o));
+async function get1(url, { origin = ORIGIN, timeout = 20000 } = {}) {
   const c = new AbortController(); const t = setTimeout(() => c.abort(), timeout);
   try {
     const r = await fetch(url, { headers: { 'User-Agent': UA, ...(origin ? { Origin: origin } : {}) }, signal: c.signal, redirect: 'follow' });
@@ -60,6 +69,7 @@ await Promise.all(LEAGUES.map(L => check('ESPN', `Tableau des scores ${L.k.toUpp
   const j = json(r);
   need(Array.isArray(j.events), 'champ events absent');
   need(j.leagues && j.leagues[0] && Array.isArray(j.leagues[0].calendar), 'calendrier de la ligue absent (onglet Matchs des pages de ligue)');
+  if (isSolo(L)) return j.events.length + ' événements'; // leur contenu : voir 2 bis
   for (const ev of j.events) {
     const c = ev.competitions && ev.competitions[0];
     need(c && c.competitors && c.competitors.length === 2, 'match sans ses deux équipes');
@@ -73,7 +83,8 @@ await Promise.all(LEAGUES.map(L => check('ESPN', `Tableau des scores ${L.k.toUpp
 
 // 2. ESPN : classements (un par sport), lus par les pages club et ligue
 // la première ligue de chaque sport (Premier League, NBA…) : une coupe n'a pas de classement
-const bySport = Object.values(Object.fromEntries(LEAGUES.slice().reverse().map(L => [L.sport, L])));
+const TEAM = LEAGUES.filter(L => !isSolo(L));
+const bySport = Object.values(Object.fromEntries(TEAM.slice().reverse().map(L => [L.sport, L])));
 await Promise.all(bySport.map(L => check('ESPN', `Classement ${L.k.toUpperCase()}`, async () => {
   const r = await get(`https://site.api.espn.com/apis/v2/sports/${L.sport}/${L.lg}/standings`);
   need(r.status === 200, 'statut ' + r.status); need(r.acao, 'plus d\'autorisation CORS');
@@ -85,14 +96,65 @@ await Promise.all(bySport.map(L => check('ESPN', `Classement ${L.k.toUpperCase()
   return groups.reduce((n, g) => n + g.standings.entries.length, 0) + ' équipes';
 })));
 
+// 2 bis. F1, tennis et UFC : ce que lisent f1Load, tnLoad et mmLoad (saison ou plages de dates, classements, sportifs)
+const DAY = 864e5; const d8 = t => { const d = new Date(t); return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()); };
+const read = async url => { const r = await get(url, { timeout: 30000 }); need(r.status === 200, 'statut ' + r.status); need(r.acao, 'plus d\'autorisation CORS'); return json(r); };
+const person = x => x && x.athlete && x.athlete.displayName;
+const STATES = ['pre', 'in', 'post'];
+// l'app laisse de côté un match ou un combat incomplet : la veille n'alerte que si plus d'un sur dix l'est
+const most = (list, ok, msg) => { const n = list.filter(x => !ok(x)).length; need(n <= list.length / 10, `${n} ${msg} sur ${list.length}`); };
+const solo = lg => LEAGUES.find(L => isSolo(L) && L.lg === lg);
+if (solo('f1')) {
+  await check('ESPN', 'Saison et séances F1', async () => {
+    const y = +today.slice(0, 4); const evs = (await Promise.all([y, y + 1].map(a => read(espn('racing', 'f1', `scoreboard?dates=${a}`))))).flatMap(j => j.events || []);
+    need(evs.length, 'aucun Grand Prix cette saison ni la suivante');
+    for (const e of evs) need(e.id && e.date && Array.isArray(e.competitions) && e.competitions.length && e.competitions.every(c => c.type && STATES.includes(c.status?.type?.state)), 'Grand Prix sans séance, sans type ou sans état : ' + e.name);
+    const done = evs.flatMap(e => e.competitions).filter(c => c.status.type.completed && (c.competitors || []).length);
+    need(done.every(c => c.competitors.every(x => x.id && person(x) && x.order != null)), 'séance terminée sans pilote ou sans ordre d\'arrivée');
+    return `${evs.length} Grands Prix, ${done.length} séances classées`;
+  });
+  await check('ESPN', 'Classements F1 (pilotes et écuries)', async () => {
+    const [dr, ct] = ((await read('https://site.api.espn.com/apis/v2/sports/racing/f1/standings')).children || []).map(c => c.standings?.entries || []);
+    need(dr && dr.length && dr.every(e => e.athlete?.id && e.athlete.displayName && Array.isArray(e.stats) && e.stats.length), 'classement des pilotes absent ou sans pilote');
+    need(ct && ct.length && ct.every(e => e.team?.id && Array.isArray(e.stats) && e.stats.length), 'classement des écuries absent ou sans écurie');
+    need(dr[0].stats.some(s => s.name === 'rank' || s.type === 'rank') && dr[0].stats.some(s => ['championshipPts', 'points'].includes(s.name) || ['championshipPts', 'points'].includes(s.type)), 'rang ou points des pilotes absents');
+    return `${dr.length} pilotes, ${ct.length} écuries`;
+  });
+}
+await Promise.all(['atp', 'wta'].filter(solo).flatMap(lg => [
+  check('ESPN', `Tournois et matchs ${lg.toUpperCase()}`, async () => {
+    // deux mois en arrière et un en avant : il y a toujours des matchs joués, même à l'intersaison
+    const evs = (await read(espn('tennis', lg, `scoreboard?dates=${d8(Date.now() - 60 * DAY)}-${d8(Date.now() + 30 * DAY)}`))).events || []; need(evs.length, 'aucun tournoi sur trois mois');
+    const slug = lg === 'atp' ? 'mens-singles' : 'womens-singles';
+    const ms = evs.flatMap(e => (e.groupings || []).filter(g => g.grouping?.slug === slug).flatMap(g => g.competitions || [])); need(ms.length, `aucun match de simple (groupe ${slug})`);
+    most(ms, c => c.id && c.competitors?.length === 2 && STATES.includes(c.status?.type?.state) && c.round, 'matchs sans leurs deux joueurs, leur tour ou leur état');
+    const done = ms.filter(c => c.status.type.name === 'STATUS_FINAL' && c.competitors.every(person));
+    need(done.length && done.some(c => c.competitors.some(x => x.winner) && c.competitors.every(x => (x.linescores || []).length)), 'aucun match terminé avec un vainqueur et ses sets');
+    return `${evs.length} tournois, ${ms.length} matchs`;
+  }),
+  check('ESPN', `Classement ${lg.toUpperCase()}`, async () => {
+    const ranks = (await read(espn('tennis', lg, 'rankings'))).rankings?.[0]?.ranks || [];
+    need(ranks.length >= 50, `${ranks.length} joueurs au lieu de 50 au moins`); need(ranks.every(x => x.athlete?.id && +x.current > 0), 'ligne sans joueur ou sans rang');
+    return ranks.length + ' joueurs';
+  })]));
+if (solo('ufc')) await check('ESPN', 'Galas et combats UFC', async () => {
+  const evs = (await read(espn('mma', 'ufc', `scoreboard?dates=${d8(Date.now() - 90 * DAY)}-${d8(Date.now() + 90 * DAY)}`))).events || []; need(evs.length, 'aucun gala sur six mois');
+  const bs = evs.flatMap(e => e.competitions || []); need(bs.length, 'aucun combat');
+  most(bs, c => c.id && c.competitors?.length === 2 && c.competitors.every(x => x.id) && STATES.includes(c.status?.type?.state), 'combats sans leurs deux combattants ou leur état');
+  const done = bs.filter(c => c.status.type.completed);
+  need(done.length && done.some(c => c.competitors.some(x => x.winner) && (c.details || []).some(d => /Winner (Kotko|Submission|Decision)/i.test(d.type?.text || ''))), 'aucun combat terminé avec son vainqueur et son issue');
+  return `${evs.length} galas, ${bs.length} combats`;
+});
+
 // 3. ESPN : centre de match (un match par sport) et actus JSON
 // un sport sans match aujourd'hui (trêve, jour creux) prend un match de la journée en cours d'ESPN
 await Promise.all(bySport.filter(L => !Object.values(sampleEvents).some(s => s.L.sport === L.sport)).map(async L => {
-  for (const B of LEAGUES.filter(x => x.sport === L.sport)) {
+  for (const B of TEAM.filter(x => x.sport === L.sport)) {
     try { const ev = (JSON.parse((await get(espn(B.sport, B.lg, 'scoreboard'))).text).events || [])[0]; if (ev) { sampleEvents[B.k] = { L: B, id: ev.id }; return; } } catch (e) {}
   }
 }));
-await Promise.all(Object.values(Object.fromEntries(Object.values(sampleEvents).map(s => [s.L.sport, s]))).map(s => check('ESPN', `Centre de match ${s.L.k.toUpperCase()}`, async () => {
+// la première compétition du catalogue qui a un match : toujours la même d'un jour à l'autre quand c'est possible
+await Promise.all(bySport.map(L => TEAM.filter(x => x.sport === L.sport).map(x => sampleEvents[x.k]).find(Boolean)).filter(Boolean).map(s => check('ESPN', `Centre de match ${s.L.k.toUpperCase()}`, async () => {
   const r = await get(espn(s.L.sport, s.L.lg, `summary?event=${s.id}`));
   need(r.status === 200, 'statut ' + r.status); need(r.acao, 'plus d\'autorisation CORS');
   const j = json(r); need(j.header && j.header.competitions, 'en-tête du match absent');
