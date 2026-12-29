@@ -36,9 +36,9 @@ test('Knicks : 5 points ou moins, le reste, la saison dernière, la prolongation
   await expect(box(page).locator('.srfg .fc')).toHaveCount(9);
   await expect(box(page).locator('.bxs')).toContainText('Un match est serré quand il finit à 5 points d’écart ou moins.');
   await expect(box(page).locator('.bxs')).toContainText('ce bilan ne prédit rien');
-  // juste après les caps : l'ordre des boîtes d'avant n'a pas bougé
+  // après le dernier cinq : l'ordre des boîtes d'avant n'a pas bougé
   const ts = await page.locator('#page .lbx h2').allTextContents();
-  expect(ts[ts.indexOf('Les matchs serrés') - 1]).toBe('Caps en vue');
+  expect(ts[ts.indexOf('Les matchs serrés') - 1]).toBe('Dernier cinq majeur');
   expect(errs).toEqual([]);
 });
 
