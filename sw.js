@@ -85,6 +85,7 @@ self.addEventListener('fetch', e => {
   if (u.searchParams.has('fs-check')) return; // vérification de nouvelle version : toujours le réseau
   if (req.mode === 'navigate' && u.origin === location.origin) { const net = shellNet(req); e.waitUntil(net); e.respondWith(shell(net)); return; }
   if (u.origin === location.origin) { e.respondWith(caches.match(req, { ignoreSearch: true }).then(h => h || fetch(req))); return; }
+  if (u.searchParams.has('fs-idx')) return; // « Ce jour-là » : des saisons passées, lues une fois et rangées par l'app ; pas de copie ici
   if (u.hostname === 'site.api.espn.com' && !/\/news\b/.test(u.pathname)) { const net = espnNet(req); e.waitUntil(net); e.respondWith(espn(req, net)); return; }
   if (STATIC_HOSTS.includes(u.hostname)) { e.respondWith(stat(e)); return; }
 });

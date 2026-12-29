@@ -2150,6 +2150,24 @@ button.duv.duq:active{transform:scale(.9);background:var(--s2)}
 .wksr small{flex-basis:100%;font-size:11px;color:var(--mu)}
 .wksr.mu b{color:var(--tx2)}
 .wktv{margin:6px 0 0;font-size:11px;color:var(--mu)}
+/* ce jour-là (n° 8 de la liste du 28 décembre 2026) */
+.cjnx .chev{stroke-linecap:round;stroke-linejoin:round;margin-left:4px;width:14px;height:14px}
+.cjgo{display:block;width:100%;text-align:center}
+.cjy{display:flex;flex-direction:column;align-items:center;gap:6px}.cjin>*{animation:cjin .45s cubic-bezier(.2,.8,.2,1) both}
+.cjy small{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}
+.cjy b{font-family:var(--an);font-weight:400;font-size:76px;line-height:.92;font-variant-numeric:tabular-nums}
+.cjr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:12px;margin-top:18px}
+.cjt{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.cjt b{font-size:13px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}.cjt.lose b{color:var(--mu)}
+.cjs{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:52px}
+.cjs b{font-family:var(--an);font-weight:400;font-size:34px;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}.cjs small{font-size:11px;color:var(--mu)}
+.cjc{display:block;margin-top:14px;font-size:12px;line-height:1.4;color:var(--mu)}
+.cjl{margin:18px 0 0;font-size:15px;font-weight:600;line-height:1.35;text-align:center;text-wrap:balance}
+.cjp{display:flex;align-items:flex-start;gap:10px;margin:12px 0 0;font-size:13px;line-height:1.45;color:var(--tx2)}.cjp b{font-weight:600;color:var(--tx)}.cjp .lg{width:18px;height:18px;flex:none;margin-top:1px}
+.cjgo+.cjp,.cjl+.cjp{margin-top:18px;padding-top:16px;border-top:1px solid var(--line2)}
+.cjv{margin:12px 0 0;font-size:12px;line-height:1.4;color:var(--mu)}.cjk{height:38px;margin-top:18px}
+@keyframes cjin{from{opacity:0;transform:translateY(10px)}}
+@media(prefers-reduced-motion:reduce){.cjin>*{animation:none}}
 .wkcar>.bxh,.wkcar>.bxsub{padding:0 24px}
 .wkcar>.bxsub{margin-bottom:8px}
 .wknr{margin:8px 0 0;font-size:11px;color:var(--mu)}
@@ -6188,6 +6206,7 @@ async function resetAll() {
   try { if (window.caches) { const ks = await caches.keys(); await Promise.all(ks.filter(k => /^fs-/.test(k) && !/^fs-shell-/.test(k)).map(k => caches.delete(k))); } } catch (e) { }
   try { Object.keys(localStorage).filter(k => /^sifflet\./.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { }
   try { if (ARC.db) ARC.db.close(); await new Promise(res => { const r = indexedDB.deleteDatabase('sifflet.archive'); r.onsuccess = r.onerror = r.onblocked = res; }); } catch (e) { }
+  try { if (CJ.db) CJ.db.close(); await new Promise(res => { const r = indexedDB.deleteDatabase('sifflet.jour'); r.onsuccess = r.onerror = r.onblocked = res; }); } catch (e) { } // ce jour-là
   location.reload();
 }
 // aucun score masqué par défaut (avant le 18 décembre 2026, la NBA l'était) : remise à zéro unique du mode sans spoiler,
@@ -7377,7 +7396,7 @@ function renderHome() {
   if (!day) h += `<div class="sec">${'<div class="skel"></div>'.repeat(6)}</div>`;
   // Pour toi en boîtes (demande n° 31) : Aujourd'hui, Depuis ta visite, À la une, tes clubs, Vidéos et Classement
   const home = day && !day.off && !f && !q;
-  if (home) { vidLoad(); ptStandLoad();
+  if (home) { vidLoad(); ptStandLoad(); cjTick(); // ce jour-là
     if (!D.nxP && S.clubs.some(k => TEAMS[k] && TEAMS[k].espn && !isSoloK(k) && (!D.nx[k] || now() - D.nx[k].at > 15 * MIN))) D.nxP = loadNext().finally(() => { D.nxP = null; if (UI.view === 'home' && UI.comp === 'all') renderHome(); }); }
   let main = '', side = '';
   if (!S.fav.length && !f && !q) main += `<div class="empty"><b>Tu ne suis encore rien</b><span>Choisis tes clubs, tes ligues, tes pilotes ou tes joueurs : ton accueil se remplira de leurs matchs et de leurs actus.</span><button class="btn s" data-act="ob-open">Choisir mes suivis</button></div>`;
@@ -7388,7 +7407,7 @@ function renderHome() {
     main += all.length ? bx('ptd', 'Les matchs', ptGo('games', 'Tous les matchs'), ptLines(all), 'ptday') : `<div class="empty"><b>Aucun match pour ce filtre</b><span>Élargis la recherche ou retire le filtre.</span>${f ? '<button class="btn s" data-act="filter-clear">Retirer le filtre</button>' : ''}</div>`;
   } else if (day) {
     const ng = nightGames(); const P = ptPlan();
-    main += yrBox() + wkBox() + ptToday(mine, new Set(ng.map(g => g.id))) + ptAffiches() + f1Pt() + tnPt() + mmPt() + paPt() + ptNight(ng, (f1Followed() ? f1Night() : []).concat(tnNight(), mmNight(), paNight())) + ptNews(P) + ptCar(P.clubs);
+    main += yrBox() + wkBox() + ptToday(mine, new Set(ng.map(g => g.id))) + ptAffiches() + f1Pt() + tnPt() + mmPt() + paPt() + ptNight(ng, (f1Followed() ? f1Night() : []).concat(tnNight(), mmNight(), paNight())) + cjBox() + ptNews(P) + ptCar(P.clubs);
     side = ptVids() + ptTable();
   }
   // sur grand écran, Vidéos et Classement passent dans la colonne de droite (comme les pages de compétition)
@@ -9309,14 +9328,14 @@ function mxTimeline(g, j) {
     const kind = e.scoringPlay || /goal/.test(t) ? 'goal' : /red/.test(t) ? 'red' : /yellow/.test(t) ? 'yellow' : /substitution/.test(t) ? 'sub' : 'mark';
     const who = (e.participants || []).map(p => p.athlete && (p.athlete.shortName || p.athlete.displayName)).filter(Boolean);
     const tid = e.team && String(e.team.id); const sd = tid === String(g.home.id) ? 'h' : tid === String(g.away.id) ? 'a' : null;
-    return { kind, clock: (e.clock && e.clock.displayValue) || '', sd, who, txt: String(e.text || ''), mk: e.shortText || e.text || '' }; });
+    return { kind, clock: (e.clock && e.clock.displayValue) || '', sd, who, txt: String(e.text || ''), pen: isPen(t, String(e.text || '')), og: /own.goal/i.test(t + ' ' + e.text), mk: e.shortText || e.text || '' }; });
   else evs = (g.details || []).map(d => ({ kind: d.kind, clock: d.clock, sd: d.team === g.home.id ? 'h' : d.team === g.away.id ? 'a' : null, who: [d.who], txt: '', pen: d.pen, og: d.og }));
   evs = evs.filter(e => e.kind === 'mark' ? e.mk : e.sd);
   if (!evs.some(e => e.kind !== 'mark')) return '';
   let hs = 0, as = 0;
   evs.forEach(e => { if (e.kind === 'goal') { if (e.sd === 'h') hs++; else as++; e.sc = `${hs}–${as}`; } });
   const ic = e => e.kind === 'goal' ? MX_IC.goal : e.kind === 'yellow' ? '<span class="cardy"></span>' : e.kind === 'red' ? '<span class="cardr"></span>' : MX_IC.sub;
-  const what = e => { if (e.kind === 'goal') { const pen = e.pen || /penalty/i.test(e.txt), og = e.og || /own goal/i.test(e.txt);
+  const what = e => { if (e.kind === 'goal') { const pen = e.pen, og = e.og;
       return { b: e.who[0] || 'But', s: og ? 'Contre son camp' : pen ? 'But sur penalty' : e.who[1] ? 'Passe ' + mxDe(e.who[1]) : 'But' }; }
     if (e.kind === 'sub') return { b: e.who[0] || 'Changement', s: e.who[1] ? 'remplace ' + e.who[1] : 'Changement' };
     return { b: e.who[0] || '', s: e.kind === 'red' ? 'Carton rouge' : 'Carton jaune' }; };
@@ -11376,13 +11395,15 @@ function shDate(g) {
   const d = new Date(g.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   return [d.charAt(0).toUpperCase() + d.slice(1), g.venue].filter(Boolean).join(' · ');
 }
+// un but sur penalty : le type d'ESPN, ou son texte ; « penalty area » n'est que la surface (anciens textes, en 2014 par exemple)
+const isPen = (t, tx) => /penalty/i.test(t) || /penalty(?! area| box)/i.test(tx);
 // football : buteurs regroupés par joueur et cartons rouges, côté du club d'après ESPN (comme les temps forts)
 function shGoals(g, j) {
   const k = j && mxKeyFr(g, j); let evs = [];
   if (k && Array.isArray(k.keyEvents) && k.keyEvents.length) evs = k.keyEvents.map(e => { const t = String((e.type && (e.type.type || e.type.text)) || '').toLowerCase(); const tx = String(e.text || '');
     const kind = e.scoringPlay || /goal/.test(t) ? 'goal' : /red/.test(t) ? 'red' : '';
     const who = (e.participants || []).map(p => p.athlete && (p.athlete.shortName || p.athlete.displayName)).filter(Boolean)[0] || '';
-    return { kind, clock: (e.clock && e.clock.displayValue) || '', tid: e.team && String(e.team.id), who, pen: /penalty/i.test(tx), og: /own goal/i.test(tx) }; });
+    return { kind, clock: (e.clock && e.clock.displayValue) || '', tid: e.team && String(e.team.id), who, pen: isPen(t, tx), og: /own.goal/i.test(t + ' ' + tx) }; });
   else evs = (g.details || []).map(d => ({ kind: d.kind, clock: d.clock, tid: d.team, who: d.who, pen: d.pen, og: d.og }));
   const side = id => id === String(g.home.id) ? 'h' : id === String(g.away.id) ? 'a' : '';
   const out = { h: [], a: [] };
@@ -11706,6 +11727,12 @@ async function shXSheet(a) {
     + (can ? '' : `<p class="muted shnt">Sur iPhone et iPad, touche l’image longuement pour l’ajouter à Photos.</p>`);
 }
 function shXGo() { const a = shX(pgTop()); if (!a || SH.id !== a.id || !shCan(SH.file)) return; navigator.share({ files: [SH.file], text: a.text }).catch(() => { }); }
+// la phase d'un match américain, d'après son résumé ESPN (season.type : 1 présaison, 2 saison régulière, 3 playoffs, 5 play-in) : « Finale, match 7 »
+function mPhase(g, j) {
+  const hd = (j && j.header) || {}, ty = (hd.season || {}).type; if (ty === 5 || g.rd2 === 'Play-in') return 'Play-in';
+  if (g.po || ty === 3) { const x = Object.assign({}, g, { po: true, note: g.note || hd.gameNote || '' }); return [g.sport === 'football' ? TS_NFL[g.wk || +hd.week] || g.wkLab : rvRd(x), rvGm(x)].filter(Boolean).join(', ') || 'Playoffs'; }
+  return ty === 1 ? 'Présaison' : ty === 2 ? 'Saison régulière' : '';
+}
 function renderMatch() {
   const g = findGame(UI.match); if (!g) return;
   const L = LEAGUES[g.lk]; const hide = masked(g); const s = gStatus(g); const sm = D.summary[g.id]; const j = sm && sm.j;
@@ -11714,7 +11741,7 @@ function renderMatch() {
   const played = g.state !== 'pre' && a.score !== '';
   const la = played && g.state === 'post' && +a.score < +b.score, lb = played && g.state === 'post' && +b.score < +a.score;
   shPrep(g); // la carte de partage prête avant le toucher (demande n° 72, partie 4)
-  let h = `<div class="mhead${shTwo(g) ? ' two' : ''}"><button class="ib" data-act="m-back" aria-label="Retour">${svg('back')}</button><div class="ct">${g.demo ? esc(L.name) : `<button data-act="page-league" data-k="${g.lk}" style="font-weight:600">${esc(L.name)}</button>`}<small>${g.demo ? '<span class="pill" style="height:20px">Démo</span>' : esc(awayFirst(g) ? 'Saison régulière' : (g.venue || ''))}</small></div>${shRight(g)}</div>`;
+  let h = `<div class="mhead${shTwo(g) ? ' two' : ''}"><button class="ib" data-act="m-back" aria-label="Retour">${svg('back')}</button><div class="ct">${g.demo ? esc(L.name) : `<button data-act="page-league" data-k="${g.lk}" style="font-weight:600">${esc(L.name)}</button>`}<small>${g.demo ? '<span class="pill" style="height:20px">Démo</span>' : esc(awayFirst(g) ? mPhase(g, j) || '\u00a0' : (g.venue || ''))}</small></div>${shRight(g)}</div>`;
   h += `<section class="score"><div class="stl ${g.state}">${stl}</div><div class="g">${tmBtn(g, a, 'tl a', logo(a.logo, a.abbr, 'xl'))}`;
   h += hide ? `<div style="display:flex;flex-direction:column;align-items:center;gap:10px"><span class="vsb">– : –</span><button class="btn s" data-act="reveal" data-id="${g.id}">Révéler le score</button></div>`
     : played ? `<div class="big" style="--n:${scoreW(a.score + b.score)}"><span class="${la ? 'lose' : ''}">${esc(a.score)}</span><i>-</i><span class="${lb ? 'lose' : ''}">${esc(b.score)}</span></div>` : `<span class="vsb">VS</span>`;
@@ -16302,6 +16329,136 @@ function wkPane(k, i, n) {
   const body = w.wait ? '<div class="skel"></div><div class="skel"></div><div class="skel"></div>' : wkBody(lk, id, w, wkMove(lk, id, w));
   return `<div class="ptpn wkpn" data-k="${k}" role="group" aria-roledescription="diapositive" aria-label="${esc(T.name)}, ${i + 1} sur ${n}">${head}${body}</div>`;
 }
+/* ---------- ce jour-là (n° 8 de la liste du 28 décembre 2026) ----------
+   Dans Pour toi, un match d'un club suivi joué à la même date une année passée, depuis 2005-06, avec ses buteurs, son stade et son public.
+   Les saisons passées ne changent plus : l'app lit les calendriers d'un club une seule fois (0,4 à 2 Mo compressés), garde sur l'appareil
+   les trois matchs les plus marquants de chaque date (IndexedDB sifflet.jour), puis n'a plus rien à relire avant l'année suivante. Un club à la fois,
+   deux au plus par ouverture, quelques secondes après l'accueil. Les matchs amicaux et les erreurs connues d'ESPN sont écartés (RV_AM, tsClean). */
+const CJ = { db: null, op: null, day: '', sig: '', rows: [], n: 0, i: 0, ok: false, on: false, busy: false, left: 2, p: null, fr: true };
+const CJ_V = 1;
+const cjClubs = () => S.clubs.filter(k => TEAMS[k] && TEAMS[k].espn && !isSoloK(k) && LEAGUES[TEAMS[k].l] && rvOk(TEAMS[k].l));
+const cjMD = t => { const d = new Date(t); return String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+function cjOpen() {
+  if (CJ.db || !window.indexedDB) return Promise.resolve(CJ.db);
+  return CJ.op || (CJ.op = new Promise(res => { try { const r = indexedDB.open('sifflet.jour', 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore('j', { keyPath: 'k' }); }; r.onsuccess = () => { CJ.db = r.result; res(CJ.db); }; r.onerror = r.onblocked = () => res(null);
+  } catch (e) { res(null); } }));
+}
+const cjGet = ks => cjOpen().then(db => !db || !ks.length ? [] : new Promise(res => { try { const st = db.transaction('j').objectStore('j'), out = []; let n = ks.length; ks.forEach((k, i) => { const r = st.get(k); r.onsuccess = r.onerror = () => { out[i] = r.result || null; if (!--n) res(out); }; }); } catch (e) { res([]); } }));
+// remplace tout ce qui est gardé d'un club
+const cjDrop = ks => cjOpen().then(db => { if (!db) return; try { const st = db.transaction('j', 'readwrite').objectStore('j'), r = st.getAllKeys(); r.onsuccess = () => (r.result || []).forEach(x => { if (!ks.includes(String(x).split('|')[0])) st.delete(x); }); } catch (e) { } });
+const cjPut = (k, recs) => cjOpen().then(db => !db ? false : new Promise(res => { try { const tx = db.transaction('j', 'readwrite'), st = tx.objectStore('j'); st.delete(IDBKeyRange.bound(k + '|', k + '|~')); recs.forEach(r => st.put(r)); tx.oncomplete = () => res(true); tx.onerror = tx.onabort = () => res(false); } catch (e) { res(false); } }));
+/* ---------- la lecture des saisons ---------- */
+// l'année ESPN d'une saison : celle de sa fin en NBA, NHL et NCAA, celle de son début ailleurs
+const cjYears = lk => { const Y = new Date(now()).getFullYear(), L = LEAGUES[lk], end = L.lg !== 'wnba' && (L.sport === 'basketball' || L.sport === 'hockey'), a = []; for (let y = end ? Y : Y - 1; y >= TS_MIN + (end ? 1 : 0); y--) a.push(y); return a; };
+async function cjRead(k, y) {
+  const T = TEAMS[k], L = LEAGUES[T.l], soc = L.sport === 'soccer', id = encodeURIComponent(T.espn);
+  const base = (soc ? 'https://site.api.espn.com/apis/site/v2/sports/soccer/all' : espnBase(L)) + `/teams/${id}/schedule?season=${y}`;
+  const us = [base]; if (!soc) us.push(base + '&seasontype=3'); if (L.lg === 'nba' && y >= 2020) us.push(base + '&seasontype=5');
+  const rs = await Promise.all(us.map(u => fetchT(u + '&fs-idx=1', 15000).then(JSON.parse))); const gs = []; // ESPN seulement, sans les proxies ; fs-idx : le service worker ne garde pas ces réponses, déjà rangées par l'app
+  rs.forEach((j, i) => tsClean(j && j.events, soc).forEach(ev => { try { if (RV_AM.test((ev.league && ev.league.slug) || '')) return; const g = tsEv(ev, T.l, !soc && i > 0); if (i === 2) g.rd2 = 'Play-in'; if (!gs.some(x => x.id === g.id)) gs.push(g); } catch (er) { } }));
+  return gs.sort((a, b) => a.date - b.date);
+}
+// l'adversaire, l'écart et le résultat d'un match du club (aux tirs au but : un nul, puis le vainqueur de la séance)
+function cjOf(g, id) {
+  const s = wkSide(g, id), o = s === 'home' ? 'away' : 'home', me = g[s], op = g[o]; const r = wkRes(g, id);
+  const so = g.so ? Math.sign(g.so[String(me.id)] - g.so[String(op.id)]) : 0; return { s, me, op, r, so, m: Math.abs(me.score - op.score), t: +me.score + +op.score };
+}
+// ce qu'on peut dire d'un match d'après sa seule saison : jamais plus que ce que les calendriers prouvent
+function cjFacts(gs, lk, id) {
+  const L = LEAGUES[lk], soc = L.sport === 'soccer', pl = gs.filter(g => ssPlayed(g) && wkRes(g, id)); const over = !gs.some(g => g.state !== 'post'); const out = new Map();
+  // les finales : en football, un seul match (pas l'aller et le retour) ; ailleurs, le dernier match de la finale, gagné, donne le titre
+  const fin = {}; pl.filter(g => /^(Finale|Super Bowl|Série mondiale)$/.test(rvRd(g))).forEach(g => { const c = g.slug || g.lk; (fin[c] = fin[c] || []).push(g); });
+  if (over) Object.values(fin).forEach(a => { const g = a[a.length - 1], x = cjOf(g, id); if (soc && a.length > 1) return;
+    out.set(g.id, !soc ? { w: x.r === 'V' ? 40 : 0, t: x.r === 'V' ? 'Le match du titre.' : 'Finale perdue.' } : { w: x.r === 'V' || x.so > 0 ? 10 : 0, t: x.r === 'V' ? 'Finale gagnée.' : x.r === 'D' ? 'Finale perdue.' : x.so > 0 ? 'Finale gagnée aux tirs au but.' : x.so < 0 ? 'Finale perdue aux tirs au but.' : '' }); });
+  // en football, seulement les matchs de championnat : il manque à ESPN des matchs de coupe
+  const lg = pl.filter(g => soc ? /^[a-z]{3}\.\d$/.test(g.slug || '') && g.slug === ((pl.find(x => /^[a-z]{3}\.\d$/.test(x.slug || '')) || {}).slug) : !g.po);
+  if (!lg.length) return out;
+  const O = new Map(lg.map(g => [g.id, cjOf(g, id)])); const win = lg.filter(g => O.get(g.id).r === 'V'), max = Math.max(0, ...win.map(g => O.get(g.id).m)), tot = Math.max(0, ...lg.map(g => O.get(g.id).t));
+  const cn = soc ? ' en ' + (LEAGUES[lg[0].lk] && LEAGUES[lg[0].lk].lg === lg[0].slug ? LEAGUES[lg[0].lk].name : 'championnat') : ''; const wh = `${rvDe(O.get(lg[0].id).me, lk)}${cn} cette saison-là`;
+  const top = win.filter(g => O.get(g.id).m === max), rich = lg.filter(g => O.get(g.id).t === tot); const N = { soccer: 5, basketball: 6, hockey: 5, baseball: 7, football: 5 }[L.sport] || 6; let v = 0, u = 0;
+  lg.forEach(g => { const x = O.get(g.id); let f = null;
+    if (x.r === 'V') v++; else { if (x.r === 'D' && v >= N) f = { w: 8, t: `Défaite après ${v} victoires de suite${cn}.` }; v = 0; }
+    if (x.r !== 'D') u++; else { if (!f && soc && u >= 10) f = { w: 8, t: `Défaite après ${u} matchs sans perdre${cn}.` }; u = 0; }
+    if (v >= N) f = { w: 6 + Math.min(v, 14), t: `La ${ordFrF(v)} victoire de suite ${wh}.` };
+    if (over && soc && tot >= 7 && rich.length === 1 && rich[0] === g) f = { w: 14, t: `Le match le plus riche ${wh} : ${x.t} buts.` };
+    if (over && x.r === 'V' && top.length === 1 && top[0] === g && max >= { soccer: 3, basketball: 15, hockey: 4, baseball: 7, football: 14 }[L.sport]) f = { w: 20, t: `La plus large victoire ${wh}.` };
+    if (f) out.set(g.id, f); });
+  return out;
+}
+const CJ_RD = [[/^Finale$/, 60], [/^Demi-finale$/, 30], [/^Finale de conférence/, 34], [/^(Super Bowl|Série mondiale)$/, 60], [/^Quart/, 22], [/^Demi-finale de conf/, 18], [/^Tour de division|^Série de/, 18], [/^Huitième/, 14], [/^Play-in|^Wild/, 12], [/^1er tour|^Seizième|^Barrage/, 8]];
+// l'ordre des souvenirs : finales et derniers tours, victoires avant défaites, puis l'écart (calcul FanSight, dit sous la boîte)
+function cjW(g, lk, id, f) {
+  const x = cjOf(g, id), rd = rvRd(g), L = LEAGUES[lk]; const c = CJ_RD.find(r => r[0].test(rd)), sl = g.slug || '';
+  return (c ? c[1] : 0) + (c && c[1] > 50 ? (/^(uefa\.champions|fifa\.cwc|conmebol\.libertadores)$/.test(sl) ? 25 : /super_cup|charity|champions_cup|trophee/.test(sl) ? -30 : 0) : 0) + (/game 7/i.test(g.note || '') ? 20 : 0) + (x.r === 'V' || x.so > 0 ? 16 : x.r === 'N' ? 4 : 0) + (f ? f.w : 0) + Math.min(10, x.m * ({ soccer: 2, hockey: 2, baseball: 1, basketball: .3, football: .3 }[L.sport] || 1));
+}
+const cjSlim = (g, f, w) => { const t = x => ({ id: x.id, name: x.name, short: x.short, abbr: x.abbr, logo: x.logo, score: x.score, winner: x.winner, ha: x.ha, rec: '', lines: [], lead: {} });
+  const o = { id: g.id, lk: g.lk, sport: g.sport, date: g.date, state: 'post', stName: g.stName, short: g.short, clock: '', period: g.period, home: t(g.home), away: t(g.away), venue: g.venue, details: [], tv: '', past: 1, cjw: w };
+  ['cn', 'slug', 'rd2', 'note', 'po', 'so', 'wkLab'].forEach(k => { if (g[k]) o[k] = g[k]; }); if (f) o.cjt = f.t; return o; };
+// toutes les saisons d'un club, puis ses trois meilleurs matchs de chaque date
+async function cjBuild(k) {
+  const T = TEAMS[k], ys = cjYears(T.l), Y = new Date(now()).getFullYear(), all = []; let ko = 0;
+  await Promise.all([0, 1, 2].map(async () => { while (ys.length) { const y = ys.shift(); try { all.push(await cjRead(k, y)); } catch (e) { ko++; } } }));
+  if (!all.some(a => a.length) || (ko && document.hidden)) return false; const by = {}, seen = new Set();
+  all.forEach(gs => { const F = cjFacts(gs, T.l, T.espn); gs.forEach(g => { if (seen.has(g.id) || !ssPlayed(g) || !wkRes(g, T.espn) || new Date(g.date).getFullYear() >= Y) return; seen.add(g.id); const f = F.get(g.id); (by[cjMD(g.date)] = by[cjMD(g.date)] || []).push([g, f, cjW(g, T.l, T.espn, f)]); }); });
+  const recs = Object.entries(by).map(([d, a]) => ({ k: `${k}|${d}`, a: a.map(x => x[0].id), g: a.sort((x, y) => y[2] - x[2] || y[0].date - x[0].date).slice(0, 3).map(x => cjSlim(x[0], x[1], Math.round(x[2]))) }));
+  recs.push({ k: k + '|~', v: CJ_V, y: Y, id: String(T.espn), ko, at: now() }); return cjPut(k, recs);
+}
+/* ---------- les souvenirs du jour ---------- */
+const cjHome = () => UI.view === 'home' && UI.comp === 'all' && !UI.filter && !UI.query;
+async function cjLoad() {
+  const ks = cjClubs(), day = cjMD(now()), sig = ks.join(','); if (CJ.p || (CJ.day === day && CJ.sig === sig)) return CJ.p;
+  CJ.p = (async () => {
+    const rs = await cjGet(ks.map(k => `${k}|${day}`)), rd = (await cjGet(ks.map(k => k + '|~'))).filter(Boolean).length; const Y = new Date(now()).getFullYear(), seen = new Set(); const an = g => { const n = Y - new Date(g.date).getFullYear(); return n % 10 === 0 ? 10 : n % 5 === 0 ? 5 : 0; };
+    const ids = new Set(), rows = []; rs.forEach((r, i) => { if (!r) return; r.a.forEach(x => ids.add(x)); r.g.forEach(g => { if (seen.has(g.id) || new Date(g.date).getFullYear() >= Y) return; seen.add(g.id); rows.push({ g, c: ks[i], w: g.cjw + an(g) - i * .5 }); }); });
+    rows.sort((a, b) => b.w - a.w); // un souvenir par club d'abord, puis les autres
+    const one = [], two = []; rows.forEach(x => (one.some(y => y.c === x.c) ? two : one).push(x));
+    Object.assign(CJ, { day, sig, rd, n: ids.size, rows: one.concat(two).slice(0, 6), i: 0, fr: true }); CJ.rows.forEach(x => { if (!findGame(x.g.id)) D.extra[x.g.id] = x.g; });
+    if (CJ.rows.length) await cjSum(CJ.rows[0].g);
+  })().catch(() => { }).finally(() => { CJ.p = null; CJ.ok = true; if (CJ.rows.length && cjHome()) renderHome(); });
+  return CJ.p;
+}
+// le résumé d'ESPN du match montré : ses buteurs ou ses meilleurs joueurs, son stade, son public
+const cjSum = g => D.summary[g.id] ? Promise.resolve() : loadSummary(g).then(() => { });
+// les clubs pas encore lus (ou lus l'an dernier), deux au plus par ouverture
+function cjFill() {
+  if (CJ.busy || !CJ.left || document.hidden || !cjHome() || (navigator.connection && navigator.connection.saveData)) return; CJ.busy = true;
+  (async () => { const ks = cjClubs(), Y = new Date(now()).getFullYear(), ms = await cjGet(ks.map(k => k + '|~')); if (!CJ.db) { CJ.left = 0; return; } cjDrop(ks);
+    const todo = ks.filter((k, i) => { const m = ms[i]; return !m || m.v !== CJ_V || m.y !== Y || m.id !== String(TEAMS[k].espn) || (m.ko && now() - m.at > DAY); });
+    while (todo.length && CJ.left > 0 && !document.hidden) { CJ.left--; if (await cjBuild(todo.shift())) { CJ.sig = ''; await cjLoad(); } }
+    if (!todo.length) CJ.left = 0;
+  })().catch(() => { }).finally(() => { CJ.busy = false; });
+}
+function cjTick() { cjLoad(); if (!CJ.t && CJ.left) CJ.t = setTimeout(() => { CJ.t = 0; cjFill(); }, 6000); }
+/* ---------- la boîte ---------- */
+function cjWho(x, j) { // buteurs des deux équipes en football ; ailleurs, les joueurs que donne ESPN
+  const g = x.g; if (!j) return '';
+  if (g.sport === 'soccer') { const G = shGoals(g, j), row = (s, t) => { const a = G[s].filter(y => y.kind === 'goal'); return a.length ? `<p class="cjp">${logo(t.logo, t.abbr)}<span>${a.map(y => `<b>${esc(y.who)}</b> ${esc(y.m.join(', '))}`).join(' · ')}</span></p>` : ''; }; return row('h', g.home) + row('a', g.away); }
+  const st = shStars(g, j).filter(y => y.t && y.n); return st.slice(0, 3).map(y => `<p class="cjp">${logo(y.t.logo, y.t.abbr)}<span><b>${esc(y.n)}</b>${esc(y.l ? `, ${y.l.charAt(0).toLowerCase() + y.l.slice(1)}${y.s ? ` : ${y.s}` : ''}` : y.s ? ' ' + y.s : '')}</span></p>`).join('');
+}
+function cjBox() {
+  const x = CJ.rows[CJ.i]; if (!x || CJ.day !== cjMD(now()) || CJ.sig !== cjClubs().join(',')) return '';
+  if (!CJ.on) { if (window.scrollY > 80) return ''; CJ.on = true; } // la boîte n'arrive jamais au-dessus de ce que tu lis
+  const g = x.g, L = LEAGUES[g.lk], d = new Date(g.date), n = new Date(now()).getFullYear() - d.getFullYear(); const [a, b] = awayFirst(g) ? [g.away, g.home] : [g.home, g.away];
+  const S0 = D.summary[g.id], j = S0 && S0.j, gi = (j && j.gameInfo) || {}; const soc = g.sport === 'soccer';
+  const lose = (y, z) => g.so ? +g.so[String(y.id)] < +g.so[String(z.id)] : +y.score < +z.score;
+  const side = (y, z) => `<span class="cjt${lose(y, z) ? ' lose' : ''}"><span class="lht">${logo(y.logo, y.abbr, 'pt')}</span><b>${esc(y.short || y.name)}</b></span>`;
+  const pens = g.so ? `t.a.b. ${g.so[String(a.id)]} – ${g.so[String(b.id)]}` : /aet|prol|ot\b|\/ot|overtime/i.test(g.stName + ' ' + g.short) ? (soc ? 'a. p.' : 'après prolongation') : '';
+  const rd = [rvRd(g), rvGm(g)].filter(Boolean).join(', '); const cn = [g.cn || L.name, rd].filter(Boolean).join(' · ');
+  const at = +gi.attendance > 0 ? `${(+gi.attendance).toLocaleString('fr-FR')} spectateurs` : ''; const ve = (gi.venue && gi.venue.fullName) || g.venue || '';
+  const nc = CJ.sig.split(',').length, part = CJ.rd < nc ? ` (${CJ.rd} de tes ${nc} clubs lu${CJ.rd > 1 ? 's' : ''} pour l’instant)` : ''; // deux clubs lus par ouverture
+  const say = g.cjt || '', fr = CJ.fr; CJ.fr = false; // une entrée animée pour chaque nouveau souvenir
+  const day = frDay(g.date, { day: 'numeric', month: 'long' }).replace(/^1 /, '1er ');
+  return bx('cjb', 'Ce jour-là', CJ.rows.length > 1 ? `<button class="bxp cjnx" data-act="cj-next" aria-label="Un autre souvenir"><span>Un autre</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6"/></svg></button>` : '',
+    `<p class="bxsub" aria-live="polite">Il y a ${n} an${n > 1 ? 's' : ''}</p><div class="cjin"${fr ? ' data-fresh=""' : ''}><button class="cjgo" data-act="match" data-id="${esc(g.id)}" aria-label="${esc(`${day} ${d.getFullYear()}, ${cn} : ${a.name} ${a.score}, ${b.name} ${b.score}. Ouvrir le match`)}"><span class="cjy"><small>${esc(day)}</small><b>${d.getFullYear()}</b></span>`
+    + `<span class="cjr">${side(a, b)}<span class="cjs"><b>${esc(a.score)} – ${esc(b.score)}</b>${pens ? `<small>${esc(pens)}</small>` : ''}</span>${side(b, a)}</span><span class="cjc">${esc(cn)}</span></button>`
+    + (say ? `<p class="cjl">${esc(say)}</p>` : '') + (S0 ? cjWho(x, j) : '<div class="skel cjk"></div>') + (ve || at ? `<p class="cjv">${esc([ve, at].filter(Boolean).join(', '))}</p>` : '')
+    + `</div><p class="bxs">${CJ.n > 1 ? `Choisi par FanSight parmi ${CJ.n} matchs de tes clubs depuis ${TS_MIN}${part} : les finales d’abord, puis les victoires marquantes.` : `Le seul match de tes clubs ce jour-là depuis ${TS_MIN}${part}.`} Source : ESPN${ve ? ', qui donne aux stades leur nom actuel' : ''}.</p>`, 'cjbx');
+}
+function cjNext() {
+  if (CJ.rows.length < 2) return; CJ.i = (CJ.i + 1) % CJ.rows.length; CJ.fr = true; renderHome(); const i = CJ.i, g = CJ.rows[i].g, nx = CJ.rows[(i + 1) % CJ.rows.length].g;
+  (D.summary[g.id] ? Promise.resolve() : cjSum(g).then(() => { if (cjHome()) renderHome(); })).then(() => cjSum(nx)); // le suivant est lu d'avance
+}
 /* Pour toi, le lundi et le mardi : « Ta semaine », un panneau par club suivi (ceux qui ont joué d'abord) */
 function wkBox() {
   if (!wkShow()) return ''; const cs = wkClubs(); if (!cs.length) return '';
@@ -18391,6 +18548,7 @@ document.addEventListener('click', e => {
     case 'page-ath': e.stopPropagation(); if (t.dataset.id) openAth(t.dataset.lk, t.dataset.id, { name: t.dataset.n || '' }); break;
     // le comparateur (demande n° 72, partie 6)
     case 'rv-open': rvOpen(t.dataset); break;
+    case 'cj-next': cjNext(); break;
     case 'rv-cat': { const p = pgTop(); if (p && p.kind === 'riv') { p.cat = t.dataset.c; p.fi = -1; p.tall = p.yall = false; renderPage(); } break; }
     case 'rv-y': { const p = pgTop(); if (p && p.kind === 'riv') { p.op[t.dataset.y] = t.getAttribute('aria-expanded') !== 'true'; renderPage(); } break; }
     case 'rv-tall': case 'rv-yall': { const p = pgTop(); if (p && p.kind === 'riv') { p[t.dataset.act.slice(3)] = true; renderPage(); } break; }
