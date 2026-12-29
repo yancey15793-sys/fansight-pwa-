@@ -146,6 +146,19 @@ if (solo('ufc')) await check('ESPN', 'Galas et combats UFC', async () => {
   return `${evs.length} galas, ${bs.length} combats`;
 });
 
+// 2 ter. Rugby : l'app et le Worker lisent les mois entiers du Top 14 (aucun autre calendrier ne répond), en tirent le classement, et ne connaissent que les numéros de club de leur table
+const T14 = LEAGUES.find(L => L.k === 't14');
+if (T14) await check('ESPN', 'Mois et clubs du Top 14', async () => {
+  const ids = n => { const i = html.indexOf(`\nconst ${n} = {`); return new Set([...html.slice(i, html.indexOf('};', i)).matchAll(/(?:^|[\s,{])(\d+):/g)].map(m => m[1])); }; const known = new Set([...ids('RU_T'), ...ids('RU_TWIN')]); need(known.size > 14, 'table des clubs de l\'app illisible');
+  const days = ((await read(espn('rugby', T14.lg, 'scoreboard'))).leagues?.[0]?.calendar || []).filter(x => typeof x === 'string'); need(days.length, 'aucun jour de match dans le calendrier');
+  const near = days.reduce((a, b) => Math.abs(Date.parse(b) - Date.now()) < Math.abs(Date.parse(a) - Date.now()) ? b : a); // le jour de match le plus proche : la trêve d'été n'est pas une panne
+  const evs = (await read(espn('rugby', T14.lg, `scoreboard?dates=${d8(near).slice(0, 6)}&limit=300`))).events || []; need(evs.length > 1, 'le mois entier ne répond plus');
+  const cs = evs.map(e => e.competitions?.[0]?.competitors || []); need(cs.every(x => x.length === 2), 'match sans ses deux équipes');
+  const odd = [...new Set(cs.flat().filter(x => !known.has(String(x.team?.id))).map(x => `${x.team?.displayName} (${x.team?.id})`))]; need(!odd.length, 'club absent de la table de l\'app : ' + odd.join(', '));
+  const done = evs.filter(e => e.status?.type?.state === 'post' && e.competitions[0].competitors.some(x => +x.score)); if (done.length) most(done, e => (e.competitions[0].details || []).length, 'matchs joués sans leurs actions (essais, bonus)');
+  return `${evs.length} matchs dans le mois`;
+});
+
 // 3. ESPN : centre de match (un match par sport) et actus JSON
 // un sport sans match aujourd'hui (trêve, jour creux) prend un match de la journée en cours d'ESPN
 await Promise.all(bySport.filter(L => !Object.values(sampleEvents).some(s => s.L.sport === L.sport)).map(async L => {

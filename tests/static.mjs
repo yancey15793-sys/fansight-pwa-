@@ -96,7 +96,7 @@ ok(/^name = "fansight-pwa"$/m.test(wr) && /^main = "worker.js"$/m.test(wr) && /^
   const lm = /const LEAGUES = \{([\s\S]*?)\n\};\n/.exec(html), L = {};
   for (const m of (lm ? lm[1] : '').matchAll(/^\s+'?([\w.-]+)'?:\s+\{ (?:\w+: (?:'[\w.]+'|\d+), )*name: (?:'((?:[^'\\]|\\.)+)'|"([^"]+)").*?sport: '(\w+)', lg: '([\w.-]+)'/gm)) L[m[1]] = { name: (m[2] || m[3]).replace(/\\(.)/g, '$1'), sport: m[4], lg: m[5] };
   const CL = obj(wk, 'CAL_LG') || {};
-  const team = Object.values(L).filter(x => ['soccer', 'basketball', 'football', 'hockey', 'baseball'].includes(x.sport));
+  const team = Object.values(L).filter(x => ['soccer', 'basketball', 'football', 'hockey', 'baseball', 'rugby'].includes(x.sport));
   const bad = team.filter(x => CL[x.lg] !== x.name).map(x => x.lg + ' : ' + CL[x.lg] + ' ≠ ' + x.name);
   ok(team.length > 30 && !bad.length, 'CAL_LG du Worker : le nom de l\'app pour chaque compétition des sports d\'équipe', bad.join(' ; '));
   const tv = obj(html, 'TV_FR') || {}, ctv = obj(wk, 'CAL_TV') || {};
@@ -104,6 +104,11 @@ ok(/^name = "fansight-pwa"$/m.test(wr) && /^main = "worker.js"$/m.test(wr) && /^
   ok(Object.keys(tv).length > 5 && !badTv.length, 'CAL_TV du Worker : les diffuseurs de TV_FR', badTv.join(', '));
   const g1 = arr(html, 'F1_GPN'), g2 = arr(wk, 'CAL_GP');
   ok(!!g1 && !!g2 && JSON.stringify(g1.map(([r, t]) => [String(r), t])) === JSON.stringify(g2.map(([r, t]) => [String(r), t])), 'CAL_GP du Worker : les noms des Grands Prix de F1_GPN');
+  // le rugby : le Worker et l'app donnent les mêmes noms courts et écartent les mêmes numéros en double d'ESPN
+  const ru = obj(html, 'RU_T') || {}, run = obj(wk, 'RUG_NM') || {}, t1 = obj(html, 'RU_TWIN'), t2 = obj(wk, 'RUG_TWIN');
+  const badRu = [...new Set([...Object.keys(ru), ...Object.keys(run)])].filter(k => !ru[k] || (ru[k][1] || ru[k][0]) !== run[k]);
+  ok(Object.keys(ru).length > 30 && !badRu.length, 'RUG_NM du Worker : les noms courts de RU_T', badRu.join(', '));
+  ok(!!t1 && !!t2 && JSON.stringify(t1) === JSON.stringify(t2), 'RUG_TWIN du Worker : les numéros en double de RU_TWIN');
 }
 
 console.log(fails.length ? `\n${fails.length} vérification(s) en échec.` : '\nToutes les vérifications passent.');

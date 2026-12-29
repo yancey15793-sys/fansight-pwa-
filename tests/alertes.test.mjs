@@ -30,13 +30,14 @@ function store() {
 }
 
 /* ---- faux réseau ---- */
-const NET = { sched: {}, sum: {}, sb: {}, push: [], status: {}, espn: [] };
+const NET = { sched: {}, sum: {}, sb: {}, ru: {}, push: [], status: {}, espn: [] };
 globalThis.fetch = async (url, init = {}) => {
   const u = String(url);
   if (u.startsWith(ESPN)) {
     NET.espn.push(u);
     const m = u.match(/sports\/(.+?)\/teams\/(\d+)\/schedule/); if (m) return Response.json(NET.sched[`${m[1]}:${m[2]}`] || { events: [] });
     const s = u.match(/sports\/(.+?)\/summary\?event=(\d+)/); if (s && NET.sum[s[2]]) return Response.json(NET.sum[s[2]]);
+    const ru = u.split('/sports/rugby/')[1]; if (ru && NET.ru[ru]) return Response.json(NET.ru[ru]); // rugby : le tableau des scores d'une compétition, mois par mois
     const sb = u.match(/sports\/(.+?)\/scoreboard\?dates=/); if (sb && NET.sb[sb[1]]) return Response.json({ events: [NET.sb[sb[1]]] }); // F1, tennis, UFC : le tableau du jour
     return new Response('{}', { status: 404 });
   }
@@ -580,6 +581,56 @@ await t('NCAA : le tiret de sa ligue (mens-college-basketball) est accepté, pou
   const C = make(), p = await phone(73), lg = 'mens-college-basketball', k = 'basketball/' + lg;
   await C.call('/push/sub', body(p, { t: [{ sp: 'basketball', lg, id: '150', c: [] }], b: [{ id: '9', sp: 'basketball', lg, d: 1 }], p: [ny('5', { lg, tm: '150' })], spo: { t: [k + ':150'], l: [k] }, L: { [k]: 'NCAA' } }));
   const s = [...(await C.st.list({ prefix: 's:' })).values()][0]; return s.t.length === 1 && s.b.length === 1 && s.p.length === 1 && s.spo.t.length === 1 && s.spo.l.length === 1 && s.L[k] === 'NCAA' ? '' : JSON.stringify(s);
+});
+
+// ---- le rugby (n° 11 de la liste du 29 décembre 2026) : vrais relevés d'ESPN du 29 décembre 2026, réduits aux champs lus ----
+const RUGBY = JSON.parse(readFileSync(join(ROOT, 'tests/fixtures/rugby/espn.json'), 'utf8')); NET.ru = RUGBY.sb;
+const TLS = { sp: 'rugby', lg: '270559', id: '25922', c: ['271937'] }, TLN = { sp: 'rugby', lg: '270559', id: '25986', c: ['271937'] }, FRA = { sp: 'rugby', lg: '180659', id: '9', c: ['164205'] };
+// le résumé d'un match arrêté après n actions : le score vient des actions, plus d'éventuels points qu'ESPN ne détaille pas (essai de pénalité)
+function ruJ(id, st, n = 0, { per = 2, clk = "60'", plus = [0, 0], add = [] } = {}) {
+  const j = structuredClone(RUGBY.sum[id]), c = j.header.competitions[0], P = { 1: 5, 2: 2, 3: 3, 4: 3 };
+  if (st === 'post') { c.status.period = 2; return j; }
+  c.status = { period: st === 'pre' ? 0 : per, displayClock: clk, type: stOf(st) }; c.details = st === 'pre' ? [] : c.details.slice(0, n).concat(add);
+  c.competitors.forEach(x => { x.winner = false; x.score = st === 'pre' ? '0' : String(c.details.filter(d => d.team.id === x.team.id).reduce((s, d) => s + (P[d.type.id] || 0), 0) + plus[x.homeAway === 'home' ? 0 : 1]); }); return j;
+}
+async function ruSuit(id, who, steps) {
+  const C = make(), P = [], d = Date.parse(RUGBY.sum[id].header.competitions[0].date); NET.espn = [];
+  for (const [n, o] of who) { const p = Object.assign(await phone(700 + P.length), { n }); P.push(p); const r = await C.call('/push/sub', body(p, Object.assign({ t: [], tz: 'UTC', L: { 'rugby/270559': 'Top 14', 'rugby/180659': 'Tournoi des Six Nations' } }, o))); if (r.status !== 200) throw new Error(n + ' ' + r.status); }
+  let T = d - 19 * 60e3; const out = []; for (const [mn, j] of steps) { T = d + mn * 60e3; NET.sum[id] = j; C.set(T); await C.d.alarm(); out.push(await envois(P)); } delete NET.sum[id];
+  return Object.assign(out, { C, net: [...NET.espn] });
+}
+await t('rugby : coup d\'envoi, essais avec le score (la transformation suit sans nouvelle alerte), rien pour une pénalité, carton rouge, fin ; un relevé par compétition pour tous', async () => {
+  const red = { type: { id: '6' }, clock: { displayValue: "50'" }, team: { id: '25986' }, participants: [{ athlete: { id: '1', displayName: 'Kyle Sinckler' } }] };
+  const o = await ruSuit('604451', [['Toulouse', { t: [TLS] }], ['Toulon masqué', { t: [TLN], spo: { t: ['rugby:25986'], l: [] } }], ['Pau', { t: [{ sp: 'rugby', lg: '270559', id: '270567', c: ['271937'] }] }]],
+    [[-18, ruJ('604451', 'pre')], [-12, ruJ('604451', 'pre')], [2, ruJ('604451', 'in', 0, { per: 1, clk: "2'" })], [28, ruJ('604451', 'in', 1, { per: 1, clk: "28'" })], [31, ruJ('604451', 'in', 2, { per: 1, clk: "30'" })], [33, ruJ('604451', 'in', 3, { per: 1, clk: "32'" })], [66, ruJ('604451', 'in', 4, { clk: "50'", add: [red] })], [120, ruJ('604451', 'post')]]);
+  const got = o.map(fmt);
+  if (got[0]) return 'premier regard : ' + got[0];
+  if (!/^Toulouse: Toulouse – Toulon .*Toulon masqué: Toulouse – Toulon /.test(got[1]) || /Pau/.test(got.join())) return '15 min : ' + got[1];
+  if (!/Toulouse – Toulon/.test(got[2]) || !/Toulon masqué/.test(got[2])) return 'coup d\'envoi : ' + got[2];
+  if (got[3]) return 'pénalité : ' + got[3];
+  if (got[4] !== 'Toulouse: Essai ! Toulouse 8 – 0 Toulon / Celian Pouzelgues, 30e') return 'essai : ' + got[4];
+  if (got[5]) return 'transformation : ' + got[5];
+  if (!/^Toulouse: Carton rouge/.test(got[6]) || !/Kyle Sinckler, 50e/.test(got[6]) || /masqué/.test(got[6])) return 'rouge : ' + got[6];
+  if (!/Toulouse 31 – 6 Toulon/.test(got[7]) || !/Toulon masqué: [^|]*(masqué|sans spoiler)/i.test(got[7]) || /masqué: [^|]*31/.test(got[7])) return 'fin : ' + got[7];
+  const n = o.net.filter(u => /scoreboard/.test(u)); if (n.length !== new Set(n).size || n.length > 8 || o.net.some(u => /teams\/\d+\/schedule/.test(u))) return 'relevés : ' + n.length + ' ' + n.join(' ');
+  return '';
+});
+await t('rugby : un essai de pénalité manque chez ESPN, l\'essai suivant part sans score ; fin serrée dès la 70e à 7 points ou moins', async () => {
+  // le Tournoi 2026 est passé : le match est ajouté par sa cloche
+  const id = '602516', d = Date.parse(RUGBY.sum[id].header.competitions[0].date), b = [{ id, sp: 'rugby', lg: '180659', d }];
+  const o = await ruSuit(id, [['cloche', { b }]], [[-10, ruJ(id, 'pre')], [2, ruJ(id, 'in', 0, { per: 1, clk: "2'" })], [75, ruJ(id, 'in', 20, { clk: "57'", plus: [7, 0] })], [94, ruJ(id, 'in', 23, { clk: "76'", plus: [7, 0] })], [96, ruJ(id, 'in', 24, { clk: "77'", plus: [7, 0] })]]);
+  const g = o.map(fmt); if (!/France – Angleterre/.test(g[1])) return 'début : ' + g[1];
+  if (!/cloche: Essai ! France – Angleterre \/ /.test(g[2]) || /Essai ! France \d/.test(g[2])) return 'sans score : ' + g[2];
+  if (!/Fin serrée/i.test(g[3])) return 'fin serrée : ' + g[3];
+  return /Essai ! France – Angleterre \/ Tommy Freeman, 77e/.test(g[4]) ? '' : '77e : ' + g[4];
+});
+await t('rugby : un match dont l\'heure n\'est pas fixée n\'est ni surveillé ni annoncé, et les doublons d\'ESPN sont écartés', async () => {
+  const sb = structuredClone(RUGBY.sb), k = '270559/scoreboard?dates=202612&limit=300'; const e = sb[k].events.find(x => x.id === '604451'); e.competitions[0].timeValid = false; NET.ru = sb;
+  const o = await ruSuit('604451', [['Toulouse', { t: [TLS] }]], [[-18, ruJ('604451', 'pre')], [-12, ruJ('604451', 'pre')]]); NET.ru = RUGBY.sb;
+  if (o.net.some(u => /summary/.test(u)) || fmt(o[1])) return 'heure à fixer : ' + fmt(o[1]);
+  const tw = structuredClone(RUGBY.sb), y = structuredClone(tw[k].events.find(x => x.id === '604451')); y.id = '999001'; y.competitions[0].competitors[0].team.id = '289546'; tw[k].events.push(y); NET.ru = tw;
+  const q = await ruSuit('604451', [['Toulouse', { t: [TLS] }]], [[-18, ruJ('604451', 'pre')]]); NET.ru = RUGBY.sb;
+  return q.net.filter(u => /summary/.test(u)).length === 1 ? '' : 'doublon : ' + q.net.join(' ');
 });
 
 // ---- le service worker montre le message en entier et garde le lien de chaque sorte d'alerte ----

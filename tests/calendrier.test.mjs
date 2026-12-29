@@ -171,5 +171,24 @@ await t('refus : adresse inconnue ou mal formée, écriture sans Origin, liste i
   if ((await x.set('a'.repeat(19) + '999', 's364')).status !== 200) return 'une adresse connue doit pouvoir changer';
 });
 
+// ---- le rugby (n° 11 de la liste du 29 décembre 2026) ----
+const RUGBY = JSON.parse(readFileSync(join(ROOT, 'tests/fixtures/rugby/espn.json'), 'utf8')).sb;
+await t('rugby : un club en Top 14 et en Champions Cup, le club qui reçoit d\'abord, noms de l\'app, heure à fixer sur la journée entière', async () => {
+  Object.entries(RUGBY).forEach(([k, v]) => { REC['rugby/' + k] = v; }); NET.espn = [];
+  const x = make(); await x.set(ID, 'rc25922'); const ev = parse((await x.ics(ID)).txt);
+  if (!ev.length || ev.some(e => !/Toulouse/.test(e.SUMMARY))) return ev.length + ' ' + ev.map(e => e.SUMMARY).join(' | ');
+  const n = ev.find(e => e.SUMMARY === 'Bayonne – Toulouse'); if (!n) return ev.map(e => e.SUMMARY).join(' | ');
+  if (n.DTSTART !== '20270102T200000Z' || n.DTEND !== '20270102T220000Z' || !/Top 14/.test(n.DESCRIPTION) || !/Canal\+/.test(n.DESCRIPTION)) return JSON.stringify(n);
+  if (!ev.some(e => /Champions Cup/.test(e.DESCRIPTION) && /beIN Sports/.test(e.DESCRIPTION))) return 'Champions Cup absente';
+  if (!ev.some(e => e['DTSTART;VALUE=DATE'] && /Horaire à confirmer/.test(e.DESCRIPTION))) return 'aucun horaire à confirmer : ' + ev.map(e => Object.keys(e).join()).pop();
+  const r = NET.espn.filter(u => /rugby/.test(u)); if (r.some(u => /schedule/.test(u)) || r.length !== new Set(r).size) return r.join(' ');
+  const c = NET.espn.length; await x.ics(ID); return NET.espn.length === c ? '' : 'relu alors que tout est frais';
+});
+await t('rugby : une sélection (Coupe du monde 2027), un numéro en double ramené au bon club', async () => {
+  const x = make(); await x.set(ID, 'rn9~rc289546'); const ev = parse((await x.ics(ID)).txt); const f = ev.filter(e => /France/.test(e.SUMMARY));
+  if (f.length !== 3 || !f.some(e => e.SUMMARY === 'France – États-Unis') || !f.every(e => /Coupe du monde de rugby/.test(e.DESCRIPTION))) return f.map(e => e.SUMMARY + ' ' + e.DESCRIPTION).join(' | ');
+  return ev.some(e => e.SUMMARY === 'Bayonne – Toulouse') ? '' : 'Toulouse absent';
+});
+
 if (fails.length) { console.log(`\n${fails.length} test(s) en échec.`); process.exit(1); }
 console.log('\nTous les tests du calendrier passent.');

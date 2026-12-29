@@ -217,7 +217,7 @@ async function afmRoute(qs, env, origin) {
    Offre gratuite de Cloudflare : 50 requêtes sortantes par réveil (d'où le budget et la file d'attente). */
 const AL_ESPN = 'https://site.api.espn.com/apis/site/v2/sports/';
 const AL = { FAST: 20e3, IDLE: 30 * 60e3, FX_TTL: 6 * 3600e3, BEFORE: 20 * 60e3, AFTER: 5 * 3600e3, BUDGET: 45, FX_MAX: 12, MAX_SUBS: 300, MAX_BODY: 24 * 1024 };
-const AL_SPORTS = ['soccer', 'basketball', 'football', 'hockey', 'baseball'];
+const AL_SPORTS = ['soccer', 'basketball', 'football', 'hockey', 'baseball', 'rugby'];
 const AL_PUSH_HOST = /^(web\.push\.apple\.com|fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.notify\.windows\.com)$/;
 const AL_TYPES = ['kick', 'goal', 'red', 'close', 'end', 'ply', 'week', 'night'];
 const b64u = buf => { let s = ''; const b = new Uint8Array(buf); for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
@@ -259,15 +259,68 @@ async function vapidMake() {
   return { pub: b64u(await crypto.subtle.exportKey('raw', kp.publicKey)), jwk };
 }
 
+/* ---- Rugby (n° 11 de la liste du 29 décembre 2026) ----
+   ESPN (sports/rugby/{numéro}) : le calendrier d'une équipe n'y répond pas (erreur 500). Les matchs viennent donc du tableau des scores de
+   chaque compétition, mois par mois (d'après les jours de match que donne ESPN ; le relevé d'un mois perd son dernier jour, demandé à part),
+   gardé 6 h et partagé entre les abonnés, les alertes et le calendrier. Un club joue le Top 14 et la Champions Cup, une sélection le Tournoi
+   des Six Nations et la Coupe du monde. Six clubs ont deux numéros chez ESPN : le second ne porte que des doublons, écartés ici.
+   Les noms sont ceux de l'app (RU_T d'index.html, vérifiés par tests/static.mjs). */
+const RUG = { TTL: 6 * 3600e3, FAIL: 15 * 60e3, CLUB: ['270559', '271937'], NAT: ['180659', '164205'] };
+const RUG_TWIN = { 126831: '143737', 289546: '25922', 289545: '289337', 289360: '25920', 289852: '143736', 289553: '270567' };
+const RUG_NM = {
+  1: 'Angleterre', 2: 'Écosse', 3: 'Irlande', 4: 'Pays de Galles', 5: 'Afrique du Sud', 6: 'Australie', 8: 'Nouvelle-Zélande', 9: 'France', 10: 'Argentine', 11: 'États-Unis', 12: 'Roumanie', 14: 'Fidji', 15: 'Samoa', 16: 'Tonga',
+  20: 'Italie', 23: 'Japon', 25: 'Canada', 27: 'Portugal', 29: 'Uruguay', 81: 'Géorgie', 25898: 'Bath', 25899: 'Bristol', 25900: 'Gloucester', 25901: 'Harlequins', 25903: 'Leicester', 25907: 'Northampton', 25908: 'Sale',
+  25909: 'Saracens', 25912: 'Bayonne', 25916: 'Castres', 25917: 'Clermont', 25918: 'Montpellier', 25920: 'Perpignan', 25921: 'Stade Français', 25922: 'Toulouse', 25923: 'Connacht', 25924: 'Leinster', 25925: 'Munster',
+  25952: 'Glasgow', 25953: 'Bulls', 25958: 'Lions', 25962: 'Stormers', 25965: 'Cardiff', 25986: 'Toulon', 99855: 'Racing 92', 116227: 'Exeter', 119318: 'La Rochelle', 143736: 'Lyon', 143737: 'Bordeaux-Bègles', 270567: 'Pau',
+  289211: 'Espagne', 289243: 'Chili', 289268: 'Hong Kong', 289337: 'Vannes', 289356: 'Zimbabwe'
+};
+const RUG_PT = { 1: 5, 2: 2, 3: 3, 4: 3 }; // essai, transformation, pénalité, drop
+const rugId = v => RUG_TWIN[v] || String(v || '');
+const rugLast = ym => { const d = new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(4), 0)); return d.toISOString().slice(0, 10).replace(/-/g, ''); };
+const rugDays = j => { const c = j && ((j.leagues || [])[0] || {}).calendar; return Array.isArray(c) ? [...new Set(c.filter(x => typeof x === 'string').map(x => x.slice(0, 10).replace(/-/g, '')).filter(x => /^\d{8}$/.test(x)))].sort() : null; };
+// les mois à lire entre deux dates, et ce qu'on demande pour chacun
+const rugMonths = (days, a, b) => { const lo = alYmd(a), hi = alYmd(b); return [...new Set(days.filter(d => d >= lo && d <= hi).map(d => d.slice(0, 6)))]; };
+const rugAsk = (ym, days) => { const l = rugLast(ym); return [`${ym}&limit=300`].concat(days.includes(l) ? [`${l}&limit=100`] : []); };
+// les matchs d'un relevé, sans les doublons, dans la forme du calendrier (h : le club qui reçoit)
+function rugShape(js, lg) {
+  const seen = new Set(), gs = [];
+  js.forEach(j => ((j && j.events) || []).forEach(e => {
+    const c = (e.competitions || [])[0] || {}, cs = c.competitors || [], id = String(e.id || ''); if (!/^\d{1,12}$/.test(id) || seen.has(id)) return; seen.add(id);
+    const side = h => { const x = cs.find(q => q.homeAway === h) || {}, t = x.team || {}, i = rugId(t.id || x.id); return { n: RUG_NM[i] || t.displayName || t.name || '', id: i, tw: !!RUG_TWIN[t.id || x.id] }; };
+    const H = side('home'), A = side('away'), at = String(e.date || c.date || ''), tv = c.timeValid !== false && !(lg !== '164205' && /T00:00(:00)?Z$/.test(at)); // une heure pas fixée est écrite « minuit »
+    const g = { u: 'espn-' + id, id, sp: 'rugby', lg, ln: '', d: Date.parse(at) || 0, tv, st: calStat({ status: e.status || c.status }), h: { n: H.n, id: H.id }, a: { n: A.n, id: A.id }, v: calVen(c.venue), wk: 0, po: 0, tw: H.tw || A.tw };
+    if (g.d && g.h.n && g.a.n) gs.push(g);
+  }));
+  const k = g => [g.h.id, g.a.id].sort().join('-');
+  return gs.filter(g => !g.tw || !gs.some(x => x !== g && !x.tw && k(x) === k(g) && Math.abs(x.d - g.d) < 4 * 86400e3)).map(({ tw, ...g }) => g);
+}
+/* les actions du résumé : l'essai (avec le score après sa transformation) et le carton rouge. Un essai de pénalité n'est pas dans la liste
+   d'ESPN : si le compte ne retombe pas sur le score, les essais partent sans score, comme les buts en football. */
+function rugEv(g, c) {
+  let h = 0, a = 0, last = null;
+  for (const d of c.details || []) {
+    const ty = String((d.type && d.type.id) || ''), team = rugId(d.team && d.team.id), p = RUG_PT[ty] || 0; if (team !== g.H.id && team !== g.A.id) continue;
+    if (team === g.H.id) h += p; else a += p;
+    const w = (((d.participants || [])[0] || {}).athlete) || {}, who = w.displayName || '', dv = (d.clock && d.clock.displayValue) || '', e = { who, wid: String(w.id || ''), min: alMin(dv), team, h, a }, key = [team, dv, who].join('|');
+    if (ty === '2' && last && last.team === team) { last.h = h; last.a = a; }
+    if (p) last = null;
+    if (ty === '1') g.ev.push(last = Object.assign({ k: 'goal', key: 'g|' + key }, e));
+    else if (ty === '6') g.ev.push(Object.assign({ k: 'red', key: 'r|' + key }, e));
+  }
+  if (g.st !== 'pre' && (String(h) !== g.H.s || String(a) !== g.A.s)) g.ev.forEach(x => { x.noScore = true; });
+}
+
 /* ---- lecture d'un résumé ESPN : état, équipes, score et événements du match ---- */
 const alGoal = (x, as) => { x.as = as.filter(p => p.id).map(p => ({ id: String(p.id), n: p.displayName || '' })); return x.as.length ? [x, Object.assign({}, x, { k: 'ast', key: x.key + '|' + x.as.map(p => p.n).join(','), gk: x.key })] : [x]; }; // le but, puis ses passeurs (à part : ESPN les ajoute parfois après coup)
 const alMin = c => String(c || '').replace(/'/g, '').replace(/^(\d+)\s*\+\s*(\d+)$/, '$1e+$2').replace(/^(\d+)$/, '$1e');
 function alGame(j, sp, lg) {
   const c = j && j.header && (j.header.competitions || [])[0]; if (!c) return null;
-  const tm = x => ({ id: String(x.team && x.team.id || x.id || ''), n: (x.team && (x.team.shortDisplayName || x.team.name || x.team.displayName)) || '', f: (x.team && x.team.displayName) || '', s: x.score == null ? '' : String(x.score) });
+  const ru = sp === 'rugby';
+  const tm = x => { const id = String(x.team && x.team.id || x.id || ''), o = { id, n: (x.team && (x.team.shortDisplayName || x.team.name || x.team.displayName)) || '', f: (x.team && x.team.displayName) || '', s: x.score == null ? '' : String(x.score) };
+    if (ru) { o.id = rugId(id); if (RUG_NM[o.id]) o.n = o.f = RUG_NM[o.id]; } return o; };
   const H = (c.competitors || []).find(x => x.homeAway === 'home'), A = (c.competitors || []).find(x => x.homeAway === 'away'); if (!H || !A) return null;
   const st = (c.status && c.status.type) || {};
-  const g = { id: String(c.id || j.header.id || ''), sp, lg, soc: sp === 'soccer', d: Date.parse(c.date) || 0, st: st.state || 'pre', off: /POSTPONED|CANCELED|CANCELLED|SUSPENDED|ABANDONED/.test(st.name || ''),
+  const g = { id: String(c.id || j.header.id || ''), sp, lg, soc: sp === 'soccer', eu: sp === 'soccer' || ru, d: ru && j.header.timeValid === false ? 0 : Date.parse(c.date) || 0, st: st.state || 'pre', off: /POSTPONED|CANCELED|CANCELLED|SUSPENDED|ABANDONED/.test(st.name || ''),
     H: tm(H), A: tm(A), ln: (j.header.league && j.header.league.name) || '', ev: [], box: (j.boxscore && j.boxscore.players) || [],
     per: +(c.status && c.status.period) || 0, clk: String((c.status && c.status.displayClock) || '') }; // la période et l'horloge, pour la fin serrée
   if (g.soc) {
@@ -280,7 +333,8 @@ function alGame(j, sp, lg) {
     }
     // contrôle : si le décompte ne retombe pas sur le score d'ESPN, les buts partent sans score
     if (g.st !== 'pre' && (String(h) !== g.H.s || String(a) !== g.A.s)) g.ev.forEach(x => { x.noScore = true; });
-  } else if (sp === 'hockey') { // les buts, pour les joueurs suivis seulement (alMsg n'en dit rien aux clubs) ; pas la séance de tirs au but
+  } else if (ru) rugEv(g, c);
+  else if (sp === 'hockey') { // les buts, pour les joueurs suivis seulement (alMsg n'en dit rien aux clubs) ; pas la séance de tirs au but
     for (const e of j.plays || []) {
       const p = e.period || {}, pt = e.participants || []; if (!e.scoringPlay || p.displayValue === 'SO' || /shootout/i.test((e.type && e.type.text) || '')) continue;
       const w = ((pt.find(x => x.type === 'scorer') || {}).athlete) || {}, clk = (e.clock && e.clock.displayValue) || '', team = String((e.team && e.team.id) || ''); if (!w.id) continue;
@@ -303,18 +357,19 @@ function alKeys(g, t) {
 /* la fin serrée (demande n° 8 de la liste du 27 décembre 2026) : une fois par match, dans les dernières minutes, à petit écart.
    Football : dès la 80e minute, au plus un but d'écart. NBA, WNBA : les 5 dernières minutes du 4e quart-temps (de la 2e mi-temps
    en NCAA), au plus 5 points. NFL : les 5 dernières minutes du 4e quart-temps, au plus 8 points. NHL : les 5 dernières minutes de la
-   3e période, au plus un but. MLB : dès la 9e manche, au plus 2 points. La prolongation compte (l'écart y est petit par nature). */
+   3e période, au plus un but. MLB : dès la 9e manche, au plus 2 points. Rugby : dès la 70e minute, au plus 7 points (un essai transformé). La prolongation compte (l'écart y est petit par nature). */
 const alSecs = c => { const m = /^(\d+):(\d{2})/.exec(String(c || '')); return m ? +m[1] * 60 + +m[2] : /^\d+(\.\d)?$/.test(String(c || '')) ? Math.round(+c) : NaN; };
 function alClose(g) {
   if (g.st !== 'in' || g.off) return false;
   const h = +g.H.s, a = +g.A.s; if (!isFinite(h) || !isFinite(a) || g.H.s === '' || g.A.s === '') return false; const d = Math.abs(h - a);
   if (g.soc) { const m = parseInt(g.clk, 10); return g.per >= 2 && g.per <= 4 && m >= 80 && d <= 1; } // sans les tirs au but
+  if (g.sp === 'rugby') return g.per >= 2 && parseInt(g.clk, 10) >= 70 && d <= 7;
   const last = { basketball: /college/.test(g.lg) ? 2 : 4, football: 4, hockey: 3 }[g.sp], lim = { basketball: 5, football: 8, hockey: 1, baseball: 2 }[g.sp];
   if (lim == null || d > lim) return false;
   if (g.sp === 'baseball') return g.per >= 9;
   const sec = alSecs(g.clk); return g.per > last || (g.per === last && isFinite(sec) && sec <= 300);
 }
-const alTeamKey = (sp, lg, id) => sp === 'soccer' ? 'soccer:' + id : `${sp}/${lg}:${id}`;
+const alTeamKey = (sp, lg, id) => sp === 'soccer' || sp === 'rugby' ? sp + ':' + id : `${sp}/${lg}:${id}`;
 /* l'heure de l'abonné : jour de la semaine (1 = lundi), heure, minute et date du jour (AAAA-MM-JJ) */
 function alLocal(tz, t) {
   try { const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: tz, weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date(t)).map(x => [x.type, x.value]));
@@ -335,14 +390,14 @@ function alMsg(g, e, sub, t) {
   if (e.k !== 'end' && alNight(sub, t)) return null;
   const hide = alHid(g, sub);
   if (hide && (e.k === 'goal' || e.k === 'red' || e.k === 'close')) return null; // dire qu'un match est serré dévoile le score
-  if (!g.soc && (e.k === 'goal' || e.k === 'red')) return null;
+  if (!g.eu && (e.k === 'goal' || e.k === 'red')) return null;
   const ln = (sub.L || {})[g.sp + '/' + g.lg] || g.ln;
-  const vs = g.soc ? `${g.H.n} – ${g.A.n}` : `${g.A.n} – ${g.H.n}`;
-  const line = (h, a) => g.soc ? `${g.H.n} ${h} – ${a} ${g.A.n}` : `${g.A.n} ${a} – ${h} ${g.H.n}`;
+  const vs = g.eu ? `${g.H.n} – ${g.A.n}` : `${g.A.n} – ${g.H.n}`;
+  const line = (h, a) => g.eu ? `${g.H.n} ${h} – ${a} ${g.A.n}` : `${g.A.n} ${a} – ${h} ${g.H.n}`;
   const u = './?m=' + encodeURIComponent(g.id);
   if (e.key === 'p') return { t: vs, b: `Coup d’envoi dans 15 min${ln ? ' · ' + ln : ''}`, u, ttl: 900 };
   if (e.key === 'k') return { t: vs, b: `C’est parti${ln ? ' · ' + ln : ''}`, u, ttl: 900 };
-  if (e.k === 'goal') return { t: e.noScore ? `But ! ${vs}` : `But ! ${line(e.h, e.a)}`, b: `${e.who || (e.team === g.H.id ? g.H.f : g.A.f)}${e.pen ? ' (penalty)' : e.og ? ' (contre son camp)' : ''}${e.min ? ', ' + e.min : ''}`, u, ttl: 1800 };
+  if (e.k === 'goal') return { t: `${g.soc ? 'But' : 'Essai'} ! ${e.noScore ? vs : line(e.h, e.a)}`, b: `${e.who || (e.team === g.H.id ? g.H.f : g.A.f)}${e.pen ? ' (penalty)' : e.og ? ' (contre son camp)' : ''}${e.min ? ', ' + e.min : ''}`, u, ttl: 1800 };
   if (e.k === 'red') return { t: `Carton rouge · ${e.team === g.H.id ? g.H.f : g.A.f}`, b: `${e.who}${e.min ? ', ' + e.min : ''}${e.noScore ? '' : ' · ' + line(e.h, e.a)}`, u, ttl: 1800 };
   if (e.k === 'close') return { t: `Fin serrée · ${line(g.H.s, g.A.s)}`, b: `${alWhen(g)}${ln ? ' · ' + ln : ''}`, u, ttl: 1200 };
   if (e.k === 'end') return hide ? { t: 'Fin du match', b: `${vs} est terminé. Score masqué, mode sans spoiler.`, u, ttl: 10800 } : { t: 'Fin du match', b: `${line(g.H.s, g.A.s)}${ln ? ' · ' + ln : ''}`, u, ttl: 10800 };
@@ -350,7 +405,7 @@ function alMsg(g, e, sub, t) {
 }
 /* le moment du match, en français : « 82e minute », « 4e quart-temps, 3:12 à jouer », « Prolongation », « 9e manche » */
 function alWhen(g) {
-  if (g.soc) { const m = alMin(g.clk); return g.per >= 3 ? `Prolongation, ${m}` : /\+/.test(m) ? m : `${m} minute`; } // « 82e minute », « 90e+3 »
+  if (g.eu) { const m = alMin(g.clk); return g.per >= 3 ? `Prolongation, ${m}` : /\+/.test(m) ? m : `${m} minute`; } // « 82e minute », « 90e+3 »
   if (g.sp === 'baseball') return `${g.per}e manche`;
   const last = { basketball: /college/.test(g.lg) ? 2 : 4, football: 4, hockey: 3 }[g.sp] || 4;
   if (g.per > last) return g.sp === 'hockey' && g.per >= 5 ? 'Tirs au but' : 'Prolongation';
@@ -612,7 +667,7 @@ export class Alerts {
         const id = 's:' + await alId(o.endpoint), sub = await this.st.get(id); if (!sub) return Response.json({ error: 'Abonnement inconnu' }, { status: 404 });
         if (this.now() - (sub.tt || 0) < 60e3) return Response.json({ error: 'Une alerte d’essai par minute' }, { status: 429 });
         sub.tt = this.now(); await this.st.put(id, sub);
-        const r = await this.send(id, sub, { t: 'Les alertes marchent', b: 'Tu recevras ici le coup d’envoi, les buts, les cartons rouges et la fin des matchs de tes clubs, et les alertes de tes joueurs.', u: './', ttl: 600 });
+        const r = await this.send(id, sub, { t: 'Les alertes marchent', b: 'Tu recevras ici le coup d’envoi, les buts, les essais, les cartons rouges et la fin des matchs de tes clubs, et les alertes de tes joueurs.', u: './', ttl: 600 });
         return Response.json({ ok: r === 'ok', status: r }, { status: r === 'ok' ? 200 : 502 });
       }
     } catch (e) { return Response.json({ error: 'Erreur des alertes' }, { status: 500 }); }
@@ -638,8 +693,12 @@ export class Alerts {
     const refs = new Map(); subs.forEach(([, s]) => (s.t || []).forEach(x => [x.lg, ...(x.c || [])].forEach(lg => refs.set(`${x.sp}/${lg}:${x.id}`, { sp: x.sp, lg, id: x.id, cl: 1 }))));
     // les clubs des joueurs suivis (en football, toutes les compétitions en une lecture) ; cl : un club suivi, qui a ses propres alertes
     subs.forEach(([, s]) => (s.a || {}).ply !== false && (s.p || []).forEach(x => { const lg = x.sp === 'soccer' ? 'all' : x.lg, k = `${x.sp}/${lg}:${x.tm}`; if (!refs.has(k)) refs.set(k, { sp: x.sp, lg, id: x.tm }); }));
-    let stale = 0; const fxs = new Map();
+    let stale = 0; const fxs = new Map(), rug = new Map();
     for (const [k, r] of refs) {
+      if (r.sp === 'rugby') { // un relevé par compétition, partagé par tous ses clubs ; un match dont l'heure n'est pas fixée attend le prochain relevé
+        if (!rug.has(r.lg)) { const B = { n: Math.max(0, budget - (AL.BUDGET - AL.FX_MAX)) }, n0 = B.n, x = await this.rugby(r.lg, t, t + 21 * 86400e3, B); budget -= n0 - B.n; if (x.miss) stale++; rug.set(r.lg, x.ev); }
+        fxs.set(k, { gs: rug.get(r.lg).filter(g => g.tv && g.st !== 'can' && (g.h.id === r.id || g.a.id === r.id) && g.d > t - 86400e3 && g.d < t + 21 * 86400e3) }); continue;
+      }
       const fx = await this.st.get('fx:' + k); fxs.set(k, fx);
       if (fx && t - fx.at < AL.FX_TTL) continue;
       if (budget <= AL.BUDGET - AL.FX_MAX) { stale++; continue; }
@@ -703,7 +762,25 @@ export class Alerts {
     const wait = q.length ? 3000 : live || stale ? AL.FAST : Math.max(60e3, Math.min(AL.IDLE, next - t, wkNext - t));
     await this.st.setAlarm(t + wait);
     // ménage : matchs finis depuis 2 jours
-    if (Math.random() < 0.02) { for (const [k, v] of await this.st.list({ prefix: 'g:' })) if (v.done && t - v.at > 2 * 86400e3) await this.st.delete(k); }
+    if (Math.random() < 0.02) { for (const [k, v] of await this.st.list({ prefix: 'g:' })) if (v.done && t - v.at > 2 * 86400e3) await this.st.delete(k);
+      for (const [k, v] of await this.st.list({ prefix: 'ry:' })) if (t - v.at > 2 * 86400e3) await this.st.delete(k); }
+  }
+  /* les matchs d'une compétition de rugby entre hier (14 jours pour le calendrier) et t1 : les jours de match, puis chaque mois (voir « Rugby ») */
+  async rugby(lg, t, t1, B) {
+    const get = async q => { if (B.n <= 0) return null; B.n--; try { const r = await fetch(`${AL_ESPN}rugby/${lg}/scoreboard${q}`, { headers: { 'Accept': 'application/json' } }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
+    const ck = 'ry:' + lg; let c = await this.st.get(ck), miss = false;
+    if (!c || t - c.at >= RUG.TTL) {
+      if (B.n <= 0) miss = true; else { const days = rugDays(await get('')); c = days ? { at: t, days } : { at: t - RUG.TTL + RUG.FAIL, days: c ? c.days : [] }; await this.st.put(ck, c); }
+    }
+    const ev = [];
+    for (const ym of rugMonths(c ? c.days : [], t - CAL.PAST, t1)) {
+      const k = ck + ':' + ym; let m = await this.st.get(k); const ask = rugAsk(ym, c.days);
+      if (!m || t - m.at >= RUG.TTL) {
+        if (B.n < ask.length) miss = true; else { const js = await Promise.all(ask.map(q => get('?dates=' + q))); m = js.every(Boolean) ? { at: t, ev: rugShape(js, lg) } : { at: t - RUG.TTL + RUG.FAIL, ev: m ? m.ev : [] }; await this.st.put(k, m); }
+      }
+      if (m) ev.push(...m.ev);
+    }
+    return { ev, miss };
   }
 
   /* F1, tennis et UFC (voir « F1, tennis et UFC ») : le programme, le tableau du jour, puis les événements nouveaux */
@@ -809,6 +886,10 @@ export class Alerts {
       }
       if (rec) data[s.k].push(...rec.ev);
     }
+    for (const [lgs, ids] of [[RUG.CLUB, o.rc], [RUG.NAT, o.rn]]) if (ids.length) for (const lg of lgs) {
+      const B = { n: budget }, x = await this.rugby(lg, t, t + CAL.AHEAD, B); budget = B.n;
+      data.tm.push(...x.ev.filter(g => ids.includes(g.h.id) || ids.includes(g.a.id)));
+    }
     return calText(calItems(o, data, t), t);
   }
   async afm(qs) {
@@ -849,6 +930,7 @@ export class Alerts {
    Pas d'Origin sur la lecture (le calendrier de l'iPhone n'en envoie pas) ; seules des données publiques d'ESPN en sortent.
    Suivis, séparés par « ~ » (20 au plus) : s<id> un club ou une sélection de football (toutes ses compétitions, d'après
    soccer/all) ; nba.<id>, wnba.<id>, ncaa.<id>, nfl.<id>, nhl.<id>, mlb.<id> un club des autres sports (saison et playoffs) ;
+   rc<id> un club de rugby (Top 14, Champions Cup), rn<id> une sélection (Tournoi des Six Nations, Coupe du monde) ;
    f1 les Grands Prix (qualifications, sprint, course) ; ufc tous les galas ; mm<id> les galas d'un combattant.
    Les calendriers d'ESPN sont gardés 6 h dans le Durable Object (un échec : 30 min), 40 lectures au plus par demande.
    Aucun score : le calendrier ne gâche rien (mode sans spoiler). */
@@ -868,11 +950,11 @@ const CAL_LG = { 'eng.1': 'Premier League', 'esp.1': 'Liga', 'fra.1': 'Ligue 1',
   'fifa.worldq.ofc': 'Éliminatoires de la Coupe du monde, Océanie', 'uefa.euroq': 'Éliminatoires de l’EURO', 'uefa.euro': 'EURO', 'fra.coupe_de_france': 'Coupe de France', 'eng.fa': 'FA Cup',
   'eng.league_cup': 'Coupe de la Ligue anglaise', 'esp.copa_del_rey': 'Copa del Rey', 'ger.dfb_pokal': 'Coupe d’Allemagne', 'ita.coppa_italia': 'Coupe d’Italie', 'fra.super_cup': 'Trophée des champions',
   'eng.charity': 'Community Shield', 'esp.super_cup': 'Supercoupe d’Espagne', 'ger.super_cup': 'Supercoupe d’Allemagne', 'ita.super_cup': 'Supercoupe d’Italie', 'uefa.super_cup': 'Supercoupe de l’UEFA',
-  'fifa.intercontinental_cup': 'Coupe intercontinentale', 'club.friendly': 'Match amical', 'nfl': 'NFL', 'mlb': 'MLB', 'nhl': 'NHL' };
+  'fifa.intercontinental_cup': 'Coupe intercontinentale', 'club.friendly': 'Match amical', '270559': 'Top 14', '271937': 'Champions Cup', '180659': 'Tournoi des Six Nations', '164205': 'Coupe du monde de rugby', 'nfl': 'NFL', 'mlb': 'MLB', 'nhl': 'NHL' };
 // diffuseur habituel en France (TV_FR d'index.html)
 const CAL_TV = { 'eng.1': 'Canal+', 'esp.1': 'beIN Sports', 'fra.1': 'Ligue 1+ et beIN Sports', 'fra.2': 'beIN Sports', 'usa.1': 'Apple TV', 'uefa.champions': 'Canal+', 'uefa.europa': 'Canal+', 'uefa.europa.conf': 'Canal+', nba: 'beIN Sports et NBA League Pass',
-  nfl: 'beIN Sports et NFL Game Pass (DAZN)', nhl: 'NHL.tv', f1: 'Canal+', ufc: 'RMC Sport' };
-const CAL_LEN = { soccer: 2, basketball: 2.5, football: 3.5, hockey: 2.5, baseball: 3 }; // durée d'un match, en heures
+  nfl: 'beIN Sports et NFL Game Pass (DAZN)', nhl: 'NHL.tv', f1: 'Canal+', ufc: 'RMC Sport', 270559: 'Canal+', 271937: 'beIN Sports', 180659: 'France Télévisions', 164205: 'TF1' };
+const CAL_LEN = { soccer: 2, basketball: 2.5, football: 3.5, hockey: 2.5, baseball: 3, rugby: 2 }; // durée d'un match, en heures
 // Grands Prix en français, sans le sponsor (F1_GPN d'index.html)
 const CAL_GP = [[/Bahrain Grand Prix in Malaysia/, 'de Bahreïn, en Malaisie'], [/Abu Dhabi/, 'd’Abou Dhabi'], [/Las Vegas/, 'de Las Vegas'], [/S[ãa]o Paulo/, 'de São Paulo'], [/Mexico City/, 'de Mexico'],
   [/United States/, 'des États-Unis'], [/Barcelona/, 'de Barcelone-Catalogne'], [/Emilia/, 'd’Émilie-Romagne'], [/Australian/, 'd’Australie'], [/Chinese/, 'de Chine'], [/Japanese/, 'du Japon'],
@@ -886,12 +968,13 @@ const CAL_SES = { Qual: ['Qualifications', 1], SS: ['Qualifications du sprint', 
 function calParse(c) {
   const items = String(c || '').split('~');
   if (!c || items.length > CAL.MAX || items.some(x => !x)) return null;
-  const o = { teams: [], f1: false, ufc: false, mm: [] };
+  const o = { teams: [], f1: false, ufc: false, mm: [], rc: [], rn: [] };
   for (const x of items) {
     let m;
     if (x === 'f1') o.f1 = true;
     else if (x === 'ufc') o.ufc = true;
     else if ((m = /^mm(\d{1,10})$/.exec(x))) o.mm.push(m[1]);
+    else if ((m = /^(r[cn])(\d{1,10})$/.exec(x))) o[m[1]].push(rugId(m[2]));
     else if ((m = /^s(\d{1,10})$/.exec(x))) o.teams.push({ sp: 'soccer', lg: 'all', id: m[1] });
     else if ((m = /^([a-z]{3,4})\.(\d{1,10})$/.exec(x)) && CAL_US[m[1]]) o.teams.push({ sp: CAL_US[m[1]][0], lg: CAL_US[m[1]][1], id: m[2] });
     else return null;
@@ -962,7 +1045,7 @@ function calItems(o, data, t) {
   const push = x => { if (seen.has(x.u) || x.d < lo || x.d > hi) return; seen.add(x.u); out.push(x); };
   data.tm.forEach(g => {
     const comp = CAL_LG[g.lg] || g.ln || '', tv = CAL_TV[g.lg];
-    const t1 = g.sp === 'soccer' ? `${g.h.n} – ${g.a.n}` : `${g.a.n} – ${g.h.n}`; // comme dans l'app : en football le club qui reçoit d'abord
+    const t1 = g.sp === 'soccer' || g.sp === 'rugby' ? `${g.h.n} – ${g.a.n}` : `${g.a.n} – ${g.h.n}`; // comme dans l'app : en football et en rugby le club qui reçoit d'abord
     const desc = [[comp, g.wk ? `semaine ${g.wk}` : '', g.po ? 'playoffs' : ''].filter(Boolean).join(' · '), g.tv ? '' : 'Horaire à confirmer.', tv ? 'Diffuseur habituel en France : ' + tv + '.' : '',
 ].filter(Boolean).join('\n');
     push({ u: g.u, d: g.d, e: g.d + CAL_LEN[g.sp] * 3600e3, allDay: !g.tv, t: t1, v: g.v, desc, url: CAL_APP + '?m=' + g.id + '&d=' + calYmd(g.d), cat: comp, st: g.st });
