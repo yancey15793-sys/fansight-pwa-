@@ -19,7 +19,7 @@ jobs:
   tests:
     name: tests
     runs-on: ubuntu-latest
-    timeout-minutes: 20 # la suite complète prend plus de 14 minutes (demande n° 79)
+    timeout-minutes: 30 # la suite complète (561 tests) dépasse 20 minutes : coupée au 514e test le 29 décembre 2026
     defaults:
       run:
         working-directory: tests
