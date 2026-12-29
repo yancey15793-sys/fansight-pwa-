@@ -161,14 +161,14 @@ for (const width of [320, 390]) test(`Aperçu du club à ${width} px : joueurs c
   await page.evaluate(() => openTeam('pl', '364'));
   const box = t => page.locator('#page .lbx', { has: page.locator('.bxh h2', { hasText: t }) });
   await expect(box('Dernier onze')).toHaveCount(1, { timeout: 15000 });
-  // ordre : Prochain match, Sa semaine (demande n° 72, partie 7), Le rythme de la saison (demande n° 73, partie 2), La course (partie 4), Forme, Joueurs clés, Dernier onze ; le Palmarès a son onglet depuis la demande n° 70
+  // ordre : Prochain match, Sa semaine (demande n° 72, partie 7), Le calendrier qui l'attend (idée D de la liste du 29 décembre 2026), Le rythme de la saison (demande n° 73, partie 2), La course (partie 4), Forme, Joueurs clés, Dernier onze ; le Palmarès a son onglet depuis la demande n° 70
   await expect(box('Le rythme de la saison')).toHaveCount(1, { timeout: 15000 });
   await expect(box('La course')).toHaveCount(1, { timeout: 15000 });
   // « Quand Liverpool marque » (n° 3 de la liste du 29 décembre 2026) se place entre Forme et Joueurs clés le temps de lire le calendrier du championnat, absent
   // des données figées : l'ordre se lit une fois ce chargement fini (sa place avec des données est vérifiée dans quand-marque.spec.js)
   await expect(page.locator('#page .bubx .skel')).toHaveCount(0, { timeout: 15000 });
   const T = await page.locator('#page .lbx .bxh h2').allTextContents();
-  expect(T.slice(0, 7)).toEqual(['Prochain match', 'Sa semaine', 'Le rythme de la saison', 'La course', 'Forme', 'Joueurs clés de la saison', 'Dernier onze']);
+  expect(T.slice(0, 8)).toEqual(['Prochain match', 'Sa semaine', 'Le calendrier qui l’attend', 'Le rythme de la saison', 'La course', 'Forme', 'Joueurs clés de la saison', 'Dernier onze']);
   await expect(page.locator('#page .tabs [data-k="palm"]')).toHaveText('Palmarès', { timeout: 15000 });
   expect(T).not.toContain('Palmarès');
   const kp = box('Joueurs clés de la saison');
