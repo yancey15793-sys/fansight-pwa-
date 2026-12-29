@@ -95,7 +95,8 @@ test('l’Historique de l’Aperçu ouvre la page de chaque saison', async ({ pa
   await page.evaluate(() => openTeam('pl', '364'));
   const h = page.locator('#page .ssr[data-act="ss-open"]').first();
   await expect(h).toBeVisible({ timeout: 15000 });
-  await expect(page.locator('#page [data-act="pg-tab"][data-k="sea"].more')).toHaveText('Toutes les saisons');
+  // le bouton de l'Historique : « Le rythme de la saison » mène aussi à l'onglet Saisons, par « Face à toutes ses saisons », dès qu'il est chargé
+  await expect(page.locator('#page [data-act="pg-tab"][data-k="sea"].more').filter({ hasText: /^\s*Toutes les saisons\s*$/ })).toHaveCount(1);
   const y = await h.getAttribute('data-k');
   await h.click();
   await expect(page.locator('#page .ssh .eyebrow')).toHaveText(new RegExp('^Saison ' + y + '-'));
