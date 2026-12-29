@@ -146,5 +146,6 @@ test('les tours des playoffs écrits par ESPN de 2005 à 2026, ligue par ligue',
 for (const [w, h] of [[320, 700], [1180, 900]]) test(`${w} px : rien ne déborde`, async ({ page }) => {
   await page.setViewportSize({ width: w, height: h }); await open(page, LM);
   expect(await page.evaluate(() => { const p = document.querySelector('#page'); return p.scrollWidth - p.clientWidth; })).toBeLessThanOrEqual(0);
-  if (w > 900) { const a = await box(page, 'rvfr').boundingBox(), b = await box(page, 'rvti').boundingBox(); expect(b.x).toBeGreaterThan(a.x + a.width); }
+  // les deux boîtes sont lues dans la même image : la page glisse encore 0,3 s à l'ouverture, et deux lectures de suite la trouvent à deux endroits
+  if (w > 900) { const [a, b] = await page.evaluate(() => ['rvfr', 'rvti'].map(i => { const r = document.querySelector(`#page section[aria-labelledby="${i}"]`).getBoundingClientRect(); return { x: r.x, d: r.right }; })); expect(b.x).toBeGreaterThan(a.d); }
 });
