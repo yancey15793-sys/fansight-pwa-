@@ -44,6 +44,13 @@ test('codes refusés : trop court, inconnu, expiré ; annuler ; serveur injoigna
   srv.panne = true; await sec(page).locator('[data-act="xf-make"]').click(); await expect(blocs(page).first().locator('.svmsg.ko')).toContainText('n’a pas pu joindre son serveur', { timeout: 10000 });
 });
 
+test('pendant qu’on tape, une synchronisation finie ne redessine pas la page : ni le champ, ni le curseur, ni une lettre ne se perdent', async ({ page }) => {
+  await boot(page, { store: B }); await meGo(page, 'xf'); const champ = page.locator('#xf-in'); await champ.click(); await page.keyboard.type('K7Q');
+  await page.evaluate(() => { window.xf0 = document.querySelector('#xf-in'); renderAll(); }); await page.keyboard.type('M 4X'); await page.evaluate(() => renderAll()); await page.keyboard.type('T0');
+  await expect(champ).toHaveValue('K7QM 4XT0'); expect(await page.evaluate(() => document.activeElement === window.xf0 && window.xf0.isConnected)).toBe(true);
+  await page.keyboard.press('Enter'); await expect(blocs(page).nth(1).locator('.svmsg.ko')).toContainText('sans 0, O, 1'); await expect(champ).toHaveValue('K7QM 4XT0'); // la réponse, elle, s'affiche
+});
+
 test('aux premiers pas : « J’ai un code d’un autre appareil » mène à la bonne page', async ({ page }) => {
   await boot(page, { store: null }); await page.locator('#onb [data-act="ob-xf"]').click(); await expect(page.locator('#onb')).toBeHidden(); await expect(page.locator('#v-me .mett')).toHaveText('Autre appareil'); await expect(page.locator('#xf-in')).toBeVisible();
 });

@@ -7428,7 +7428,7 @@ function goNav(v) {
   UI.comp = 'all'; S.comp = 'all'; save(); UI.filter = null; UI.railEdit = false; UI.vY.home = 0; UI.compY.all = 0;
   go('home');
 }
-function renderView(v) { ({ home: renderHome, games: renderGames, news: renderNews, me: renderMe })[v](); }
+function renderView(v) { ({ home: renderHome, games: renderGames, news: renderNews, me: meSync })[v](); }
 // la journée choisie est celle de l'onglet Matchs (l'accueil montre toujours aujourd'hui) ; les deux se redessinent quand elle arrive
 const reDay = () => { if (UI.view === 'home') renderHome(); else if (UI.view === 'games') renderGames(); };
 function renderAll() { renderView(UI.view); if (UI.match) renderMatch(); if (PG.stack.length) renderPage(); }
@@ -8559,7 +8559,7 @@ function alSection() {
   return h + '</section>';
 }
 function alPaint() {
-  if (UI.view === 'me') renderMe();
+  if (UI.view === 'me') meSync();
   if (UI.match && $('#match').classList.contains('on')) { const g = findGame(UI.match), b = $('#match-in .mhead .albell'); if (g && b) b.outerHTML = alBellBtn(g); }
 }
 /* ouvrir le match d'une notification (?m=<id>) : il est d'aujourd'hui, de la veille ou du lendemain */
@@ -8722,6 +8722,8 @@ function xfSection() {
   else h += `<div class="svrow"><button class="btn s line" data-act="xf-read"${dis}>${X.busy === 'get' ? 'Un instant…' : 'Copier ici'}</button></div>`;
   return h + `</div><p class="xfn">Les réglages sont chiffrés avec le code avant de partir : le serveur de FanSight garde un texte qu’il ne peut pas lire, le refuse après dix minutes et l’efface dans la demi‑heure. Ne sont pas copiés : l’abonnement aux alertes et l’adresse du calendrier.</p></section>`;
 }
+// redessinée parce que des données arrivent : jamais pendant qu'on tape un code (Autre appareil, Sauvegarde), le champ perdrait le clavier et des lettres
+function meSync() { const a = document.activeElement; if (!(a && /^(xf|sv)-in$/.test(a.id))) renderMe(); }
 function renderMe() {
   const srcs = allSources();
   const P = {}; let h = `<div class="vfix"><div class="vin"><header class="top"><div class="brand"><h1>Mon espace</h1></div></header></div></div><div class="vspace"></div>`;
@@ -8734,7 +8736,7 @@ function renderMe() {
     return `<div class="srcrow"><div style="min-width:0"><b><span class="dot ${cls}"></span>${esc(s.name)} · ${esc(s.label)} <span class="pill" style="height:20px;padding:0 8px;font-size:11px">${s.lang}</span></b><small>${txt}</small></div><button class="sw" style="width:auto;min-height:0;border:0;padding:0" role="switch" aria-checked="${!off}" aria-label="Activer ${esc(s.name)} ${esc(s.label)}" data-act="src" data-k="${s.id}"><span class="tg" aria-hidden="true"></span></button></div>`; }).join('');
   P.src += `<div style="display:flex;gap:10px;padding-top:16px"><button class="btn s" data-act="sync">${svg('sync')}Synchroniser</button><span class="muted" data-sync style="display:flex;align-items:center;gap:8px;font-size:11px">${syncLine()}</span></div></section>`;
   P.sv = svSection(); P.xf = xfSection();
-  if (!ARC.items) arcLoad().then(() => { if (UI.view === 'me') renderMe(); });
+  if (!ARC.items) arcLoad().then(() => { if (UI.view === 'me') meSync(); });
   { const A = ARC.items || [], kb = A.reduce((t, o) => t + (o.title || '').length + (o.desc || '').length + (o.link || '').length + (o.img || '').length + 120, 0) / 1024, first = A.length ? A[A.length - 1].date : 0;
     P.arc = `<section class="sec" style="padding-top:28px"><div class="shead"><span class="eyebrow">Gardée sur cet appareil</span><h2 class="h2">Archive des actus</h2><p>Chaque actu reçue est gardée, sans limite de durée, et rangée par jour dans l’onglet Actus des pages club et ligue. Seuls le texte et l’adresse de la photo sont gardés.</p></div><div class="prefl">Actus gardées<span>${ARC.items ? A.length.toLocaleString('fr-FR') : '…'}</span></div><div class="prefl">Place prise<span>${ARC.items ? (kb < 1024 ? Math.max(1, Math.round(kb)) + ' Ko' : (kb / 1024).toFixed(1).replace('.', ',') + ' Mo') : '…'}</span></div>${first ? `<div class="prefl">Depuis le<span>${esc(new Date(first).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }))}</span></div>` : ''}<div style="padding-top:16px"><button class="btn s line" data-act="arc-clear" ${A.length ? '' : 'disabled'}>Vider l’archive</button></div></section>`; }
   P.al = alSection();
@@ -8821,7 +8823,7 @@ async function calAct(a) {
       try { await calPost('/cal/del', { id: S.cal.id }); delete S.cal; UI.calShow = ''; save(); toast('Adresse coupée : le calendrier se vide à sa prochaine relecture'); }
       catch (e) { toast('Le calendrier ne répond pas, réessaie plus tard'); }
     }
-  } finally { CALQ.busy = false; if (UI.view === 'me') renderMe(); }
+  } finally { CALQ.busy = false; if (UI.view === 'me') meSync(); }
 }
 /* Mon espace (demande n° 65) : la page d'accueil en lignes, chaque réglage dans sa page (retour arrière, geste du bord, Échap) */
 const ME_T = { fav: 'Mes favoris', al: 'Alertes', cal: 'Calendrier', spo: 'Mode sans spoiler', pref: 'Préférences', src: 'Sources de lecture', xf: 'Autre appareil', sv: 'Sauvegarde', arc: 'Archive des actus', info: 'À propos' };
@@ -14254,6 +14256,7 @@ function knRy(p) {
   if (!p.id || !ryOk(p.lk) || isSoloK(p.ck || '')) return ''; const st = ryState(p); if (!st) return ''; if (st.wait) return { wait: 1 };
   if (st.cur.gs.some(masked) && !RY.rev[p.lk + ':' + p.id]) return '';
   const pts = ryPts(p.lk), n = st.ln.length, x = st.ln[n - 1], u = v => pts ? (v > 1 ? 'points' : 'point') : (v > 1 ? 'victoires' : 'victoire'), v = pts ? x.v : x.w, now2 = `${v}\u00a0${u(v)} après ${yrPl(n, 'match', 'matchs')}`;
+  if (st.pwait) return { wait: 1 }; // la saison dernière arrive : la ligne attend, elle ne change pas de conclusion sous les yeux
   const pv = st.opts.find(o => o.v === 'prev' && o.ln && o.ln.length >= n); if (!pv) return { n: String(v), t: `${u(v)} après ${yrPl(n, 'match', 'matchs')}`, s: esc(`${LEAGUES[p.lk].name} ${st.cur.lab || ''}`.trim()) };
   const y = pv.ln[n - 1], dv = v - (pts ? y.v : y.w), a = Math.abs(dv);
   return dv ? { n: String(a), bad: dv < 0, t: `${u(a)} ${dv > 0 ? 'de plus' : 'de moins'} qu’il y a un an`, s: now2 } : { n: '=', t: 'Autant qu’il y a un an', s: now2 };
