@@ -2317,6 +2317,10 @@ button.yrmo:active,.yrmo[data-act]:active{transform:scale(.98)}
 button.hrow.hsr{grid-template-columns:minmax(max-content,84px) minmax(0,1fr) auto}.hsr>span{white-space:nowrap}.hsr small span{display:inline-flex;flex-direction:column;align-items:flex-end;white-space:nowrap}.hsr small em{font-style:normal}.hsr .ssk0{width:52px}
 @media (max-width:359px){button.hrow.hsr{grid-template-columns:max-content minmax(max-content,1fr) auto;gap:8px}}
 .csc{min-height:0;border-top:0;margin-top:4px}.csc .hrow{border-top:1px solid var(--line)}.csh{margin:22px 0 2px;font-size:13px;font-weight:600}
+/* sa bête noire : deux lignes du calendrier qui l'attend, puis tous les adversaires */
+.bnbx .avr .tx>small:first-child{color:var(--tx2)}
+.bnr{display:grid;grid-template-columns:32px minmax(0,1fr) auto 44px;gap:12px;align-items:center;width:100%;min-height:48px;padding:6px 0;text-align:left;border-top:1px solid var(--line2)}
+.bnr .svtl{display:grid;place-items:center;width:32px;height:32px;border-radius:9px}.bnr .svtl .lg.rt{width:32px;height:32px;border-radius:9px;font-size:8px}.bnr b{font-size:13px;font-weight:600;line-height:1.3}.bnr small{font-size:12px;color:var(--mu);white-space:nowrap;font-variant-numeric:tabular-nums}.bnr em{font-style:normal;font-size:13px;font-weight:600;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 /* les matchs serrés */
 .mst thead th{width:68px}.msl{margin:20px 0 10px}.rylg.msl i{width:10px;height:10px;border:0;border-radius:3px;background:var(--mu);opacity:.5}.rylg.msl i.t{background:var(--fg);opacity:1}
 .msf .rvfx i.a,.msf .rvfx i.b{background:var(--mu);opacity:.5}.msf .rvfx i.t{background:var(--fg);opacity:1}
@@ -13277,9 +13281,9 @@ function teamSeasons(p, d) {
   const more = n < ys.length ? `<button class="more" data-act="ss-more"><span>Saisons plus anciennes</span>${chevSvg()}</button>` : '';
   return bx('ssl', 'Les saisons', '', `<p class="bxsub">${L.sport === 'soccer' ? 'Le classement final en championnat, toutes les saisons depuis 2005-06' : 'Le classement de la saison régulière, toutes les saisons depuis 2005-06'}. Touche une saison pour la raconter.</p>${rows}${more}`, 'ssbx');
 }
-// l'onglet Saisons : sur grand écran, ce départ à gauche, la liste à droite (.pgcols) ; ailleurs, l'un sous l'autre
+// l'onglet Saisons : sur grand écran, ce départ à gauche, la liste puis la bête noire à droite (.pgcols) ; ailleurs, l'un sous l'autre
 function teamSeaTab(p, d) {
-  const dep = teamDebut(p), l = teamSeasons(p, d); return dep ? `<div class="pgcols"><div class="pgc1">${dep}</div><div class="pgc2">${l}</div></div>` : l;
+  const dep = teamDebut(p), l = teamSeasons(p, d), bn = teamNoir(p); return dep || bn ? `<div class="pgcols"><div class="pgc1">${dep || l}</div><div class="pgc2">${dep ? l + bn : bn}</div></div>` : l;
 }
 function ssOpen(p0, y) {
   const d = D.team[p0.lk + ':' + p0.id]; const info = d && d.info; const T = p0.ck && TEAMS[p0.ck];
@@ -18919,6 +18923,37 @@ function teamDebut(p) {
   const nr = near.length ? `<h3 class="csh">Les plus proches, et leur classement final</h3>${near.map(a => row(a, 1)).join('')}` : '';
   return bx('csb', T, '', `<p class="bxsub">${esc(L.name)}, depuis ${esc(seq[0].lab)}</p><p class="ryln">${nw(say)}</p>${ext ? `<p class="rynt">${nw(ext)}</p>` : ''}${ch}${nr}
     <p class="bxs">Calcul FanSight d’après les résultats d’ESPN, ${L.sport === 'soccer' ? 'en championnat' : 'en saison régulière'}, au même nombre de matchs joués.${L.sport === 'soccer' ? ' Les points retirés par décision ne sont pas comptés.' : ''}${H.bad ? ` ${mxPl(H.bad, 'saison n’a pas répondu et manque', 'saisons n’ont pas répondu et manquent')} ici.` : ''} Un départ proche ne dit pas comment celui-ci finira.</p>`, 'hsbx');
+}
+
+/* ---------- sa bête noire (n° 3 de la même liste) ----------
+   Sous la liste des saisons : l'adversaire qui réussit le moins au club et celui qui lui réussit le mieux, d'après le pourcentage de
+   victoires depuis 2005-06, parmi ses adversaires de cette saison (les noms et les logos viennent du classement). Les mêmes saisons
+   gardées que « Ce départ face aux autres » : aucune lecture de plus. Toucher un adversaire ouvre leur rivalité. */
+const BN_MIN = { soccer: 8, football: 6 }, bnMin = lk => BN_MIN[LEAGUES[lk].sport] || 12;
+function bnList(p, st, H) {
+  const A = {}, put = (op, r) => { const a = A[op] = A[op] || { V: 0, N: 0, D: 0, n: 0 }; a.n++; a[r === 'O' ? 'D' : r]++; };
+  Object.keys(H.s).forEach(y => { if (+y < st.y) hsLine(p.lk, H.s[y]).forEach(x => put(x.op, x.r)); }); st.ln.forEach(x => put(String(x.g[wkSide(x.g, p.id) === 'home' ? 'away' : 'home'].id), x.r));
+  const T = new Map(); ((D.stand[p.lk] || {}).groups || []).forEach(g => g.entries.forEach(e => { if (e.team && String(e.team.id) !== String(p.id)) T.set(String(e.team.id), e.team); }));
+  const l = [...T].map(([id, t]) => ({ id, t, ...(A[id] || { n: 0 }) })).filter(a => a.n >= bnMin(p.lk)); l.forEach(a => { a.w = a.V / a.n; });
+  // du plus dur au plus facile ; à égalité, le plus de défaites, puis le plus de matchs
+  return l.sort((a, b) => a.w - b.w || b.D / b.n - a.D / a.n || b.n - a.n);
+}
+const bnRec = a => a.N ? `${a.V}\u2011${a.N}\u2011${a.D}` : `${a.V}\u2011${a.D}`, bnNm = t => t.shortDisplayName || t.displayName || t.name || '', bnPc = a => Math.round(a.w * 100) + '\u00a0%';
+function teamNoir(p) {
+  if (!p || !p.id || !ryOk(p.lk) || !rvOk(p.lk) || isSoloK(p.ck || '')) return ''; const st = ryState(p); if (!st || st.wait) return ''; const k = p.lk + ':' + p.id;
+  if (st.cur.gs.some(masked) && !RY.rev[k]) return ''; const H = hsOf(p, st); if (H.wait || H.ask) return ''; const L = LEAGUES[p.lk], l = bnList(p, st, H); if (l.length < 4) return '';
+  const a = l[0], z = l.filter(x => x.w === l[l.length - 1].w).sort((x, y) => x.D / x.n - y.D / y.n || y.n - x.n)[0]; if (a.w === z.w) return '';
+  const tie = a => l.filter(x => x !== a && x.V === a.V && x.D === a.D && x.n === a.n), top = [a, ...tie(a)], near = l.filter(x => !top.includes(x) && x.V === a.V && x.n === a.n); // les ex æquo sont tous nommés
+  const and = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' et ' + l[l.length - 1]; const ys = Object.keys(H.s).filter(y => H.s[y] && +y < st.y).sort(), sum = l.reduce((r, x) => [r[0] + x.V, r[1] + x.n], [0, 0]), soc = L.sport === 'soccer';
+  // leur prochain match, s'il est au calendrier du club
+  const c = wkSched(p.lk, p.id), nx = a => { const g = (c.gs || []).filter(g => g.state === 'pre' && g.date > now() && wkSide(g, p.id) && String(g[wkSide(g, p.id) === 'home' ? 'away' : 'home'].id) === a.id).sort((x, y) => x.date - y.date)[0]; return g ? `Prochain match : ${(relDay(g.date) || frDay(g.date, { day: 'numeric', month: 'short' })).replace(/ /g, '\u00a0')}` : ''; };
+  const go = a => `data-act="rv-open" data-la="${esc(p.lk)}" data-a="${esc(p.id)}" data-lb="${esc(p.lk)}" data-b="${esc(a.id)}"`;
+  const big = (a, lab) => { const n = nx(a); return `<button class="avr" ${go(a)}>${svTile(p.lk, a.t)}<span class="tx"><small>${lab}</small><b>${esc(bnNm(a.t))}</b><small>${esc(`${bnRec(a)} en ${mxPl(a.n, 'match', 'matchs')}`)}</small>${n ? `<small>${esc(n)}</small>` : ''}</span><span class="r"><b>${bnPc(a)}</b><small>de victoires</small></span></button>`; };
+  const key = 'bn:' + k, open = !!SR.op[key], part = Object.keys(H.s).some(y => H.s[y] && +y < st.y && !hsFull(p.lk, y, hsLine(p.lk, H.s[y]).length));
+  const list = `<div class="srr${open ? ' on' : ''}"><button class="srh" data-act="sr-o" data-k="${esc(key)}" aria-expanded="${open}"><span class="srt"><b>Ses ${l.length} adversaires, du plus dur au plus facile</b></span>${chevSvg()}</button>${open ? `<div class="bnl">${l.map(a => `<button class="bnr" ${go(a)}>${svTile(p.lk, a.t)}<b>${esc(bnNm(a.t))}</b><small>${esc(bnRec(a))}</small><em>${bnPc(a)}</em></button>`).join('')}</div>` : ''}</div>`;
+  return bx('bnb', 'Sa bête noire', '', `<p class="bxsub">Ses adversaires de cette saison, depuis ${esc(tsLab(H.c, +(ys[0] || st.y)))}</p><p class="ryln">${esc(`${and(top.map(x => bnNm(x.t)))} : ${mxPl(a.V, 'victoire', 'victoires')} en ${mxPl(a.n, 'match', 'matchs')}${top.length > 1 ? ' chacun' : ''}`.replace(/(\d) /g, '$1\u00a0'))}.</p><p class="rynt">${near.length ? `Autant de victoires contre ${esc(and(near.map(x => bnNm(x.t))))}, mais moins de défaites. ` : ''}Contre l’ensemble de ces adversaires, il gagne ${Math.round(sum[0] / sum[1] * 100)}\u00a0% de ses matchs.</p>
+    <div class="avl">${top.slice(0, 3).map(x => big(x, 'Lui réussit le moins')).join('')}${[z, ...tie(z)].slice(0, 3).map(x => big(x, 'Lui réussit le mieux')).join('')}</div>${list}
+    <p class="bxs">Calcul FanSight d’après les résultats d’ESPN, ${soc ? 'en championnat' : 'en saison régulière'}, avec ${bnMin(p.lk)} matchs au moins contre chacun.${L.sport === 'hockey' ? ' Une défaite en prolongation compte comme une défaite.' : ''}${soc ? ' Bilan : victoires, nuls, défaites.' : ''}${part ? ' ESPN n’a pas tous les matchs de certaines saisons.' : ''} Touche un adversaire pour voir leur rivalité, ${soc ? 'coupes' : 'playoffs'} compris${soc ? 'es' : ''}.</p>`, 'bnbx');
 }
 
 /* ---------- le rythme de la saison (demande n° 73, partie 2) ----------
