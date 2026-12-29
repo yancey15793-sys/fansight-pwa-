@@ -30,7 +30,8 @@ test('Liverpool : les six quarts d’heure, la phrase, les buteurs et les points
   expect(await txt(box(page).locator('.srt small').nth(0))).toBe('1 victoire, 2 nuls et 3 défaites · 5 points repris'); expect(await txt(box(page).locator('.srt small').nth(1))).toBe('8 victoires et 2 nuls · 4 points perdus');
   await expect(box(page).locator('.srt em')).toHaveCount(0); // hors des trois premiers du championnat
   // la boîte vient juste après « Les séries en cours », ou après la forme
-  const h = await page.locator('#page .lbx').evaluateAll(l => l.map(s => s.getAttribute('aria-labelledby'))); expect(h.indexOf('bub')).toBeGreaterThan(h.indexOf('ryb'));
+  const h = await page.locator('#page .lbx').evaluateAll(l => l.map(s => s.getAttribute('aria-labelledby'))); expect(h.indexOf('bub')).toBeGreaterThan(h.indexOf('ryb')); expect(h).toContain('tfm'); expect(h.indexOf('bub')).toBeGreaterThan(h.indexOf('tfm'));
+  if (h.includes('tkp')) expect(h.indexOf('tkp')).toBeGreaterThan(h.indexOf('bub')); // et avant les joueurs clés
   await expect(box(page).locator('.bxs')).toContainText('Calcul FanSight d’après les buts datés par ESPN, en championnat. Le temps additionnel'); expect(errs).toEqual([]);
 });
 
