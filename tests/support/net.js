@@ -85,6 +85,8 @@ export async function setupNet(context, { offline = false } = {}) {
   await context.route(/^https:\/\/a\.espncdn\.com\//, r => r.fulfill({ status: 200, headers: { 'content-type': 'image/png', 'access-control-allow-origin': '*' }, body: PNG }));
   await context.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, r => serve(r, r.request().url(), { 'User-Agent': r.request().headers()['user-agent'] || '' }));
   await context.route(/^https:\/\/site\.api\.espn\.com\//, r => serve(r, r.request().url(), {}, { needCors: true }));
+  // « Ce jour-là » lit les saisons passées des clubs suivis quelques secondes après l'accueil : aucune ici, sauf dans ce-jour.spec.js
+  await context.route(/^https:\/\/site\.api\.espn\.com\/.*[?&]fs-idx=1/, r => r.fulfill({ status: 200, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' }, body: '{"events":[]}' }));
   await context.route(/^https:\/\/fansight-pwa\.yancey15793\.workers\.dev\//, r => serve(r, r.request().url(), { Origin: ORIGIN }));
 }
 export const missingUrls = () => [...missing];
