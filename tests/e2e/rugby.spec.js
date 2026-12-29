@@ -84,7 +84,7 @@ test('premiers pas : l’onglet Rugby, les clubs et les sélections', async ({ p
 });
 
 test('l’image à partager : les marqueurs d’essais sous le score', async ({ page }) => {
-  await ruBoot(page); await match(page, 't14', '25922', '604451');
+  await ruBoot(page); await match(page, 't14', '25922', '604451'); await page.waitForFunction(() => (D.summary['604451'] || {}).j); // le résumé arrive après l'en-tête
   const r = await page.evaluate(async () => { const g = findGame('604451'), G = shGoals(g, D.summary['604451'].j); const b = await shDraw(g); return { h: G.h.map(x => x.who), a: G.a.length, size: b.size, type: b.type }; });
   expect(r.h).toEqual(['Celian Pouzelgues', 'Julien Marchand']); expect(r.a).toBe(0); expect(r.type).toBe('image/png'); expect(r.size).toBeGreaterThan(10000);
 });
