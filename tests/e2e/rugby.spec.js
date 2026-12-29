@@ -31,7 +31,8 @@ test('Champions Cup : les quatre poules ; Coupe du monde : les six poules du tir
 
 test('page de Toulouse : bilan, forme, toutes ses compétitions, une heure pas encore fixée', async ({ page }) => {
   await ruBoot(page); await team(page, 't14', '25922', 'Stade Toulousain'); const p = page.locator('#page');
-  await expect(p).toContainText('2e'); await expect(p).toContainText('9-0-4'); await expect(p).toContainText('Bayonne'); await expect(p).toContainText('Stade Ernest-Wallon');
+  await expect(p).toContainText('2e'); await expect(p).toContainText('9-0-4'); await expect(p).toContainText('Bayonne');
+  await page.locator('#page section[aria-labelledby="plb"] .srh', { hasText: 'Fiche du club' }).click(); await expect(p).toContainText('Stade Ernest-Wallon');
   await page.locator('#page nav.tabs [data-act="pg-tab"][data-k="matchs"]').click(); await expect(p).toContainText('Janvier 2027'); await expect(p).toContainText('Champions Cup'); await expect(p).toContainText('À fixer'); await expect(p).toContainText('15 matchs joués');
 });
 

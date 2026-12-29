@@ -1,4 +1,4 @@
-import { test, expect, boot } from '../support/fixtures.js';
+import { test, expect, boot, method } from '../support/fixtures.js';
 
 /* Onglet Stats d'un club (demande n° 74, partie 4) : la saison en chiffres (le rang dans le championnat,
    la saison d'avant, la meilleure depuis 2005-06), puis l'évolution saison par saison (une barre ouvre la saison).
@@ -15,6 +15,7 @@ async function openStats(page, lk, id, opt) {
 // toutes les saisons lues : plus de bloc d'attente
 async function settled(page) {
   await expect(page.locator('#page .skel')).toHaveCount(0, { timeout: 30000 });
+  await method(page.locator('#page section[aria-labelledby="stb"]'));
   await expect(page.locator('#page section[aria-labelledby="stb"] .bxs')).not.toContainText('lecture des saisons passées', { timeout: 30000 });
 }
 const box = page => page.locator('#page section[aria-labelledby="stb"]');
@@ -50,7 +51,7 @@ test('football : l’évolution, la meilleure saison en blanc, une barre ouvre l
   await expect(evo(page).locator('.stcap')).toHaveText(['La meilleure saison depuis 2005-06 : 2019-20, 99 pts (1er)']);
   await expect(evo(page).locator('rect[data-k="2019"]')).toHaveClass(/stbb/);
   await expect(evo(page).locator('rect[data-k="2026"]')).toHaveClass(/stbc/);
-  await expect(evo(page)).toContainText('Calcul FanSight d’après les classements d’ESPN');
+  await method(evo(page)); await expect(evo(page)).toContainText('Calcul FanSight d’après les classements d’ESPN');
   await expect(evo(page).locator('rect.stbb')).toHaveCount(1);
   await expect(evo(page).locator('rect.stbc')).toHaveCount(1);
   await evo(page).locator('rect[data-k="2019"]').click();

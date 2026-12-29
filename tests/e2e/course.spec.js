@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { test, expect, boot, homeReady, STORE, FAVS } from '../support/fixtures.js';
+import { test, expect, boot, homeReady, STORE, FAVS, clubTab } from '../support/fixtures.js';
 
 // Demande n° 73, partie 4 (prototype validé le 26 décembre 2026, « Oui ») : la course au titre et au maintien (fonctions `cr…`).
 // Ce qui est mathématiquement décidé et les places encore possibles, d'après le classement d'ESPN : football (deux fois le nombre
@@ -12,7 +12,7 @@ const BSA = JSON.parse(fs.readFileSync(path.join(DIR, 'bresil-2026-11-20.json'),
 const home = page => page.locator('#v-home section[aria-labelledby="crb"]');
 const pg = page => page.locator('#page section[aria-labelledby="crb"]');
 const comp = async (page, lk) => { await page.evaluate(lk => pickComp(lk), lk); await expect(home(page)).toBeVisible({ timeout: 20000 }); };
-const club = async (page, lk, id) => { await page.evaluate(([lk, id]) => openTeam(lk, id), [lk, id]); await expect(pg(page)).toBeVisible({ timeout: 20000 }); };
+const club = async (page, lk, id) => { await page.evaluate(([lk, id]) => openTeam(lk, id), [lk, id]); await clubTab(page, 'table'); await expect(pg(page)).toBeVisible({ timeout: 20000 }); };
 const bresil = async page => {
   await boot(page, { store: { onboarded: true, spo0: 1, fav: [...FAVS, 'L:bsa'] } }); await homeReady(page);
   await page.evaluate(en => { const o = D.stand.bsa; D.stand.bsa = { at: now() + 1e12, groups: [{ name: '', entries: en }], season: o && o.season, dyear: 0 }; }, BSA);
@@ -41,7 +41,7 @@ test('Premier League : la boîte discrète tant que rien n’est décidé, toute
   expect(errs).toEqual([]);
 });
 
-test('Liverpool : sa place, les places encore possibles et les deux écarts, après le rythme de la saison', async ({ page }) => {
+test('Liverpool : sa place, les places encore possibles et les deux écarts, sous le classement', async ({ page }) => {
   await boot(page); await homeReady(page); await club(page, 'pl', '364');
   await expect(pg(page).locator('.cqme b')).toHaveText('4e');
   await expect(pg(page).locator('.cqme')).toContainText('26 points · 23 matchs à jouer, 69 points encore à prendre');
@@ -49,7 +49,8 @@ test('Liverpool : sa place, les places encore possibles et les deux écarts, apr
   await expect(pg(page).locator('.cqq')).toHaveText('Rien n’est encore décidé.');
   await expect(pg(page).locator('.cqgp li')).toHaveText(['À 8 points du 1er, Arsenal', '14 points d’avance sur le 18e, Ipswich, premier relégable']);
   const ts = await page.locator('#page .lbx .bxh h2').allTextContents();
-  expect(ts.indexOf('La course')).toBe(ts.indexOf('Le rythme de la saison') + 1);
+  expect(ts[0]).toBe('La course'); // la première boîte sous le tableau, dans l'onglet Classement
+  expect(await page.evaluate(() => !!(document.querySelector('#page .strow').compareDocumentPosition(document.querySelector('#page section[aria-labelledby="crb"]')) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
 });
 
 test('NBA : par conférence, et les Knicks en matchs de retard', async ({ page }) => {

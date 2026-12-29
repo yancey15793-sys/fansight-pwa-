@@ -10,10 +10,10 @@ const duel = async (page, w, la, a, lb, b) => {
   await expect(page.locator('#page .duhd')).toBeVisible({ timeout: 15000 });
 };
 
-test('depuis la page du club : le bouton, la feuille (tes clubs, puis la ligue) et la page face à face', async ({ page }) => {
+test('depuis la page du club : la ligne, la feuille (tes clubs, puis la ligue) et la page face à face', async ({ page }) => {
   await boot(page, { store: store(['C:liv', 'C:nyk', 'L:pl', 'L:nba']) }); await homeReady(page);
   await page.evaluate(() => openTeam('pl', '364'));
-  const go = page.locator('#page .dugo');
+  const go = page.locator('#page section[aria-labelledby="plb"] [data-act="du-pick"]'); // « Pour aller plus loin »
   await expect(go).toHaveText('Comparer avec un autre club', { timeout: 15000 });
   await go.click();
   const sh = page.locator('#sheet');

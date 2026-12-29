@@ -1,11 +1,12 @@
-import { test, expect, boot, homeReady, FAVS } from '../support/fixtures.js';
+import { test, expect, boot, homeReady, FAVS, clubTab, method } from '../support/fixtures.js';
 
 // N° 1 de la liste du 29 décembre 2026 au soir : « Les matchs serrés » (fonctions `ms…`, `teamClose`).
-// Dans l'Aperçu d'un club, son bilan quand l'écart final est petit, comparé au reste de ses matchs et à la saison dernière.
+// Dans l'onglet Stats d'un club, son bilan quand l'écart final est petit, comparé au reste de ses matchs et à la saison dernière.
 // Mêmes calendriers que le rythme de la saison (rythme.spec.js) ; horloge au 17 décembre 2026, les matchs d'après ne comptent pas.
 const box = page => page.locator('#page section[aria-labelledby="msb"]');
 const club = async (page, lk, id) => {
   await page.evaluate(([lk, id]) => openTeam(lk, id), [lk, id]);
+  await clubTab(page, 'stats');
   await expect(box(page).locator('.ryln, .lhempty')).toBeVisible({ timeout: 20000 });
 };
 const rows = page => box(page).locator('.mst tbody tr').evaluateAll(l => l.map(r => [...r.children].map(c => c.textContent.replace(/\u2011/g, '-')).join(' | ')));
@@ -34,11 +35,11 @@ test('Knicks : 5 points ou moins, le reste, la saison dernière, la prolongation
   // la liste des matchs serrés, du plus récent au plus ancien
   await box(page).locator('.srh', { hasText: 'Les 9 matchs serrés' }).click();
   await expect(box(page).locator('.srfg .fc')).toHaveCount(9);
-  await expect(box(page).locator('.bxs')).toContainText('Un match est serré quand il finit à 5 points d’écart ou moins.');
+  await method(box(page)); await expect(box(page).locator('.bxs')).toContainText('Un match est serré quand il finit à 5 points d’écart ou moins.');
   await expect(box(page).locator('.bxs')).toContainText('ce bilan ne prédit rien');
-  // après le dernier cinq : l'ordre des boîtes d'avant n'a pas bougé
+  // après la saison en chiffres et son évolution
   const ts = await page.locator('#page .lbx h2').allTextContents();
-  expect(ts[ts.indexOf('Les matchs serrés') - 1]).toBe('Dernier cinq majeur');
+  expect(ts[ts.indexOf('Les matchs serrés') - 1]).toBe('L’évolution');
   expect(errs).toEqual([]);
 });
 
@@ -49,7 +50,7 @@ test('Liverpool : un but d’écart, les nuls comptés à part', async ({ page }
   await expect(box(page).locator('.mst thead th')).toHaveCount(2);
   expect(await rows(page)).toEqual(['Un but d’écart | 3-1 | 9-9', 'Deux buts ou plus | 4-2 | 8-3', 'Matchs nuls | 5 | 9']);
   await expect(box(page).locator('.rvfx i.n')).toHaveCount(5);
-  await expect(box(page).locator('.bxs')).toContainText('Les nuls sont comptés à part.');
+  await method(box(page)); await expect(box(page).locator('.bxs')).toContainText('Les nuls sont comptés à part.');
 });
 
 test('un club promu (Hull) : une seule colonne, sans la saison dernière', async ({ page }) => {
