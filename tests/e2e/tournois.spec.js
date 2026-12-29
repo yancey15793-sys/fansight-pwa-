@@ -79,7 +79,8 @@ test('Guadeloupe : rang du groupe, matchs par année civile, seulement les comp�
 
 test('France féminine : page à part, sans bilan 0-0-0, ses compétitions en français', async ({ page }) => {
   await boot(page, { store: store(['L:pl']) }); await homeReady(page); await team(page, 'wwc', '2755');
-  await expect(page.locator('#page')).toContainText('Islande', { timeout: 15000 });
+  await expect(page.locator('#page .ntl').first()).toContainText('Ligue des nations féminine 2027', { timeout: 15000 }); // la compétition en cours d'abord (29 décembre 2026)
+  await expect(page.locator('#page')).toContainText('Autriche');
   await expect(page.locator('#page .pgid').locator('..')).not.toContainText('0-0-0');
   await page.locator('#page .tabs button', { hasText: 'Matchs' }).click();
   await expect(page.locator('#page .tsb[data-g="ts"]')).toHaveText('2026 et 2027', { timeout: 15000 });
