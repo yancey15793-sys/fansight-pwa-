@@ -2311,6 +2311,10 @@ button.yrmo:active,.yrmo[data-act]:active{transform:scale(.98)}
 .yrc .lhempty .btn{pointer-events:auto}
 @media (max-width:359px){.yrc{padding-left:20px;padding-right:20px}.yrin0 .yrbig{font-size:120px}.yrn b{font-size:38px}}
 @media (prefers-reduced-motion:reduce){.yrc.in>*,.yrfr i,.yrbars i.cur::after{animation:none}.yrgo{transition:none}}
+/* les matchs serrés */
+.mst thead th{width:68px}.msl{margin:20px 0 10px}.rylg.msl i{width:10px;height:10px;border:0;border-radius:3px;background:var(--mu);opacity:.5}.rylg.msl i.t{background:var(--fg);opacity:1}
+.msf .rvfx i.a,.msf .rvfx i.b{background:var(--mu);opacity:.5}.msf .rvfx i.t{background:var(--fg);opacity:1}
+.msbx .dum{border-top:0;padding:14px 0 10px}.msbx .srr{border-top:1px solid var(--line)}.msbx .srr .srt b{font-size:14px}
 /* le rythme de la saison */
 .rybx .ryseg{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.rybx .ryseg .pf{height:32px;padding:0 14px;font-size:11px}
 .ryln{font-size:15px;font-weight:600;line-height:1.45;margin:14px 0 0}
@@ -14016,7 +14020,7 @@ function teamOverview(p, d, T, info) {
   const gs = LEAGUES[p.lk].nat ? tmGames(p, d) : d.games; let b = duBtn('t', p) + teamNext(p, gs) + ntBox(p, nt) + teamWeek(p) + teamAhead(p) + teamYear(p, T, info) + teamRhythm(p, info) + teamRace(p) + teamSoon(p) + teamForm(p, gs) + teamStreaks(p) + teamGoals(p, info);
   b += teamYt(p, tmGames(p, d)); // résumés vidéo officiels des derniers matchs
   // demande n° 34 : les joueurs clés de la saison, puis la dernière composition (avec les matchs de coupe déjà chargés)
-  const ag = tmGames(p, d); if (!ru) b += teamKeys(p, ag) + teamCaps(p, d) + teamXI(p, ag, d);
+  const ag = tmGames(p, d); if (!ru) b += teamKeys(p, ag) + teamCaps(p, d) + teamXI(p, ag, d) + teamClose(p);
   const left = b; b = ''; // grand écran : les boîtes à gauche, le reste à droite (.pgcols)
   if (se) {
     const v = ks => stv(se, ks); const rk = v(['rank']); const w = v(['wins', 'W']), l = v(['losses', 'L']), t = v(['ties', 'T']);
@@ -18785,6 +18789,48 @@ function slBox(p, a) {
     <p class="bxs">Calcul FanSight d’après ESPN. Un match compte « avec ${el ? 'elle' : 'lui'} » dès qu’${el ? 'elle' : 'il'} entre en jeu, même peu de temps.${soc ? ' Matchs amicaux écartés.' : ` Playoffs compris.${L.sport === 'hockey' ? ' Une défaite en prolongation compte comme une défaite.' : ''}`}${x.bad ? ` ${mxPl(x.bad, 'match sans composition lisible n’est pas compté', 'matchs sans composition lisible ne sont pas comptés')}.` : ''} L’écart ne vient pas que de ${el ? 'elle' : 'lui'} : les adversaires et les lieux changent.</p>`, 'slbx');
 }
 
+/* ---------- les matchs serrés (n° 1 de la liste du 29 décembre 2026 au soir) ----------
+   Dans l'Aperçu d'un club : ce qu'il fait quand l'écart final est petit, comparé au reste de ses matchs et à la saison dernière.
+   Les matchs sont ceux du rythme de la saison (championnat, saison régulière), donc aucune lecture de plus. Un trait par match,
+   vers le haut pour une victoire, vers le bas pour une défaite ; les matchs serrés ressortent, les autres sont en gris.
+   En football, les nuls sont comptés à part : ils sont toujours serrés, et fausseraient la comparaison. */
+const MS_GAP = { basketball: 5, football: 8, hockey: 1, soccer: 1, baseball: 1 }, MS_MIN = 3;
+const MS_L = { basketball: ['5 points ou moins', 'Plus de 5 points', 'à 5 points d’écart ou moins'], football: ['8 points ou moins', 'Plus de 8 points', 'à 8 points d’écart ou moins, soit une seule possession'],
+  hockey: ['Un but d’écart', 'Deux buts ou plus', 'à un but d’écart'], soccer: ['Un but d’écart', 'Deux buts ou plus', 'à un but d’écart'], baseball: ['Un point d’écart', 'Deux points ou plus', 'à un point d’écart'] };
+const MS_OT = { hockey: 'En prolongation ou aux tirs au but', baseball: 'En manches supplémentaires' };
+const msOt = g => g.sport !== 'soccer' && g.period > ({ hockey: 3, baseball: 9 }[g.sport] || (LEAGUES[g.lk] && LEAGUES[g.lk].half ? 2 : 4));
+// s : les serrés, o : les autres, p : après le temps réglementaire ([victoires, défaites]) ; n : les nuls ; it : chaque match
+function msSum(ln, id, gap) {
+  const r = { s: [0, 0], o: [0, 0], p: [0, 0], n: 0, it: [] };
+  ln.forEach(({ g, r: w }) => { const sc = fxSc(g, id), d = Math.abs(sc[0] - sc[1]), t = d <= gap; r.it.push({ g, w, d, t: t && w !== 'N' }); if (w === 'N') { r.n++; return; }
+    const i = w === 'V' ? 0 : 1; r[t ? 's' : 'o'][i]++; if (msOt(g)) r.p[i]++; });
+  return r;
+}
+function teamClose(p) {
+  if (!p || !p.id || !ryOk(p.lk) || isSoloK(p.ck || '')) return ''; const L = LEAGUES[p.lk], gap = MS_GAP[L.sport]; if (!gap) return '';
+  const st = ryState(p); if (!st || st.wait) return ''; const key = p.lk + ':' + p.id;
+  const R = msSum(st.ln, p.id, gap), n = R.s[0] + R.s[1], m = R.o[0] + R.o[1]; if (n < MS_MIN || m < MS_MIN) return '';
+  const sub = `<p class="bxsub">${esc(`${L.name} ${st.cur.lab || ''}${st.off ? ', saison terminée' : ''}`.trim())}</p>`;
+  if (st.cur.gs.some(masked) && !RY.rev[key]) return bx('msb', 'Les matchs serrés', '', `${sub}<div class="lhempty"><b>Résultats masqués</b><span>Mode sans spoiler : le bilan reste caché.</span><button class="btn s" data-act="ry-rev" data-k="${esc(key)}">${svg('eye')}Révéler</button></div>`, 'msbx');
+  const T = MS_L[L.sport], soc = L.sport === 'soccer', pc = r => Math.round(r[0] / (r[0] + r[1]) * 100), dv = R.s[0] / n - R.o[0] / m;
+  const say = `${Math.abs(dv) < .05 ? 'Autant de réussite' : dv > 0 ? 'Plus de réussite' : 'Moins de réussite'} quand ${soc ? 'un but fait la différence' : 'c’est serré'} : ${R.s[0]}\u00a0${R.s[0] > 1 ? 'victoires' : 'victoire'} sur\u00a0${n}, contre ${R.o[0]} sur\u00a0${m} ${soc ? 'avec un écart plus large' : 'le reste du temps'}.`;
+  const cell = (lab, r) => `<div><small>${lab}</small><b>${pc(r)}\u00a0%</b><span>de victoires</span><i style="--p:${pc(r)}%"></i><em>${mxPl(r[0] + r[1], 'match', 'matchs')}</em></div>`;
+  // le tableau : cette saison, et la saison dernière entière quand elle est dans le même championnat
+  const pv = st.opts.find(o => o.v === 'prev' && o.ln && o.ln.length), P = pv ? msSum(pv.ln, p.id, gap) : null, vd = r => `${r[0]}\u2011${r[1]}`;
+  const row = (l, f) => `<tr><th scope="row">${l}</th><td>${f(R)}</td>${P ? `<td>${f(P)}</td>` : ''}</tr>`, any = f => f(R) || P && f(P);
+  const tab = `<table class="slt mst"><thead><tr><td></td><th scope="col">${esc(st.cur.lab || 'Cette saison')}</th>${P ? `<th scope="col">${esc(pv.name)}</th>` : ''}</tr></thead><tbody>${row(T[0], x => vd(x.s))}${row(T[1], x => vd(x.o))}${any(x => x.n) ? row('Matchs nuls', x => x.n) : ''}${any(x => x.p[0] + x.p[1]) ? row(MS_OT[L.sport] || 'En prolongation', x => vd(x.p)) : ''}</tbody></table>`;
+  // la frise : un trait par match, la même que celle de la rivalité
+  const mx = Math.max(...R.it.map(x => x.d), 1), N = R.it.length, i = p.fi >= 0 && p.fi < N ? p.fi : -1, j0 = i < 0 ? R.it.map(x => x.t).lastIndexOf(true) : i;
+  const it = R.it.map(x => ({ g: x.g, tx: `${rvDM(x.g)}, ${{ V: 'victoire', D: 'défaite', N: 'match nul' }[x.w]} ${fxSc(x.g, p.id).join('-')}${x.t ? ', match serré' : ''}`, h: x.w === 'N' ? '<i class="n"></i>' : `<i class="${x.w === 'V' ? 'a' : 'b'}${x.t ? ' t' : ''}" style="--h:${(14 + 86 * x.d / mx).toFixed(0)}%"></i>` }));
+  RV.pt = { p, it, cap: x => duMeet(x.g, '', 1) };
+  const fr = `<div class="rylg msl"><span><i class="t"></i>${soc ? 'Un but d’écart' : 'Serré'}</span><span><i></i>Les autres</span></div><div class="rvf msf${i >= 0 ? ' on' : ''}${N > 45 ? ' th' : ''}"><div class="rvfx" aria-hidden="true">${it.map((x, j) => `<span${j === i ? ' class="s"' : ''} style="--i:${N > 45 ? j / 3 : j}">${x.h}</span>`).join('')}</div>`
+    + `<input type="range" class="rvrg" min="0" max="${N - 1}" step="1" value="${j0}" aria-label="Choisir un match sur la frise" aria-valuetext="${esc(it[j0].tx)}"></div><div class="rvfc">${rvCap(j0)}</div>`;
+  const ok = 'ms:' + key, open = !!SR.op[ok], tg = R.it.filter(x => x.t).map(x => x.g).reverse();
+  const list = `<div class="srr${open ? ' on' : ''}"><button class="srh" data-act="sr-o" data-k="${esc(ok)}" aria-expanded="${open}"><span class="srt"><b>Les ${n} matchs ${soc ? 'à un but d’écart' : 'serrés'}</b></span>${chevSvg()}</button>${open ? `<div class="fg srfg">${tg.map(g => srCell(p, g, soc)).join('')}</div>` : ''}</div>`;
+  return bx('msb', 'Les matchs serrés', '', `${sub}<p class="ryln">${say}</p><div class="slc">${cell(T[0], R.s)}${cell(T[1], R.o)}</div>${tab}${fr}${list}
+    <p class="bxs">Calcul FanSight d’après les résultats d’ESPN, ${soc ? 'en championnat' : 'en saison régulière'}. Un match est serré quand il finit ${T[2]}.${soc ? ' Les nuls sont comptés à part.' : ''}${L.sport === 'hockey' ? ' Une défaite en prolongation compte comme une défaite.' : ''} Vers le haut, les victoires ; vers le bas, les défaites. Glisse le doigt pour lire chaque match. Sur si peu de matchs, ce bilan ne prédit rien.</p>`, 'msbx');
+}
+
 /* ---------- le rythme de la saison (demande n° 73, partie 2) ----------
    La courbe de la saison d'un club en championnat, match après match, comparée à la saison dernière au même moment
    (le même nombre de matchs joués), au premier du classement ou au dernier club comparé. Tout vient des calendriers d'ESPN.
@@ -19569,7 +19615,7 @@ function rvFrise(p, gs, A, B, o) {
     <div class="rvft" aria-hidden="true">${tk.map(t => `<span style="left:${t[0].toFixed(1)}%"${t[2]}>${esc(tsLab(o.c, t[1]))}</span>`).join('')}</div>
     <div class="rvfc">${rvCap(i < 0 ? n - 1 : i)}</div><p class="bxs">${many ? `Vers le haut, les victoires ${esc(rvDe(A, p.la))} ; vers le bas, celles ${esc(rvDe(B, p.lb))}. Glisse le doigt pour lire chaque saison.` : `Vers le haut, une victoire ${esc(rvDe(A, p.la))} ; vers le bas, ${esc(rvDe(B, p.lb))}. Plus le trait est long, plus l’écart est large. Glisse le doigt pour lire chaque match.`}</p>`, 'dubx rvbx');
 }
-const rvCap = i => { const d = RV.pt, x = d && d.it[i]; return !x ? '' : d.many ? `<p class="rvcy"><b>${esc(x.tx)}</b></p>` : duMeet(x.g, rvX(x.g, d.p.a), 1); };
+const rvCap = i => { const d = RV.pt, x = d && d.it[i]; return !x ? '' : d.cap ? d.cap(x) : d.many ? `<p class="rvcy"><b>${esc(x.tx)}</b></p>` : duMeet(x.g, rvX(x.g, d.p.a), 1); };
 function rvPick(i, el) {
   const d = RV.pt; if (!d || pgTop() !== d.p) return; i = Math.max(0, Math.min(d.it.length - 1, i)); if (d.p.fi === i) return; d.p.fi = i;
   const f = el || $('#page .rvf'); if (!f) return; f.classList.add('on'); f.querySelectorAll('.rvfx>span').forEach((s, j) => s.classList.toggle('s', j === i));
