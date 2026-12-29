@@ -68,7 +68,7 @@ test('Copa América : édition 2024, la finale, quatre groupes', async ({ page }
   await expect(page.locator('#lhm')).toHaveText('Finale', { timeout: 15000 });
   await expect(aff(page).locator('.mln')).toContainText('Argentine');
   await expect(aff(page).locator('.mln')).toContainText('Colombie');
-  await expect(aff(page)).toContainText('Argentine qualifié après prolongation');
+  await expect(aff(page)).toContainText('Argentine vainqueur après prolongation');
   await expect(table(page).locator('.lhseg button')).toHaveText(['A', 'B', 'C', 'D'], { timeout: 15000 });
 });
 
