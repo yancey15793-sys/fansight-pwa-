@@ -8,7 +8,7 @@ test('une tuile du rail ouvre la page du club, avec ses onglets', async ({ page 
   await expect(page.locator('#page')).toHaveClass(/\bon\b/);
   await expect(page.locator('#page .pgbar')).toBeVisible();
   const tabs = await page.locator('#page .tabs [data-act="pg-tab"]').allTextContents();
-  expect(tabs).toEqual(['Aperçu', 'Actus', 'Matchs', 'Saisons', 'Stats', 'Classement', 'Effectif']); // Actus en deuxième depuis la demande n° 28, Saisons et Stats depuis la demande n° 74
+  expect(tabs).toEqual(['Aperçu', 'Actus', 'Matchs', 'Classement', 'Effectif', 'Stats', 'Saisons']); // Actus en deuxième depuis la demande n° 28, Saisons et Stats depuis la demande n° 74, cet ordre depuis l'audit du 29 décembre 2026
   await expect(page.locator('#page')).toContainText('Liverpool');
   await page.locator('#page .tabs [data-act="pg-tab"][data-k="table"]').click();
   await expect(page.locator('#page')).toContainText('Arsenal'); // le classement de Premier League est chargé

@@ -1,4 +1,4 @@
-import { test, expect, boot } from '../support/fixtures.js';
+import { test, expect, boot, clubTab } from '../support/fixtures.js';
 
 /* Demande n° 34, partie 1 : classement par conférence, ligue et division dans les ligues américaines ;
    retour arrière qui ramène là où on s'était arrêté ; images des « Dernières actus » de l'Aperçu. */
@@ -88,11 +88,12 @@ test('Aperçu du club : les Dernières actus portent l’image de l’article', 
   await page.route(u => /[?&]url=|\/news(\?|$)|\.rss|\/feed|\/rss/.test(u.href), r => r.abort());
   await boot(page, { ls });
   await page.evaluate(() => openTeam('pl', '364'));
-  const box = page.locator('#page .pgsec.eyebrow', { hasText: 'Dernières actus' });
-  await expect(box).toHaveCount(1, { timeout: 15000 });
-  const rows = page.locator('#page .nrow.th');
-  expect(await rows.count()).toBeGreaterThan(0);
-  await expect(rows.first().locator('img.thumb')).toHaveAttribute('src', /espncdn\.com\/photo/);
+  const box = page.locator('#page section[aria-labelledby="tnw"]');
+  await expect(box.locator('h2')).toHaveText('Dernières actus', { timeout: 15000 });
+  const rows = box.locator('.dzr');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.first().locator('img')).toHaveAttribute('src', /espncdn\.com\/photo/);
+  await box.getByRole('button', { name: 'Tout voir' }).click(); await expect(page.locator('#page nav.tabs [data-k="news"]')).toHaveAttribute('aria-pressed', 'true');
 });
 
 /* Partie 2 : zones de qualification, joueurs clés de la saison, dernière composition, palmarès (Wikidata) */
@@ -160,29 +161,30 @@ for (const width of [320, 390]) test(`Aperçu du club à ${width} px : joueurs c
   await boot(page);
   await page.evaluate(() => openTeam('pl', '364'));
   const box = t => page.locator('#page .lbx', { has: page.locator('.bxh h2', { hasText: t }) });
-  await expect(box('Dernier onze')).toHaveCount(1, { timeout: 15000 });
-  // ordre : Prochain match, Sa semaine (demande n° 72, partie 7), Le calendrier qui l'attend (idée D de la liste du 29 décembre 2026), Le rythme de la saison (demande n° 73, partie 2), La course (partie 4), Forme, Joueurs clés, Dernier onze ; le Palmarès a son onglet depuis la demande n° 70
-  await expect(box('Le rythme de la saison')).toHaveCount(1, { timeout: 15000 });
-  await expect(box('La course')).toHaveCount(1, { timeout: 15000 });
-  // « Quand Liverpool marque » (n° 3 de la liste du 29 décembre 2026) se place entre Forme et Joueurs clés le temps de lire le calendrier du championnat, absent
-  // des données figées : l'ordre se lit une fois ce chargement fini (sa place avec des données est vérifiée dans quand-marque.spec.js)
-  await expect(page.locator('#page .bubx .skel')).toHaveCount(0, { timeout: 15000 });
+  await expect(box('Joueurs clés de la saison')).toHaveCount(1, { timeout: 15000 });
+  // l'ordre depuis l'audit du 29 décembre 2026 : quand joue-t-il, où en est-il, quoi de neuf, puis les analyses en une ligne chacune (« À savoir ») ; le Palmarès a son onglet depuis la demande n° 70
+  await expect(page.locator('#page .knbx .skel')).toHaveCount(0, { timeout: 15000 });
   const T = await page.locator('#page .lbx .bxh h2').allTextContents();
-  expect(T.slice(0, 8)).toEqual(['Prochain match', 'Sa semaine', 'Le calendrier qui l’attend', 'Le rythme de la saison', 'La course', 'Forme', 'Joueurs clés de la saison', 'Dernier onze']);
+  expect(T.filter(t => t !== 'Dernières actus')).toEqual(['Prochain match', 'Sa semaine', 'Classement', 'Forme', 'À savoir', 'Joueurs clés de la saison', 'Pour aller plus loin']);
   await expect(page.locator('#page .tabs [data-k="palm"]')).toHaveText('Palmarès', { timeout: 15000 });
   expect(T).not.toContain('Palmarès');
   const kp = box('Joueurs clés de la saison');
   await expect(kp.locator('.tkt small')).toHaveText(['Meilleur buteur', 'Meilleur passeur', 'Gardien']);
   await expect(kp.locator('.tkr').first()).toContainText('Alexander Isak'); await expect(kp.locator('.tkr').first().locator('.tkv')).toHaveText('7buts');
   await expect(kp.locator('.tkr').first()).toContainText('en 15 matchs');
-  // le onze : la formation, trois lignes et le gardien en bas, attaquants en haut, de gauche à droite
-  const xi = box('Dernier onze');
+  // rien ne déborde, aucun nom coupé, dans chacun des trois onglets
+  const cut = () => page.evaluate(() => ({ o: $('#page').scrollWidth - $('#page').clientWidth, c: $$('#page .xin, #page .tkt b, #page .pmr b').filter(e => e.scrollWidth > e.clientWidth + 1).length }));
+  expect(await cut()).toEqual({ o: 0, c: 0 });
+  // le onze, en tête de l'Effectif : la formation, trois lignes et le gardien en bas, attaquants en haut, de gauche à droite
+  await clubTab(page, 'squad'); const xi = box('Dernier onze'); await expect(xi).toHaveCount(1, { timeout: 15000 });
+  expect((await page.locator('#page .lbx .bxh h2').allTextContents())[0]).toBe('Dernier onze');
   await expect(xi.locator('.xifm')).toHaveText('4-3-3');
   expect(await xi.locator('.xil').evaluateAll(a => a.map(l => [...l.querySelectorAll('.xin')].map(e => e.textContent))))
     .toEqual([['Gakpo', 'Isak', 'Salah'], ['Gravenberch', 'Mac Allister', 'Szoboszlai'], ['Kerkez', 'van Dijk', 'Konaté', 'Frimpong'], ['Becker']]);
   await expect(xi.locator('.xip', { hasText: 'Salah' }).locator('.xib')).toHaveText('2');
   await expect(xi.locator('.xip', { hasText: 'Gakpo' }).locator('.xib svg')).toHaveCount(1);
   await expect(xi.locator('.bxsub')).toContainText('Premier League');
+  expect(await cut()).toEqual({ o: 0, c: 0 });
   // palmarès : Wikidata, le club de football parmi les résultats de la recherche ; dans son onglet
   await page.locator('#page .tabs [data-k="palm"]').click();
   // (la fiche du club et le SPARQL réunis, chaque saison comptée une fois ; la finale compte pour sa saison ; nom en français, sinon en anglais)
@@ -194,8 +196,7 @@ for (const width of [320, 390]) test(`Aperçu du club à ${width} px : joueurs c
   await expect(pm.locator('.pmr').nth(2).locator('.pmy span')).toHaveText(['2023-24']);
   await expect(pm.locator('.xifm')).toHaveText('4 titres');
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sifflet.palm'))['pl:364'].q)).toBe('Q1130849');
-  // rien ne déborde, aucun nom coupé
-  expect(await page.evaluate(() => ({ o: $('#page').scrollWidth - $('#page').clientWidth, c: $$('#page .xin, #page .tkt b, #page .pmr b').filter(e => e.scrollWidth > e.clientWidth + 1).length }))).toEqual({ o: 0, c: 0 });
+  expect(await cut()).toEqual({ o: 0, c: 0 });
 });
 
 test('sans résumé ni Wikidata, les boîtes disparaissent ; en mode sans spoiler, le onze sans buts', async ({ page }) => {
@@ -205,7 +206,9 @@ test('sans résumé ni Wikidata, les boîtes disparaissent ; en mode sans spoile
   await page.evaluate(() => openTeam('pl', '364'));
   await expect(page.locator('#page .lbx .bxh h2').first()).toBeVisible({ timeout: 15000 });
   await page.waitForTimeout(1500);
-  await expect(page.locator('#page .lbx', { has: page.locator('.bxh h2', { hasText: /Joueurs clés|Dernier onze|Palmarès/ }) })).toHaveCount(0);
+  const none = page.locator('#page .lbx', { has: page.locator('.bxh h2', { hasText: /Joueurs clés|Dernier onze|Palmarès/ }) });
+  await expect(none).toHaveCount(0);
+  await clubTab(page, 'squad'); await expect(page.locator('#page .sqrow').first()).toBeVisible({ timeout: 15000 }); await expect(none).toHaveCount(0);
   await expect(page.locator('#page .tabs [data-k="palm"]')).toHaveCount(0);
   sum = LIVSUM;
   await page.evaluate(() => { S.spoiler.liv = true; Object.keys(D.summary).forEach(k => delete D.summary[k]); renderPage(); });

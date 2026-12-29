@@ -20,9 +20,9 @@ async function openSeason(page, lk, id, y, opt) {
 const row = (page, y) => page.locator(`#page .ssr[data-k="${y}"]`);
 const cells = page => page.locator('#page .lbx').filter({ hasText: 'Le bilan' }).locator('.sgrid > div');
 
-test('l’onglet Saisons : entre Matchs et Classement, huit saisons puis les plus anciennes', async ({ page }) => {
+test('l’onglet Saisons : après Stats, huit saisons puis les plus anciennes', async ({ page }) => {
   await openTab(page, 'pl', '364');
-  await expect(page.locator('#page nav.tabs [data-act="pg-tab"]')).toHaveText(['Aperçu', 'Actus', 'Matchs', 'Saisons', 'Stats', 'Classement', 'Effectif']);
+  await expect(page.locator('#page nav.tabs [data-act="pg-tab"]')).toHaveText(['Aperçu', 'Actus', 'Matchs', 'Classement', 'Effectif', 'Stats', 'Saisons']);
   await expect(page.locator('#page .ssr')).toHaveCount(8);
   await expect(row(page, '2026').locator('span').first()).toHaveText('2026-27En cours');
   await expect(row(page, '2023')).toHaveText('2023-243e82 pts');
@@ -90,13 +90,16 @@ test('mode sans spoiler : la saison en cours reste masquée, les saisons passée
   await expect(page.locator('#page .ssmo').first()).toContainText('6 – 1');
 });
 
-test('l’Historique de l’Aperçu ouvre la page de chaque saison', async ({ page }) => {
+test('de l’Aperçu à l’onglet Saisons par la ligne du rythme : chaque saison ouvre sa page', async ({ page }) => {
   await boot(page);
   await page.evaluate(() => openTeam('pl', '364'));
-  const h = page.locator('#page .ssr[data-act="ss-open"]').first();
+  // l'Aperçu n'a plus d'Historique : ses trois lignes sont dans l'onglet Saisons, avec toutes les autres
+  const ry = page.locator('#page .knbx [data-v="ryb"]'); await expect(ry).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('#page .ssr')).toHaveCount(0);
+  await ry.click();
+  await expect(page.locator('#page nav.tabs [data-k="sea"]')).toHaveAttribute('aria-pressed', 'true');
+  const h = page.locator('#page .ssr[data-act="ss-open"][data-k="2025"]');
   await expect(h).toBeVisible({ timeout: 15000 });
-  // le bouton de l'Historique : « Le rythme de la saison » mène aussi à l'onglet Saisons, par « Face à toutes ses saisons », dès qu'il est chargé
-  await expect(page.locator('#page [data-act="pg-tab"][data-k="sea"].more').filter({ hasText: /^\s*Toutes les saisons\s*$/ })).toHaveCount(1);
   const y = await h.getAttribute('data-k');
   await h.click();
   await expect(page.locator('#page .ssh .eyebrow')).toHaveText(new RegExp('^Saison ' + y + '-'));

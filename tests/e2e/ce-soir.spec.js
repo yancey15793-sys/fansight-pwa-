@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { test, expect, boot, homeReady, FAVS } from '../support/fixtures.js';
+import { test, expect, boot, homeReady, FAVS, clubTab, method } from '../support/fixtures.js';
 
 // Liste du 29 décembre 2026, n° 1 : « Si ça s'arrêtait ce soir » (fonctions `cs…`), les affiches du premier tour d'après le classement du
 // jour et la règle de chaque compétition. Classements figés, ceux d'ESPN en décembre 2026 : tests/fixtures/net, et fixtures/ce-soir pour
@@ -17,7 +17,7 @@ const open = async (page, fav = [], spoiler = {}) => {
   await boot(page, { store: { onboarded: true, spo0: 1, spoiler, fav: [...FAVS, ...fav] } }); await homeReady(page);
 };
 const comp = async (page, lk) => { await page.evaluate(lk => pickComp(lk), lk); await expect(home(page)).toBeVisible({ timeout: 20000 }); };
-const club = async (page, lk, id) => { await page.evaluate(([lk, id]) => openTeam(lk, id), [lk, id]); await expect(pg(page)).toBeVisible({ timeout: 20000 }); };
+const club = async (page, lk, id) => { await page.evaluate(([lk, id]) => openTeam(lk, id), [lk, id]); await clubTab(page, 'table'); await expect(pg(page)).toBeVisible({ timeout: 20000 }); };
 // les affiches : « 4 Hawks – 5 Pistons », une par ligne de deux ; une équipe qui attend : « 1 Bills – Exempté du 1er tour »
 const pairs = box => box.locator('.csq2').evaluateAll(l => l.map(q => [...q.children].map(c => [...c.querySelectorAll('.cst')].map(b => [b.querySelector('i'), b.querySelector('.kn')].filter(Boolean).map(x => x.textContent).join(' ')).join(' / ')).join(' – ')));
 // les noms coupés au milieu d'un mot
@@ -87,7 +87,7 @@ test('la page d’un club : son affiche, sa place au play-in, ou ce qui lui manq
   await expect(pg(page).locator('.cqln')).toHaveText('Directement en huitièmes');
   await expect(pg(page).locator('.cqq')).toHaveText('Contre un vainqueur de barrage : Inter Milan, FC Porto, Atlético ou Man Utd. Le tirage au sort choisira.');
   await expect(pg(page).locator('.csq')).toHaveCount(1);
-  await expect(pg(page).locator('.bxs')).toHaveText('Calcul FanSight d’après le classement d’ESPN du 17 décembre à 18:18 et la règle de la compétition. Aucune projection.');
+  await method(pg(page)); await expect(pg(page).locator('.bxs')).toHaveText('Calcul FanSight d’après le classement d’ESPN du 17 décembre à 18:18 et la règle de la compétition. Aucune projection.');
   await club(page, 'l1', '176'); // Marseille, 24e de la Ligue Europa
   await expect(pg(page).locator('.cqln')).toHaveText('Un barrage contre Olympiacos ou Hoffenheim');
   await expect(pg(page).locator('.cqq')).toContainText('Match retour à l’extérieur. Puis, en huitièmes, Union SG ou AZ Alkmaar.');

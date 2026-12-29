@@ -90,16 +90,14 @@ test('les gestes : flèches du clavier, Échap ; un moment ouvre son match', asy
   await expect(page.locator('#match')).toContainText('Qarabag');
 });
 
-test('l’Aperçu du club : Son année après Sa semaine, ses seules cartes', async ({ page }) => {
+test('l’Aperçu du club : Son année dans Pour aller plus loin, ses seules cartes', async ({ page }) => {
   await boot(page); await homeReady(page); await force(page); await ready(page);
   await page.evaluate(() => openTeam('nba', '18'));
-  const b = page.locator('#page section[aria-labelledby="yrb"]');
-  await expect(b.locator('.yrln')).toHaveText('95 matchs · 61 V · 34 D · Champion NBA', { timeout: 15000 });
-  await expect(b.locator('.yrfr i')).toHaveCount(95);
-  const titles = await page.locator('#page .lbx h2').allTextContents();
-  // « Le calendrier qui l'attend » (idée D de la liste du 29 décembre 2026) s'est glissé entre les deux
-  expect(titles.slice(titles.indexOf('Son année 2026') - 2, titles.indexOf('Son année 2026'))).toEqual(['Sa semaine', 'Le calendrier qui l’attend']);
-  await b.locator('[data-act="yr-open"]').click();
+  const b = page.locator('#page section[aria-labelledby="plb"] [data-act="yr-open"]');
+  await expect(b).toHaveText('Son année 202695 matchs · 61 V · 34 D · Champion NBA', { timeout: 15000 });
+  // la dernière boîte de l'Aperçu (la page d'un club rangée, 29 décembre 2026)
+  expect((await page.locator('#page .lbx h2').allTextContents()).pop()).toBe('Pour aller plus loin');
+  await b.click();
   await expect(page.locator('#yr .yrbars i')).toHaveCount(4); // trois cartes et le bilan, sans ouverture
   await expect(card(page).locator('h2')).toHaveText('New York Knicks');
 });
@@ -108,9 +106,9 @@ test('un club hors du catalogue : son année dans son Aperçu, même après que 
   await boot(page); await homeReady(page); await force(page); await ready(page);
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   await page.evaluate(() => openTeam('pl', '306')); // Hull City
-  const b = page.locator('#page section[aria-labelledby="yrb"]');
-  await expect(b.locator('.yrln')).toHaveText('44 matchs · 17 V · 14 N · 13 D', { timeout: 15000 });
-  await b.locator('[data-act="yr-open"]').click();
+  const b = page.locator('#page section[aria-labelledby="plb"] [data-act="yr-open"]');
+  await expect(b).toHaveText('Son année 202644 matchs · 17 V · 14 N · 13 D', { timeout: 15000 });
+  await b.click();
   await expect(card(page).locator('h2')).toHaveText('Hull City');
   expect(errs).toEqual([]);
 });

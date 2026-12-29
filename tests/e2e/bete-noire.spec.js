@@ -1,4 +1,4 @@
-import { test, expect, boot, homeReady, FAVS } from '../support/fixtures.js';
+import { test, expect, boot, homeReady, FAVS, method } from '../support/fixtures.js';
 
 // N° 3 de la liste du 29 décembre 2026 au soir : « Sa bête noire » (fonctions `bn…`, `teamNoir`), sous la liste des saisons d'un club.
 // Les saisons passées sont posées telles que l'app les garde (`sifflet.histo`) : aucun appel de plus. La saison en cours est celle du
@@ -20,7 +20,7 @@ test('Liverpool : le plus dur, le plus facile, tous les autres à déplier, et l
   await expect(b.locator('.avr')).toHaveCount(2); await expect(b.locator('.avr').first()).toContainText(`${v}‑${3 + m.N}‑${15 + m.D} en ${n} matchs`); await expect(b.locator('.avr .r b').first()).toHaveText(`${Math.round(v / n * 100)} %`); await expect(b.locator('.avr').nth(1)).toContainText('Bournemouth'); await expect(b.locator('.avr .tx>small:first-child')).toHaveText(['Lui réussit le moins', 'Lui réussit le mieux']);
   // la liste : ni l'ancien adversaire, ni celui de trop peu de matchs
   await expect(b.locator('.bnr')).toHaveCount(0); await b.locator('.srh').click(); await expect(b.locator('.bnr')).toHaveCount(5); const pc = await b.locator('.bnr em').allTextContents(); expect(pc.map(x => parseInt(x))).toEqual(pc.map(x => parseInt(x)).sort((x, y) => x - y));
-  await expect(b.locator('.bxs')).toContainText('Calcul FanSight d’après les résultats d’ESPN, en championnat, avec 8 matchs au moins contre chacun. Bilan : victoires, nuls, défaites. ESPN n’a pas tous les matchs de certaines saisons.');
+  await method(b); await expect(b.locator('.bxs')).toContainText('Calcul FanSight d’après les résultats d’ESPN, en championnat, avec 8 matchs au moins contre chacun. Bilan : victoires, nuls, défaites. ESPN n’a pas tous les matchs de certaines saisons.');
   expect(await page.locator('#page .lbx h2').allTextContents()).toEqual(expect.arrayContaining(['Les saisons', 'Sa bête noire'])); const t = await page.locator('#page .lbx h2').allTextContents(); expect(t.indexOf('Sa bête noire')).toBe(t.indexOf('Les saisons') + 1);
   await b.locator('.avr').first().click(); await expect.poll(() => page.evaluate(() => { const p = pgTop(); return [p.kind, p.a, p.b]; })).toEqual(['riv', '364', '360']); expect(errs).toEqual([]);
 });
@@ -31,7 +31,7 @@ test('Knicks : les ex æquo sont tous nommés ; masqué sans spoiler', async ({ 
   const free = await page.evaluate(() => { const p = pgTop(), S = new Set(ryState(p).ln.map(x => String(x.g[wkSide(x.g, p.id) === 'home' ? 'away' : 'home'].id))); return D.stand.nba.groups.flatMap(g => g.entries).map(e => [String(e.team.id), bnNm(e.team)]).filter(([i]) => i !== '18' && !S.has(i)).slice(0, 5); }); expect(free).toHaveLength(5);
   const [a, b1, c, d, e] = free; await pose(page, 'nba:18', { [a[0]]: R(3, 0, 12), [b1[0]]: R(3, 0, 12), [c[0]]: R(3, 0, 12), [d[0]]: R(9, 0, 6), [e[0]]: R(12, 0, 3) }, 2006, 2026);
   await page.locator('#page nav.tabs [data-act="pg-tab"][data-k="sea"]').click(); const b = box(page); await expect(b.locator('.ryln')).toHaveText(new RegExp(' : 3\\svictoires en 15\\smatchs chacun\\.$'), { timeout: 15000 }); for (const x of [a, b1, c]) await expect(b.locator('.ryln')).toContainText(x[1]);
-  await expect(b.locator('.avr')).toHaveCount(4); await expect(b.locator('.avr').last()).toContainText(e[1]); await expect(b.locator('.avr .r b').last()).toHaveText('80 %'); await expect(b.locator('.bxs')).toContainText('en saison régulière, avec 12 matchs au moins contre chacun. Touche un adversaire pour voir leur rivalité, playoffs compris.');
+  await expect(b.locator('.avr')).toHaveCount(4); await expect(b.locator('.avr').last()).toContainText(e[1]); await expect(b.locator('.avr .r b').last()).toHaveText('80 %'); await method(b); await expect(b.locator('.bxs')).toContainText('en saison régulière, avec 12 matchs au moins contre chacun. Touche un adversaire pour voir leur rivalité, playoffs compris.');
   await page.evaluate(() => { S.spoiler = { nba: true }; save(); renderPage(); }); await expect(b).toHaveCount(0);
 });
 
