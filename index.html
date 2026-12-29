@@ -1002,6 +1002,24 @@ body.cmp .gmain>.days{top:var(--fixc,var(--fixh,0px))}
 #lhplay b{font-size:15px;line-height:1.35}#lhplay small{font-size:11px;color:var(--mu)}#lhplay p{margin:0;color:var(--tx2)}
 #lhplay .gb{position:absolute;top:calc(14px + var(--safe-t));right:16px;width:44px;height:44px;border-radius:50%;background:var(--s1);display:flex;align-items:center;justify-content:center}
 /* joueurs : une liste, la photo dans une tuile carrée sur la couleur du club */
+/* les stars de la nuit (29 décembre 2026) : la première en grand, quatre lignes, les plus hauts totaux */
+.stn1{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center;width:100%;cursor:pointer}
+.stn1 .pt{position:relative;width:96px;height:96px;border-radius:18px;overflow:hidden;background:var(--s2);display:flex;align-items:center;justify-content:center}
+.stn1 .pt .lg{width:56px;height:56px;border-radius:0;background:transparent}.stn1 .pt .lg img{width:100%;height:100%;object-fit:contain}
+.stn1 .pt .ph{position:absolute;inset:0;width:100%;height:100%;border-radius:0;background:transparent;font-size:20px;color:#fff}
+.stn1 .pt .ph img{border-radius:0;object-fit:cover;object-position:50% 15%}
+.stn1 .nm{display:flex;flex-direction:column;gap:6px;min-width:0}.stn1 .nm b{font-size:20px;font-weight:700;line-height:1.2;text-wrap:balance}.stn1 .nm small{font-size:12px;line-height:1.4;color:var(--mu)}
+.stc{grid-column:1/-1;display:flex;gap:8px}.stc>span{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 2px;border-radius:12px;background:var(--s1)}
+.sts{grid-column:1/-1;margin-top:-4px;font-size:12.5px;line-height:1.4;color:var(--tx2);text-align:center}
+.stc b{font-size:24px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}.stc small{font-size:11px;color:var(--mu);text-align:center}
+.stnl{margin-top:12px}.stnl .plr{grid-template-columns:18px 52px minmax(0,1fr);cursor:pointer}.stnl .plr:first-child .p{color:var(--mu)}
+.stnl .nm .stf{font-size:12.5px;line-height:1.4;color:var(--tx2)}
+.stnh{margin:20px 0 12px;font-size:13px;font-weight:600;color:var(--tx)}
+.stnm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.stnm>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.stnm small{font-size:11px;color:var(--mu)}.stnm b{font-size:22px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}.stnm span{font-size:12px;line-height:1.35;color:var(--tx2)}
+.stnr{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;font-size:12px;color:var(--mu)}
+@media (max-width:359px){.stn1{grid-template-columns:80px minmax(0,1fr);gap:12px}.stn1 .pt{width:80px;height:80px}.stn1 .nm b{font-size:18px}.stnl .plr{grid-template-columns:14px 44px minmax(0,1fr)}.stc:has(>span:nth-child(4)){flex-wrap:wrap}.stc:has(>span:nth-child(4))>span{flex-basis:40%}.stnm{grid-template-columns:minmax(0,1fr);gap:10px}.stnm>div{display:grid;grid-template-columns:64px 34px minmax(0,1fr);gap:8px;align-items:baseline}}
+@media (max-width:699px){.stc:has(>span:nth-child(5)){flex-wrap:wrap}.stc:has(>span:nth-child(5))>span{flex-basis:30%}}
 .pll{margin-top:-4px}
 .plr{display:grid;grid-template-columns:18px 52px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;min-height:76px;padding:12px 0;border-bottom:1px solid var(--line2);text-align:left}
 .plr:last-child{border-bottom:0;padding-bottom:0}
@@ -6416,7 +6434,7 @@ function normTeam(c) {
   const t = c.team || {};
   const rec = (c.records && c.records[0] && c.records[0].summary) || '';
   const lead = {};
-  (Array.isArray(c.leaders) ? c.leaders : []).forEach(x => { const l = x.leaders && x.leaders[0]; if (l && l.athlete) lead[x.name] = { n: l.athlete.shortName || l.athlete.displayName, v: l.value != null ? l.value : l.displayValue, h: l.athlete.headshot }; });
+  (Array.isArray(c.leaders) ? c.leaders : []).forEach(x => { const l = x.leaders && x.leaders[0]; if (l && l.athlete) lead[x.name] = { n: l.athlete.shortName || l.athlete.displayName, v: l.value != null ? l.value : l.displayValue, h: l.athlete.headshot, i: String(l.athlete.id || ''), fn: l.athlete.displayName || l.athlete.fullName || '', d: String(l.displayValue || '') }; });
   return {
     id: String(t.id || ''), name: t.displayName || t.name || '', short: t.shortDisplayName || t.name || t.displayName || '',
     abbr: t.abbreviation || (t.name || '').slice(0, 3).toUpperCase(), logo: t.logo || (t.logos && t.logos[0] && t.logos[0].href) || '',
@@ -14135,7 +14153,7 @@ function koOpen(lk, r, i) {
 }
 const LH_SPORT = {
   soccer: { mods: ['head', 'aff', 'week', 'news', 'table', 'race', 'soon', 'ko', 'video', 'dossier', 'past', 'players', 'clubs'], table: 'soccer', pl: [['goalsLeaders', 'Buts'], ['assistsLeaders', 'Passes déc.']] },
-  basketball: { mods: ['head', 'aff', 'week', 'news', 'table', 'race', 'soon', 'ko', 'video', 'dossier', 'past', 'players', 'clubs'], table: 'conf', pl: [['pointsPerGame', 'Points'], ['reboundsPerGame', 'Rebonds'], ['assistsPerGame', 'Passes']] },
+  basketball: { mods: ['head', 'aff', 'stars', 'week', 'news', 'table', 'race', 'soon', 'ko', 'video', 'dossier', 'past', 'players', 'clubs'], table: 'conf', pl: [['pointsPerGame', 'Points'], ['reboundsPerGame', 'Rebonds'], ['assistsPerGame', 'Passes']] },
   _: { mods: ['head', 'aff', 'week', 'news', 'table', 'race', 'soon', 'ko', 'video', 'dossier', 'past', 'clubs'], table: 'generic' }
 };
 // coupe nationale : pas de classement ni de joueurs ; « Encore en course » à la place du classement
@@ -14267,7 +14285,7 @@ async function lhVideos(lk, d) {
   const done = [].concat(...Object.values(s.got)).filter(g => g.state === 'post' && now() - g.date < 6 * DAY).sort((a, b) => b.date - a.date).slice(0, 4);
   d.vsum = d.vsum || {};
   await Promise.all(done.filter(g => !d.vsum[g.id]).map(async g => {
-    try { const j = await getJSON(`${espnBase(L)}/summary?event=${g.id}`, { timeout: 8000 });
+    try { const j = (lhCfg(lk).mods.includes('stars') && (await stnSum(g)).j) || await getJSON(`${espnBase(L)}/summary?event=${g.id}`, { timeout: 8000 });
       d.vsum[g.id] = espnVids(j, g); }
     catch (er) { }
   }));
@@ -14647,6 +14665,55 @@ function lhColMap(lk) {
   (D.lteams[lk] || []).forEach(r0 => { const c = r0.e && !r0.e.thin && safe.color(r0.e.col); if (c) cm[r0.e.espn] = c; });
   Object.values(TEAMS).forEach(T => { if (T.espn && LEAGUES[T.l] && famOf(T.l) === sp && safe.color(T.col)) cm[T.espn] = safe.color(T.col); });
   return cm;
+}
+/* ---------- NBA et WNBA : les stars de la nuit (29 décembre 2026, n° 6 de la liste du 29 décembre) ----------
+   Le tableau des scores d'ESPN donne pour chaque équipe son joueur le mieux noté (« rating ») et ses meneurs aux points, aux rebonds et aux passes.
+   Rien n'est calculé : la note d'ESPN range les joueurs, un par équipe. Les jours autour d'aujourd'hui sont déjà chargés ; la ligne complète de chaque
+   joueur vient de la feuille de son match (cinq résumés au plus, partagés avec les vidéos). */
+const STN_U = { PTS: ['point', 'points'], REB: ['rebond', 'rebonds'], AST: ['passe déc.', 'passes déc.'], STL: ['interception', 'interceptions'], BLK: ['contre', 'contres'] };
+// les jours relus pendant le direct : hier et aujourd'hui (une soirée finit après minuit)
+const stnKeys = lk => { const s = D.sea[lk]; if (!s || !lhCfg(lk).mods.includes('stars')) return []; const a = ymd(new Date(now() - DAY)), b = ymd(new Date(now())); return s.slots.filter(x => x.k >= a && x.k <= b).map(x => x.k); };
+// la dernière journée dont la moitié des matchs au moins sont finis, trois jours en arrière au plus
+function stnDay(lk) {
+  const s = D.sea[lk]; if (!s || mdKind(lk) !== 'day') return null; const lo = ymd(new Date(now() - 3 * DAY)), hi = ymd(new Date(now()));
+  for (let i = s.slots.length - 1; i >= 0; i--) { const x = s.slots[i]; if (x.k > hi) continue; if (x.k < lo) return null;
+    const gs = (s.got[x.k] || []).filter(g => !isRep(g)), fin = gs.filter(g => g.state === 'post'); if (fin.length && fin.length * 2 >= gs.length) return { x, gs, fin }; }
+  return null;
+}
+// la feuille du match : points, rebonds, passes, puis interceptions et contres à partir de trois ; ses tirs. undefined : pas encore lue
+const STN_P = {}; // les résumés en route, demandés une seule fois (la boîte et les vidéos lisent souvent le même match)
+// un résumé lu pendant le match n'a pas encore les chiffres de la fin : il est relu (une fois par minute au plus)
+const stnOld = c => !!(c && c.j && now() - c.at > MIN && /^(in|pre)$/.test(((((((c.j.header || {}).competitions || [])[0] || {}).status || {}).type) || {}).state || ''));
+const stnSum = g => D.summary[g.id] && D.summary[g.id].j && !stnOld(D.summary[g.id]) ? Promise.resolve(D.summary[g.id]) : STN_P[g.id] || (STN_P[g.id] = loadSummary(g).finally(() => { delete STN_P[g.id]; }));
+function stnLine(p) {
+  const c = D.summary[p.g.id];
+  if (!c || stnOld(c)) { if (!STN_P[p.g.id]) stnSum(p.g).then(() => { if (UI.view === 'home' && UI.comp === p.g.lk) renderHome(); }); return undefined; }
+  const st = (((((c.j || {}).boxscore || {}).players || []).find(x => x.team && String(x.team.id) === p.t.id) || {}).statistics || [])[0]; const a = st && (st.athletes || []).find(x => x.athlete && String(x.athlete.id) === p.l.i);
+  const ns = ((st && (st.names || st.labels)) || []).map(x => String(x).toUpperCase()); const v = k => { const i = ns.indexOf(k); return a && a.stats && i >= 0 ? String(a.stats[i] || '') : ''; };
+  if (!/^\d+$/.test(v('PTS'))) return null; const sh = k => /^(\d+)-(\d+)$/.exec(v(k)); const fg = sh('FG'), t3 = sh('3PT');
+  return { f: ['PTS', 'REB', 'AST', 'STL', 'BLK'].filter((k, i) => /^\d+$/.test(v(k)) && (i < 3 || +v(k) >= 3)).map(k => [v(k), STN_U[k][+v(k) > 1 ? 1 : 0]]),
+    s: [fg && +fg[2] ? `${fg[1]} sur ${fg[2]} aux tirs` : '', t3 && +t3[2] ? `${t3[1]} sur ${t3[2]} à trois points` : ''].filter(Boolean).join(', ') };
+}
+const stnFig = d => String(d || '').split(',').map(x => /^\s*(\d+)\s+([A-Z]+)\s*$/.exec(x)).filter(m => m && STN_U[m[2]]).map(m => [m[1], STN_U[m[2]][+m[1] > 1 ? 1 : 0]]);
+function stnBox(lk) {
+  const N = stnDay(lk); if (!N) return ''; const see = N.fin.filter(g => !masked(g)), hid = N.fin.filter(masked); const sides = see.flatMap(g => [[g, g.home], [g, g.away]]);
+  const ps = sides.map(([g, t]) => ({ g, t, l: t.lead.rating, f: stnFig(t.lead.rating && t.lead.rating.d) })).filter(p => p.l && p.l.i && isFinite(+p.l.v) && p.f.length).sort((a, b) => b.l.v - a.l.v).slice(0, 5);
+  ps.forEach(p => { p.b = stnLine(p); if (p.b) p.f = p.b.f; });
+  const day = frDay(N.x.t, { weekday: 'long', day: 'numeric', month: 'long' }); const n = N.gs.length, f = N.fin.length;
+  const sub = `<p class="bxsub">${esc(cap1(day))} · ${f < n ? `${f} match${f > 1 ? 's' : ''} fini${f > 1 ? 's' : ''} sur ${n}` : `${n} match${n > 1 ? 's' : ''}`}</p>`;
+  const rev = hid.length ? `<button class="btn s ghost" data-act="wk-rev" data-ids="${hid.map(g => g.id).join(',')}">Révéler</button>` : '';
+  if (!ps.length) return hid.length ? bx('lhs', 'Les stars de la nuit', '', sub + `<div class="lhempty"><b>Chiffres masqués</b><span>Tu as choisi le mode sans spoiler.</span>${rev}</div>`, 'stn') : '';
+  const cm = lhColMap(lk); const sc = g => { const [a, b] = awayFirst(g) ? [g.away, g.home] : [g.home, g.away]; return `${a.short || a.name} ${a.score} – ${b.score} ${b.short || b.name}`; };
+  const pic = (p, big) => `<span class="pt" ${cm[p.t.id] ? `style="background:${cm[p.t.id]}"` : ''}>${logo(p.t.logo, p.t.abbr)}${p.l.h ? face(big ? hsUrl(p.l.h).replace('w=96&h=96', 'w=288&h=288') : p.l.h, '', 'pf') : ''}</span>`;
+  const tap = p => paTap(lk, { id: p.l.i, displayName: p.l.fn });
+  const [a, ...rest] = ps;
+  const top = `<div class="stn1"${tap(a)}>${pic(a, true)}<span class="nm"><b>${esc(a.l.fn)}</b><small>${esc(sc(a.g))}</small></span><span class="stc">${a.f.map(([v, u]) => `<span><b>${v}</b><small>${u}</small></span>`).join('')}</span>${a.b === null || (a.b && !a.b.s) ? '' : `<span class="sts">${a.b ? esc(a.b.s) : '\u00a0'}</span>`}</div>`;
+  const rows = rest.length ? `<div class="stnl">${rest.map((p, i) => `<div class="plr"${tap(p)}><span class="p">${i + 2}</span>${pic(p)}<span class="nm"><b>${esc(p.l.fn)}</b><small class="stf">${esc(p.f.map(x => x.join(' ').replace(/ /g, '\u00a0')).join(', '))}</small><small>${esc(sc(p.g))}</small></span></div>`).join('')}</div>` : '';
+  // les plus hauts totaux de la nuit, tous joueurs confondus (les meneurs de chaque équipe)
+  const max = [['points', 'Points'], ['rebounds', 'Rebonds'], ['assists', 'Passes déc.']].map(([k, lab]) => { const c = sides.map(([, t]) => t.lead[k]).filter(l => l && isFinite(+l.v)); if (!c.length) return ''; const v = Math.max(...c.map(l => +l.v)), w = c.filter(l => +l.v === v);
+    return `<div><small>${lab}</small><b>${v}</b><span>${esc(w.length > 2 ? `${w.length} joueurs` : w.map(l => l.fn || l.n).join(' et '))}</span></div>`; }).join('');
+  return bx('lhs', 'Les stars de la nuit', '', sub + top + rows + (max ? `<h3 class="stnh">Les plus hauts totaux</h3><div class="stnm">${max}</div>` : '')
+    + (hid.length ? `<div class="stnr"><span>${hid.length} match${hid.length > 1 ? 's' : ''} masqué${hid.length > 1 ? 's' : ''}, mode sans spoiler</span>${rev}</div>` : '') + `<p class="bxs">Joueurs rangés d’après la note du match donnée par ESPN, un par équipe</p>`, 'stn');
 }
 // C. Joueurs : les cinq meilleurs de la ligue d'après ESPN, la photo dans une tuile carrée sur la couleur du club
 function lhPlayers(lk) {
@@ -16098,7 +16165,7 @@ function renderComp() {
   const row0 = $('#v-home .sports'), ln0 = row0 && $('.slens', row0);
   const prevLens = row0 ? { sl: row0.scrollLeft, l: ln0 ? ln0.offsetLeft : 0, w: ln0 ? ln0.offsetWidth : 0 } : null;
   const swap = UI._swap; UI._swap = false;
-  const M = { head: lhHead, aff: lhAff, news: lhNews, top25: lhTop25, table: lhTable, race: lhRace, soon: lhSoon, week: lhAffiches, alive: lhAlive, ko: lhKo, past: lhPast, video: lhVideo, dossier: lhDossier, players: lhPlayers, clubs: lhClubs };
+  const M = { head: lhHead, aff: lhAff, stars: stnBox, news: lhNews, top25: lhTop25, table: lhTable, race: lhRace, soon: lhSoon, week: lhAffiches, alive: lhAlive, ko: lhKo, past: lhPast, video: lhVideo, dossier: lhDossier, players: lhPlayers, clubs: lhClubs };
   const side = WIDE.matches ? LH_SIDE : [];
   const main = isRace(lk) || isTen(lk) || isMma(lk) ? '' : cfg.mods.filter(m => !side.includes(m)).map(m => M[m](lk)).join('') + glBox(LEAGUES[lk].sport); // Comprendre (demande n° 9)
   let h = homeTop();
@@ -16134,7 +16201,7 @@ async function lhStep(lk, dir) { const nk = await mdNext(lk, UI.lhK[lk] || mdCur
 // direct : l'unité affichée est relue toutes les 30 s tant qu'un de ses matchs est en cours (ou aurait dû commencer)
 setInterval(async () => { if (document.hidden || UI.view !== 'home' || UI.comp === 'all') return; const lk = UI.comp; const U = lhUnit(lk); const s = D.sea[lk];
   if (!U || !U.G || !s) return; const hot = g => g.state === 'in' || (g.state === 'pre' && g.date < now());
-  const ks = U.G.keys.filter(k => (s.got[k] || []).some(hot)); if (!ks.length) return;
+  const ks = [...new Set(U.G.keys.concat(stnKeys(lk)))].filter(k => (s.got[k] || []).some(hot)); if (!ks.length) return;
   await Promise.all(ks.map(async k => { const x = s.slots.find(y => y.k === k); try { s.got[k] = (await slotEvents(lk, x, 8000, true)).map(ev => normGame(ev, lk)); s.got[k].forEach(g => { D.extra[g.id] = g; }); } catch (er) { } }));
   if (UI.view === 'home' && UI.comp === lk) renderHome(); }, 30000);
 /* ---------- la page d'un joueur (demande n° 72, partie 1) ----------
