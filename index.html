@@ -2311,6 +2311,12 @@ button.yrmo:active,.yrmo[data-act]:active{transform:scale(.98)}
 .yrc .lhempty .btn{pointer-events:auto}
 @media (max-width:359px){.yrc{padding-left:20px;padding-right:20px}.yrin0 .yrbig{font-size:120px}.yrn b{font-size:38px}}
 @media (prefers-reduced-motion:reduce){.yrc.in>*,.yrfr i,.yrbars i.cur::after{animation:none}.yrgo{transition:none}}
+/* ce départ face aux autres : une colonne par saison */
+.csf{display:block;height:116px;margin-top:18px}.csf .rvfx{height:100%}.csf .rvfx::before{top:auto;bottom:0}.csf .rvfx i{bottom:0;height:var(--h);background:var(--mu);opacity:.5;transform-origin:bottom}
+.csf .rvfx i.c{background:var(--fg);opacity:1}.csf .rvfx i.z{height:3px;opacity:.3}.csf.on .rvfx>.cu{opacity:1}.rvft.csx{margin-left:0}
+button.hrow.hsr{grid-template-columns:minmax(max-content,84px) minmax(0,1fr) auto}.hsr>span{white-space:nowrap}.hsr small span{display:inline-flex;flex-direction:column;align-items:flex-end;white-space:nowrap}.hsr small em{font-style:normal}.hsr .ssk0{width:52px}
+@media (max-width:359px){button.hrow.hsr{grid-template-columns:max-content minmax(max-content,1fr) auto;gap:8px}}
+.csc{min-height:0;border-top:0;margin-top:4px}.csc .hrow{border-top:1px solid var(--line)}.csh{margin:22px 0 2px;font-size:13px;font-weight:600}
 /* les matchs serrés */
 .mst thead th{width:68px}.msl{margin:20px 0 10px}.rylg.msl i{width:10px;height:10px;border:0;border-radius:3px;background:var(--mu);opacity:.5}.rylg.msl i.t{background:var(--fg);opacity:1}
 .msf .rvfx i.a,.msf .rvfx i.b{background:var(--mu);opacity:.5}.msf .rvfx i.t{background:var(--fg);opacity:1}
@@ -13271,6 +13277,10 @@ function teamSeasons(p, d) {
   const more = n < ys.length ? `<button class="more" data-act="ss-more"><span>Saisons plus anciennes</span>${chevSvg()}</button>` : '';
   return bx('ssl', 'Les saisons', '', `<p class="bxsub">${L.sport === 'soccer' ? 'Le classement final en championnat, toutes les saisons depuis 2005-06' : 'Le classement de la saison régulière, toutes les saisons depuis 2005-06'}. Touche une saison pour la raconter.</p>${rows}${more}`, 'ssbx');
 }
+// l'onglet Saisons : sur grand écran, ce départ à gauche, la liste à droite (.pgcols) ; ailleurs, l'un sous l'autre
+function teamSeaTab(p, d) {
+  const dep = teamDebut(p), l = teamSeasons(p, d); return dep ? `<div class="pgcols"><div class="pgc1">${dep}</div><div class="pgc2">${l}</div></div>` : l;
+}
 function ssOpen(p0, y) {
   const d = D.team[p0.lk + ':' + p0.id]; const info = d && d.info; const T = p0.ck && TEAMS[p0.ck];
   pgPush({ kind: 'sea', lk: p0.lk, id: p0.id, ck: p0.ck, y: +y, tab: 'res', name: (info && (info.shortDisplayName || info.displayName)) || (T && T.name) || (p0.seed && p0.seed.name) || '' });
@@ -13988,7 +13998,7 @@ function teamPage(p) {
   else if (rg && ['table', 'stats', 'sea'].includes(p.tab)) b = rgGate(rg);
   else if (rg && p.tab === 'res') b = duBtn('t', p) + teamNext(p, LEAGUES[p.lk].nat ? tmGames(p, d) : d.games) + rgGate(rg) + teamYt(p, tmGames(p, d));
   else if (p.tab === 'res') b = teamOverview(p, d, T, info);
-  else if (p.tab === 'matchs') b = teamCal(p, d); else if (p.tab === 'sea') b = teamSeasons(p, d); else if (p.tab === 'stats') b = teamStats(p, d); else if (p.tab === 'table') b = standTab(p, p.id);
+  else if (p.tab === 'matchs') b = teamCal(p, d); else if (p.tab === 'sea') b = teamSeaTab(p, d); else if (p.tab === 'stats') b = teamStats(p, d); else if (p.tab === 'table') b = standTab(p, p.id);
   else if (p.tab === 'squad') b = teamSquad(p, d, hc);
   else b = (rg && !UI.rgNw ? rgNwBox(rg) : '') + newsFeed(p, d);
   return h + `<div class="pgbody">${b || pgEmpty()}</div>`;
@@ -18831,6 +18841,86 @@ function teamClose(p) {
     <p class="bxs">Calcul FanSight d’après les résultats d’ESPN, ${soc ? 'en championnat' : 'en saison régulière'}. Un match est serré quand il finit ${T[2]}.${soc ? ' Les nuls sont comptés à part.' : ''}${L.sport === 'hockey' ? ' Une défaite en prolongation compte comme une défaite.' : ''} Vers le haut, les victoires ; vers le bas, les défaites. Glisse le doigt pour lire chaque match. Sur si peu de matchs, ce bilan ne prédit rien.</p>`, 'msbx');
 }
 
+/* ---------- les saisons passées d'un club, en résumé (n° 2 et 3 de la liste du 29 décembre 2026 au soir) ----------
+   Le championnat de chaque saison depuis 2005-06, lu une seule fois chez ESPN puis gardé sur l'appareil en très court
+   (sifflet.histo : { 'pl:364': { '2019': 'V306V41…' } }, huit clubs au plus) : pour chaque match, dans l'ordre, V, N, D ou
+   O (défaite après prolongation en NHL), puis le numéro ESPN de l'adversaire. Une saison vide : le club jouait dans une autre division. */
+const HS = { c: null, p: {}, bad: {}, go: {} }, HS_KEY = 'sifflet.histo', HS_MAX = 8;
+const HS_KO = { soccer: 14, football: 15, basketball: 50, hockey: 68, baseball: 97 }; // le poids d'une saison chez ESPN, mesuré le 29 décembre 2026
+function hsStore() {
+  if (HS.c) return HS.c; HS.c = {}; let o = null; try { o = JSON.parse(localStorage.getItem(HS_KEY) || 'null'); } catch (e) { }
+  if (o && typeof o === 'object' && !Array.isArray(o)) Object.entries(o).slice(-HS_MAX).forEach(([k, m]) => { if (!/^[a-z0-9]{1,24}:\d{1,12}$/.test(k) || !m || typeof m !== 'object' || Array.isArray(m)) return;
+    const v = Object.fromEntries(Object.entries(m).filter(([y, x]) => /^20\d\d$/.test(y) && typeof x === 'string' && x.length < 1600 && /^(?:[VNDO]\d{1,7})*$/.test(x))); if (Object.keys(v).length) HS.c[k] = v; });
+  return HS.c;
+}
+function hsRead(lk, id, ys) {
+  const k = lk + ':' + id; if (HS.p[k]) return; const C = hsStore(), bad = HS.bad[k] = HS.bad[k] || new Set(), q = ys.filter(y => !(C[k] && y in C[k]) && !bad.has(y)); if (!q.length) return;
+  HS.p[k] = { n: q.length, i: 0 }; const old = C[k] || {}; delete C[k]; C[k] = old; // le club lu en dernier est gardé le plus longtemps
+  const one = async () => { while (q.length) { const y = q.shift(); try {
+    const j = JSON.parse(await fetchT(`${espnBase(LEAGUES[lk])}/teams/${encodeURIComponent(id)}/schedule?season=${y}&fs-idx=1`, 12000));
+    // une saison lue porte son année (requestedSeason) ; une saison où le club n'était pas là revient vide, avec le nom du club ; le reste est illisible, et redemandé à la visite suivante
+    if (!j || !Array.isArray(j.events) || (j.events.length ? +((j.requestedSeason || {}).year) !== y : !j.team)) throw 0; const gs = ryGames(j, lk, id).gs;
+    C[k][y] = ryLine(lk, id, gs).map(x => (x.ot ? 'O' : x.r) + x.g[wkSide(x.g, id) === 'home' ? 'away' : 'home'].id).filter(x => /^[VNDO]\d{1,7}$/.test(x)).join('');
+  } catch (e) { bad.add(y); } HS.p[k].i++; ssRedraw(); } };
+  Promise.all([one(), one(), one(), one()]).then(() => { const ks = Object.keys(C); ks.slice(0, Math.max(0, ks.length - HS_MAX)).forEach(x => delete C[x]);
+    delete HS.p[k]; if (!Object.keys(C[k]).length) delete C[k]; try { localStorage.setItem(HS_KEY, JSON.stringify(C)); } catch (e) { } ssRedraw(); });
+}
+// les saisons d'avant celle que raconte le rythme : lues, en cours de lecture, ou à demander (une ligue lourde, un club non suivi)
+function hsOf(p, st) {
+  const c = tsCur(p, D.team[p.lk + ':' + p.id]); if (!c || !st.y) return { wait: 1 }; const k = p.lk + ':' + p.id, L = LEAGUES[p.lk], ys = []; for (let y = st.y - 1; y >= TS_MIN + (c.end ? 1 : 0); y--) ys.push(y);
+  const run = HS.p[k]; if (run) return { wait: 1, n: run.n, i: run.i }; const C = hsStore()[k] || {}, bad = HS.bad[k] || new Set(), miss = ys.filter(y => !(y in C) && !bad.has(y));
+  if (miss.length) { const mine = S.clubs.some(x => TEAMS[x] && (x === p.ck || TEAMS[x].espn === String(p.id) && TEAMS[x].l === p.lk)), eco = navigator.connection && navigator.connection.saveData, ko = miss.length * HS_KO[L.sport];
+    if (HS.go[k] || !eco && (mine || ko < 400)) { hsRead(p.lk, p.id, ys); return { wait: 1, n: miss.length, i: 0 }; } return { ask: miss.length, ko }; }
+  return { c, k, s: C, ys, bad: ys.filter(y => bad.has(y)).length };
+}
+// une saison passée d'un championnat de football est complète avec 30, 34, 38, 42 ou 46 matchs (25 au moins en 2019-20, arrêtée par le covid) ; ESPN n'a pas tout partout
+const HS_ALL = ['pl', 'll', 'l1', 'sa', 'bl']; // là, ESPN a toutes les saisons depuis 2005-06 : une saison vide veut dire une autre division
+const hsFull = (lk, y, n) => LEAGUES[lk].sport !== 'soccer' || lk === 'mls' || [30, 34, 38, 42, 46].includes(n) || +y === 2019 && n >= 25;
+// la course d'une saison gardée : le même format que ryLine, sans les matchs
+function hsLine(lk, x) {
+  const hk = LEAGUES[lk].sport === 'hockey', pts = ryPts(lk); let v = 0, w = 0, l = 0, d = 0, o = 0;
+  return [...String(x || '').matchAll(/([VNDO])(\d+)/g)].map(([, r, op]) => { if (r === 'V') w++; else if (r === 'N') d++; else if (r === 'O') o++; else l++;
+    v += pts ? (r === 'V' ? (hk ? 2 : 3) : r === 'N' || r === 'O' ? 1 : 0) : r === 'V' ? 1 : r === 'D' ? -1 : 0; return { r, op, v, w, l, d, o }; });
+}
+const hsWait = (id, t, H) => bx(id, t, '', H.n ? `<p class="bxs slw" aria-live="polite">Lecture des saisons passées : ${H.i} sur ${H.n}</p><div class="skel"></div>` : '<div class="skel"></div>', 'hsbx');
+const hsAsk = (id, t, H, k) => bx(id, t, '', `<p class="bxs">Pour comparer, FanSight doit lire ${mxPl(H.ask, 'saison passée', 'saisons passées')} chez ESPN (environ ${(H.ko / 1000).toFixed(1).replace('.', ',')} Mo), une seule fois.</p><button class="btn s slgo" data-act="hs-go" data-k="${esc(k)}">Comparer</button>`, 'hsbx');
+const hsHid = (id, t, k) => bx(id, t, '', `<div class="lhempty"><b>Résultats masqués</b><span>Mode sans spoiler : la comparaison reste cachée.</span><button class="btn s" data-act="ry-rev" data-k="${esc(k)}">${svg('eye')}Révéler</button></div>`, 'hsbx');
+
+/* ---------- ce départ face aux autres (n° 2 de la même liste) ----------
+   En tête de l'onglet Saisons : la saison en cours au même nombre de matchs que toutes les autres dans ce championnat, une colonne
+   par saison, puis les trois départs les plus proches et comment ils ont fini. Des faits passés, jamais une projection. */
+function teamDebut(p) {
+  if (!p || !p.id || !ryOk(p.lk) || isSoloK(p.ck || '')) return ''; const st = ryState(p); if (!st) return ''; const L = LEAGUES[p.lk], pts = ryPts(p.lk), k = p.lk + ':' + p.id;
+  if (st.wait) return hsWait('csb', 'Ce départ face aux autres', {});
+  const n = st.ln.length, cur = st.ln[n - 1], tot = (st.opts.find(o => o.v === 'prev') || {}).all || { soccer: 38, football: 17, basketball: 82, hockey: 82, baseball: 162 }[L.sport];
+  const T = n <= tot / 2 ? 'Ce départ face aux autres' : 'Cette saison face aux autres';
+  if (st.cur.gs.some(masked) && !RY.rev[k]) return hsHid('csb', T, k);
+  const H = hsOf(p, st); if (H.wait) return hsWait('csb', T, H); if (H.ask) return hsAsk('csb', T, H, k);
+  const all = H.ys.slice().reverse().map(y => { const ln = hsLine(p.lk, H.s[y]), N = ln.length; return { y, lab: tsLab(H.c, y), N, no: !(y in H.s) ? 'Saison non lue' : !N ? (HS_ALL.includes(p.lk) ? 'Pas en ' + L.name : 'Aucun match chez ESPN') : !hsFull(p.lk, y, N) ? 'Incomplète chez ESPN' : N < n ? `${mxPl(N, 'match', 'matchs')} seulement` : '', x: ln[n - 1] }; });
+  const old = all.filter(a => !a.no); if (old.length < 3) return ''; while (all.length && !all[0].N) all.shift();
+  const me = { y: st.y, lab: st.cur.lab || tsLab(H.c, st.y), N: n, x: cur, cur: 1, no: '' }, seq = all.concat(me), ok = old.concat(me), rk = 1 + old.filter(a => a.x.v > cur.v).length, eq = old.filter(a => a.x.v === cur.v), nb = ok.length;
+  const wd = pts ? 'total' : 'bilan', nw = t => t.replace(/(\d) (?=[a-zà-ÿ])/g, '$1\u00a0'); // un nombre ne se sépare pas de son mot
+  const eqs = !eq.length ? '' : eq.length > 2 ? `, à égalité avec ${eq.length} autres` : `, à égalité avec ${eq.map(a => a.lab).join(' et ')}`;
+  const say = `${ryLong(p.lk, cur)} après ${mxPl(n, 'match', 'matchs')} : son ${rk === 1 ? 'meilleur ' + wd : rk + eq.length === nb ? 'plus faible ' + wd : ordFr(rk) + ' ' + wd} en ${nb} saisons${eqs}.`;
+  // le meilleur et le plus faible, sauf si c'est la saison en cours
+  const xt = (t, v) => { if (v === cur.v) return ''; const l = old.filter(a => a.x.v === v), z = l[l.length - 1]; return `${t} : ${ryLong(p.lk, z.x)}${l.length > 1 ? ', la dernière fois' : ''} en ${z.lab}.`; }, vs = ok.map(a => a.x.v), ext = [xt('Le meilleur', Math.max(...vs)), xt('Le plus faible', Math.min(...vs))].filter(Boolean).join(' ');
+  // la ligne d'une saison : le total au même stade, puis le classement final, lu quand on s'arrête dessus
+  const row = (a, load) => { const z = a.cur || a.no ? null : load || SS.st[p.lk + ':' + p.id + ':' + a.y] ? ssStand(p, a.y) : null, f = z && z.at ? ssSum(p, z) : null;
+    return `<button class="hrow ssr hsr" data-act="ss-open" data-k="${a.y}" aria-label="${esc('Saison ' + a.lab)}"><span>${esc(a.lab)}</span><b>${esc(a.no || (pts ? a.x.v + '\u00a0pts' : ryVal(p.lk, a.x)))}</b><small><span>${a.cur ? (st.off ? '' : 'En cours') : z && !z.at ? '<i class="skel ssk0"></i>' : f ? [ordFr(f.pos) + (f.grp ? ' · ' + f.grp : ''), f.right].filter(Boolean).map(t => `<em>${esc(nw(t))}</em>`).join('') : ''}</span>${chevSvg()}</small></button>`; };
+  // une colonne par saison ; une saison sans comparaison possible garde sa place
+  const hv = a => pts ? a.x.v : a.x.w, mx = Math.max(...ok.map(hv), 1), N = seq.length, i = p.ci >= 0 && p.ci < N ? p.ci : -1, j0 = i < 0 ? N - 1 : i;
+  const it = seq.map(a => ({ a, tx: `${a.lab} : ${a.no || ryLong(p.lk, a.x) + ' après ' + mxPl(n, 'match', 'matchs')}`, h: a.no ? '<i class="z"></i>' : `<i${a.cur ? ' class="c"' : ''} style="--h:${Math.max(4, hv(a) / mx * 100).toFixed(0)}%"></i>` }));
+  RV.pt = { p, it, f: 'ci', cap: ({ a }) => { clearTimeout(HS.tm); if (!a.cur && !a.no && !SS.st[p.lk + ':' + p.id + ':' + a.y]) HS.tm = setTimeout(() => { if (pgTop() === p && seq[p.ci] === a) { ssStand(p, a.y); ssRedraw(); } }, 350); return row(a); } };
+  const mid = seq.findIndex((a, j) => j >= N * .4 && a.y % 5 === 0), tk = [[0, 'f'], mid > 0 && mid < N * .7 ? [mid, ''] : null, [N - 1, 'l']].filter(Boolean);
+  const ch = `<div class="rvf csf${i >= 0 ? ' on' : ''}"><div class="rvfx" aria-hidden="true">${it.map((x, j) => `<span class="${[j === i ? 's' : '', x.a.cur ? 'cu' : ''].filter(Boolean).join(' ')}" style="--i:${j}">${x.h}</span>`).join('')}</div><input type="range" class="rvrg" min="0" max="${N - 1}" step="1" value="${j0}" aria-label="Choisir une saison" aria-valuetext="${esc(it[j0].tx)}"></div>`
+    + `<div class="rvft csx" aria-hidden="true">${tk.map(([j, c]) => `<span style="left:${((j + .5) / N * 100).toFixed(1)}%"${c ? ` class="${c}"` : ''}>${esc(seq[j].lab)}</span>`).join('')}</div><div class="rvfc csc">${rvCap(j0)}</div>`;
+  // les trois plus proches (3 points au plus en football, 4 en NHL, deux victoires ailleurs, une en NFL), les plus récentes d'abord à égalité
+  const gap = { soccer: 3, football: 2 }[L.sport] || 4, near = st.off ? [] : old.filter(a => Math.abs(a.x.v - cur.v) <= gap).sort((a, b) => Math.abs(a.x.v - cur.v) - Math.abs(b.x.v - cur.v) || b.y - a.y).slice(0, 3);
+  const nr = near.length ? `<h3 class="csh">Les plus proches, et leur classement final</h3>${near.map(a => row(a, 1)).join('')}` : '';
+  return bx('csb', T, '', `<p class="bxsub">${esc(L.name)}, depuis ${esc(seq[0].lab)}</p><p class="ryln">${nw(say)}</p>${ext ? `<p class="rynt">${nw(ext)}</p>` : ''}${ch}${nr}
+    <p class="bxs">Calcul FanSight d’après les résultats d’ESPN, ${L.sport === 'soccer' ? 'en championnat' : 'en saison régulière'}, au même nombre de matchs joués.${L.sport === 'soccer' ? ' Les points retirés par décision ne sont pas comptés.' : ''}${H.bad ? ` ${mxPl(H.bad, 'saison n’a pas répondu et manque', 'saisons n’ont pas répondu et manquent')} ici.` : ''} Un départ proche ne dit pas comment celui-ci finira.</p>`, 'hsbx');
+}
+
 /* ---------- le rythme de la saison (demande n° 73, partie 2) ----------
    La courbe de la saison d'un club en championnat, match après match, comparée à la saison dernière au même moment
    (le même nombre de matchs joués), au premier du classement ou au dernier club comparé. Tout vient des calendriers d'ESPN.
@@ -18838,19 +18928,25 @@ function teamClose(p) {
 const RY = { s: {}, cmp: {}, rev: {}, vs: {}, al: {}, pt: {}, dr: {} };
 const ryOk = lk => { const L = LEAGUES[lk]; return !!L && !ruIs(lk) && !L.cup && !L.sup && !L.nat && !isRace(lk) && !isTen(lk) && !isMma(lk); };
 const ryPts = lk => ['soccer', 'hockey'].includes(LEAGUES[lk].sport);
+// les barrages, les playoffs de MLS et les matchs pour l'Europe des Pays-Bas, qu'ESPN mêle au championnat (le nom de la phase, relevé le 29 décembre 2026)
+const RY_PO = /play-?offs?|promotion|relegation|\bfinals?\b|semi-?finals?|quarter-?finals?|mls cup/i;
+// les matchs terminés d'un calendrier d'ESPN, du plus ancien au plus récent ; keep : l'app les garde pour pouvoir les ouvrir
+function ryGames(j, lk, id, keep) {
+  let ev = tsClean(j && j.events, LEAGUES[lk].sport === 'soccer'); if (LEAGUES[lk].sport === 'soccer') ev = ev.filter(e => !RY_PO.test((e.seasonType && e.seasonType.name) || '')); const gs = []; const st = e => LEAGUES[lk].sport !== 'soccer' && e.seasonType && e.seasonType.type; if (ev.some(e => st(e) === 2)) ev = ev.filter(e => st(e) !== 3); // la WNBA rend aussi les playoffs
+  let n = 0; ev.forEach(e => { try {
+    const nt = ((((e.competitions || [])[0] || {}).notes || [])[0] || {}).headline || '';
+    if (/cup championship/i.test(nt)) return; n++; // la finale de la NBA Cup ne compte pas au classement
+    // un match reporté ou annulé reste « terminé » chez ESPN, sur 0–0 : il ne compte pas
+    const g0 = normGame(e, lk); if (!g0 || !g0.id || g0.state !== 'post' || g0.date >= now() || /postponed|canceled|cancelled|suspended/i.test(g0.stName || '') || !wkSide(g0, id) || gs.some(x => x.id === g0.id)) return;
+    if (keep && !findGame(g0.id)) D.extra[g0.id] = g0; gs.push(keep && findGame(g0.id) || g0); } catch (er) { } });
+  gs.sort((a, b) => a.date - b.date); return { gs, n };
+}
 // le calendrier de championnat d'un club pour une saison (la saison en cours sans y) : les matchs terminés
 function rySched(lk, id, y) {
   const k = lk + ':' + id + ':' + (y || ''), c = RY.s[k]; if (c && (c.p || now() - c.at < 30 * MIN)) return c;
   const u = `${espnBase(LEAGUES[lk])}/teams/${encodeURIComponent(id)}/schedule${y ? '?season=' + y : ''}`;
   const pr = getJSON(u, { timeout: 8000 }).then(j => {
-    const rq = (j && (j.requestedSeason || j.season)) || {}; let ev = tsClean(j && j.events, LEAGUES[lk].sport === 'soccer'); const gs = []; const st = e => LEAGUES[lk].sport !== 'soccer' && e.seasonType && e.seasonType.type; if (ev.some(e => st(e) === 2)) ev = ev.filter(e => st(e) !== 3); // la WNBA rend aussi les playoffs
-    let n = 0; ev.forEach(e => { try {
-      const nt = ((((e.competitions || [])[0] || {}).notes || [])[0] || {}).headline || '';
-      if (/cup championship/i.test(nt)) return; n++; // la finale de la NBA Cup ne compte pas au classement
-      // un match reporté ou annulé reste « terminé » chez ESPN, sur 0–0 : il ne compte pas
-      const g0 = normGame(e, lk); if (!g0 || !g0.id || g0.state !== 'post' || g0.date >= now() || /postponed|canceled|cancelled|suspended/i.test(g0.stName || '') || !wkSide(g0, id) || gs.some(x => x.id === g0.id)) return;
-      if (!findGame(g0.id)) D.extra[g0.id] = g0; gs.push(findGame(g0.id) || g0); } catch (er) { } });
-    gs.sort((a, b) => a.date - b.date);
+    const rq = (j && (j.requestedSeason || j.season)) || {}, { gs, n } = ryGames(j, lk, id, 1);
     RY.s[k] = { at: now(), gs, y: +rq.year || y || 0, lab: seasonLab(rq), n }; ryRedraw();
   }).catch(() => { RY.s[k] = { at: now() - 29 * MIN, gs: [], fail: true, n: 0 }; ryRedraw(); });
   RY.s[k] = Object.assign({ at: 0, gs: [] }, c || {}, { p: pr }); return RY.s[k];
@@ -18865,7 +18961,7 @@ function ryAlt(lk, id, y) {
   }).catch(() => { RY.al[k] = ''; });
   return null;
 }
-function ryRedraw() { clearTimeout(RY.tm); RY.tm = setTimeout(() => { const p = pgTop(); if (p && p.kind === 'team' && (p.tab || 'res') === 'res') renderPage(); }, 60); }
+function ryRedraw() { clearTimeout(RY.tm); RY.tm = setTimeout(() => { const p = pgTop(); if (p && p.kind === 'team' && ['res', 'sea'].includes(p.tab || 'res')) renderPage(); }, 60); }
 // l'étiquette de la saison d'avant : « 2025-26 » d'après « 2026-27 » (ESPN n'en donne pas quand le calendrier est vide)
 const ryBack = (lab, y) => { const m = /^(\d{4})-(\d{2})$/.exec(lab || ''); return m ? `${+m[1] - 1}-${String(+m[2] + 99).slice(-2)}` : String(y - 1); };
 // la courbe : un point par match, la valeur après ce match
@@ -18963,7 +19059,7 @@ function teamRhythm(p, info) {
   const alt = st.alt ? `<p class="rynt">En ${esc(st.altLab || String(st.y - 1))}, ${esc(name)} jouait en ${esc(st.alt)} : pas de comparaison avec la saison dernière.</p>` : '';
   const lg = `<div class="rylg"><span><i class="me"></i>${esc(st.cur.lab || 'Cette saison')}</span>${s && s.ln ? `<span><i class="cm"></i>${esc(s.name)}</span>` : ''}${ryRun(st.ln, z => z.r === 'V') ? '<span><i class="run"></i>Meilleure série</span>' : ''}</div>`;
   const how = pts ? (L.sport === 'hockey' ? '2 points la victoire, 1 la défaite en prolongation ou aux tirs au but' : '3 points la victoire, 1 le nul') : 'une victoire compte +1, une défaite −1';
-  return bx('ryb', 'Le rythme de la saison', '', `<p class="bxsub">${esc(sub)}</p>${seg}<p class="ryln">${esc(rySay(p, st, name))}</p>${lg}${ryChart(p, st, key, s ? (s.v === 'prev' ? 'un an plus tôt' : s.name) : '')}${alt}` +
+  return bx('ryb', 'Le rythme de la saison', '', `<p class="bxsub">${esc(sub)}</p>${seg}<p class="ryln">${esc(rySay(p, st, name))}</p>${lg}${ryChart(p, st, key, s ? (s.v === 'prev' ? 'un an plus tôt' : s.name) : '')}${alt}${ssOk(p.lk) ? `<button class="more" data-act="pg-tab" data-k="sea"><span>Face à toutes ses saisons</span>${chevSvg()}</button>` : ''}` +
     `<p class="bxs">Calcul FanSight d’après les résultats d’ESPN, en championnat (saison régulière) : ${how}. Le même moment, c’est le même nombre de matchs joués. Aucune projection. Glisse le doigt sur la courbe pour lire chaque match, touche-la pour l’ouvrir.</p>`, 'rybx');
 }
 // glisser sur la courbe : le match le plus proche du doigt
@@ -19617,7 +19713,7 @@ function rvFrise(p, gs, A, B, o) {
 }
 const rvCap = i => { const d = RV.pt, x = d && d.it[i]; return !x ? '' : d.cap ? d.cap(x) : d.many ? `<p class="rvcy"><b>${esc(x.tx)}</b></p>` : duMeet(x.g, rvX(x.g, d.p.a), 1); };
 function rvPick(i, el) {
-  const d = RV.pt; if (!d || pgTop() !== d.p) return; i = Math.max(0, Math.min(d.it.length - 1, i)); if (d.p.fi === i) return; d.p.fi = i;
+  const d = RV.pt; if (!d || pgTop() !== d.p) return; const f0 = d.f || 'fi'; i = Math.max(0, Math.min(d.it.length - 1, i)); if (d.p[f0] === i) return; d.p[f0] = i;
   const f = el || $('#page .rvf'); if (!f) return; f.classList.add('on'); f.querySelectorAll('.rvfx>span').forEach((s, j) => s.classList.toggle('s', j === i));
   const r = f.querySelector('input'); r.value = i; r.setAttribute('aria-valuetext', d.it[i].tx); const c = $('#page .rvfc'); if (c) c.innerHTML = rvCap(i);
 }
@@ -19826,6 +19922,7 @@ document.addEventListener('click', e => {
     case 'ej-rev': if (k) CR.rev[k] = true; renderMatch(); break;
     case 'bu-q': if (k) BU.q[k] = +t.dataset.q || 0; renderPage(); break;
     case 'cr-rev': if (k) CR.rev[k] = true; if (UI.view === 'home' && t.closest('#v-home')) renderHome(); else renderPage(); break;
+    case 'hs-go': HS.go[k] = 1; renderPage(); break; // lire les saisons passées du club
     case 'sl-go': SL.go[k] = 1; renderPage(); break; // « Avec ou sans lui » : lire les compositions du club
     case 'sr-o': if (k) SR.op[k] = !SR.op[k]; if (t.closest('#match-in')) renderMatch(); else renderPage(); break;
     case 'sr-rev': if (k) SR.rev[k] = true; if (t.closest('#match-in')) renderMatch(); else renderPage(); break;
