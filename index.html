@@ -16708,7 +16708,7 @@ function nsTrack(sp, j, hid, fin) {
   if (sp === 'soccer') { const ke = j.keyEvents || []; let h = 0, a = 0;
     ke.filter(x => x.scoringPlay && !x.shootout).map(x => ({ p: (x.period || {}).number || 1, c: (x.clock || {}).value || 0, h: String((x.team || {}).id) === hid })).sort((x, y) => x.p - y.p || x.c - y.c)
       .forEach(x => { if (x.h) h++; else a++; add(x.p <= 2 ? Math.min(1, x.c / 5400) : Math.min(4 / 3, x.c / 5400), h, a); });
-    ot = ke.some(x => (x.period || {}).number >= 3 && !x.shootout) ? 1 : 0; so = ke.some(x => x.shootout) ? 1 : 0; if (ot) end = 4 / 3; }
+    ot = ke.some(x => (x.period || {}).number >= 3 && !x.shootout) ? 1 : 0; so = (j.shootout || []).length || ke.some(x => x.shootout) ? 1 : 0; if (ot) end = 4 / 3; } // des coupes vont aux tirs au but sans prolongation
   else if (sp === 'baseball') { const n = R.periods || 9; let mx = 0;
     (j.plays || []).forEach(p => { const i = (p.period || {}).number; if (!i || p.homeScore == null) return; mx = Math.max(mx, i); add(((i - 1) * 2 + (/bot|end/i.test((p.period || {}).type || '') ? 1.5 : .5)) / (2 * n), p.homeScore, p.awayScore); });
     ot = Math.max(0, mx - n); end = Math.max(1, mx / n); }

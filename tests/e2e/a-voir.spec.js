@@ -45,17 +45,18 @@ test('le calcul : un 3-2 renversé à la fin tout en haut, un 4-0 vite plié et 
   expect(r[900004]).toBe(0); expect(r[900005]).toBe(0);
 });
 
-test('le calcul : basket (le temps d’ESPN descend, un panier corrigé après coup), hockey (tirs au but), baseball (manches en plus)', async ({ page }) => {
+test('le calcul : basket (le temps d’ESPN descend, un panier corrigé après coup), hockey et football (tirs au but), baseball (manches en plus)', async ({ page }) => {
   await start(page);
   const r = await page.evaluate(() => {
     const bk = (rows, h, a) => nsTrack('basketball', { format: { regulation: { periods: 4, clock: 720 }, overtime: { clock: 300 } }, plays: rows.map(([p, c, x, y]) => ({ period: { number: p }, clock: { displayValue: c }, homeScore: x, awayScore: y })) }, '1', [h, a]);
     const nh = nsTrack('hockey', { format: { regulation: { periods: 3, clock: 1200 }, overtime: { clock: 300 } }, header: { season: { type: 2 } }, plays: [[1, '10:00', 1, 0], [3, '19:00', 1, 1], [4, '5:00', 1, 1], [5, '0:00', 2, 1]].map(([p, c, x, y]) => ({ period: { number: p }, clock: { displayValue: c }, homeScore: x, awayScore: y })) }, '1', [2, 1]);
     const mb = nsTrack('baseball', { format: { regulation: { periods: 9 } }, plays: [[1, 'Top', 0, 1], [9, 'Bottom', 1, 1], [11, 'Bottom', 2, 1]].map(([i, ty, x, y]) => ({ period: { number: i, type: ty }, homeScore: x, awayScore: y })) }, '1', [2, 1]);
+    const fb = nsTrack('soccer', { keyEvents: [], shootout: [{ id: '1', shots: [] }, { id: '2', shots: [] }] }, '1', [0, 0]); // un 0-0 qui va tout droit aux tirs au but
     const t = bk([[1, '6:00', 10, 12], [2, '0.0', 50, 48], [4, '12:00', 80, 80], [4, '30.5', 100, 99]], 100, 99);
-    return { t: t.T.map(x => +x[0].toFixed(3)), fix: !!bk([[1, '6:00', 10, 12], [4, '0.0', 103, 99]], 101, 99), bad: bk([[4, '0.0', 90, 99]], 101, 99), nh: [nh.ot, nh.so, nsParts('hockey', 'nhl', nh, {}).fi], mb: [mb.ot, +mb.end.toFixed(2)] };
+    return { t: t.T.map(x => +x[0].toFixed(3)), fix: !!bk([[1, '6:00', 10, 12], [4, '0.0', 103, 99]], 101, 99), bad: bk([[4, '0.0', 90, 99]], 101, 99), nh: [nh.ot, nh.so, nsParts('hockey', 'nhl', nh, {}).fi], mb: [mb.ot, +mb.end.toFixed(2)], fb: [fb.ot, fb.so, nsParts('soccer', 'pl', fb, {}).fi] };
   });
   expect(r.t).toEqual([0, .125, .5, .75, .989]); expect(r.fix).toBe(true); expect(r.bad).toBeNull();
-  expect(r.nh).toEqual([1, 1, 1]); expect(r.mb).toEqual([2, 1.22]);
+  expect(r.nh).toEqual([1, 1, 1]); expect(r.mb).toEqual([2, 1.22]); expect(r.fb).toEqual([0, 1, 1]);
 });
 
 test('Quel match regarder ? : rangés par note, sans aucun score, et le match ouvert reste masqué jusqu’à « Révéler »', async ({ page }) => {
