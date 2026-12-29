@@ -44,7 +44,7 @@ test('feuille du match absente : les chiffres d’ESPN restent, sans ligne de ti
 });
 
 test('un résumé lu pendant le match est relu une fois le match fini', async ({ page }) => {
-  const sums = await start(page); const b = box(page); await expect(b.locator('.stc > span').first()).toHaveText('35points'); const n = sums.filter(x => x === '401910122').length;
+  const sums = await start(page); const b = box(page); await expect(b.locator('.sts')).toHaveText(/^13 sur 22/); const n = sums.filter(x => x === '401910122').length;
   await page.evaluate(() => { const c = D.summary['401910122']; c.at = now() - 5 * MIN; c.j = JSON.parse(JSON.stringify(c.j)); c.j.header = { competitions: [{ status: { type: { state: 'in' } } }] }; c.j.boxscore.players[0].statistics[0].athletes[0].stats[1] = '20'; renderHome(); });
   await expect.poll(() => sums.filter(x => x === '401910122').length).toBe(n + 1); await expect(b.locator('.stc > span').first()).toHaveText('35points');
 });
@@ -79,7 +79,7 @@ test('la boîte n’existe qu’en NBA et en WNBA', async ({ page }) => {
   await page.locator('#v-home .comps .spt[data-k="pl"]').click(); await expect(page.locator('#v-home .lhh h1')).toHaveText('Premier League'); await expect(box(page)).toHaveCount(0);
 });
 
-for (const [w, h] of [[320, 640], [390, 844], [1180, 820]]) test(`${w} px : aucun nom coupé, rien ne déborde`, async ({ page }) => {
+for (const [w, h] of [[320, 640], [360, 780], [375, 667], [390, 844], [1180, 820]]) test(`${w} px : aucun nom coupé, rien ne déborde`, async ({ page }) => {
   await page.setViewportSize({ width: w, height: h }); await start(page); await expect(box(page).locator('.sts')).toHaveText(/aux tirs/);
   const bad = await box(page).evaluate(e => [...e.querySelectorAll('b,small,span,h2,h3,p')].filter(x => !x.closest('.pt') && (x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).display !== 'inline' || getComputedStyle(x).textOverflow === 'ellipsis')).map(x => x.textContent.slice(0, 40)));
   expect(bad).toEqual([]); expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
