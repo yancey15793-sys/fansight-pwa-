@@ -6205,7 +6205,7 @@ function allSources() {
 const KEY = 'sifflet.v1';
 const DEF = {
   clubs: [], leagues: [], // aucun suivi d'office (25 décembre 2026) : seuls ceux choisis dans les premiers pas
-  alerts: { kick: true, goal: true, red: true, close: true, end: true, week: true, lineup: false, news: true, night: true },
+  alerts: { kick: true, goal: true, red: true, close: true, end: true, ply: true, week: true, lineup: false, news: true, night: true },
   spoiler: {}, read: {}, off: {}, lastVisit: 0, name: '', onboarded: false, xteams: {}
 };
 /* préférences relues sans confiance : un stockage illisible, d'un ancien format ou aux types faux ne fait jamais planter
@@ -7957,9 +7957,10 @@ function glBox(sp) {
    app fermée. L'app demande l'accord, abonne l'appareil au service push (Apple, Google ou Mozilla), puis envoie au Worker
    ce qu'il doit surveiller (alPayload) dès que ça change. Sur iPhone et iPad, seulement dans l'app installée (iOS 16.4+).
    Clubs suivis et matchs marqués d'une cloche ; les ligues suivies n'envoient rien, sauf la F1 et l'UFC (depuis le 28 décembre 2026 :
-   la F1, ses pilotes et ses écuries, les joueurs de tennis, l'UFC et ses combattants, voir alSolo). */
+   la F1, ses pilotes et ses écuries, les joueurs de tennis, l'UFC et ses combattants, voir alSolo). Depuis le 29 décembre 2026,
+   les joueurs suivis des sports d'équipe (alPly) : leurs buts, leurs passes, leurs chiffres à la fin du match. */
 const ALR_LATER = ['racing', 'tennis', 'mma'];
-const ALR_TYPES = [['kick', 'Coup d’envoi', '15 min avant, puis au début. Aussi le départ en F1, le début d’un gala de l’UFC et d’un match de tennis'], ['goal', 'Buts', 'Le buteur et le score, en football'], ['red', 'Cartons rouges', 'En football'], ['close', 'Fin serrée', 'Une fois, dans les dernières minutes à petit écart : un but en football et en NHL, 5 points en NBA, 8 en NFL, 2 en MLB'], ['end', 'Fin de match', 'Score final, ou masqué en mode sans spoiler. Aussi l’arrivée en F1 et l’issue d’un combat de l’UFC'], ['week', 'Ta semaine', 'Le lundi vers 8 h, sans aucun score'], ['night', 'Nuit calme', '']];
+const ALR_TYPES = [['kick', 'Coup d’envoi', '15 min avant, puis au début. Aussi le départ en F1, le début d’un gala de l’UFC et d’un match de tennis'], ['goal', 'Buts', 'Le buteur et le score, en football'], ['red', 'Cartons rouges', 'En football'], ['close', 'Fin serrée', 'Une fois, dans les dernières minutes à petit écart : un but en football et en NHL, 5 points en NBA, 8 en NFL, 2 en MLB'], ['end', 'Fin de match', 'Score final, ou masqué en mode sans spoiler. Aussi l’arrivée en F1 et l’issue d’un combat de l’UFC'], ['ply', 'Tes joueurs', 'Leurs buts et leurs passes décisives en football et en NHL, leurs chiffres à la fin du match en NBA, WNBA, NCAA, NFL, NHL et MLB'], ['week', 'Ta semaine', 'Le lundi vers 8 h, sans aucun score'], ['night', 'Nuit calme', '']];
 const ALR_SHARE = '<svg class="alsh" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 10H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1"/></svg>';
 const ALR_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const ALR_DEV = ALR_IOS ? (/iPad/.test(navigator.userAgent) || navigator.platform === 'MacIntel' ? 'cet iPad' : 'cet iPhone') : 'cet appareil';
@@ -7995,6 +7996,13 @@ function alSolo() {
   if (S.leagues.includes('ufc')) o.push(['ufc', { sp: 'mma', lg: 'ufc', id: '' }, 'UFC', 'Début de chaque gala et issue du combat principal']);
   return o;
 }
+/* les joueurs suivis des sports d'équipe : [clé, ce qu'en reçoit le Worker, nom, ce qu'il envoie]. Leurs matchs viennent du club
+   où ils jouent (tm, tenu à jour par paLoad) ; h : masqué en mode sans spoiler. Sans club connu, la fiche est lue une fois. */
+function alPly() {
+  return S.clubs.filter(isPaK).map(k => { const T = TEAMS[k], L = LEAGUES[T.l]; if (!L || ALR_LATER.includes(L.sport) || !/^\d{1,12}$/.test(String(T.ath || ''))) return null;
+    const tm = /^\d{1,12}$/.test(String(T.tm || '')) ? String(T.tm) : ''; if (!tm && S.push) paLoad(T.l, T.ath);
+    return [k, tm ? Object.assign({ sp: L.sport, lg: L.lg, id: String(T.ath), tm }, S.spoiler[k] ? { h: 1 } : {}) : null, T.name, `${L.name} · ${L.sport === 'soccer' ? 'buts, passes décisives et carton rouge' : L.sport === 'hockey' ? 'buts, passes décisives et chiffres à la fin du match' : 'chiffres à la fin du match'}`]; }).filter(Boolean);
+}
 // la clé d'un suivi de la F1, du tennis ou de l'UFC pour le mode sans spoiler (« racing/f1:4665 », « tennis/atp:3782 »)
 const alSoloSpo = k => { const T = TEAMS[k]; if (!T || !/^t?\d{1,12}$/.test(String(T.espn || ''))) return ''; const L = LEAGUES[T.l]; return T.f1 || T.tn || T.mm ? `${L.sport}/${L.lg}:${T.espn}` : ''; };
 /* ce que le Worker doit savoir (rien d'autre : ni nom, ni adresse, ni compte) */
@@ -8007,7 +8015,7 @@ function alPayload() {
   Object.keys(S.spoiler).filter(k => S.spoiler[k]).forEach(k => { if (TEAMS[k] && alTeamOk(k)) spo.t.push(alKey(LEAGUES[TEAMS[k].l], TEAMS[k].espn)); else if (alSoloSpo(k)) spo.t.push(alSoloSpo(k)); else if (LEAGUES[k]) spo.l.push(LEAGUES[k].sport + '/' + LEAGUES[k].lg); });
   const Ln = {}; Object.values(LEAGUES).forEach(L => { if (!ALR_LATER.includes(L.sport)) Ln[L.sport + '/' + L.lg] = L.name; });
   const a = {}; ALR_TYPES.forEach(([k]) => { a[k] = S.alerts[k] !== false; });
-  return { a, tz: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC', t, b: bl.filter(([, b]) => b.on).map(([id, b]) => ({ id, sp: b.sp, lg: b.lg, d: b.d })), m: bl.filter(([, b]) => !b.on).map(([id]) => id), x: alSolo().filter(([k]) => !S.alOff[k]).map(([, x]) => x), spo, L: Ln };
+  return { a, tz: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC', t, b: bl.filter(([, b]) => b.on).map(([id, b]) => ({ id, sp: b.sp, lg: b.lg, d: b.d })), m: bl.filter(([, b]) => !b.on).map(([id]) => id), x: alSolo().filter(([k]) => !S.alOff[k]).map(([, x]) => x), p: alPly().filter(([k, x]) => x && !S.alOff[k]).map(([, x]) => x).slice(0, 30), spo, L: Ln };
 }
 const alPost = (p, body) => fetch(OWN_PROXY + '/push/' + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store' });
 /* abonne l'appareil au service push (une nouvelle clé du Worker refait l'abonnement), puis envoie les réglages */
@@ -8098,12 +8106,13 @@ function alSection() {
   else if (st === 'none') top = `<div class="alc"><b>Pas d’alertes dans ce navigateur</b><p>Il ne reçoit pas les notifications. Sur iPhone et iPad, ajoute FanSight à l’écran d’accueil depuis Safari.</p></div>`;
   else if (st === 'no') top = `<div class="alc"><b>Alertes refusées sur ${ALR_DEV}</b><p>Pour les recevoir, ${alDenied()}.</p></div>`;
   else if (st === 'inst') top = `<div class="alc"><b>Reçois les buts de tes clubs</b><p>Coup d’envoi, buts, cartons rouges et fin de match de tes clubs suivis et des matchs marqués d’une cloche. ${ALR_IOS ? 'iOS' : 'Ton navigateur'} va te demander ton accord ; tu pourras couper les alertes à tout moment.</p><button class="btn s" data-act="al-ask"${ALR.busy ? ' disabled' : ''}>${alBellSvg(false)}Activer les alertes</button></div>`;
-  else { const c = alClubs().filter(k => !S.alOff[k]).length, b = Object.values(S.bells).filter(x => x.on && x.d > now() - 6 * HOUR).length, x = alSolo().filter(([k]) => !S.alOff[k]).length;
-    top = `<div class="alc on"><b><span class="dot ok"></span>Alertes actives sur ${ALR_DEV}</b><p>${[c ? `${c} club${c > 1 ? 's' : ''}` : '', x ? `${x} suivi${x > 1 ? 's' : ''} en F1, au tennis ou à l’UFC` : '', b ? `${b} match${b > 1 ? 's' : ''} avec une cloche` : ''].filter(Boolean).reduce((o, v, i, l) => o + (i ? (i === l.length - 1 ? ' et ' : ', ') : '') + v, '') || 'Aucun club ni match'}.</p><button class="btn s line" data-act="al-test">Envoyer une alerte d’essai</button></div>`; }
+  else { const c = alClubs().filter(k => !S.alOff[k]).length, b = Object.values(S.bells).filter(x => x.on && x.d > now() - 6 * HOUR).length, x = alSolo().filter(([k]) => !S.alOff[k]).length, y = alPly().filter(([k]) => !S.alOff[k]).length;
+    top = `<div class="alc on"><b><span class="dot ok"></span>Alertes actives sur ${ALR_DEV}</b><p>${[c ? `${c} club${c > 1 ? 's' : ''}` : '', y ? `${y} joueur${y > 1 ? 's' : ''}` : '', x ? `${x} suivi${x > 1 ? 's' : ''} en F1, au tennis ou à l’UFC` : '', b ? `${b} match${b > 1 ? 's' : ''} avec une cloche` : ''].filter(Boolean).reduce((o, v, i, l) => o + (i ? (i === l.length - 1 ? ' et ' : ', ') : '') + v, '') || 'Aucun club ni match'}.</p><button class="btn s line" data-act="al-test">Envoyer une alerte d’essai</button></div>`; }
   const dis = !ok, night = `Rien entre ${fmtT(new Date(2026, 0, 1, 23).getTime())} et ${fmtT(new Date(2026, 0, 1, 7).getTime())}, sauf fin de match`;
-  let h = `<section class="sec" style="padding-top:28px" id="al-sec"><div class="shead"><span class="eyebrow">Notifications</span><h2 class="h2">Alertes</h2><p>Tes clubs suivis et les matchs marqués d’une cloche, la F1 et l’UFC si tu les suis, tes pilotes, joueurs de tennis et combattants. Les autres ligues suivies n’envoient rien.</p></div>${top}`;
+  let h = `<section class="sec" style="padding-top:28px" id="al-sec"><div class="shead"><span class="eyebrow">Notifications</span><h2 class="h2">Alertes</h2><p>Tes clubs et tes joueurs suivis, les matchs marqués d’une cloche, la F1 et l’UFC si tu les suis, tes pilotes et tes combattants. Les autres ligues suivies n’envoient rien.</p></div>${top}`;
   h += `<div class="eyebrow" style="padding:22px 0 4px">Quoi</div>${ALR_TYPES.map(([k, l, s]) => sw(k, S.alerts[k] !== false, l, k === 'night' ? night : s, 'al-t', dis)).join('')}`;
   h += `<div class="eyebrow" style="padding:22px 0 4px">Pour quels clubs</div>${alClubs().map(k => { const L = LEAGUES[TEAMS[k].l]; return sw(k, !S.alOff[k], esc(TEAMS[k].name), esc(natKind(TEAMS[k].l)) + (L.sport === 'soccer' ? '' : ' · début, fin serrée et fin de match'), 'al-c', dis); }).join('') || '<p class="muted" style="font-size:13px;padding:6px 0">Suis un club pour recevoir ses alertes.</p>'}`;
+  h += `<div class="eyebrow" style="padding:22px 0 4px">Pour quels joueurs</div>${alPly().map(([k, , n, d]) => sw(k, !S.alOff[k], esc(n), esc(d), 'al-c', dis)).join('') || '<p class="muted" style="font-size:13px;padding:6px 0">Suis un joueur depuis sa page pour recevoir ses alertes.</p>'}`;
   const xs = alSolo(); if (xs.length) h += `<div class="eyebrow" style="padding:22px 0 4px">F1, tennis et UFC</div>${xs.map(([k, , n, d]) => sw(k, !S.alOff[k], esc(n), esc(d), 'al-c', dis)).join('')}`;
   const bl = Object.entries(S.bells).filter(([, b]) => b.on && b.d > now() - 6 * HOUR).sort((x, y) => x[1].d - y[1].d);
   h += `<div class="eyebrow" style="padding:22px 0 4px">Matchs avec une cloche</div>${bl.length ? bl.map(([id, b]) => `<button class="prefl" style="width:100%" data-act="al-m" data-id="${esc(id)}"><span style="min-width:0;text-align:left"><b style="display:block;font-weight:600">${esc(b.n)}</b><small class="muted">${esc(b.l)} · ${esc(frDay(b.d, { weekday: 'long', day: 'numeric', month: 'long' }))}, ${fmtT(b.d)}</small></span>${svg('chev', 'chev')}</button>`).join('') : '<p class="muted" style="font-size:13px;padding:6px 0">Touche la cloche d’un match pour le suivre sans suivre ses clubs.</p>'}`;
@@ -16160,7 +16169,7 @@ async function paLoad(lk, id) {
     if (a) c.a = a; if (ov) c.ov = ov; c.at = now() - (a ? 0 : 9 * MIN); c.err = !a && !c.a;
     if (a) { const T = TEAMS[paKey(lk, id)]; const tm = a.team || {}; if (T && T.pa) { const col = safe.color('#' + (tm.color || '')); const hs = paHs(a); let dirty = false;
       if (col && T.col !== col) { T.col = col; dirty = true; } if (hs && T.logo !== hs) { T.logo = hs; dirty = true; } if (tm.id && T.tm !== String(tm.id)) { T.tm = String(tm.id); dirty = true; }
-      if (dirty && S.xteams[paKey(lk, id)]) save(); } }
+      if (dirty && S.xteams[paKey(lk, id)]) { save(); alQueue(); } } }
   })().finally(() => { c.p = null; });
   return c.p;
 }

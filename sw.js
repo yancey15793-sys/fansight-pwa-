@@ -5,8 +5,8 @@
    - Logos ESPN, polices et bibliothèques du lecteur : copie gardée d'abord, 400 fichiers au plus.
    - Actus et proxies : pas touchés (l'app a déjà son propre cache).
    - Alertes : chaque message push du Worker (déjà rédigé, en français) devient une notification ; la toucher ouvre
-     l'app sur le match. Safari exige une notification à chaque message reçu : un message illisible en montre une quand même. */
-const V = '0.3.4';
+     l'app sur le match, le Grand Prix ou le combat. Safari exige une notification à chaque message reçu : un message illisible en montre une quand même. */
+const V = '0.3.5';
 const SHELL = 'fs-shell-' + V, ESPN = 'fs-espn-v1', STATIC = 'fs-static-v1';
 // seule l'app est indispensable : une icône absente ne doit pas faire échouer l'installation
 const EXTRA_FILES = ['manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'];
@@ -94,7 +94,8 @@ self.addEventListener('push', e => {
   let m = {}; try { m = e.data ? e.data.json() : {}; } catch (err) { }
   const t = typeof m.t === 'string' && m.t ? m.t.slice(0, 120) : 'FanSight';
   const b = typeof m.b === 'string' ? m.b.slice(0, 240) : '';
-  const u = typeof m.u === 'string' && /^\.\/(\?m=[\w.-]+)?$/.test(m.u) ? m.u : './';
+  // un match (m), un Grand Prix (gp), un match de tennis (tn), un gala ou un combat de l'UFC (mmev, mmb) : les liens du Worker
+  const u = typeof m.u === 'string' && /^\.\/(\?(m|gp|tn|mmev|mmb)=[\w.-]+)?$/.test(m.u) ? m.u : './';
   e.waitUntil(self.registration.showNotification(t, { body: b, icon: 'icon-192.png', badge: 'icon-192.png', tag: m.u && m.u !== './' ? m.u + '|' + t : undefined, data: { u } }));
 });
 self.addEventListener('notificationclick', e => {
