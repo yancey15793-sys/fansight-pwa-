@@ -553,6 +553,11 @@ img{display:block}
 .svrow{display:flex;flex-wrap:wrap;gap:10px;padding-top:16px}
 .svmsg{margin-top:12px;padding:14px 16px;border-radius:16px;background:var(--s1);font-size:13px;line-height:1.45;color:var(--tx2)}.svmsg b{color:var(--tx);display:block;margin-bottom:2px}
 .svmsg.ko{box-shadow:inset 0 0 0 1px var(--line)}
+/* copier vers un autre appareil : le code en deux blocs de quatre */
+.xfb{margin-top:20px;padding:18px 16px;border-radius:20px;background:var(--s1)}.xfb+.xfb{margin-top:12px}.xfb>b{display:block;font-size:15px}.xfb>small{display:block;margin-top:3px;font-size:12px;color:var(--mu)}.xfb p{margin:0;font-size:13px;line-height:1.45;color:var(--tx2)}.xfb .svmsg{background:var(--s2)}
+.xfc{display:flex;gap:.34em;margin:16px 0 12px;font-family:var(--an);font-size:min(52px,11.5vw);line-height:1.1;letter-spacing:.06em;white-space:nowrap;-webkit-user-select:text;user-select:text}#xf-t{font-variant-numeric:tabular-nums;color:var(--tx)}
+.xfi{display:block;width:100%;height:56px;margin-top:14px;padding:0 16px;border:0;border-radius:14px;background:var(--s2);color:var(--tx);font:400 24px/1 var(--an);letter-spacing:.08em;text-transform:uppercase}.xfi::placeholder{color:var(--mu);opacity:.6}.xfi:focus-visible{outline:2px solid var(--acx);outline-offset:2px}
+.xfn{margin:16px 0 0;font-size:12px;line-height:1.45;color:var(--mu)}
 .prefl{min-height:56px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:500}
 .prefl span{font-size:12px;color:var(--tx2)}
 .prefl .psel{max-width:58%;height:32px;padding:0 30px 0 14px;border:0;border-radius:30px;background:var(--s1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e92' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center/14px;color:#fff;font:600 11px/1 var(--sans);-webkit-appearance:none;appearance:none;text-overflow:clip}
@@ -8598,7 +8603,7 @@ const sw = (key, on, label, sub, act = 'sw', dis = false) => `<button class="sw"
 const SV_PRE = 'FANSIGHT1.', SV_MAX = 200000, SV_SKIP = ['push', 'read', 'lastVisit', 'svAt', 'name'];
 const svB64 = s => { const b = new TextEncoder().encode(s); let t = ''; for (let i = 0; i < b.length; i += 0x8000) t += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const svUn64 = s => { const t = atob(s.replace(/-/g, '+').replace(/_/g, '/')); return new TextDecoder().decode(Uint8Array.from(t, c => c.charCodeAt(0))); };
-function svCode() { const s = {}; Object.keys(S).forEach(k => { if (!SV_SKIP.includes(k)) s[k] = S[k]; }); return SV_PRE + svB64(JSON.stringify({ v: 1, at: now(), s })); }
+function svCode(skip = SV_SKIP) { const s = {}; Object.keys(S).forEach(k => { if (!skip.includes(k)) s[k] = S[k]; }); return SV_PRE + svB64(JSON.stringify({ v: 1, at: now(), s })); }
 function svRead(txt) { // → { s, at } ou { err }
   const c = String(txt || '').replace(/\s+/g, '');
   if (!c) return { err: 'Colle d’abord un code de sauvegarde.' };
@@ -8635,8 +8640,72 @@ async function svShare() {
 function svApply() {
   const B = UI.sv || {}; if (!B.ok) return;
   const s = B.ok.s; if (S.push) s.push = S.push; // l'abonnement de cet appareil reste le sien
-  s.lastVisit = S.lastVisit; S = s; save(); UI.sv = {}; toast('Réglages restaurés');
+  if (B.xf) { delete s.cal; if (S.cal) s.cal = S.cal; } // un code court : l'adresse du calendrier reste celle de cet appareil
+  s.lastVisit = S.lastVisit; S = s; save(); UI.sv = {}; UI.xf = {}; toast('Réglages restaurés');
   setTimeout(() => location.reload(), 600);
+}
+/* ---------- Copier vers un autre appareil (n° 10 de la liste du 29 décembre 2026 au soir) ----------
+   Un code de huit caractères, valable dix minutes : l'autre appareil le tape et reçoit les suivis et les réglages, comme une sauvegarde. Le
+   numéro du dépôt et la clé de chiffrement (AES-GCM) sont tirés du code sur l'appareil (PBKDF2) : le Worker (POST /xfer/put, get, del) ne
+   voit ni le code ni les réglages. L'abonnement aux alertes et l'adresse du calendrier restent propres à chaque appareil. Une copie, pas
+   une synchronisation. Pas de 0, O, 1, I ni L dans le code : ils se confondent. */
+const XF_ABC = '23456789ABCDEFGHJKMNPQRSTUVWXYZ', XF_N = 8, XF_SKIP = SV_SKIP.concat('cal'), XF = { t: 0 };
+const xfB64 = b => { let t = ''; for (let i = 0; i < b.length; i += 0x8000) t += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const xfUn = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+function xfNew() { let c = ''; while (c.length < XF_N) crypto.getRandomValues(new Uint8Array(16)).forEach(b => { if (b < 248 && c.length < XF_N) c += XF_ABC[b % 31]; }); return c; } // 248 = 8 × 31 : chaque signe a la même chance
+const xfShow = c => c.slice(0, 4) + ' ' + c.slice(4), xfClean = v => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+async function xfKeys(code) {
+  const te = new TextEncoder(), k = await crypto.subtle.importKey('raw', te.encode(code), 'PBKDF2', false, ['deriveBits']);
+  const b = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: te.encode('FanSight, copie des réglages'), iterations: 250000 }, k, 384));
+  return { id: xfB64(b.subarray(0, 16)), key: await crypto.subtle.importKey('raw', b.subarray(16), 'AES-GCM', false, ['encrypt', 'decrypt']) };
+}
+async function xfPost(op, body) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 12000);
+  try { const r = await fetch(OWN_PROXY + '/xfer/' + op, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: c.signal }); return { st: r.status, j: await r.json().catch(() => ({})) }; }
+  catch (e) { return { st: 0, j: {} }; } finally { clearTimeout(t); }
+}
+const xfWhy = st => st === 0 ? 'FanSight n’a pas pu joindre son serveur : vérifie ta connexion, puis réessaie.' : st === 429 ? 'Trop de codes faux ont été essayés : attends dix minutes.' : st === 413 ? 'Tes réglages sont trop lourds pour un code court : passe par Sauvegarde.' : 'Le serveur de FanSight n’a pas répondu comme prévu : réessaie dans un moment.';
+async function xfMake() {
+  const X = UI.xf || (UI.xf = {}); if (X.busy) return; Object.assign(X, { busy: 'put', err: '', code: '' }); renderMe(); let st = 0;
+  try {
+    const txt = new TextEncoder().encode(svCode(XF_SKIP));
+    for (let i = 0; i < 3; i++) {
+      const code = xfNew(), k = await xfKeys(code), iv = crypto.getRandomValues(new Uint8Array(12)), c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k.key, txt)), d = new Uint8Array(12 + c.length); d.set(iv); d.set(c, 12);
+      const r = await xfPost('put', { id: k.id, d: xfB64(d) }); st = r.st; if (st === 409) continue; if (st === 200 && r.j.ok) { X.code = code; X.id = k.id; X.end = now() + Math.min(600, +r.j.s || 600) * 1000; } break;
+    }
+    if (!X.code) X.err = xfWhy(st);
+  } catch (e) { X.err = xfWhy(-1); }
+  X.busy = ''; renderMe(); xfTick();
+}
+// le compte à rebours ; à zéro, le code disparaît de l'écran
+const xfLeft = X => { const s = Math.max(0, Math.ceil((X.end - now()) / 1000)); return s >= 60 ? `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s` : `${s} s`; };
+function xfTick() {
+  clearInterval(XF.t); XF.t = setInterval(() => { const X = UI.xf || {}, el = $('#xf-t'); if (!X.code) { clearInterval(XF.t); return; } if (now() >= X.end) { X.code = ''; X.err = 'Ce code a expiré : crées-en un autre.'; clearInterval(XF.t); if (UI.view === 'me' && UI.meP === 'xf') renderMe(); return; } if (el) el.textContent = xfLeft(X); }, 1000);
+}
+async function xfRead() {
+  const X = UI.xf || (UI.xf = {}), el = $('#xf-in'); if (X.busy) return; X.txt = el ? el.value : ''; const c = xfClean(X.txt); X.bad = ''; X.ok = null;
+  if (c.length !== XF_N || [...c].some(x => !XF_ABC.includes(x))) { X.bad = 'Le code a huit caractères, sans 0, O, 1, I ni L : relis-le sur l’autre appareil.'; renderMe(); return; }
+  X.busy = 'get'; renderMe();
+  try {
+    const k = await xfKeys(c), r = await xfPost('get', { id: k.id });
+    if (r.st !== 200 || typeof r.j.d !== 'string') X.bad = r.st === 404 ? 'Aucun code de ce nom, ou il a expiré : crées-en un autre sur l’autre appareil.' : xfWhy(r.st);
+    else { const b = xfUn(r.j.d), t = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, k.key, b.subarray(12))), o = svRead(t); if (o.err) X.bad = xfWhy(-1); else X.ok = o; }
+  } catch (e) { X.bad = xfWhy(-1); }
+  X.busy = ''; renderMe();
+}
+// ce qui est tapé survit à un nouveau dessin de la page ; Entrée lance la copie
+document.addEventListener('input', e => { if (e.target.id === 'xf-in') (UI.xf || (UI.xf = {})).txt = e.target.value; });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'xf-in') { e.preventDefault(); xfRead(); } });
+function xfSection() {
+  const X = UI.xf || (UI.xf = {}), dis = X.busy ? ' disabled' : '';
+  let h = `<section class="sec" id="me-xf" style="padding-top:28px"><div class="shead"><span class="eyebrow">iPhone, iPad, ordinateur</span><h2 class="h2">Autre appareil</h2><p>Un code court copie tes suivis (clubs, pilotes, joueurs, combattants), l’ordre de tes favoris, le mode sans spoiler, tes choix d’alertes et tes préférences. C’est une copie : ensuite, chaque appareil garde ses propres réglages.</p></div>`;
+  h += `<div class="xfb"><b>Depuis cet appareil</b><small>${esc(svCount(S))}</small>${X.code ? `<div class="xfc" role="status" aria-label="Code ${esc(X.code.split('').join(' '))}"><span aria-hidden="true">${esc(X.code.slice(0, 4))}</span><span aria-hidden="true">${esc(X.code.slice(4))}</span></div><p>Valable encore <span id="xf-t">${xfLeft(X)}</span>. Sur l’autre appareil, ouvre FanSight, puis Mon espace, Autre appareil, et tape ce code.</p><div class="svrow"><button class="btn s line" data-act="xf-off">Annuler ce code</button></div>`
+    : `${X.err ? `<div class="svmsg ko" role="alert">${esc(X.err)}</div>` : ''}<div class="svrow"><button class="btn s" data-act="xf-make"${dis}>${X.busy === 'put' ? 'Un instant…' : 'Créer un code'}</button></div>`}</div>`;
+  h += `<div class="xfb"><b>Vers cet appareil</b><small>Tape le code affiché sur l’autre appareil</small><input id="xf-in" class="xfi" type="text" maxlength="12" placeholder="ABCD 2345" aria-label="Code de l’autre appareil" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" value="${esc(X.txt || '')}"${X.ok ? ' readonly' : ''}>`;
+  if (X.bad) h += `<div class="svmsg ko" role="alert">${esc(X.bad)}</div>`;
+  if (X.ok) h += `<div class="svmsg" role="status"><b>Code reconnu</b>${esc(svCount(X.ok.s))}. Les réglages actuels de cet appareil seront remplacés ; l’app se relance, puis il faudra activer les alertes ici si tu en veux.</div><div class="svrow"><button class="btn s" data-act="xf-apply">Remplacer mes réglages</button><button class="btn s line" data-act="xf-no">Annuler</button></div>`;
+  else h += `<div class="svrow"><button class="btn s line" data-act="xf-read"${dis}>${X.busy === 'get' ? 'Un instant…' : 'Copier ici'}</button></div>`;
+  return h + `</div><p class="xfn">Les réglages sont chiffrés avec le code avant de partir : le serveur de FanSight garde un texte qu’il ne peut pas lire, le refuse après dix minutes et l’efface dans la demi‑heure. Ne sont pas copiés : l’abonnement aux alertes et l’adresse du calendrier.</p></section>`;
 }
 function renderMe() {
   const srcs = allSources();
@@ -8649,7 +8718,7 @@ function renderMe() {
     const txt = off ? 'Désactivée' : st.state === 'ok' ? `${st.n} articles · ${ago(st.at)}` : st.state === 'ko' ? 'Ne répond pas' : D.syncing ? 'Synchronisation…' : 'En attente';
     return `<div class="srcrow"><div style="min-width:0"><b><span class="dot ${cls}"></span>${esc(s.name)} · ${esc(s.label)} <span class="pill" style="height:20px;padding:0 8px;font-size:11px">${s.lang}</span></b><small>${txt}</small></div><button class="sw" style="width:auto;min-height:0;border:0;padding:0" role="switch" aria-checked="${!off}" aria-label="Activer ${esc(s.name)} ${esc(s.label)}" data-act="src" data-k="${s.id}"><span class="tg" aria-hidden="true"></span></button></div>`; }).join('');
   P.src += `<div style="display:flex;gap:10px;padding-top:16px"><button class="btn s" data-act="sync">${svg('sync')}Synchroniser</button><span class="muted" data-sync style="display:flex;align-items:center;gap:8px;font-size:11px">${syncLine()}</span></div></section>`;
-  P.sv = svSection();
+  P.sv = svSection(); P.xf = xfSection();
   if (!ARC.items) arcLoad().then(() => { if (UI.view === 'me') renderMe(); });
   { const A = ARC.items || [], kb = A.reduce((t, o) => t + (o.title || '').length + (o.desc || '').length + (o.link || '').length + (o.img || '').length + 120, 0) / 1024, first = A.length ? A[A.length - 1].date : 0;
     P.arc = `<section class="sec" style="padding-top:28px"><div class="shead"><span class="eyebrow">Gardée sur cet appareil</span><h2 class="h2">Archive des actus</h2><p>Chaque actu reçue est gardée, sans limite de durée, et rangée par jour dans l’onglet Actus des pages club et ligue. Seuls le texte et l’adresse de la photo sont gardés.</p></div><div class="prefl">Actus gardées<span>${ARC.items ? A.length.toLocaleString('fr-FR') : '…'}</span></div><div class="prefl">Place prise<span>${ARC.items ? (kb < 1024 ? Math.max(1, Math.round(kb)) + ' Ko' : (kb / 1024).toFixed(1).replace('.', ',') + ' Mo') : '…'}</span></div>${first ? `<div class="prefl">Depuis le<span>${esc(new Date(first).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }))}</span></div>` : ''}<div style="padding-top:16px"><button class="btn s line" data-act="arc-clear" ${A.length ? '' : 'disabled'}>Vider l’archive</button></div></section>`; }
@@ -8740,8 +8809,8 @@ async function calAct(a) {
   } finally { CALQ.busy = false; if (UI.view === 'me') renderMe(); }
 }
 /* Mon espace (demande n° 65) : la page d'accueil en lignes, chaque réglage dans sa page (retour arrière, geste du bord, Échap) */
-const ME_T = { fav: 'Mes favoris', al: 'Alertes', cal: 'Calendrier', spo: 'Mode sans spoiler', pref: 'Préférences', src: 'Sources de lecture', sv: 'Sauvegarde', arc: 'Archive des actus', info: 'À propos' };
-const ME_G = [['fav', 'al', 'cal', 'spo'], ['pref', 'src'], ['sv', 'arc'], ['info']];
+const ME_T = { fav: 'Mes favoris', al: 'Alertes', cal: 'Calendrier', spo: 'Mode sans spoiler', pref: 'Préférences', src: 'Sources de lecture', xf: 'Autre appareil', sv: 'Sauvegarde', arc: 'Archive des actus', info: 'À propos' };
+const ME_G = [['fav', 'al', 'cal', 'spo'], ['pref', 'src'], ['xf', 'sv', 'arc'], ['info']];
 function meSt(k) {
   if (k === 'fav') { const n = S.fav.length; return n ? `${n} suivi${n > 1 ? 's' : ''}` : 'Aucun'; }
   if (k === 'al') return ({ ok: 'Actives', inst: 'À activer', safari: 'App à installer', old: 'iOS à mettre à jour', none: 'Indisponibles', no: 'Refusées' })[alState()] || '';
@@ -8749,6 +8818,7 @@ function meSt(k) {
   if (k === 'spo') { const n = S.clubs.concat(S.leagues).filter(x => S.spoiler[x]).length + rgAll().length; return n ? `${n} masqué${n > 1 ? 's' : ''}` : 'Aucun'; }
   if (k === 'pref') return `${({ dark: 'Sombre', light: 'Clair' })[S.theme] || 'Automatique'} · ${S.h12 ? 12 : 24} h`;
   if (k === 'src') { const a = allSources(), n = a.filter(x => !S.off[x.id]).length; return `${n} sur ${a.length} active${n > 1 ? 's' : ''}`; }
+  if (k === 'xf') return 'Code court';
   if (k === 'sv') return S.svAt ? 'Le ' + new Date(S.svAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : 'Jamais';
   if (k === 'arc') { const n = ARC.items ? ARC.items.length : -1; return n < 0 ? '' : n ? `${n.toLocaleString('fr-FR')} actu${n > 1 ? 's' : ''}` : 'Vide'; }
   if (k === 'info') return 'Version 0.3';
@@ -12589,7 +12659,7 @@ function obRender() {
   let h;
   if (OB.step === 0) {
     const rows = [['nba', 'nfl', 'mlb', 'nhl'], ['pl', 'll', 'sa', 'bl'], ['l1', 'ucl']];
-    h = `<div class="ob-intro"><div class="ob-tiles" aria-hidden="true">${rows.map(r => `<div>${r.map(k => logo(LEAGUES[k].logo, LEAGUES[k].abbr, 'ob-t')).join('')}</div>`).join('')}</div><div class="ob-sp"></div><h1 class="ob-h">Choisis tes terrains</h1><p class="ob-p">Foot, basket, foot US, baseball, hockey, Formule 1, tennis, UFC… Suis les compétitions qui comptent pour toi, puis tes équipes.</p><div class="ob-sp"></div><div class="ob-cta"><button class="btn" data-act="ob-start">Commencer</button><button class="ob-later" data-act="ob-later">Plus tard</button></div></div>`;
+    h = `<div class="ob-intro"><div class="ob-tiles" aria-hidden="true">${rows.map(r => `<div>${r.map(k => logo(LEAGUES[k].logo, LEAGUES[k].abbr, 'ob-t')).join('')}</div>`).join('')}</div><div class="ob-sp"></div><h1 class="ob-h">Choisis tes terrains</h1><p class="ob-p">Foot, basket, foot US, baseball, hockey, Formule 1, tennis, UFC… Suis les compétitions qui comptent pour toi, puis tes équipes.</p><div class="ob-sp"></div><div class="ob-cta"><button class="btn" data-act="ob-start">Commencer</button><button class="ob-later" data-act="ob-later">Plus tard</button><button class="ob-later" data-act="ob-xf">J’ai un code d’un autre appareil</button></div></div>`;
   } else if (OB.step === 1) {
     h = obTop(1) + `<h1 class="ob-title">Suis tes clubs et tes ligues</h1><label class="search">${svg('search')}<span class="sr">Rechercher un club ou une compétition</span><input id="obq" type="search" placeholder="Club ou compétition" value="${esc(OB.q)}" autocomplete="off"></label><nav class="tabs scroll" id="ob-tabs" aria-label="Sports"></nav><div class="ob-list" id="ob-list"></div><div class="ob-tray" id="ob-tray"></div>`;
   } else {
@@ -20284,6 +20354,12 @@ document.addEventListener('click', e => {
     case 'tf-seg': { const p = pgTop(); if (!p) break; p.tf = k; renderPage(); break; }
     case 'pg-nmore': { const p = pgTop(); if (!p) break; p.nn = (p.nn || NPAGE) + NPAGE; renderPage(); break; }
     case 'pg-ntop': { const pg = $('#page'); pg.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); break; }
+    case 'xf-make': xfMake(); break;
+    case 'xf-read': xfRead(); break;
+    case 'xf-off': { const X = UI.xf || {}; if (X.id) xfPost('del', { id: X.id }); X.code = X.id = X.err = ''; renderMe(); break; }
+    case 'xf-no': UI.xf = Object.assign(UI.xf || {}, { ok: null, txt: '', bad: '' }); renderMe(); break;
+    case 'xf-apply': { const X = UI.xf || {}; if (X.ok) { UI.sv = { ok: X.ok, xf: 1 }; svApply(); } break; }
+    case 'ob-xf': obFinish(false); goNav('me'); meOpen('xf'); break;
     case 'sv-copy': svCopy(); break;
     case 'sv-share': svShare(); break;
     case 'sv-check': { const ta = $('#sv-in'); const B = UI.sv || (UI.sv = {}); B.txt = ta ? ta.value : ''; const r = svRead(B.txt); B.err = r.err || ''; B.ok = r.err ? null : r; renderMe(); break; }
