@@ -20,7 +20,9 @@
      dans et hors de la surface et les notes des joueurs d'un match chez API-Football, pour le centre de match. Gardés
      dans le Durable Object (voir « Centre de match » plus bas).
    - GET /cal/<code>.ics : le calendrier des suivis en iCalendar, pour l'abonnement du téléphone, sans Origin ;
-     POST /cal/set et /cal/del : l'app y range ou y coupe la liste de ses suivis (voir « Calendrier » plus bas). */
+     POST /cal/set et /cal/del : l'app y range ou y coupe la liste de ses suivis (voir « Calendrier » plus bas).
+   - POST /xfer/put, /xfer/get et /xfer/del : la copie des réglages vers un autre appareil par un code court ; un texte
+     chiffré par l'app, gardé dix minutes (voir « Copie vers un autre appareil » plus bas). */
 
 const ORIGINS = ['https://yancey15793-sys.github.io'];
 // bbc : plus de flux BBC depuis le 21 décembre 2026, mais les articles gardés dans l'archive s'ouvrent encore dans le lecteur
@@ -653,8 +655,9 @@ export class Alerts {
         await this.st.put('cl:' + id, p === '/calset' ? { c: o.c, at: this.now() } : { off: 1, at: this.now() });
         return Response.json({ ok: true });
       }
-      if (p === '/tick') { if (!(await this.st.getAlarm()) && (await this.st.list({ prefix: 's:', limit: 1 })).size) await this.st.setAlarm(this.now() + 1000); return Response.json({ ok: true }); }
+      if (p === '/tick') { await this.xferClean(); if (!(await this.st.getAlarm()) && (await this.st.list({ prefix: 's:', limit: 1 })).size) await this.st.setAlarm(this.now() + 1000); return Response.json({ ok: true }); }
       const o = await req.json().catch(() => null);
+      if (p.startsWith('/xf')) return await this.xfer(p.slice(3), o);
       if (p === '/sub') {
         const c = alClean(o); if (!c) return Response.json({ error: 'Abonnement invalide' }, { status: 400 });
         const id = 's:' + await alId(c.s.endpoint), old = await this.st.get(id);
@@ -674,6 +677,22 @@ export class Alerts {
       }
     } catch (e) { return Response.json({ error: 'Erreur des alertes' }, { status: 500 }); }
     return new Response('Introuvable', { status: 404 });
+  }
+  /* copie vers un autre appareil : « tri » garde l'heure de fin de chaque dépôt, « tr:<numéro> » le texte chiffré */
+  async xferClean() { const t = this.now(), i = (await this.st.get('tri')) || {}; let n = 0; for (const k of Object.keys(i)) if (i[k] <= t) { delete i[k]; n++; await this.st.delete('tr:' + k); } if (n) await this.st.put('tri', i); return i; }
+  async xfer(op, o) {
+    const t = this.now(), no = (status, why) => Response.json({ ok: false, why }, { status }), id = o && o.id;
+    if (!isStr(id, /^[A-Za-z0-9_-]{22}$/, 22)) return no(400, 'invalide');
+    const i = await this.xferClean();
+    if (op === 'put') {
+      if (!isStr(o.d, /^[A-Za-z0-9_-]{40,}$/, XF.MAX_D)) return no(400, 'invalide');
+      if (i[id]) return no(409, 'pris'); if (Object.keys(i).length >= XF.MAX) return no(507, 'plein');
+      i[id] = t + XF.TTL; await this.st.put('tr:' + id, o.d); await this.st.put('tri', i); return Response.json({ ok: true, s: XF.TTL / 1000 });
+    }
+    if (op === 'del') { if (i[id]) { delete i[id]; await this.st.delete('tr:' + id); await this.st.put('tri', i); } return Response.json({ ok: true }); }
+    const m = this.miss && this.miss.t > t - XF.TTL ? this.miss : (this.miss = { t, n: 0 }); if (m.n >= XF.MISS) return no(429, 'essais');
+    const d = i[id] ? await this.st.get('tr:' + id) : null; if (!d) { m.n++; return no(404, 'inconnu'); }
+    return Response.json({ ok: true, d });
   }
   /* un envoi ; un abonnement expiré (404, 410) est oublié */
   async send(id, sub, m) {
@@ -1094,6 +1113,21 @@ async function calSetRoute(request, env, origin, path) {
   const out = new Response(r.body, r); Object.entries(cors(origin, { 'Cache-Control': 'no-store', 'Content-Type': 'application/json' })).forEach(([k, v]) => out.headers.set(k, v)); return out;
 }
 
+/* ---------- Copie vers un autre appareil (n° 10 de la liste du 29 décembre 2026 au soir) ----------
+   L'app tire d'un code de huit caractères un numéro de dépôt et une clé, puis dépose ici ses réglages chiffrés. Le Worker ne reçoit ni le
+   code ni la clé. Un dépôt est refusé après dix minutes, effacé au dépôt suivant ou au réveil des 30 minutes ; au bout de quarante numéros
+   inconnus en dix minutes, toutes les lectures attendent. */
+const XF = { TTL: 600e3, MAX_D: 90000, MAX: 60, MISS: 40 };
+async function xferRoute(request, env, origin, path) {
+  if (!env || !env.ALERTS) return fail(503, 'Copie indisponible', origin);
+  const op = path.slice('/xfer/'.length); if (!['put', 'get', 'del'].includes(op)) return fail(404, 'Introuvable', origin);
+  if (request.method !== 'POST') return fail(405, 'Méthode non autorisée', origin);
+  if (!/^application\/json\b/.test(request.headers.get('Content-Type') || '')) return fail(415, 'JSON attendu', origin);
+  const body = await request.text(); if (body.length > XF.MAX_D + 100) return fail(413, 'Trop lourd', origin);
+  const r = await env.ALERTS.get(env.ALERTS.idFromName('main')).fetch('https://alertes.invalid/xf' + op, { method: 'POST', body, headers: { 'Content-Type': 'application/json' } });
+  const out = new Response(r.body, r); Object.entries(cors(origin, { 'Cache-Control': 'no-store', 'Content-Type': 'application/json' })).forEach(([k, v]) => out.headers.set(k, v)); return out;
+}
+
 async function alRoute(request, env, origin, path) {
   const h = (r) => { const out = new Response(r.body, r); Object.entries(cors(origin, { 'Cache-Control': 'no-store' })).forEach(([k, v]) => out.headers.set(k, v)); return out; };
   if (!env || !env.ALERTS) return fail(503, 'Alertes indisponibles', origin);
@@ -1123,6 +1157,7 @@ export default {
     const path = new URL(request.url).pathname;
     if (path.startsWith('/push/')) return alRoute(request, env, origin, path);
     if (path === '/cal/set' || path === '/cal/del') return calSetRoute(request, env, origin, path);
+    if (path.startsWith('/xfer/')) return xferRoute(request, env, origin, path);
     if (request.method !== 'GET') return fail(405, 'Méthode non autorisée', origin);
 
     const qs = new URL(request.url).searchParams, raw = qs.get('url') || '', og = qs.get('og') === '1';

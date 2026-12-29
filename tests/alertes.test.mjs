@@ -650,6 +650,29 @@ await t('sw.js : la notification garde le lien d\'un match, d\'un Grand Prix, du
   return shown.map(x => x.u).join(' ') === [...ok, './', './'].join(' ') ? '' : shown.map(x => x.u).join(' ');
 });
 
+// ---- la copie vers un autre appareil par un code court (n° 10 de la liste du 29 décembre 2026 au soir) ----
+const XID = 'AbCdEfGhIjKlMnOpQrStUv', XID2 = 'zzzzzzzzzzzzzzzzzzzzz_', XD = 'x'.repeat(200);
+await t('copie : dépôt, lecture pendant dix minutes, puis refus et effacement', async () => {
+  const C = make(), r = await C.call('/xfer/put', { id: XID, d: XD }), j = await r.json(); if (r.status !== 200 || !j.ok || j.s !== 600 || r.headers.get('Cache-Control') !== 'no-store') return 'dépôt : ' + r.status + ' ' + JSON.stringify(j);
+  if ((await C.call('/xfer/put', { id: XID, d: 'y'.repeat(200) })).status !== 409) return 'un numéro pris est remplacé';
+  C.set(C.T + 599e3); const g = await C.call('/xfer/get', { id: XID }), o = await g.json(); if (g.status !== 200 || o.d !== XD || g.headers.get('Access-Control-Allow-Origin') !== O) return 'lecture : ' + g.status;
+  C.set(C.T + 1000); if ((await C.call('/xfer/get', { id: XID })).status !== 404) return 'lu après dix minutes'; return [...C.st.m.keys()].some(k => k.startsWith('tr:')) ? 'texte gardé : ' + [...C.st.m.keys()] : '';
+});
+await t('copie : annulée, elle disparaît ; le réveil des 30 minutes efface les textes expirés', async () => {
+  const C = make(); await C.call('/xfer/put', { id: XID, d: XD }); await C.call('/xfer/put', { id: XID2, d: XD }); await C.call('/xfer/del', { id: XID }); if ((await C.call('/xfer/get', { id: XID })).status !== 404) return 'encore lue';
+  if ((await C.call('/xfer/get', { id: XID2 })).status !== 200) return 'l’autre dépôt a disparu'; C.set(C.T + 601e3); const w = []; await W.scheduled({}, C.env, { waitUntil: x => w.push(x) }); await Promise.all(w); return [...C.st.m.keys()].some(k => k.startsWith('tr:')) ? 'texte gardé' : '';
+});
+await t('copie : entrées refusées (origine, méthode, type, numéro, texte, poids)', async () => {
+  const C = make(), st = async (p, b, o) => (await C.call(p, b, o)).status, got = [await st('/xfer/put', { id: XID, d: XD }, { origin: 'https://evil.example.com' }), await st('/xfer/put', { id: XID, d: XD }, { origin: 'http://localhost:8790' }), await st('/xfer/get'), await st('/xfer/put', { id: XID, d: XD }, { ct: 'text/plain' }),
+    await st('/xfer/put', { id: 'court', d: XD }), await st('/xfer/put', { id: XID, d: '<script>' + XD }), await st('/xfer/put', { id: XID }), await st('/xfer/put', { id: XID, d: 'x'.repeat(90101) }), await st('/xfer/autre', { id: XID }), await st('/xfer/get', '{')];
+  return got.join() === '403,403,405,415,400,400,400,413,404,400' && !C.st.m.size ? '' : got.join() + ' ' + [...C.st.m.keys()];
+});
+await t('copie : soixante dépôts au plus, quarante numéros inconnus en dix minutes', async () => {
+  const C = make(), id = i => 'a'.repeat(19) + String(i).padStart(3, '0'); for (let i = 0; i < 60; i++) if ((await C.call('/xfer/put', { id: id(i), d: XD })).status !== 200) return 'dépôt ' + i;
+  if ((await C.call('/xfer/put', { id: id(60), d: XD })).status !== 507) return 'soixante et un'; for (let i = 0; i < 40; i++) if ((await C.call('/xfer/get', { id: id(100 + i) })).status !== 404) return 'essai ' + i;
+  if ((await C.call('/xfer/get', { id: id(1) })).status !== 429) return 'quarante et un essais'; C.set(C.T + 601e3); return (await C.call('/xfer/get', { id: id(1) })).status === 404 ? '' : 'toujours bloqué';
+});
+
 // ---- filet de sécurité (tâche planifiée toutes les 30 min) ----
 await t('tâche planifiée : relance un réveil perdu s\'il y a des abonnés', async () => {
   const C = make(); const p = await phone(90); await C.call('/push/sub', body(p)); await C.st.deleteAlarm();
