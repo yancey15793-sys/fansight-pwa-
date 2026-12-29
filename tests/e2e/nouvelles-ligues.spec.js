@@ -19,7 +19,7 @@ test('feuille des compétitions : Eredivisie et Liga Portugal après la Bundesli
   const blk = t => page.locator('#sheet .cpsp').filter({ has: page.locator('.eyebrow', { hasText: new RegExp('^' + t + '$') }) }).locator('.cprow b');
   const foot = await blk('Football').allTextContents();
   expect(foot.slice(foot.indexOf('Bundesliga'), foot.indexOf('Bundesliga') + 3)).toEqual(['Bundesliga', 'Eredivisie', 'Liga Portugal']);
-  await expect(blk('Sélections nationales')).toHaveText(['Coupe du monde', 'Éliminatoires de la Coupe du monde, Europe', 'Éliminatoires de la Coupe du monde, Amérique du Sud', 'Éliminatoires de la Coupe du monde, Amérique du Nord et centrale', 'Éliminatoires de la Coupe du monde, Afrique', 'Éliminatoires de la Coupe du monde, Asie', 'Éliminatoires de la Coupe du monde, Océanie', 'EURO', 'Éliminatoires de l’EURO', 'Ligue des nations', 'Copa América', 'Matchs amicaux']);
+  await expect(blk('Sélections nationales')).toHaveText(['Coupe du monde', 'Éliminatoires de la Coupe du monde, Europe', 'Éliminatoires de la Coupe du monde, Amérique du Sud', 'Éliminatoires de la Coupe du monde, Amérique du Nord et centrale', 'Éliminatoires de la Coupe du monde, Afrique', 'Éliminatoires de la Coupe du monde, Asie', 'Éliminatoires de la Coupe du monde, Océanie', 'EURO', 'Éliminatoires de l’EURO', 'Ligue des nations', 'Copa América', 'Coupe d’Afrique des nations', 'Coupe d’Asie des nations', 'Gold Cup', 'Ligue des nations de la Concacaf', 'Coupe du monde féminine', 'Matchs amicaux']);
   await expect(blk('Basket')).toHaveText(['NBA', 'WNBA', 'NCAA']);
 });
 
