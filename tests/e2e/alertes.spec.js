@@ -47,10 +47,10 @@ test('avant l\'accord : plus de « Bientôt », un bouton pour activer, les inte
   await expect(meAl(page).locator('.alc > b')).toHaveText('Reçois les buts de tes clubs');
   await expect(meAl(page).locator('[data-act="al-ask"]')).toBeVisible();
   const sws = meAl(page).locator('.sw');
-  // 8 types (coup d'envoi, buts, cartons rouges, fin serrée, fin, joueurs, semaine, nuit calme) et 3 clubs (Liverpool, Knicks, Real Madrid)
+  // 8 types (coup d'envoi, buts et essais, cartons rouges, fin serrée, fin, joueurs, semaine, nuit calme) et 3 clubs (Liverpool, Knicks, Real Madrid)
   await expect(sws).toHaveCount(11);
   for (let i = 0; i < 11; i++) await expect(sws.nth(i)).toBeDisabled();
-  await expect(meAl(page).locator('.sw b')).toHaveText(['Coup d’envoi', 'Buts', 'Cartons rouges', 'Fin serrée', 'Fin de match', 'Tes joueurs', 'Ta semaine', 'Nuit calme', 'Liverpool', 'New York Knicks', 'Real Madrid']);
+  await expect(meAl(page).locator('.sw b')).toHaveText(['Coup d’envoi', 'Buts et essais', 'Cartons rouges', 'Fin serrée', 'Fin de match', 'Tes joueurs', 'Ta semaine', 'Nuit calme', 'Liverpool', 'New York Knicks', 'Real Madrid']);
   await expect(meAl(page)).toContainText('New York Knicks');
   await expect(meAl(page)).toContainText('NBA · début, fin serrée et fin de match');
   await expect(meAl(page)).toContainText('Suis un joueur depuis sa page pour recevoir ses alertes.');
