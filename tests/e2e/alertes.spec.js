@@ -47,12 +47,13 @@ test('avant l\'accord : plus de « Bientôt », un bouton pour activer, les inte
   await expect(meAl(page).locator('.alc > b')).toHaveText('Reçois les buts de tes clubs');
   await expect(meAl(page).locator('[data-act="al-ask"]')).toBeVisible();
   const sws = meAl(page).locator('.sw');
-  // 7 types (coup d'envoi, buts, cartons rouges, fin serrée, fin, semaine, nuit calme) et 3 clubs (Liverpool, Knicks, Real Madrid)
-  await expect(sws).toHaveCount(10);
-  for (let i = 0; i < 10; i++) await expect(sws.nth(i)).toBeDisabled();
-  await expect(meAl(page).locator('.sw b')).toHaveText(['Coup d’envoi', 'Buts', 'Cartons rouges', 'Fin serrée', 'Fin de match', 'Ta semaine', 'Nuit calme', 'Liverpool', 'New York Knicks', 'Real Madrid']);
+  // 8 types (coup d'envoi, buts, cartons rouges, fin serrée, fin, joueurs, semaine, nuit calme) et 3 clubs (Liverpool, Knicks, Real Madrid)
+  await expect(sws).toHaveCount(11);
+  for (let i = 0; i < 11; i++) await expect(sws.nth(i)).toBeDisabled();
+  await expect(meAl(page).locator('.sw b')).toHaveText(['Coup d’envoi', 'Buts', 'Cartons rouges', 'Fin serrée', 'Fin de match', 'Tes joueurs', 'Ta semaine', 'Nuit calme', 'Liverpool', 'New York Knicks', 'Real Madrid']);
   await expect(meAl(page)).toContainText('New York Knicks');
   await expect(meAl(page)).toContainText('NBA · début, fin serrée et fin de match');
+  await expect(meAl(page)).toContainText('Suis un joueur depuis sa page pour recevoir ses alertes.');
   await expect(meAl(page)).toContainText('Touche la cloche d’un match');
 });
 
@@ -66,7 +67,7 @@ test('activer : accord demandé une fois, abonnement avec la clé du Worker, ré
   const s = subs(calls); expect(s.length).toBe(1);
   const b = s[0].body;
   expect(b.s).toEqual({ endpoint: EP, expirationTime: null, keys: SUBK });
-  expect(b.a).toEqual({ kick: true, goal: true, red: true, close: true, end: true, week: true, night: true });
+  expect(b.a).toEqual({ kick: true, goal: true, red: true, close: true, end: true, ply: true, week: true, night: true });
   expect(typeof b.tz).toBe('string');
   const liv = b.t.find(x => x.id === '364');
   expect(liv).toMatchObject({ sp: 'soccer', lg: 'eng.1' });
@@ -76,7 +77,7 @@ test('activer : accord demandé une fois, abonnement avec la clé du Worker, ré
   expect(b.L['soccer/eng.1']).toBe('Premier League');
   expect(Object.keys(b.L).some(k => /^(racing|tennis|mma)\//.test(k))).toBe(false);
   // rien de personnel : ni nom, ni suivis bruts, ni actus
-  expect(Object.keys(b).sort()).toEqual(['L', 'a', 'b', 'm', 's', 'spo', 't', 'tz', 'x']); expect(b.x).toEqual([]);
+  expect(Object.keys(b).sort()).toEqual(['L', 'a', 'b', 'm', 'p', 's', 'spo', 't', 'tz', 'x']); expect(b.x).toEqual([]); expect(b.p).toEqual([]);
   // les interrupteurs s'allument
   for (const x of await meAl(page).locator('.sw').all()) await expect(x).toBeEnabled();
   await expect(meAl(page).locator('[data-act="al-stop"]')).toHaveText('Couper les alertes sur cet appareil');
@@ -89,9 +90,9 @@ test('réglages touchés : renvoyés 2 s plus tard, une seule fois ; mode sans s
   await expect(meAl(page).locator('.alc > b')).toHaveText(/Alertes actives/);
   await page.waitForTimeout(6000); // l'envoi du démarrage (clé relue 5 s après)
   const n0 = subs(calls).length;
-  await meAl(page).locator('.sw', { hasText: 'Buts' }).click();
+  await meAl(page).locator('.sw[data-k="goal"]').click();
   await meAl(page).locator('.sw', { hasText: 'Liverpool' }).click();
-  await expect(meAl(page).locator('.sw', { hasText: 'Buts' })).toHaveAttribute('aria-checked', 'false');
+  await expect(meAl(page).locator('.sw[data-k="goal"]')).toHaveAttribute('aria-checked', 'false');
   await page.waitForTimeout(2600);
   let s = subs(calls).slice(n0); expect(s.length).toBe(1);
   expect(s[0].body.a.goal).toBe(false);
@@ -252,4 +253,34 @@ test('liens d\'une notification de la F1, du tennis et de l\'UFC : le Grand Prix
   // un lien mal formé n'ouvre rien
   await page.goto('/?tn=xyz.12'); await homeReady(page); await page.waitForTimeout(800);
   expect(await page.evaluate(() => PG.stack.length)).toBe(0);
+});
+
+// Les joueurs suivis (29 décembre 2026) : Florian Wirtz et Nikola Jokic, dont les fiches sont dans les données figées
+const FW = 'xpasoccern303748', JK = 'xpabasketballn3112335';
+const joueur = (l, ath, tm, name) => ({ name, abbr: name.slice(0, 2), short: name.split(' ').pop(), l, espn: '', ath, tm, m: [], kw: [name], logo: '', col: '#2a2b2e', x: true, pa: 1 });
+const paStore = (o = {}) => Object.assign({ onboarded: true, spo0: 1, fav: ['C:liv', 'C:' + FW, 'C:' + JK, 'L:pl'], xteams: { [FW]: joueur('pl', '303748', '364', 'Florian Wirtz'), [JK]: joueur('nba', '3112335', '', 'Nikola Jokic') } }, o);
+
+test('tes joueurs : une ligne par joueur suivi avec ce qu\'il envoie, son club lu dans sa fiche, coupé ou masqué, rien d\'autre d\'envoyé', async ({ page }) => {
+  await fakePush(page); const calls = await worker(page); await boot(page, { store: paStore({ spoiler: { [FW]: true } }) }); await openMe(page);
+  await meAl(page).locator('[data-act="al-ask"]').click();
+  await expect(meAl(page).locator('.alc > p')).toHaveText('1 club et 2 joueurs.');
+  const row = n => meAl(page).locator('.sw[data-act="al-c"]', { hasText: n });
+  await expect(row('Florian Wirtz').locator('small')).toHaveText('Premier League · buts, passes décisives et carton rouge');
+  await expect(row('Nikola Jokic').locator('small')).toHaveText('NBA · chiffres à la fin du match');
+  // Jokic n'a pas de club connu : sa fiche est lue, puis l'envoi suit
+  await expect.poll(() => JSON.stringify((subs(calls).pop() || { body: {} }).body.p), { timeout: 12000 }).toBe(JSON.stringify([{ sp: 'soccer', lg: 'eng.1', id: '303748', tm: '364', h: 1 }, { sp: 'basketball', lg: 'nba', id: '3112335', tm: '7' }]));
+  expect(subs(calls).pop().body.t.map(x => x.id)).toEqual(['364']); // un joueur n'est pas un club
+  // coupé : il n'est plus envoyé ; le type « Tes joueurs » se coupe aussi
+  await row('Florian Wirtz').click(); await meAl(page).locator('.sw[data-act="al-t"]', { hasText: 'Tes joueurs' }).click();
+  await expect(row('Florian Wirtz')).toHaveAttribute('aria-checked', 'false');
+  await expect(meAl(page).locator('.alc > p')).toHaveText('1 club et 1 joueur.');
+  await expect.poll(() => { const b = subs(calls).pop().body; return b.p.map(x => x.id).join() + ' ' + b.a.ply; }, { timeout: 6000 }).toBe('3112335 false');
+});
+
+test('tes joueurs : à 320 px, rien ne déborde et aucun nom n\'est coupé', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 693 }); await fakePush(page); await worker(page); await boot(page, { store: paStore() }); await openMe(page);
+  await expect(meAl(page).locator('.sw', { hasText: 'Florian Wirtz' })).toBeVisible();
+  const bad = await meAl(page).locator('.sw').evaluateAll(l => l.filter(e => e.scrollWidth > e.clientWidth + 1 || [...e.querySelectorAll('b, small')].some(x => x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).display !== 'inline')).map(e => e.textContent));
+  expect(bad).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });

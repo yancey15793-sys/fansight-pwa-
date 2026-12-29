@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { runInNewContext } from 'node:vm';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const f = join(mkdtempSync(join(tmpdir(), 'fs-alertes-')), 'worker.mjs');
@@ -440,6 +441,154 @@ await t('abonnement : suivis de la F1, du tennis et de l\'UFC nettoyés (compét
   await C.call('/push/sub', bodyX(p, [{ sp: 'racing', lg: 'f1', id: 't106892', d: ['4665', 'x', '5503'] }, { sp: 'tennis', lg: 'atp', id: '' }, { sp: 'tennis', lg: 'wta', id: '123' }, { sp: 'mma', lg: 'f1', id: '1' }, { sp: 'golf', lg: 'pga', id: '1' }, { sp: 'mma', lg: 'ufc', id: '' }]));
   const s = [...(await C.st.list({ prefix: 's:' })).values()][0];
   return JSON.stringify(s.x) === JSON.stringify([{ sp: 'racing', lg: 'f1', id: 't106892', d: ['4665', '5503'] }, { sp: 'tennis', lg: 'wta', id: '123', d: [] }, { sp: 'mma', lg: 'ufc', id: '', d: [] }]) ? '' : JSON.stringify(s.x);
+});
+
+// ---- les joueurs suivis (n° 4 de la liste du 29 décembre 2026) : vrais matchs, l'état réglé à la main (fixtures/alertes/joueurs.json) ----
+const JO = JSON.parse(readFileSync(join(ROOT, 'tests/fixtures/alertes/joueurs.json'), 'utf8'));
+const JP = { sp: 'soccer', lg: 'esp.1' }; // Rayo 3 – 2 Málaga, 20 décembre 2026 : Niño (3e et 82e), Herrero contre son camp (23e), Pedrosa (50e), de Frutos (52e, passe de Palazón)
+/* le match k où en est-on : pre, in après n événements marquants, post. Le score suit les événements d'ESPN (équipe créditée) */
+function jo(k, st, n = Infinity) {
+  const j = structuredClone(JO[k]), c = j.header.competitions[0], ks = j.keyEvents ? 'keyEvents' : j.plays ? 'plays' : ''; c.status.type = stOf(st);
+  if (st !== 'post') { delete j.boxscore; const l = ks && st === 'in' ? j[ks].slice(0, n) : []; if (ks) j[ks] = l; c.competitors.forEach(x => { x.score = String(l.filter(e => e.scoringPlay && e.team.id === x.team.id).length); }); }
+  return j;
+}
+const joD = k => Date.parse(JO[k].header.competitions[0].date), joId = k => String(JO[k].header.competitions[0].id);
+const envois = async P => (await sent(P)).sort((a, b) => P.findIndex(p => p.n === a.who) - P.findIndex(p => p.n === b.who)); // dans l'ordre des abonnés
+/* des abonnés, puis le match k pas à pas : [état, n] ; rend les envois de chaque pas (le premier regard, avant le match, n'envoie rien) */
+async function suivre(k, sp, lg, who, steps, { sched = [], at = null, tz = 'UTC' } = {}) {
+  const C = make(), P = []; const d = joD(k), id = joId(k);
+  for (const s of sched) NET.sched[s] = { events: [{ id, date: JO[k].header.competitions[0].date, league: { slug: lg } }] };
+  for (const [n, o] of who) { const p = Object.assign(await phone(500 + P.length), { n }); P.push(p); const r = await C.call('/push/sub', body(p, Object.assign({ t: [], tz }, o))); if (r.status !== 200) throw new Error(n + ' ' + r.status); }
+  const out = []; let T = at || d; NET.sum[id] = jo(k, 'pre'); C.set(T - 10 * 60e3); await C.d.alarm(); out.push(await envois(P)); const net = [...NET.espn];
+  for (const [st, n] of steps) { T += 5 * 60e3; NET.sum[id] = typeof st === 'function' ? st() : jo(k, st, n); C.set(T); await C.d.alarm(); out.push(await envois(P)); }
+  for (const s of sched) delete NET.sched[s];
+  return Object.assign(out, { net, C, P });
+}
+const NINO = JO.foot.keyEvents[0].participants[0].athlete.id, MUNOZ = JO.foot.keyEvents[0].participants[1].athlete.id, FRUTOS = JO.foot.keyEvents.at(-2).participants[0].athlete.id, PALAZON = JO.foot.keyEvents.at(-2).participants[1].athlete.id, HERRERO = JO.foot.keyEvents[1].participants[0].athlete.id;
+const jp = (id, tm, o = {}) => Object.assign({ sp: 'soccer', lg: 'esp.1', id, tm }, o);
+await t('joueur suivi en football : son but avec le passeur, son doublé, la passe décisive ; ni coup d\'envoi, ni but des autres, ni but contre son camp, ni fin', async () => {
+  NET.espn = [];
+  const o = await suivre('foot', 'soccer', 'esp.1', [['Niño', { p: [jp(NINO, '99')] }], ['Muñoz', { p: [jp(MUNOZ, '99')] }], ['Herrero', { p: [jp(HERRERO, '99')] }], ['Palazón', { p: [jp(PALAZON, '101')] }]],
+    [['in', 1], ['in', 2], ['in', 4], ['in', 5], ['post']], { sched: ['soccer/all:99', 'soccer/all:101'] });
+  if (!o.net.some(u => /soccer\/all\/teams\/99\/schedule\?fixture=true/.test(u)) || o.net.some(u => /esp\.1\/teams/.test(u))) return 'calendriers lus : ' + o.net.join(' ');
+  if (o[0].length) return 'avant le match : ' + fmt(o[0]);
+  if (fmt(o[1]) !== 'Niño: But ! Adrián Niño / Rayo 0 – 1 Málaga, 3e · passe : Joaquín Muñoz | Muñoz: Passe décisive ! Joaquín Muñoz / Rayo 0 – 1 Málaga, 3e · but : Adrián Niño') return fmt(o[1]);
+  if (o[2].length) return 'contre son camp : ' + fmt(o[2]);
+  if (fmt(o[3]) !== 'Palazón: Passe décisive ! Isi Palazón / Rayo 3 – 1 Málaga, 52e · but : Jorge de Frutos') return '52e : ' + fmt(o[3]);
+  if (fmt(o[4]) !== 'Niño: Doublé ! Adrián Niño / Rayo 3 – 2 Málaga, 82e') return '82e : ' + fmt(o[4]);
+  return o[5].length ? 'fin : ' + fmt(o[5]) : '';
+});
+await t('club et joueurs suivis : une seule notification par but, celle du joueur ; le club garde ses autres alertes', async () => {
+  const MAL = { sp: 'soccer', lg: 'esp.1', id: '99', c: [] };
+  const o = await suivre('foot', 'soccer', 'esp.1', [['tout', { t: [MAL], p: [jp(NINO, '99'), jp(MUNOZ, '99')] }], ['buts coupés', { t: [MAL], a: { goal: false }, p: [jp(NINO, '99')] }], ['joueurs coupés', { t: [MAL], a: { ply: false }, p: [jp(NINO, '99')] }]],
+    [['in', 1], ['in', 2], ['in', 3], ['post']], { sched: ['soccer/esp.1:99'] });
+  if (o[1].filter(x => /C’est parti/.test(x.b)).length !== 3) return 'début : ' + fmt(o[1]);
+  const g = o[1].filter(x => !/C’est parti/.test(x.b));
+  if (fmt(g) !== 'tout: But ! Adrián Niño / Rayo 0 – 1 Málaga, 3e · passe : Joaquín Muñoz | buts coupés: But ! Adrián Niño / Rayo 0 – 1 Málaga, 3e · passe : Joaquín Muñoz | joueurs coupés: But ! Rayo 0 – 1 Málaga / Adrián Niño, 3e') return '3e : ' + fmt(g);
+  if (fmt(o[3]) !== 'tout: But ! Rayo 2 – 1 Málaga / Adrià Pedrosa, 50e | joueurs coupés: But ! Rayo 2 – 1 Málaga / Adrià Pedrosa, 50e') return '50e : ' + fmt(o[3]);
+  return o[4].filter(x => x.t === 'Fin du match').length === 3 ? '' : 'fin : ' + fmt(o[4]);
+});
+await t('un but contre son camp compte pour l\'équipe qui en profite : l\'alerte du club garde le score', async () => {
+  const o = await suivre('foot', 'soccer', 'esp.1', [['Rayo', { b: [{ id: joId('foot'), sp: 'soccer', lg: 'esp.1', d: joD('foot') }] }]], [['in', 1], ['in', 2]]);
+  return fmt(o[2]) === 'Rayo: But ! Rayo 1 – 1 Málaga / Alfonso Herrero (contre son camp), 23e' ? '' : fmt(o[2]);
+});
+await t('la passe décisive ajoutée après coup par ESPN : dite au passeur, pas répétée au buteur', async () => {
+  const sans = () => { const j = jo('foot', 'in', 1); j.keyEvents[0].participants.length = 1; return j; };
+  const o = await suivre('foot', 'soccer', 'esp.1', [['Niño', { p: [jp(NINO, '99')] }], ['Muñoz', { p: [jp(MUNOZ, '99')] }]], [[sans], ['in', 1]], { sched: ['soccer/all:99'] });
+  return fmt(o[1]) === 'Niño: But ! Adrián Niño / Rayo 0 – 1 Málaga, 3e' && fmt(o[2]) === 'Muñoz: Passe décisive ! Joaquín Muñoz / Rayo 0 – 1 Málaga, 3e · but : Adrián Niño' ? '' : fmt(o[1]) + ' // ' + fmt(o[2]);
+});
+await t('joueur suivi : rien en mode sans spoiler (lui, son club, sa ligue), la nuit, match coupé, ni sur un match déjà commencé', async () => {
+  const o = await suivre('foot', 'soccer', 'esp.1', [['lui', { p: [jp(NINO, '99', { h: 1 })] }], ['son club', { p: [jp(NINO, '99')], spo: { t: ['soccer:99'], l: [] } }], ['sa ligue', { p: [jp(NINO, '99')], spo: { t: [], l: ['soccer/esp.1'] } }],
+    ['nuit', { p: [jp(NINO, '99')], tz: 'Pacific/Auckland' }], ['match coupé', { p: [jp(NINO, '99')], m: [joId('foot')] }], ['témoin', { p: [jp(NINO, '99')] }]], [['in', 1], ['post']], { sched: ['soccer/all:99'] });
+  const who = o.flat().map(x => x.who); if (who.some(w => w !== 'témoin') || who.length !== 2) return fmt(o.flat());
+  const C = make(), p = Object.assign(await phone(599), { n: 'tard' }); NET.sched['soccer/all:99'] = { events: [{ id: joId('foot'), date: JO.foot.header.competitions[0].date }] };
+  await C.call('/push/sub', body(p, { t: [], tz: 'UTC', p: [jp(NINO, '99')] })); NET.sum[joId('foot')] = jo('foot', 'in', 1); C.set(joD('foot') + 10 * 60e3); await C.d.alarm(); const a = await sent([p]);
+  NET.sum[joId('foot')] = jo('foot', 'in', 5); C.set(joD('foot') + 84 * 60e3); await C.d.alarm(); const b = await sent([p]); delete NET.sched['soccer/all:99'];
+  return !a.length && b.length === 1 && b[0].t === 'Doublé ! Adrián Niño' ? '' : fmt(a) + ' // ' + fmt(b);
+});
+await t('un match trouvé par un joueur seulement (amical, coupe hors catalogue) ne change rien pour les clubs des autres abonnés', async () => {
+  const o = await suivre('foot', 'soccer', 'esp.1', [['suit Málaga', { t: [{ sp: 'soccer', lg: 'esp.1', id: '99', c: [] }] }], ['suit Niño', { p: [jp(NINO, '99')] }]], [['in', 1], ['post']], { sched: ['soccer/all:99'] });
+  return fmt(o.flat()) === 'suit Niño: But ! Adrián Niño / Rayo 0 – 1 Málaga, 3e · passe : Joaquín Muñoz | suit Niño: Doublé ! Adrián Niño / Rayo 3 – 2 Málaga, 82e' ? '' : fmt(o.flat());
+});
+await t('un match commencé reste surveillé quand ESPN le sort du calendrier', async () => {
+  const C = make(), p = Object.assign(await phone(598), { n: 'Niño' }), d = joD('foot'); await C.call('/push/sub', body(p, { t: [], tz: 'UTC', p: [jp(NINO, '99')] }));
+  NET.sched['soccer/all:99'] = { events: [{ id: joId('foot'), date: JO.foot.header.competitions[0].date, league: { slug: 'esp.1' } }] }; NET.sum[joId('foot')] = jo('foot', 'pre'); C.set(d - 5 * 3600e3); await C.d.alarm(); C.set(d - 10 * 60e3); await C.d.alarm(); await sent([p]);
+  delete NET.sched['soccer/all:99']; NET.sum[joId('foot')] = jo('foot', 'in', 1); C.set(d + 65 * 60e3); NET.espn = []; await C.d.alarm(); const o = await sent([p]);
+  return NET.espn.some(u => /all\/teams\/99/.test(u)) && o.length === 1 && o[0].t === 'But ! Adrián Niño' ? '' : NET.espn.join(' ') + ' ' + fmt(o);
+});
+const ny = (id, o = {}) => Object.assign({ sp: 'basketball', lg: 'nba', id, tm: '18' }, o), BRU = '3934672', TOW = '3136195', DRU = '6585', NYK = { sp: 'basketball', lg: 'nba', id: '18', c: [] };
+await t('NBA : les chiffres du joueur à la fin ; ajoutés à la fin du match pour qui suit le club ; rien pour un joueur resté sur le banc', async () => {
+  const o = await suivre('nba', 'basketball', 'nba', [['Brunson', { p: [ny(BRU)] }], ['Brunson et Towns', { p: [ny(BRU), ny(TOW)] }], ['Knicks et Brunson', { t: [NYK], p: [ny(BRU), ny(DRU)] }], ['fin coupée', { t: [NYK], a: { end: false }, p: [ny(BRU)] }], ['Drummond', { p: [ny(DRU)] }],
+    ['WNBA', { p: [Object.assign(ny(BRU), { lg: 'wnba' })] }], ['masqué', { p: [ny(BRU, { h: 1 })] }], ['Knicks masqués', { t: [NYK], p: [ny(BRU)], spo: { t: ['basketball/nba:18'], l: [] } }], ['nuit', { p: [ny(BRU)], tz: 'Europe/Paris' }]], [['in'], ['post']], { sched: ['basketball/nba:18'] });
+  if (o[1].some(x => x.b !== 'C’est parti · NBA')) return 'début : ' + fmt(o[1]);
+  const by = Object.fromEntries(o[2].map(x => [x.who, x.t + ' / ' + x.b])), S = 'Nets 106 – 115 Knicks · NBA', B = '27 points, 3 rebonds, 7 passes déc.', T = '24 points, 13 rebonds, 4 passes déc.';
+  const want = { 'Brunson': `Jalen Brunson / ${B}\n${S}`, 'Brunson et Towns': `Jalen Brunson et Karl-Anthony Towns / Jalen Brunson : ${B}\nKarl-Anthony Towns : ${T}\n${S}`, 'Knicks et Brunson': `Fin du match / ${S}\nJalen Brunson : ${B}`, 'fin coupée': `Jalen Brunson / ${B}\n${S}`,
+    'masqué': 'Fin du match / Nets – Knicks est terminé (Jalen Brunson). Chiffres et score masqués, mode sans spoiler.', 'Knicks masqués': 'Fin du match / Nets – Knicks est terminé. Score masqué, mode sans spoiler.', 'nuit': `Jalen Brunson / ${B}\n${S}` };
+  for (const k of new Set([...Object.keys(want), ...Object.keys(by)])) if (by[k] !== want[k]) return `${k} : ${by[k]}`;
+  return '';
+});
+await t('NBA : un match regardé pour un joueur seulement est lu une fois par minute ; pour un club, toutes les 20 s', async () => {
+  const count = async who => { const o = await suivre('nba', 'basketball', 'nba', who, [['in']], { sched: ['basketball/nba:18'] }); NET.sched['basketball/nba:18'] = { events: [{ id: joId('nba'), date: JO.nba.header.competitions[0].date }] };
+    NET.espn = []; for (let i = 0; i < 9; i++) { o.C.set(o.C.T + 20e3); await o.C.d.alarm(); if (o.C.st.alarm - o.C.T !== 20e3) return 'réveil ' + (o.C.st.alarm - o.C.T); } delete NET.sched['basketball/nba:18']; return NET.espn.filter(u => /summary/.test(u)).length; };
+  const a = await count([['Brunson', { p: [ny(BRU)] }]]), b = await count([['Knicks', { t: [NYK] }]]);
+  return a === 3 && b === 9 ? '' : `joueur ${a}, club ${b}`;
+});
+const nh = (n, tm) => ({ sp: 'hockey', lg: 'nhl', id: JO.nhl.boxscore.players.flatMap(x => x.statistics).flatMap(x => x.athletes).find(a => a.athlete.displayName === n).athlete.id, tm });
+await t('NHL : le but et les passes en direct, la prolongation, les chiffres à la fin, le gardien ; pas de but pour qui suit le club', async () => {
+  const W30 = { sp: 'hockey', lg: 'nhl', id: '30', c: [] };
+  const o = await suivre('nhl', 'hockey', 'nhl', [['Boldy', { p: [nh('Matt Boldy', '30')] }], ['Eichel', { p: [nh('Jack Eichel', '37')] }], ['Hart', { p: [nh('Carter Hart', '37')] }], ['Barbashev', { p: [nh('Ivan Barbashev', '37')] }], ['Wild', { t: [W30] }]], [['in', 3], ['in', 4], ['in', 7], ['post']], { sched: ['hockey/nhl:30', 'hockey/nhl:37'] });
+  const no = l => l.filter(x => x.who !== 'Wild' || /^But/.test(x.t));
+  if (fmt(no(o[1])) !== 'Eichel: Passe décisive ! Jack Eichel / Golden Knights 1 – 2 Wild, 2e période · but : Mark Stone') return fmt(o[1]);
+  if (fmt(no(o[2])) !== 'Boldy: Passe décisive ! Matt Boldy / Golden Knights 1 – 3 Wild, 2e période · but : Maxim Shabanov') return fmt(o[2]);
+  if (fmt(no(o[3])) !== 'Boldy: But ! Matt Boldy / Golden Knights 3 – 4 Wild, en prolongation · passe : Quinn Hughes et Kirill Kaprizov') return fmt(o[3]);
+  const by = Object.fromEntries(o[4].map(x => [x.who, x.b.split('\n')[0]]));
+  return /^1 but, 1 passe déc\., \d tirs?$/.test(by.Boldy) && /^1 passe déc\., 1 tir$/.test(by.Eichel) && by.Hart === '24 arrêts sur 28 tirs' && by.Barbashev === 'Ni but ni passe en 15 min' && by.Wild === 'Golden Knights 3 – 4 Wild · National Hockey League' ? '' : JSON.stringify(by);
+});
+await t('NHL : la séance de tirs au but n\'est pas un but (Crosby, 12 décembre 2026)', async () => {
+  const id = JO.so.boxscore.players[0].statistics[0].athletes[0].athlete.id;
+  const o = await suivre('so', 'hockey', 'nhl', [['Crosby', { p: [{ sp: 'hockey', lg: 'nhl', id, tm: '16' }] }]], [['in', 1], ['post']], { sched: ['hockey/nhl:16'] });
+  return o[1].length === 1 && o[1][0].t === 'But ! Sidney Crosby' && o[2].length === 1 && o[2][0].t === 'Sidney Crosby' && /^1 but, 4 tirs/.test(o[2][0].b) ? '' : fmt(o[1]) + ' // ' + fmt(o[2]);
+});
+await t('NFL et MLB : passeur, receveur, défenseur, botteur, frappeur et lanceur, avec les mots de l\'app', async () => {
+  const got = [];
+  for (const [k, sp, lg] of [['nfl', 'football', 'nfl'], ['mlb', 'baseball', 'mlb']]) {
+    const A = new Map(JO[k].boxscore.players.flatMap(T => T.statistics.flatMap(s => s.athletes.map(a => [a.athlete.displayName, [a.athlete.id, T.team.id]]))));
+    const o = await suivre(k, sp, lg, [...A].map(([n, [id, tm]]) => [n, { p: [{ sp, lg, id, tm }] }]), [['in'], ['post']], { sched: [...new Set([...A.values()].map(x => `${sp}/${lg}:${x[1]}`))] });
+    got.push(...o[2].map(x => `${x.t} : ${x.b.split('\n')[0]}`));
+  }
+  const want = ['Baker Mayfield : 23 sur 30 à la passe, 212 yards, 1 touchdown', 'Emeka Egbuka : 8 réceptions, 89 yards reçus, 1 touchdown', 'Alex Anzalone : 6 plaquages, 1 sack', 'Chase McLaughlin : 4 sur 4 au pied, 14 points',
+    'Bo Bichette : 1 coup sûr sur 4 présences, 1 circuit, 1 point produit', 'Juan Soto : 1 coup sûr sur 4 présences', 'Cristopher Sanchez : 6,1 manches, 6 retraits sur prises, 2 points mérités'];
+  return JSON.stringify(got.slice().sort()) === JSON.stringify(want.slice().sort()) ? '' : got.join(' | ');
+});
+await t('abonnement : joueurs suivis nettoyés (sport, ligue, numéros), 30 au plus', async () => {
+  const C = make(), p = await phone(71);
+  await C.call('/push/sub', body(p, { p: [ny(BRU), ny(TOW, { h: 1, x: 'non' }), ny('abc'), ny(BRU, { tm: '' }), ny(BRU, { sp: 'golf' }), ny(BRU, { lg: '../x' }), null, ...Array.from({ length: 40 }, (_, i) => ny(String(100 + i)))] }));
+  const s = [...(await C.st.list({ prefix: 's:' })).values()][0].p;
+  return s.length === 30 && JSON.stringify(s.slice(0, 3)) === JSON.stringify([ny(BRU), ny(TOW, { h: 1 }), ny('100')]) ? '' : s.length + ' ' + JSON.stringify(s.slice(0, 3));
+});
+
+await t('carton rouge d\'un joueur suivi : à son nom, avec le score ; celui d\'un autre joueur ne part pas', async () => {
+  const R = make(), RM = structuredClone(RES['748395']), d = Date.parse(RM.header.competitions[0].date), red = RM.keyEvents.filter(e => /Red Card/.test(e.type.text)); red[0].participants[0].athlete.id = '777';
+  const p = Object.assign(await phone(72), { n: 'joueur' }); await R.call('/push/sub', body(p, { t: [], tz: 'UTC', p: [jp('777', '86')] }));
+  NET.sched['soccer/all:86'] = { events: [{ id: '748395', date: RM.header.competitions[0].date, league: { slug: 'esp.1' } }] };
+  const live = structuredClone(RM); live.header.competitions[0].status.type = stOf('in'); live.keyEvents = live.keyEvents.filter(e => !/Red Card/.test(e.type.text)); live.header.competitions[0].competitors.forEach(c => { c.score = c.homeAway === 'home' ? '0' : '1'; });
+  NET.sum['748395'] = live; R.set(d + 80 * 60e3); await R.d.alarm(); await sent([p]);
+  const l2 = structuredClone(live); l2.keyEvents = RM.keyEvents; NET.sum['748395'] = l2; R.set(d + 100 * 60e3); await R.d.alarm(); const out = await sent([p]); delete NET.sched['soccer/all:86'];
+  return fmt(out) === 'joueur: Carton rouge · Franco Mastantuono / Real Madrid 0 – 1 Getafe, 90e+5' ? '' : fmt(out);
+});
+await t('NCAA : le tiret de sa ligue (mens-college-basketball) est accepté, pour un club, une cloche, un joueur et le mode sans spoiler', async () => {
+  const C = make(), p = await phone(73), lg = 'mens-college-basketball', k = 'basketball/' + lg;
+  await C.call('/push/sub', body(p, { t: [{ sp: 'basketball', lg, id: '150', c: [] }], b: [{ id: '9', sp: 'basketball', lg, d: 1 }], p: [ny('5', { lg, tm: '150' })], spo: { t: [k + ':150'], l: [k] }, L: { [k]: 'NCAA' } }));
+  const s = [...(await C.st.list({ prefix: 's:' })).values()][0]; return s.t.length === 1 && s.b.length === 1 && s.p.length === 1 && s.spo.t.length === 1 && s.spo.l.length === 1 && s.L[k] === 'NCAA' ? '' : JSON.stringify(s);
+});
+
+// ---- le service worker montre le message en entier et garde le lien de chaque sorte d'alerte ----
+await t('sw.js : la notification garde le lien d\'un match, d\'un Grand Prix, du tennis et de l\'UFC ; un autre lien ouvre l\'app', async () => {
+  const on = {}, shown = [], self = { addEventListener: (k, f) => { on[k] = f; }, registration: { showNotification: (t, o) => { shown.push({ t, u: o.data.u, b: o.body }); } } };
+  runInNewContext(readFileSync(join(ROOT, 'sw.js'), 'utf8'), { self, caches: {}, setTimeout, URL, location: { origin: O } });
+  const push = m => on.push({ data: { json: () => m }, waitUntil() { } });
+  const ok = ['./?m=401879200', './?gp=600052105', './?tn=atp.179534', './?mmev=600058853', './?mmb=401880101', './']; ok.forEach(u => push({ t: 'x', b: 'y', u })); push({ t: 'x', b: 'y', u: 'https://evil.example.com' }); push({ t: 'x', b: 'y', u: './?z=1' });
+  return shown.map(x => x.u).join(' ') === [...ok, './', './'].join(' ') ? '' : shown.map(x => x.u).join(' ');
 });
 
 // ---- filet de sécurité (tâche planifiée toutes les 30 min) ----

@@ -219,7 +219,7 @@ const AL_ESPN = 'https://site.api.espn.com/apis/site/v2/sports/';
 const AL = { FAST: 20e3, IDLE: 30 * 60e3, FX_TTL: 6 * 3600e3, BEFORE: 20 * 60e3, AFTER: 5 * 3600e3, BUDGET: 45, FX_MAX: 12, MAX_SUBS: 300, MAX_BODY: 24 * 1024 };
 const AL_SPORTS = ['soccer', 'basketball', 'football', 'hockey', 'baseball'];
 const AL_PUSH_HOST = /^(web\.push\.apple\.com|fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.notify\.windows\.com)$/;
-const AL_TYPES = ['kick', 'goal', 'red', 'close', 'end', 'week', 'night'];
+const AL_TYPES = ['kick', 'goal', 'red', 'close', 'end', 'ply', 'week', 'night'];
 const b64u = buf => { let s = ''; const b = new Uint8Array(buf); for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const unb64u = s => { const t = atob(String(s).replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((String(s).length + 3) % 4)); const o = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) o[i] = t.charCodeAt(i); return o; };
 const cat = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of a) { o.set(x, i); i += x.length; } return o; };
@@ -260,6 +260,7 @@ async function vapidMake() {
 }
 
 /* ---- lecture d'un résumé ESPN : état, équipes, score et événements du match ---- */
+const alGoal = (x, as) => { x.as = as.filter(p => p.id).map(p => ({ id: String(p.id), n: p.displayName || '' })); return x.as.length ? [x, Object.assign({}, x, { k: 'ast', key: x.key + '|' + x.as.map(p => p.n).join(','), gk: x.key })] : [x]; }; // le but, puis ses passeurs (à part : ESPN les ajoute parfois après coup)
 const alMin = c => String(c || '').replace(/'/g, '').replace(/^(\d+)\s*\+\s*(\d+)$/, '$1e+$2').replace(/^(\d+)$/, '$1e');
 function alGame(j, sp, lg) {
   const c = j && j.header && (j.header.competitions || [])[0]; if (!c) return null;
@@ -267,18 +268,24 @@ function alGame(j, sp, lg) {
   const H = (c.competitors || []).find(x => x.homeAway === 'home'), A = (c.competitors || []).find(x => x.homeAway === 'away'); if (!H || !A) return null;
   const st = (c.status && c.status.type) || {};
   const g = { id: String(c.id || j.header.id || ''), sp, lg, soc: sp === 'soccer', d: Date.parse(c.date) || 0, st: st.state || 'pre', off: /POSTPONED|CANCELED|CANCELLED|SUSPENDED|ABANDONED/.test(st.name || ''),
-    H: tm(H), A: tm(A), ln: (j.header.league && j.header.league.name) || '', ev: [],
+    H: tm(H), A: tm(A), ln: (j.header.league && j.header.league.name) || '', ev: [], box: (j.boxscore && j.boxscore.players) || [],
     per: +(c.status && c.status.period) || 0, clk: String((c.status && c.status.displayClock) || '') }; // la période et l'horloge, pour la fin serrée
   if (g.soc) {
-    let h = 0, a = 0;
+    let h = 0, a = 0; // un but contre son camp : ESPN donne l'équipe qui en profite (19 matchs vérifiés le 29 décembre 2026)
     for (const e of j.keyEvents || []) {
-      const ty = (e.type && e.type.text) || '', who = (((e.participants || [])[0] || {}).athlete || {}).displayName || '', team = String((e.team && e.team.id) || ''), min = alMin(e.clock && e.clock.displayValue);
+      const ty = (e.type && e.type.text) || '', pt = (e.participants || []).map(p => (p && p.athlete) || {}), who = (pt[0] || {}).displayName || '', wid = String((pt[0] || {}).id || ''), team = String((e.team && e.team.id) || ''), min = alMin(e.clock && e.clock.displayValue);
       const key = [team, (e.clock && e.clock.displayValue) || '', who].join('|');
-      if (e.scoringPlay && !/shootout/i.test(ty)) { const og = /own goal/i.test(ty); if ((team === g.H.id) !== og) h++; else a++; g.ev.push({ k: 'goal', key: 'g|' + key, who, min, pen: /penalty/i.test(ty), og, h, a, team }); }
-      else if (/red card/i.test(ty)) g.ev.push({ k: 'red', key: 'r|' + key, who, min, team, h, a });
+      if (e.scoringPlay && !/shootout/i.test(ty)) { const og = /own goal/i.test(ty); if (team === g.H.id) h++; else a++; g.ev.push(...alGoal({ k: 'goal', key: 'g|' + key, who, wid, min, pen: /penalty/i.test(ty), og, h, a, team }, og ? [] : pt.slice(1, 2))); }
+      else if (/red card/i.test(ty)) g.ev.push({ k: 'red', key: 'r|' + key, who, wid, min, team, h, a });
     }
     // contrôle : si le décompte ne retombe pas sur le score d'ESPN, les buts partent sans score
     if (g.st !== 'pre' && (String(h) !== g.H.s || String(a) !== g.A.s)) g.ev.forEach(x => { x.noScore = true; });
+  } else if (sp === 'hockey') { // les buts, pour les joueurs suivis seulement (alMsg n'en dit rien aux clubs) ; pas la séance de tirs au but
+    for (const e of j.plays || []) {
+      const p = e.period || {}, pt = e.participants || []; if (!e.scoringPlay || p.displayValue === 'SO' || /shootout/i.test((e.type && e.type.text) || '')) continue;
+      const w = ((pt.find(x => x.type === 'scorer') || {}).athlete) || {}, clk = (e.clock && e.clock.displayValue) || '', team = String((e.team && e.team.id) || ''); if (!w.id) continue;
+      g.ev.push(...alGoal({ k: 'goal', key: ['g', team, p.number, clk, w.displayName].join('|'), who: w.displayName || '', wid: String(w.id), min: p.number > 3 ? 'en prolongation' : `${p.number === 1 ? '1re' : p.number + 'e'} période`, h: +e.homeScore || 0, a: +e.awayScore || 0, team }, pt.filter(x => x.type === 'assister').map(x => x.athlete || {})));
+    }
   }
   return g;
 }
@@ -325,10 +332,8 @@ const alLocalHour = (tz, t) => { try { return +new Intl.DateTimeFormat('en-GB', 
 function alMsg(g, e, sub, t) {
   const p = sub.a || {};
   if (p[e.k] === false) return null;
-  const hr = alLocalHour(sub.tz, t);
-  if (p.night !== false && (hr >= 23 || hr < 7) && e.k !== 'end') return null;
-  const kH = alTeamKey(g.sp, g.lg, g.H.id), kA = alTeamKey(g.sp, g.lg, g.A.id), spo = sub.spo || {};
-  const hide = (spo.t || []).includes(kH) || (spo.t || []).includes(kA) || (spo.l || []).includes(g.sp + '/' + g.lg);
+  if (e.k !== 'end' && alNight(sub, t)) return null;
+  const hide = alHid(g, sub);
   if (hide && (e.k === 'goal' || e.k === 'red' || e.k === 'close')) return null; // dire qu'un match est serré dévoile le score
   if (!g.soc && (e.k === 'goal' || e.k === 'red')) return null;
   const ln = (sub.L || {})[g.sp + '/' + g.lg] || g.ln;
@@ -354,6 +359,74 @@ function alWhen(g) {
 }
 /* un abonné suit-il ce match ? (ses clubs, sauf le match coupé, ou une cloche) */
 const alWants = (sub, g) => (sub.b || []).some(b => b.id === g.id) || (!(sub.m || []).includes(g.id) && [g.H.id, g.A.id].some(id => (sub.t || []).some(x => alTeamKey(x.sp, x.lg, x.id) === alTeamKey(g.sp, g.lg, id))));
+
+/* ---- les joueurs suivis (n° 4 de la liste du 29 décembre 2026) ----
+   L'app envoie chaque joueur suivi avec son club (p : { sp, lg, id, tm, h }, h = 1 en mode sans spoiler). Les matchs de son club
+   sont surveillés comme ceux d'un club suivi (en football, toutes ses compétitions d'un coup : soccer/all). Football : son but,
+   sa passe décisive, son carton rouge ; NHL : son but, sa passe ; NBA, WNBA, NCAA, NFL, NHL, MLB : ses chiffres à la fin du match.
+   Un match d'une sélection ou d'un autre club compte aussi si l'abonné le reçoit déjà (équipe suivie, cloche). Une seule
+   notification par abonné et par événement : celle du joueur remplace celle du club, ou s'y ajoute à la fin du match. */
+const alHid = (g, sub) => { const s = sub.spo || {}; return [g.H.id, g.A.id].some(id => (s.t || []).includes(alTeamKey(g.sp, g.lg, id))) || (s.l || []).includes(g.sp + '/' + g.lg); };
+const alNight = (sub, t) => { const hr = alLocalHour(sub.tz, t); return (sub.a || {}).night !== false && (hr >= 23 || hr < 7); };
+// les joueurs suivis par l'abonné qui peuvent être dans ce match (mine : l'abonné reçoit déjà ce match)
+const alPlys = (sub, g, mine) => (sub.a || {}).ply === false || (sub.m || []).includes(g.id) ? []
+  : (sub.p || []).filter(p => p.sp === g.sp && (g.soc || p.lg === g.lg) && (mine || p.tm === g.H.id || p.tm === g.A.id));
+const alEt = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' et ' + l[l.length - 1] : l[0] || '';
+const alPl = (v, one, many) => `${String(v).replace(/\.0$/, '').replace('.', ',')} ${Math.abs(parseFloat(v)) >= 2 ? many : one}`;
+/* ses chiffres dans la feuille de match d'ESPN, avec les mots de l'app (null : pas joué, ou pas dans la feuille) */
+function alLine(g, id) {
+  const R = {}; let n = '';
+  for (const T of g.box || []) for (const G of T.statistics || []) for (const a of G.athletes || []) {
+    if (!a || !a.athlete || String(a.athlete.id) !== id || a.didNotPlay || !(a.stats || []).length) continue;
+    n = a.athlete.displayName || a.athlete.shortName || n; const k = G.name || G.type || 'x', o = R[k] = {}; (G.labels || []).forEach((l, i) => { o[String(l).toUpperCase()] = a.stats[i]; });
+  }
+  const ks = Object.keys(R); if (!n || !ks.length) return null;
+  const v = x => { const y = parseFloat(x); return isFinite(y) ? y : 0; }, p = (o, l, one, many, min = 1) => v(o[l]) >= min ? alPl(o[l], one, many) : '';
+  let b = [];
+  if (g.sp === 'basketball') { const o = R[ks[0]]; if (!v(o.MIN) && !v(o.PTS)) return null; b = [alPl(v(o.PTS), 'point', 'points'), p(o, 'REB', 'rebond', 'rebonds'), p(o, 'AST', 'passe déc.', 'passes déc.'), p(o, 'STL', 'interception', 'interceptions', 3), p(o, 'BLK', 'contre', 'contres', 3)].filter(Boolean); if (b.length < 2 && v(o.MIN)) b[0] += ` en ${parseInt(o.MIN, 10)} min`; }
+  else if (g.sp === 'hockey') {
+    if (R.goalies) { const o = R.goalies; if (!v(o.SA) && !v(o.TOI)) return null; b = [`${alPl(v(o.SV), 'arrêt', 'arrêts')} sur ${alPl(v(o.SA), 'tir', 'tirs')}`]; }
+    else { const o = R[ks[0]]; if (!v(o.TOI)) return null; b = [p(o, 'G', 'but', 'buts'), p(o, 'A', 'passe déc.', 'passes déc.'), p(o, 'S', 'tir', 'tirs')]; if (!v(o.G) && !v(o.A)) b.unshift(`Ni but ni passe${v(o.S) ? '' : ` en ${parseInt(o.TOI, 10)} min`}`); }
+  } else if (g.sp === 'baseball') {
+    const B = R.batting, P = R.pitching;
+    if (P && v(P.IP)) b.push(alPl(P.IP, 'manche', 'manches'), alPl(v(P.K), 'retrait sur prises', 'retraits sur prises'), alPl(v(P.ER), 'point mérité', 'points mérités'));
+    if (B && (v(B.AB) || v(B.BB))) b.push(`${alPl(v(B.H), 'coup sûr', 'coups sûrs')} sur ${alPl(v(B.AB), 'présence', 'présences')}`, p(B, 'HR', 'circuit', 'circuits'), p(B, 'RBI', 'point produit', 'points produits'));
+  } else if (g.sp === 'football') {
+    const td = o => p(o, 'TD', 'touchdown', 'touchdowns'), A = R.passing, C = R.rushing, E = R.receiving, D = R.defensive, I = R.interceptions, K = R.kicking, y = (o, one, many = one) => alPl(v(o.YDS), 'yard ' + one, 'yards ' + many);
+    if (A && /^\d+\/[1-9]/.test(A['C/ATT'] || '')) b.push(`${A['C/ATT'].replace('/', ' sur ')} à la passe`, alPl(v(A.YDS), 'yard', 'yards'), td(A), p(A, 'INT', 'interception', 'interceptions'));
+    if (C && v(C.CAR) && !(A && !v(C.TD))) b.push(y(C, 'à la course'), td(C));
+    if (E && v(E.REC)) b.push(alPl(E.REC, 'réception', 'réceptions'), y(E, 'reçu', 'reçus'), td(E));
+    if (!b.length && D && v(D.TOT)) b.push(alPl(D.TOT, 'plaquage', 'plaquages'), p(D, 'SACKS', 'sack', 'sacks'));
+    if (!A && I && v(I.INT)) b.push(alPl(I.INT, 'interception', 'interceptions'));
+    if (!b.length && K && /^\d+\/\d+/.test(K.FG || '')) b.push(`${K.FG.replace('/', ' sur ')} au pied`, p(K, 'PTS', 'point', 'points'));
+  }
+  b = b.filter(Boolean); return b.length ? { n, b: b.join(', ') } : null;
+}
+/* le message d'un joueur pour un événement ; club : le message du club que l'abonné recevrait sinon (null : aucun) */
+function alPlyMsg(g, e, sub, t, ps, club) {
+  const all = alHid(g, sub), see = all ? [] : ps.filter(p => !p.h), has = id => see.some(p => p.id === id);
+  const vs = g.soc ? `${g.H.n} – ${g.A.n}` : `${g.A.n} – ${g.H.n}`, sc = (h, a) => e.noScore ? vs : g.soc ? `${g.H.n} ${h} – ${a} ${g.A.n}` : `${g.A.n} ${a} – ${h} ${g.H.n}`;
+  const u = './?m=' + encodeURIComponent(g.id), ln = (sub.L || {})[g.sp + '/' + g.lg] || g.ln;
+  if (e.k === 'goal' || e.k === 'ast') {
+    if (alNight(sub, t) || e.og) return club;
+    const as = (e.as || []).filter(x => has(x.id));
+    if (e.k === 'goal' && has(e.wid)) { const n = g.ev.filter(x => x.k === 'goal' && !x.og && x.wid === e.wid).findIndex(x => x.key === e.key), w = ['But', 'Doublé', 'Triplé', 'Quadruplé'][n] || 'But';
+      return { t: `${w} ! ${e.who}`, b: `${sc(e.h, e.a)}${e.min ? ', ' + e.min : ''}${e.pen ? ' (penalty)' : ''}${(e.as || []).length ? ' · passe : ' + alEt(e.as.map(x => x.n)) : ''}`, u, ttl: 1800 }; }
+    if (as.length) return { t: `Passe décisive ! ${alEt(as.map(x => x.n))}`, b: `${sc(e.h, e.a)}${e.min ? ', ' + e.min : ''} · but : ${e.who}`, u, ttl: 1800 };
+    return club;
+  }
+  if (e.k === 'red' && has(e.wid) && !alNight(sub, t)) return { t: `Carton rouge · ${e.who}`, b: `${sc(e.h, e.a)}${e.min ? ', ' + e.min : ''}`, u, ttl: 1800 };
+  if (e.k !== 'end') return club;
+  const L = ps.map(p => ({ h: all || p.h, l: alLine(g, p.id) })).filter(x => x.l), ok = L.filter(x => !x.h).map(x => x.l);
+  if (ok.length) {
+    const end = club ? club.b : `${sc(g.H.s, g.A.s)}${ln ? ' · ' + ln : ''}`; let two = ''; // le service worker garde 240 caractères : une ligne entière ou rien
+    for (const x of ok) { const l = `${x.n} : ${x.b}\n`; if (two.length + l.length + end.length <= 240) two += l; }
+    if (club) return Object.assign({}, club, { b: `${end}\n${two}`.trim() });
+    return { t: ok.length > 2 ? 'Tes joueurs' : alEt(ok.map(x => x.n)), b: `${ok.length > 1 ? two : ok[0].b + '\n'}${end}`, u, ttl: 10800 };
+  }
+  if (club || !L.length) return club;
+  return { t: 'Fin du match', b: `${vs} est terminé (${alEt(L.slice(0, 3).map(x => x.l.n))}). Chiffres et score masqués, mode sans spoiler.`, u, ttl: 10800 };
+}
 
 /* ---- F1, tennis et UFC (n° 4 de la liste du 27 décembre 2026) ----
    ESPN n'a pas de résumé par séance, par match ou par combat dans ces sports : le tableau du jour (scoreboard?dates=AAAAMMJJ,
@@ -483,24 +556,26 @@ function alClean(o) {
   let ep; try { ep = new URL(s.endpoint); } catch (e) { return null; }
   if (ep.protocol !== 'https:' || !AL_PUSH_HOST.test(ep.hostname) || String(s.endpoint).length > 1024) return null;
   if (!isStr(k.p256dh, /^[A-Za-z0-9_-]{80,100}$/) || !isStr(k.auth, /^[A-Za-z0-9_-]{16,32}$/)) return null;
-  const lgOk = v => isStr(v, /^[a-z0-9._]{1,40}$/), spOk = v => AL_SPORTS.includes(v), idOk = v => isStr(v, /^\d{1,12}$/);
+  const lgOk = v => isStr(v, /^[a-z0-9._-]{1,40}$/), spOk = v => AL_SPORTS.includes(v), idOk = v => isStr(v, /^\d{1,12}$/);
   const a = {}; AL_TYPES.forEach(x => { a[x] = !(o.a && o.a[x] === false); });
   let tz = 'UTC'; if (isStr(o.tz, /^[A-Za-z_+\-/0-9]{1,40}$/)) { try { new Intl.DateTimeFormat('en', { timeZone: o.tz }); tz = o.tz; } catch (e) { } }
   const t = (Array.isArray(o.t) ? o.t : []).slice(0, 40).filter(x => x && spOk(x.sp) && lgOk(x.lg) && idOk(x.id)).map(x => ({ sp: x.sp, lg: x.lg, id: x.id, c: (Array.isArray(x.c) ? x.c : []).filter(lgOk).slice(0, 16), n: isStr(x.n, null, 60) ? x.n.replace(/[\u0000-\u001f]/g, '') : '' }));
   const b = (Array.isArray(o.b) ? o.b : []).slice(0, 40).filter(x => x && idOk(x.id) && spOk(x.sp) && lgOk(x.lg) && Number.isFinite(x.d)).map(x => ({ id: x.id, sp: x.sp, lg: x.lg, d: x.d }));
   const m = (Array.isArray(o.m) ? o.m : []).filter(idOk).slice(0, 100);
+  // les joueurs suivis : leur numéro ESPN, leur club (tm), masqués ou pas (h)
+  const p = (Array.isArray(o.p) ? o.p : []).filter(v => v && spOk(v.sp) && lgOk(v.lg) && idOk(v.id) && idOk(v.tm)).slice(0, 30).map(v => Object.assign({ sp: v.sp, lg: v.lg, id: v.id, tm: v.tm }, v.h ? { h: 1 } : {}));
   // F1, tennis, UFC : la compétition entière (id vide, F1 et UFC), un pilote, une écurie (t…, avec ses pilotes), un joueur, un combattant
   const x = (Array.isArray(o.x) ? o.x : []).slice(0, 40).filter(v => v && AL_SOLO[v.sp] && AL_SOLO[v.sp].includes(v.lg) && (v.id === '' ? v.lg === 'f1' || v.lg === 'ufc' : isStr(v.id, /^t?\d{1,12}$/)))
     .map(v => ({ sp: v.sp, lg: v.lg, id: v.id, d: (Array.isArray(v.d) ? v.d : []).filter(idOk).slice(0, 6) }));
-  const spo = { t: (o.spo && Array.isArray(o.spo.t) ? o.spo.t : []).filter(v => isStr(v, /^[a-z]+(\/[a-z0-9._]+)?:t?\d{1,12}$/, 60)).slice(0, 60), l: (o.spo && Array.isArray(o.spo.l) ? o.spo.l : []).filter(v => isStr(v, /^[a-z]+\/[a-z0-9._]{1,40}$/, 60)).slice(0, 60) };
-  const L = {}; if (o.L && typeof o.L === 'object') Object.entries(o.L).slice(0, 200).forEach(([kk, v]) => { if (isStr(kk, /^[a-z]+\/[a-z0-9._]{1,40}$/, 60) && isStr(v, null, 80)) L[kk] = v.replace(/[\u0000-\u001f]/g, ''); });
-  return { s: { endpoint: String(s.endpoint), keys: { p256dh: k.p256dh, auth: k.auth } }, a, tz, t, b, m, x, spo, L };
+  const spo = { t: (o.spo && Array.isArray(o.spo.t) ? o.spo.t : []).filter(v => isStr(v, /^[a-z]+(\/[a-z0-9._-]+)?:t?\d{1,12}$/, 60)).slice(0, 60), l: (o.spo && Array.isArray(o.spo.l) ? o.spo.l : []).filter(v => isStr(v, /^[a-z]+\/[a-z0-9._-]{1,40}$/, 60)).slice(0, 60) };
+  const L = {}; if (o.L && typeof o.L === 'object') Object.entries(o.L).slice(0, 200).forEach(([kk, v]) => { if (isStr(kk, /^[a-z]+\/[a-z0-9._-]{1,40}$/, 60) && isStr(v, null, 80)) L[kk] = v.replace(/[\u0000-\u001f]/g, ''); });
+  return { s: { endpoint: String(s.endpoint), keys: { p256dh: k.p256dh, auth: k.auth } }, a, tz, t, b, m, x, p, spo, L };
 }
 const alId = async ep => b64u(await crypto.subtle.digest('SHA-256', utf8(ep))).slice(0, 24);
 const etDay = t => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(t)).replace(/-/g, '');
 
 export class Alerts {
-  constructor(ctx, env) { this.ctx = ctx; this.st = ctx.storage; this.env = env; this.jwt = {}; }
+  constructor(ctx, env) { this.ctx = ctx; this.st = ctx.storage; this.env = env; this.jwt = {}; this.rd = new Map(); }
   now() { return Date.now(); }
   async vapid() { let v = await this.st.get('vapid'); if (!v) { v = await vapidMake(); await this.st.put('vapid', v); } return v; }
   async fetch(req) {
@@ -537,7 +612,7 @@ export class Alerts {
         const id = 's:' + await alId(o.endpoint), sub = await this.st.get(id); if (!sub) return Response.json({ error: 'Abonnement inconnu' }, { status: 404 });
         if (this.now() - (sub.tt || 0) < 60e3) return Response.json({ error: 'Une alerte d’essai par minute' }, { status: 429 });
         sub.tt = this.now(); await this.st.put(id, sub);
-        const r = await this.send(id, sub, { t: 'Les alertes marchent', b: 'Tu recevras ici le coup d’envoi, les buts, les cartons rouges et la fin des matchs de tes clubs.', u: './', ttl: 600 });
+        const r = await this.send(id, sub, { t: 'Les alertes marchent', b: 'Tu recevras ici le coup d’envoi, les buts, les cartons rouges et la fin des matchs de tes clubs, et les alertes de tes joueurs.', u: './', ttl: 600 });
         return Response.json({ ok: r === 'ok', status: r }, { status: r === 'ok' ? 200 : 502 });
       }
     } catch (e) { return Response.json({ error: 'Erreur des alertes' }, { status: 500 }); }
@@ -560,7 +635,9 @@ export class Alerts {
     let q = (await this.st.get('q')) || []; const q0 = q.length;
     if (!subs.length) { await this.st.put('q', []); return; } // plus d'abonné : plus de réveil
     // 1. les calendriers des clubs suivis (championnat et coupes), relus toutes les 6 h
-    const refs = new Map(); subs.forEach(([, s]) => (s.t || []).forEach(x => [x.lg, ...(x.c || [])].forEach(lg => refs.set(`${x.sp}/${lg}:${x.id}`, { sp: x.sp, lg, id: x.id }))));
+    const refs = new Map(); subs.forEach(([, s]) => (s.t || []).forEach(x => [x.lg, ...(x.c || [])].forEach(lg => refs.set(`${x.sp}/${lg}:${x.id}`, { sp: x.sp, lg, id: x.id, cl: 1 }))));
+    // les clubs des joueurs suivis (en football, toutes les compétitions en une lecture) ; cl : un club suivi, qui a ses propres alertes
+    subs.forEach(([, s]) => (s.a || {}).ply !== false && (s.p || []).forEach(x => { const lg = x.sp === 'soccer' ? 'all' : x.lg, k = `${x.sp}/${lg}:${x.tm}`; if (!refs.has(k)) refs.set(k, { sp: x.sp, lg, id: x.tm }); }));
     let stale = 0; const fxs = new Map();
     for (const [k, r] of refs) {
       const fx = await this.st.get('fx:' + k); fxs.set(k, fx);
@@ -571,21 +648,24 @@ export class Alerts {
         const res = await fetch(`${AL_ESPN}${r.sp}/${r.lg}/teams/${r.id}/schedule${r.sp === 'soccer' ? '?fixture=true' : ''}`, { headers: { 'Accept': 'application/json' } });
         const j = res.ok ? await res.json() : null;
         const gs = j && Array.isArray(j.events) ? j.events.map(e => ({ id: String(e.id), lg: (e.league && e.league.slug) || r.lg, d: Date.parse(e.date) || 0 })).filter(g => g.d > t - 86400e3 && g.d < t + 21 * 86400e3) : (fx ? fx.gs : []);
+        if (fx && j) fx.gs.forEach(g => { if (g.d <= t && g.d > t - AL.AFTER && !gs.some(x => x.id === g.id)) gs.push(g); }); // un match commencé reste surveillé, même si ESPN le sort du programme
         const nf = { at: res.ok ? t : t - AL.FX_TTL + 15 * 60e3, gs }; fxs.set(k, nf); await this.st.put('fx:' + k, nf);
       } catch (e) { const nf = { at: t - AL.FX_TTL + 15 * 60e3, gs: fx ? fx.gs : [] }; fxs.set(k, nf); await this.st.put('fx:' + k, nf); }
     }
     // 2. les matchs à surveiller maintenant (20 min avant jusqu'à la fin) et le prochain coup d'envoi
     const games = new Map(); let next = Infinity;
-    const add = (id, sp, lg, d) => { if (d > t + AL.BEFORE) { next = Math.min(next, d - AL.BEFORE); return; } if (d < t - AL.AFTER) return; games.set(id, { id, sp, lg, d }); };
-    for (const [k, r] of refs) { const fx = fxs.get(k); (fx ? fx.gs : []).forEach(g => add(g.id, r.sp, g.lg, g.d)); }
-    subs.forEach(([, s]) => (s.b || []).forEach(b => add(b.id, b.sp, b.lg, b.d)));
+    const add = (id, sp, lg, d, cl) => { if (d > t + AL.BEFORE) { next = Math.min(next, d - AL.BEFORE); return; } if (d < t - AL.AFTER) return; const o = games.get(id); if (o) { o.cl = o.cl || cl; return; } games.set(id, { id, sp, lg, d, cl }); };
+    for (const [k, r] of refs) { const fx = fxs.get(k); (fx ? fx.gs : []).forEach(g => add(g.id, r.sp, g.lg, g.d, r.cl)); }
+    subs.forEach(([, s]) => (s.b || []).forEach(b => add(b.id, b.sp, b.lg, b.d, 1)));
     // 3. le résumé ESPN de chaque match, puis les événements nouveaux
     let live = false;
     for (const ref of games.values()) {
       const rec = (await this.st.get('g:' + ref.id)) || null;
       if (rec && rec.done) continue;
+      // un match qui n'intéresse qu'un joueur suivi, sans but à annoncer (NBA, NFL, MLB) : une lecture par minute suffit pour ses chiffres à la fin
+      if (rec && !ref.cl && ref.sp !== 'soccer' && ref.sp !== 'hockey' && t - (this.rd.get(ref.id) || 0) < 55e3) { live = true; continue; }
       if (budget <= 0) { live = true; break; }
-      budget--;
+      budget--; this.rd.set(ref.id, t); if (this.rd.size > 200) this.rd.clear();
       let g = null;
       try { const res = await fetch(`${AL_ESPN}${ref.sp}/${ref.lg}/summary?event=${ref.id}`, { headers: { 'Accept': 'application/json' } }); if (res.ok) g = alGame(await res.json(), ref.sp, ref.lg); } catch (e) { }
       if (!g || !g.id) { live = true; continue; }
@@ -596,7 +676,11 @@ export class Alerts {
         continue;
       }
       const fresh = keys.filter(e => !rec.sent.includes(e.key));
-      for (const e of fresh) for (const [id, s] of subs) { if (!alWants(s, g)) continue; const m = alMsg(g, e, s, t); if (m) q.push({ id, m }); }
+      for (const e of fresh) for (const [id, s] of subs) {
+        if (e.gk && fresh.some(x => x.key === e.gk)) continue; // la passe est dite avec le but
+        const mine = !!ref.cl && alWants(s, g), ps = alPlys(s, g, mine); if (!mine && !ps.length) continue;
+        const club = mine ? alMsg(g, e, s, t) : null, m = ps.length ? alPlyMsg(g, e, s, t, ps, club) : club; if (m) q.push({ id, m });
+      }
       const done = g.st === 'post' || g.off;
       if (fresh.length || done !== !!rec.done) { // écrit seulement quand quelque chose a changé (quota d'écritures)
         rec.sent.push(...fresh.map(e => e.key)); rec.done = done; rec.at = t;
