@@ -507,6 +507,14 @@ await t('joueur suivi : rien en mode sans spoiler (lui, son club, sa ligue), la 
   NET.sum[joId('foot')] = jo('foot', 'in', 5); C.set(joD('foot') + 84 * 60e3); await C.d.alarm(); const b = await sent([p]); delete NET.sched['soccer/all:99'];
   return !a.length && b.length === 1 && b[0].t === 'Doublé ! Adrián Niño' ? '' : fmt(a) + ' // ' + fmt(b);
 });
+await t('« Je le regarde plus tard » : ni but, ni joueur, ni score à la fin ; les autres matchs et les autres abonnés ne changent pas', async () => {
+  const MAL = [{ sp: 'soccer', lg: 'esp.1', id: '99', c: [] }], id = joId('foot');
+  const o = await suivre('foot', 'soccer', 'esp.1', [['plus tard', { t: MAL, w: [id] }], ['joueur plus tard', { t: MAL, p: [jp(NINO, '99')], w: [id] }], ['un autre match', { t: MAL, w: ['123', 'x', null] }]], [['in', 1], ['post']], { sched: ['soccer/all:99', 'soccer/esp.1:99'] });
+  const f = o.flat(), de = n => f.filter(x => x.who === n), but = de('un autre match').filter(x => /^But/.test(x.t)).length;
+  if (!but || !de('un autre match').some(x => x.t === 'Fin du match' && /\d – \d/.test(x.b))) return 'témoin ' + fmt(f);
+  const p = de('plus tard'), j = de('joueur plus tard'); if (p.concat(j).some(x => /But|Doublé|Passe|Carton|serrée/.test(x.t) || /\d – \d/.test(x.b))) return fmt(f);
+  const fin = l => l.filter(x => x.t === 'Fin du match').map(x => x.b).join(' + '); return fin(p) === 'Rayo – Málaga est terminé. Score masqué : tu le regardes plus tard.' && fin(j) === fin(p) ? '' : fmt(p.concat(j));
+});
 await t('un match trouvé par un joueur seulement (amical, coupe hors catalogue) ne change rien pour les clubs des autres abonnés', async () => {
   const o = await suivre('foot', 'soccer', 'esp.1', [['suit Málaga', { t: [{ sp: 'soccer', lg: 'esp.1', id: '99', c: [] }] }], ['suit Niño', { p: [jp(NINO, '99')] }]], [['in', 1], ['post']], { sched: ['soccer/all:99'] });
   return fmt(o.flat()) === 'suit Niño: But ! Adrián Niño / Rayo 0 – 1 Málaga, 3e · passe : Joaquín Muñoz | suit Niño: Doublé ! Adrián Niño / Rayo 3 – 2 Málaga, 82e' ? '' : fmt(o.flat());

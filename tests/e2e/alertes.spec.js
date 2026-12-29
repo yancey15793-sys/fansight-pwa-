@@ -77,7 +77,7 @@ test('activer : accord demandé une fois, abonnement avec la clé du Worker, ré
   expect(b.L['soccer/eng.1']).toBe('Premier League');
   expect(Object.keys(b.L).some(k => /^(racing|tennis|mma)\//.test(k))).toBe(false);
   // rien de personnel : ni nom, ni suivis bruts, ni actus
-  expect(Object.keys(b).sort()).toEqual(['L', 'a', 'b', 'm', 'p', 's', 'spo', 't', 'tz', 'x']); expect(b.x).toEqual([]); expect(b.p).toEqual([]);
+  expect(Object.keys(b).sort()).toEqual(['L', 'a', 'b', 'm', 'p', 's', 'spo', 't', 'tz', 'w', 'x']); expect(b.w).toEqual([]); expect(b.x).toEqual([]); expect(b.p).toEqual([]);
   // les interrupteurs s'allument
   for (const x of await meAl(page).locator('.sw').all()) await expect(x).toBeEnabled();
   await expect(meAl(page).locator('[data-act="al-stop"]')).toHaveText('Couper les alertes sur cet appareil');

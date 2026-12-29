@@ -400,7 +400,7 @@ function alMsg(g, e, sub, t) {
   if (e.k === 'goal') return { t: `${g.soc ? 'But' : 'Essai'} ! ${e.noScore ? vs : line(e.h, e.a)}`, b: `${e.who || (e.team === g.H.id ? g.H.f : g.A.f)}${e.pen ? ' (penalty)' : e.og ? ' (contre son camp)' : ''}${e.min ? ', ' + e.min : ''}`, u, ttl: 1800 };
   if (e.k === 'red') return { t: `Carton rouge · ${e.team === g.H.id ? g.H.f : g.A.f}`, b: `${e.who}${e.min ? ', ' + e.min : ''}${e.noScore ? '' : ' · ' + line(e.h, e.a)}`, u, ttl: 1800 };
   if (e.k === 'close') return { t: `Fin serrée · ${line(g.H.s, g.A.s)}`, b: `${alWhen(g)}${ln ? ' · ' + ln : ''}`, u, ttl: 1200 };
-  if (e.k === 'end') return hide ? { t: 'Fin du match', b: `${vs} est terminé. Score masqué, mode sans spoiler.`, u, ttl: 10800 } : { t: 'Fin du match', b: `${line(g.H.s, g.A.s)}${ln ? ' · ' + ln : ''}`, u, ttl: 10800 };
+  if (e.k === 'end') return hide ? { t: 'Fin du match', b: `${vs} est terminé. ${(sub.w || []).includes(g.id) ? 'Score masqué : tu le regardes plus tard.' : 'Score masqué, mode sans spoiler.'}`, u, ttl: 10800 } : { t: 'Fin du match', b: `${line(g.H.s, g.A.s)}${ln ? ' · ' + ln : ''}`, u, ttl: 10800 };
   return null;
 }
 /* le moment du match, en français : « 82e minute », « 4e quart-temps, 3:12 à jouer », « Prolongation », « 9e manche » */
@@ -421,7 +421,8 @@ const alWants = (sub, g) => (sub.b || []).some(b => b.id === g.id) || (!(sub.m |
    sa passe décisive, son carton rouge ; NHL : son but, sa passe ; NBA, WNBA, NCAA, NFL, NHL, MLB : ses chiffres à la fin du match.
    Un match d'une sélection ou d'un autre club compte aussi si l'abonné le reçoit déjà (équipe suivie, cloche). Une seule
    notification par abonné et par événement : celle du joueur remplace celle du club, ou s'y ajoute à la fin du match. */
-const alHid = (g, sub) => { const s = sub.spo || {}; return [g.H.id, g.A.id].some(id => (s.t || []).includes(alTeamKey(g.sp, g.lg, id))) || (s.l || []).includes(g.sp + '/' + g.lg); };
+// w : les matchs que l'abonné regarde plus tard, masqués un par un (idée B de la liste du 29 décembre 2026)
+const alHid = (g, sub) => { const s = sub.spo || {}; return (sub.w || []).includes(g.id) || [g.H.id, g.A.id].some(id => (s.t || []).includes(alTeamKey(g.sp, g.lg, id))) || (s.l || []).includes(g.sp + '/' + g.lg); };
 const alNight = (sub, t) => { const hr = alLocalHour(sub.tz, t); return (sub.a || {}).night !== false && (hr >= 23 || hr < 7); };
 // les joueurs suivis par l'abonné qui peuvent être dans ce match (mine : l'abonné reçoit déjà ce match)
 const alPlys = (sub, g, mine) => (sub.a || {}).ply === false || (sub.m || []).includes(g.id) ? []
@@ -480,7 +481,7 @@ function alPlyMsg(g, e, sub, t, ps, club) {
     return { t: ok.length > 2 ? 'Tes joueurs' : alEt(ok.map(x => x.n)), b: `${ok.length > 1 ? two : ok[0].b + '\n'}${end}`, u, ttl: 10800 };
   }
   if (club || !L.length) return club;
-  return { t: 'Fin du match', b: `${vs} est terminé (${alEt(L.slice(0, 3).map(x => x.l.n))}). Chiffres et score masqués, mode sans spoiler.`, u, ttl: 10800 };
+  return { t: 'Fin du match', b: `${vs} est terminé (${alEt(L.slice(0, 3).map(x => x.l.n))}). Chiffres et score masqués${(sub.w || []).includes(g.id) ? ' : tu le regardes plus tard.' : ', mode sans spoiler.'}`, u, ttl: 10800 };
 }
 
 /* ---- F1, tennis et UFC (n° 4 de la liste du 27 décembre 2026) ----
@@ -617,6 +618,7 @@ function alClean(o) {
   const t = (Array.isArray(o.t) ? o.t : []).slice(0, 40).filter(x => x && spOk(x.sp) && lgOk(x.lg) && idOk(x.id)).map(x => ({ sp: x.sp, lg: x.lg, id: x.id, c: (Array.isArray(x.c) ? x.c : []).filter(lgOk).slice(0, 16), n: isStr(x.n, null, 60) ? x.n.replace(/[\u0000-\u001f]/g, '') : '' }));
   const b = (Array.isArray(o.b) ? o.b : []).slice(0, 40).filter(x => x && idOk(x.id) && spOk(x.sp) && lgOk(x.lg) && Number.isFinite(x.d)).map(x => ({ id: x.id, sp: x.sp, lg: x.lg, d: x.d }));
   const m = (Array.isArray(o.m) ? o.m : []).filter(idOk).slice(0, 100);
+  const w = (Array.isArray(o.w) ? o.w : []).filter(idOk).slice(0, 60); // les matchs regardés plus tard
   // les joueurs suivis : leur numéro ESPN, leur club (tm), masqués ou pas (h)
   const p = (Array.isArray(o.p) ? o.p : []).filter(v => v && spOk(v.sp) && lgOk(v.lg) && idOk(v.id) && idOk(v.tm)).slice(0, 30).map(v => Object.assign({ sp: v.sp, lg: v.lg, id: v.id, tm: v.tm }, v.h ? { h: 1 } : {}));
   // F1, tennis, UFC : la compétition entière (id vide, F1 et UFC), un pilote, une écurie (t…, avec ses pilotes), un joueur, un combattant
@@ -624,7 +626,7 @@ function alClean(o) {
     .map(v => ({ sp: v.sp, lg: v.lg, id: v.id, d: (Array.isArray(v.d) ? v.d : []).filter(idOk).slice(0, 6) }));
   const spo = { t: (o.spo && Array.isArray(o.spo.t) ? o.spo.t : []).filter(v => isStr(v, /^[a-z]+(\/[a-z0-9._-]+)?:t?\d{1,12}$/, 60)).slice(0, 60), l: (o.spo && Array.isArray(o.spo.l) ? o.spo.l : []).filter(v => isStr(v, /^[a-z]+\/[a-z0-9._-]{1,40}$/, 60)).slice(0, 60) };
   const L = {}; if (o.L && typeof o.L === 'object') Object.entries(o.L).slice(0, 200).forEach(([kk, v]) => { if (isStr(kk, /^[a-z]+\/[a-z0-9._-]{1,40}$/, 60) && isStr(v, null, 80)) L[kk] = v.replace(/[\u0000-\u001f]/g, ''); });
-  return { s: { endpoint: String(s.endpoint), keys: { p256dh: k.p256dh, auth: k.auth } }, a, tz, t, b, m, x, p, spo, L };
+  return { s: { endpoint: String(s.endpoint), keys: { p256dh: k.p256dh, auth: k.auth } }, a, tz, t, b, m, w, x, p, spo, L };
 }
 const alId = async ep => b64u(await crypto.subtle.digest('SHA-256', utf8(ep))).slice(0, 24);
 const etDay = t => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(t)).replace(/-/g, '');
