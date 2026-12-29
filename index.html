@@ -1516,6 +1516,26 @@ button.hrow.ssr{width:100%;text-align:left;color:inherit;grid-template-columns:m
 .ptr .mln{padding:0}
 .ptrv{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:16px;background:var(--s1);font-size:12px;font-weight:600;color:var(--tx)}
 .ptrv svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
+/* « À voir ou pas ? » (n° 1 de la liste du 28 décembre 2026) */
+.ptrn{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.nsp{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:16px;box-shadow:inset 0 0 0 1px var(--line2);font-size:12px;color:var(--tx2)}
+.nsp b{font-weight:600;color:var(--fg);font-variant-numeric:tabular-nums}
+.nsn{flex:none;width:52px;font-family:var(--an);font-size:30px;line-height:1;letter-spacing:.01em;text-align:center;font-variant-numeric:tabular-nums;color:var(--fg)}
+.nsk{list-style:none;margin:4px 0 0;padding:0}
+.nsk li{display:grid;grid-template-columns:116px minmax(0,1fr) 64px;gap:12px;align-items:center;padding:7px 0;font-size:13px}
+.nsk i{height:6px;border-radius:3px;background:var(--s1);overflow:hidden}.nsk i b{display:block;height:100%;border-radius:3px;background:var(--fg)}
+.nsk em{font-style:normal;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}.nsk small{font-size:11px;font-weight:400;color:var(--mu)}
+.nshd h1{line-height:1.08}.nshd .eyebrow{color:var(--mu)}
+.nsd{margin:14px 0 16px}
+.nsg{display:grid;gap:16px}.nsg .lbx{margin:0}
+.nsr{display:flex;align-items:center;gap:14px;width:100%;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left}
+.nsr:last-of-type{border-bottom:0;padding-bottom:0}
+.nsr .chev{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;color:var(--mu)}
+.nst{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.nst span{display:flex;align-items:center;gap:8px;min-width:0}.nst b{font-size:14px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.nst .lg{width:22px;height:22px;font-size:8px;flex:none}.nst small{font-size:11px;color:var(--mu)}
+.nsm{margin-top:16px}
+@media (min-width:1000px) and (min-height:500px){.nsg{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
 .ptk{align-self:flex-start;display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:11px;background:var(--fg);color:var(--fgi);font-size:11px;font-weight:700}
 .ptch{display:flex;align-items:center;gap:12px;min-width:0}
 .ptch .lg{flex:none;width:32px;height:32px;border-radius:0;background:transparent}
@@ -6345,6 +6365,7 @@ function clubOf(t, lk) {
 const gameClubs = g => [clubOf(g.home, g.lk), clubOf(g.away, g.lk)].filter(Boolean);
 const isMine = g => gameClubs(g).length > 0;
 function masked(g) {
+  if (g.state !== 'pre' && !g.past && !UI.revealed[g.id] && nsVeil(g)) return true; // ouvert depuis « Quel match regarder ? »
   if (g.state === 'pre' || g.past || UI.revealed[g.id]) return false; // g.past : un match d'une saison passée (onglets Matchs et Saisons d'un club)
   return gameClubs(g).some(k => S.spoiler[k]) || !!S.spoiler[g.lk];
 }
@@ -7028,9 +7049,14 @@ function ptNext() {
 }
 // Depuis ta visite : les résultats de tes clubs (nightGames). En mode sans spoiler, le score reste caché derrière « Révéler ».
 // xs : les lignes de la Formule 1 (f1Night), rangées avec les matchs, le plus récent d'abord
+function ptNightRow(g) {
+  const np = nsPill(g), rv = masked(g) ? `<button class="ptrv" data-act="reveal" data-id="${g.id}">${svg('eye')}Révéler</button>` : '';
+  return `<div class="ptr">${mline(g, { st: ptSt(g, true) })}${np ? `<div class="ptrn">${np}${rv}</div>` : rv}</div>`;
+}
 function ptNight(gs, xs = []) {
   if (!gs.length && !xs.length) return '';
-  const rows = gs.map(g => ({ date: g.date, h: `<div class="ptr">${mline(g, { st: ptSt(g, true) })}${masked(g) ? `<button class="ptrv" data-act="reveal" data-id="${g.id}">${svg('eye')}Révéler</button>` : ''}</div>` }))
+  nsLoad(gs).then(() => { if (UI.view === 'home' && UI.comp === 'all' && gs.some(g => nsGet(g) && !NS.vu[g.id])) { gs.forEach(g => { NS.vu[g.id] = 1; }); renderHome(); } }); // « À voir ou pas ? » : la note de chaque résultat
+  const rows = gs.map(g => ({ date: g.date, h: ptNightRow(g) }))
     .concat(xs).sort((a, b) => b.date - a.date).map(x => x.h).join('');
   const n = gs.length + xs.length;
   return bx('ptv', nightWord(gs.concat(xs)) ? 'Pendant ta nuit' : 'Depuis ta visite', '', `<p class="bxsub">${n} résultat${n > 1 ? 's' : ''} de tes ${xs.length ? 'suivis' : 'clubs'}</p><div class="ptl">${rows}</div>`, 'ptnight');
@@ -7163,7 +7189,7 @@ function renderGames() {
   const sbM = sb.filter(x => x[1]).map(x => x[0]).join(''), sbR = sb.filter(x => !x[1]).map(x => x[0]).join('');
   const box = k => { const L = LEAGUES[k]; const gs = byLg[k].slice().sort(byT); const lv = gs.filter(g => g.state === 'in').length;
     return `<section class="gbx" aria-labelledby="gl-${k}"><button class="gbh" data-act="g-league" data-k="${k}">${logo(L.logo, L.abbr, 'cpl')}<span><b id="gl-${k}">${esc(L.name)}</b><small>${lv ? `<span class="dot"></span>${lv} en direct · ` : ''}${gs.length} match${gs.length > 1 ? 's' : ''}</small></span><svg class="chev" viewBox="0 0 24 24">${I.chev}</svg></button><div class="gbl">${gs.map(g => mrow(g, { meta: '' })).join('')}</div></section>`; };
-  let h = `<div class="vfix"><div class="vin"><header class="top"><div class="brand"><h1>Matchs</h1>${day && day.demo ? '<span class="pill">Démo</span>' : ''}</div></header></div></div><div class="vspace"></div><div class="gmain">` + daysStrip() + mpBtn();
+  let h = `<div class="vfix"><div class="vin"><header class="top"><div class="brand"><h1>Matchs</h1>${day && day.demo ? '<span class="pill">Démo</span>' : ''}</div></header></div></div><div class="vspace"></div><div class="gmain">` + daysStrip() + mpBtn() + nsBtn();
   if (day && !day.demo && !day.off && day.ko && day.ko.length) h += staleLine(day);
   if (!day) h += `<div class="sec">${'<div class="skel"></div>'.repeat(6)}</div>`;
   else if (day.off) h += offEmpty(false);
@@ -11551,9 +11577,9 @@ function renderMatch() {
   if (!tabs.some(t => t[0] === UI.mtab)) UI.mtab = tabs[0][0];
   h += `<div class="chips hx mtabs">${tabs.map(([k, l]) => `<button class="chip ${UI.mtab === k ? 'on' : ''}" data-act="mtab" data-k="${k}" aria-pressed="${UI.mtab === k}">${l}</button>`).join('')}</div><div style="padding:8px 20px 0">`;
   let body = '';
-  if (hide && UI.mtab !== 'lineup' && UI.mtab !== 'table') body = `<div class="empty" style="padding:32px 0 0"><b>Score masqué</b><span>Révèle le score pour voir le résumé et les statistiques.</span></div>`;
+  if (hide && UI.mtab !== 'lineup' && UI.mtab !== 'table') body = `<div class="empty" style="padding:32px 0 0"><b>Score masqué</b><span>Révèle le score pour voir le résumé et les statistiques.</span></div>` + nsBox(g, j);
   else if (UI.mtab === 'pre') body = preHTML(g, j);
-  else if (UI.mtab === 'res') { body = g.sport === 'soccer' ? mxMatch(g, j) : g.sport === 'basketball' ? bkMatch(g, j) : g.sport === 'football' ? nfMatch(g, j) : g.sport === 'hockey' ? nhMatch(g, j) : g.sport === 'baseball' ? mbMatch(g, j) : leadersHTML(g, j); if (body || j) body = (body || '') + cxHTML(g, j); const fx = fxBox(g, j); if (fx) body = fx + (body || ''); } // demande n° 60 : forme, confrontations et lieu ; demande n° 6 de la liste : les faits du match en tête
+  else if (UI.mtab === 'res') { body = g.sport === 'soccer' ? mxMatch(g, j) : g.sport === 'basketball' ? bkMatch(g, j) : g.sport === 'football' ? nfMatch(g, j) : g.sport === 'hockey' ? nhMatch(g, j) : g.sport === 'baseball' ? mbMatch(g, j) : leadersHTML(g, j); if (body || j) body = (body || '') + cxHTML(g, j); const fx = fxBox(g, j) + nsBox(g, j); if (fx) body = fx + (body || ''); } // demande n° 60 : forme, confrontations et lieu ; demande n° 6 de la liste : les faits du match en tête
   else if (UI.mtab === 'stats') body = g.sport === 'soccer' ? mxStats(g, j) : g.sport === 'basketball' ? bkStats(g, j) : g.sport === 'football' ? nfStats(g, j) : g.sport === 'hockey' ? nhStats(g, j) : g.sport === 'baseball' ? mbStats(g, j) : statsHTML(g, j);
   else if (UI.mtab === 'pbp') body = g.sport === 'hockey' ? nhLv(g, j) + nhPbp(g, j) : g.sport === 'baseball' ? mbLv(g, j) + mbPbp(g, j) : bkLv(g, j) + bkPbp(g, j); // la carte des actions en tête (28 décembre 2026)
   else if (UI.mtab === 'drv') body = nfSeries(g, j);
@@ -11803,6 +11829,7 @@ async function pgLoad(p) {
   if (p.kind === 'ath') return paLoad(p.lk, p.id); // un joueur : sa fiche et son aperçu ESPN
   if (p.kind === 'duel') return duLoad(p); // le comparateur (demande n° 72, partie 6)
   if (p.kind === 'mpx') return loadDay(TODAY(), true);
+  if (p.kind === 'ns') return nsPgLoad(p); // « Quel match regarder ? »
   if (p.kind === 'sea') return Promise.all([tsLoad(p, p.y), ssStand(p, p.y).p]); // une saison d'un club (demande n° 74, partie 3) // le multiplex (demande n° 73, partie 6)
   if (isMma(p.lk)) return Promise.all([mmLoad(), lhLoad(p.lk)]); // UFC : les galas et les actus ESPN
   if (isTen(p.lk)) return Promise.all([tnLoad(p.lk), lhLoad(p.lk)]); // tennis : le circuit, ses tournois et ses actus ESPN
@@ -16666,6 +16693,143 @@ function fxBox(g, j) {
   return '<div class="fxw">' + bx('fx-h', 'Les faits du match', '', r.list.map((f, i) => fxRow(g, f, i)).join('') + `<p class="bxs">${m}${r.wait ? ' Recherche en cours dans les saisons passées.' : ''}</p>`, 'fxbx srbx') + '</div>';
 }
 
+/* ---------- « À voir ou pas ? » (n° 1 de la liste du 28 décembre 2026) ----------
+   Une note sur 10 d'un match terminé, sans le score ni le vainqueur, calculée par FanSight d'après le déroulé du score chez ESPN :
+   le suspense (combien de temps le match est resté ouvert, la fin compte le plus), la fin de match (quand il s'est décidé), les
+   rebondissements (retards remontés, changements d'équipe en tête) et le spectacle (buts, points, tirs cadrés). L'échelle de chaque
+   sport vient d'environ 1 500 matchs de 2026 : 8 ou plus, c'est à peu près un match sur dix. Gardée sur l'appareil (sifflet.nsp). */
+const nsCl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const nsClk = s => { const m = String(s || '').split(':'); return m.length === 2 ? +m[0] * 60 + +m[1] : +m[0] || 0; };
+/* le déroulé du score : [avancement, points du club qui reçoit, points de l'autre] ; 1 = la fin du temps réglementaire.
+   null quand ESPN ne permet pas de retrouver le score final (une note fausse serait pire que pas de note) */
+function nsTrack(sp, j, hid, fin) {
+  const T = [[0, 0, 0]]; let end = 1, ot = 0, so = 0; const F = j.format || {}; const R = F.regulation || {};
+  const add = (t, h, a) => { const p = T[T.length - 1]; if (h === p[1] && a === p[2]) return; if (h < p[1] || a < p[2]) { while (T.length > 1 && (T[T.length - 1][1] > h || T[T.length - 1][2] > a)) T.pop(); const q = T[T.length - 1]; if (h === q[1] && a === q[2]) return; } T.push([t, h, a]); }; // un point refusé après coup disparaît
+  if (sp === 'soccer') { const ke = j.keyEvents || []; let h = 0, a = 0;
+    ke.filter(x => x.scoringPlay && !x.shootout).map(x => ({ p: (x.period || {}).number || 1, c: (x.clock || {}).value || 0, h: String((x.team || {}).id) === hid })).sort((x, y) => x.p - y.p || x.c - y.c)
+      .forEach(x => { if (x.h) h++; else a++; add(x.p <= 2 ? Math.min(1, x.c / 5400) : Math.min(4 / 3, x.c / 5400), h, a); });
+    ot = ke.some(x => (x.period || {}).number >= 3 && !x.shootout) ? 1 : 0; so = (j.shootout || []).length || ke.some(x => x.shootout) ? 1 : 0; if (ot) end = 4 / 3; } // des coupes vont aux tirs au but sans prolongation
+  else if (sp === 'baseball') { const n = R.periods || 9; let mx = 0;
+    (j.plays || []).forEach(p => { const i = (p.period || {}).number; if (!i || p.homeScore == null) return; mx = Math.max(mx, i); add(((i - 1) * 2 + (/bot|end/i.test((p.period || {}).type || '') ? 1.5 : .5)) / (2 * n), p.homeScore, p.awayScore); });
+    ot = Math.max(0, mx - n); end = Math.max(1, mx / n); }
+  else { const n = R.periods || (sp === 'hockey' ? 3 : 4), len = R.clock || (sp === 'hockey' ? 1200 : sp === 'football' ? 900 : 720), ol = (F.overtime || {}).clock || (sp === 'football' ? 600 : 300); let last = 0;
+    const pl = sp === 'football' ? ((j.drives || {}).previous || []).flatMap(d => d.plays || []) : j.plays || [];
+    pl.forEach(p => { const i = (p.period || {}).number; if (!i || p.homeScore == null) return; if (sp === 'hockey' && i === 5 && !(+((j.header || {}).season || {}).type === 3)) { so = 1; return; }
+      const L = i > n ? ol : len; const c = nsClk((p.clock || {}).displayValue); const t = (Math.min(i - 1, n) * len + Math.max(0, i - 1 - n) * ol + nsCl(sp === 'hockey' ? c : L - c, 0, L)) / (n * len); last = Math.max(last, t); ot = Math.max(ot, i - n); add(t, p.homeScore, p.awayScore); });
+    if (!pl.length) return null; end = Math.max(1, last); }
+  const z = T[T.length - 1]; const ok = (z[1] === fin[0] && z[2] === fin[1]) || (sp === 'basketball' && Math.max(Math.abs(z[1] - fin[0]), Math.abs(z[2] - fin[1])) <= 3 && Math.sign(z[1] - z[2]) === Math.sign(fin[0] - fin[1])); // au basket, ESPN corrige parfois un panier après coup
+  if (!ok && !(so && Math.abs(fin[0] - fin[1]) <= 1 && z[1] === z[2])) return null;
+  return { T, end, ot, so };
+}
+// l'écart « ouvert » : 1 quand une action change tout, 0 quand le match est plié (l'écart qui compte se resserre avec le temps en basket et en NFL)
+const NS_OP = { soccer: [1, .8, .25, .05], hockey: [1, .85, .35, .08], baseball: [1, .85, .6, .35, .18, .06] };
+const nsGap = (sp, d, t) => { d = Math.abs(d); return NS_OP[sp] ? NS_OP[sp][d] || 0 : nsCl(1 - (d - 3) / (sp === 'basketball' ? 26 - 14 * nsCl(t) : 22 - 8 * nsCl(t))); };
+// le total de points d'un match ordinaire et d'un festival, par ligue de basket
+const NS_BK = { nba: [195, 260], wnba: [140, 195], ncaa: [120, 185] };
+/* les quatre critères, de 0 à 1 */
+function nsParts(sp, lk, tr, j) {
+  const { T, end, ot, so } = tr; const W = t => t * t * t * 2 / 3 + t / 3; // la fin pèse jusqu'à sept fois plus que le début
+  let s = 0, w = 0; T.forEach((x, i) => { const a = x[0], b = i + 1 < T.length ? T[i + 1][0] : end, d = x[1] - x[2]; const n = Math.max(1, Math.ceil((b - a) * 40)); for (let k = 0; k < n; k++) { const u = a + (b - a) * k / n, q = W(a + (b - a) * (k + 1) / n) - W(u); s += q * nsGap(sp, d, u); w += q; } });
+  const z = T[T.length - 1], sg = Math.sign(z[1] - z[2]); let since = 0; for (let i = T.length - 1; i >= 0; i--) if (Math.sign(T[i][1] - T[i][2]) !== sg) { since = T[i + 1] ? T[i + 1][0] : end; break; }
+  let lead = 0, ch = 0; T.forEach(x => { const q = Math.sign(x[1] - x[2]); if (q && lead && q !== lead) ch++; if (q) lead = q; });
+  const back = sg ? Math.max(0, ...T.map(x => (x[2] - x[1]) * sg)) : Math.max(...T.map(x => Math.abs(x[1] - x[2])));
+  const U = { soccer: 2, hockey: 2, baseball: 4, basketball: 16, football: 14 }[sp], C = { basketball: 16, football: 5 }[sp] || 3;
+  const st = n => ((j.boxscore || {}).teams || []).reduce((m, t) => m + (parseFloat(((t.statistics || []).find(x => x.name === n) || {}).displayValue) || 0), 0); const tot = z[1] + z[2]; let act;
+  if (sp === 'soccer') act = (tot + st('shotsOnTarget') / 5 - 1) / 5.5;
+  else if (sp === 'basketball') { const b = NS_BK[lk] || NS_BK.nba; act = (tot / (1 + ot * .1) - b[0]) / (b[1] - b[0]); }
+  else if (sp === 'hockey') act = (tot + st('shotsTotal') / 20 - 4) / 7;
+  else if (sp === 'football') { const pl = ((j.drives || {}).previous || []).flatMap(d => d.plays || []); const ty = p => (p.type || {}).text || ''; act = (pl.filter(p => p.scoringPlay && /touchdown/i.test(ty(p))).length + pl.filter(p => +p.statYardage >= 30 && !/punt|kick/i.test(ty(p))).length / 2 - 2) / 8; }
+  else act = (tot + 2 * (j.plays || []).filter(p => p.scoringPlay && /home run/i.test((p.type || {}).text || '')).length - 4) / 14;
+  return { su: w ? s / w : 0, fi: so || ot ? 1 : nsCl((since - .5) / .47), re: nsCl(back / U * .75 + ch / C * .5), sp: nsCl(act) };
+}
+// la note brute : le suspense compte moins quand il ne se passe rien (un 0-0 sans occasions n'est pas un grand match)
+const nsRaw = p => 1.5 + 3.9 * p.su * (.55 + .45 * p.sp) + 1.9 * p.fi * (.5 + .5 * p.su) + 1.2 * p.re + 2.3 * p.sp;
+// l'échelle : la note brute de 0, 10, 25, 50, 75, 90, 97 et 100 % des matchs relevés, et la note donnée à chacun de ces paliers
+const NS_Y = [2, 3.5, 4.5, 5.7, 7, 8, 9, 10];
+const NS_Q = { soccer: [3.17, 3.87, 4.55, 5.79, 7.42, 8.74, 9.49, 10.1], nba: [2.07, 3.19, 4.23, 5.58, 7.04, 7.99, 8.66, 9.51], wnba: [2.03, 3.14, 4.14, 6.12, 7.7, 9.34, 9.95, 10.56],
+  ncaa: [1.82, 2.53, 3.07, 4.09, 5.7, 7.31, 8.29, 9.28], nfl: [3.08, 4.04, 4.7, 6.42, 8.41, 9.71, 10.16, 10.6], nhl: [2.83, 3.89, 4.53, 6.28, 8.08, 9.13, 10.1, 10.54], mlb: [2, 2.68, 3.19, 4.18, 5.7, 6.81, 8.43, 10.05] };
+function nsScale(lk, v) {
+  const X = NS_Q[LEAGUES[lk].sport === 'soccer' ? 'soccer' : lk]; if (!X) return null; let i = 1; while (i < 7 && v > X[i]) i++;
+  return Math.round(nsCl(NS_Y[i - 1] + (NS_Y[i] - NS_Y[i - 1]) * (v - X[i - 1]) / (X[i] - X[i - 1]), 1, 10) * 10) / 10;
+}
+const NS_KEY = 'sifflet.nsp', NS_MAX = 24;
+const NS = { m: null, q: [], run: 0, p: {}, vu: {} };
+const nsOk = g => !!g && !g.demo && g.state === 'post' && !!LEAGUES[g.lk] && !!(LEAGUES[g.lk].sport === 'soccer' || NS_Q[g.lk]) && !!g.home.id && g.home.score !== '' && g.away.score !== ''
+  && !/postponed|cancel|suspended|abandoned|forfeit|walkover/i.test(g.stName || '');
+// les notes gardées : { numéro du match : [note × 10, suspense, fin, rebondissements, spectacle (0 à 100), jour] } ; note 0 : ESPN n'a pas assez de détail
+function nsStore() {
+  if (NS.m) return NS.m; NS.m = {};
+  try { const o = JSON.parse(localStorage.getItem(NS_KEY) || '{}'); if (o && o.v === 1 && o.m && typeof o.m === 'object') Object.keys(o.m).forEach(k => { const a = o.m[k]; if (/^\d+$/.test(k) && Array.isArray(a) && a.length === 6 && a.every(x => typeof x === 'number' && x >= 0) && a[0] <= 100) NS.m[k] = a; }); } catch (e) { }
+  return NS.m;
+}
+function nsSave() { const m = nsStore(); const ks = Object.keys(m); if (ks.length > 800) ks.sort((a, b) => m[a][5] - m[b][5]).slice(0, ks.length - 600).forEach(k => { delete m[k]; }); try { localStorage.setItem(NS_KEY, JSON.stringify({ v: 1, m })); } catch (e) { } }
+const nsDayN = () => Math.floor(now() / DAY);
+// la note d'un match : un objet, 0 quand ESPN ne permet pas de la calculer, null tant qu'elle n'est pas lue
+function nsGet(g) { const a = nsStore()[g.id]; if (!a) return null; if (!a[0]) return a[5] === nsDayN() ? 0 : null; return { n: a[0] / 10, su: a[1], fi: a[2], re: a[3], sp: a[4] }; }
+function nsPut(g, j) {
+  const sp = LEAGUES[g.lk].sport; let r = [0, 0, 0, 0, 0, nsDayN()];
+  try {
+    const shots = sp !== 'soccer' || ((j.boxscore || {}).teams || []).some(t => (t.statistics || []).some(x => x.name === 'shotsOnTarget')); // un petit match sans tirs publiés : pas de note
+    const tr = shots && nsTrack(sp, j, String(g.home.id), [+g.home.score, +g.away.score]);
+    if (tr) { const p = nsParts(sp, g.lk, tr, j); const n = nsScale(g.lk, nsRaw(p)); if (n) r = [Math.round(n * 10), ...['su', 'fi', 're', 'sp'].map(k => Math.round(p[k] * 100)), nsDayN()]; }
+  } catch (e) { }
+  nsStore()[g.id] = r; nsSave(); return nsGet(g);
+}
+// les résumés d'ESPN des matchs sans note, six à la fois ; le résumé (0,5 à 1 Mo) n'est pas gardé en mémoire, seulement la note
+function nsLoad(gs) {
+  const need = gs.filter(g => nsOk(g) && nsGet(g) == null);
+  need.forEach(g => { if (NS.p[g.id]) return; const s = D.summary[g.id]; if (s && s.j) { nsPut(g, s.j); return; }
+    NS.p[g.id] = new Promise(res => NS.q.push(async () => { try { nsPut(g, await getJSON(`${espnBase(LEAGUES[g.lk])}/summary?event=${g.id}`, { timeout: 9000 })); } catch (e) { /* ESPN n'a pas répondu : redemandé plus tard */ }
+      setTimeout(() => { delete NS.p[g.id]; }, 30000); res(); })); });
+  const go = () => { while (NS.run < 6 && NS.q.length) { NS.run++; NS.q.shift()().finally(() => { NS.run--; go(); }); } }; go();
+  return Promise.all(need.map(g => NS.p[g.id]).filter(Boolean));
+}
+const nsNum = n => String(n.toFixed(1)).replace('.', ',');
+const NS_W = [[8, 'À ne pas manquer'], [6.5, 'À voir'], [4.5, 'Correct'], [0, 'Tu peux passer']];
+const nsWord = n => NS_W.find(w => n >= w[0])[1];
+const nsPill = g => { const r = nsOk(g) && nsGet(g); return r ? `<span class="nsp"><b>${nsNum(r.n)}</b>${nsWord(r.n)}</span>` : ''; };
+const NS_ACT = { soccer: 'les buts et les tirs cadrés', basketball: 'les points marqués', football: 'les touchdowns et les actions de 30 yards ou plus', hockey: 'les buts et les tirs cadrés', baseball: 'les points et les coups de circuit' };
+const nsHow = sp => `le déroulé du score chez ESPN : combien de temps le match est resté ouvert (la fin compte le plus), quand il s’est décidé, les retards remontés et les changements d’équipe en tête, puis ${sp ? NS_ACT[sp] : 'les buts, les points ou les tirs'}. 8 ou plus, c’est environ un match sur dix dans ${sp ? 'ce sport' : 'chaque sport'}. Une note basse veut souvent dire un match à sens unique. Ni cote ni pronostic.`;
+// la boîte du centre de match : la note et le mot ; les quatre critères au toucher (ils en disent un peu plus, jamais le score)
+function nsBox(g, j) {
+  if (!nsOk(g)) return ''; let r = nsGet(g); if (r == null && j) r = nsPut(g, j); if (!r) return '';
+  const ok = 'ns:' + g.id, open = !!SR.op[ok];
+  const bar = (l, v) => `<li><span>${l}</span><i aria-hidden="true"><b style="width:${Math.max(2, v)}%"></b></i><em>${Math.round(v / 10)}<small> sur 10</small></em></li>`;
+  return bx('ns-h', 'À voir ou pas ?', '', `<div class="srr nsx${open ? ' on' : ''}"><button class="srh" data-act="sr-o" data-k="${ok}" aria-expanded="${open}"><span class="nsn">${nsNum(r.n)}</span><span class="srt"><b>${nsWord(r.n)}</b><small>Note FanSight sur 10, sans le score</small></span>${chevSvg()}</button>
+    ${open ? `<ul class="nsk">${bar('Suspense', r.su)}${bar('Fin de match', r.fi)}${bar('Rebondissements', r.re)}${bar('Spectacle', r.sp)}</ul>` : ''}</div><p class="bxs">Calcul FanSight${open ? ' d’après ' + nsHow(LEAGUES[g.lk].sport) : '. Touche pour voir pourquoi, toujours sans le score.'}</p>`, 'nsbx srbx');
+}
+/* la page « Quel match regarder ? » : les matchs terminés de tes suivis, un jour à la fois, rangés par note, sans aucun score, que le mode
+   sans spoiler soit actif ou non. Un match ouvert d'ici garde son score masqué jusqu'à « Révéler le score » (nsVeil, lu par masked). */
+const nsVeil = g => !!(UI.nsV && UI.nsV[g.id]) && PG.stack.some(p => p.kind === 'ns');
+const nsDayGames = d => { const day = D.days[ymd(dayOf(d))]; if (!day || day.demo || day.off) return []; return day.games.filter(g => nsOk(g) && (isMine(g) || S.leagues.includes(g.lk))).sort((a, b) => isMine(b) - isMine(a) || a.date - b.date); };
+function nsBtn() {
+  const n = UI.day <= 0 ? nsDayGames(UI.day).length : 0; if (n < 2) return '';
+  return `<button class="mpbt" data-act="ns-open" data-d="${UI.day}"><span class="mpbi">${svg('eye')}</span><span><b>Quel match regarder ?</b><small>${n} matchs terminés, notés sans le score</small></span>${chevSvg()}</button>`;
+}
+const nsOpen = d => { if (pgTop() && pgTop().kind === 'ns') return; pgPush({ kind: 'ns', tab: 'res', d: +d || 0, all: false }); };
+async function nsPgLoad(p) {
+  const d = p.d; p.rdy = null; if (!D.days[ymd(dayOf(d))]) await loadDay(ymd(dayOf(d)));
+  const gs = nsDayGames(d); await Promise.race([nsLoad(p.all ? gs : gs.slice(0, NS_MAX)), new Promise(r => setTimeout(r, 15000))]); if (p.d === d) p.rdy = d;
+}
+function nsRow(g, r) {
+  const [a, b] = awayFirst(g) ? [g.away, g.home] : [g.home, g.away]; const nm = t => `<span>${logo(t.logo, t.abbr)}<b>${esc(t.short || t.name)}</b></span>`;
+  return `<button class="nsr" data-act="ns-go" data-id="${g.id}" aria-label="${esc((a.short || a.name) + ' contre ' + (b.short || b.name) + (r ? ', ' + nsNum(r.n) + ' sur 10' : ''))}"><span class="nsn">${r ? nsNum(r.n) : '–'}</span><span class="nst">${nm(a)}${nm(b)}<small>${esc(LEAGUES[g.lk].name)} · ${esc(fmtT(g.date))}</small></span>${chevSvg()}</button>`;
+}
+function nsPage(p) {
+  const ds = [0, -1, -2, -3, -4]; if (!ds.includes(p.d)) ds.push(p.d); const lab = d => d === 0 ? 'Aujourd’hui' : d === -1 ? 'Hier' : cap1(dayOf(d).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric' }));
+  const all = nsDayGames(p.d), gs = p.all ? all : all.slice(0, NS_MAX);
+  const head = `<div class="pgbar" style="background:var(--bg);color:var(--tx)"><button class="gb" data-act="pg-back" aria-label="Retour">${svg('back')}</button><b class="pgt" aria-hidden="true">Quel match regarder ?</b><span style="width:44px"></span></div>
+  <header class="mphd nshd"><p class="eyebrow">Sans aucun score</p><h1>Quel match regarder ?</h1><p>Les matchs terminés de tes suivis, du plus prenant au plus tranquille.</p></header>`;
+  let body = `<div class="lhseg nsd" role="group" aria-label="Jour">${ds.map(d => `<button data-act="ns-day" data-d="${d}" class="${d === p.d ? 'on' : ''}" aria-pressed="${d === p.d}">${esc(lab(d))}</button>`).join('')}</div>`;
+  if (p.rdy !== p.d) body += `<div class="nsg">${'<div class="skel"></div>'.repeat(5)}</div>`;
+  else if (!gs.length) body += `<div class="lhempty"><b>Aucun match terminé</b><span>Tes clubs et tes compétitions n’ont pas de match terminé ce jour-là.</span></div>`;
+  else { const R = gs.map(g => ({ g, r: nsGet(g) })), ok = R.filter(x => x.r).sort((a, b) => b.r.n - a.r.n), no = R.filter(x => !x.r);
+    body += `<div class="nsg">${NS_W.map((w, i) => { const xs = ok.filter(x => nsWord(x.r.n) === w[1]); return xs.length ? bx('nsw' + i, w[1], '', xs.map(x => nsRow(x.g, x.r)).join(''), 'nswb') : ''; }).join('')}${no.length ? bx('nswn', 'Sans note', '', no.map(x => nsRow(x.g, null)).join('') + '<p class="bxs">ESPN ne détaille pas assez ces matchs pour les noter.</p>', 'nswb') : ''}</div>`;
+    if (all.length > gs.length) body += `<button class="btn s nsm" data-act="ns-all">Noter les ${all.length - gs.length} autres matchs</button>`;
+    body += `<p class="bxs">Calcul FanSight d’après ${nsHow('')}</p>`; }
+  return head + `<div class="mpw">${body}</div>`;
+}
+
 /* les caps : le chiffre rond suivant d'un total en carrière (saison régulière), d'après ESPN */
 const CA_DEF = {
   basketball: [[/^totals$/, 'PTS', 'point', 'points', 'points'], [/^totals$/, 'REB', 'rebond', 'rebonds', 'rebonds'], [/^totals$/, 'AST', 'passe décisive', 'passes décisives', 'passes décisives'],
@@ -17457,7 +17621,7 @@ function duAthPage(p) {
   return head + `<div class="pgbody"><div class="duw">${duQuiz(q)}${sec.join('')}</div></div>`;
 }
 const duPage = p => p.w === 'p' ? duAthPage(p) : duTeamsPage(p);
-function renderPage() { const p = pgTop(); if (!p) return; const fix = fsPatch($('#page-in'), $('#page'), p.kind === 'ath' ? paPage(p) : p.kind === 'duel' ? duPage(p) : p.kind === 'mpx' ? mpPage(p) : p.kind === 'gl' ? glPage(p) : p.kind === 'sea' ? ssPage(p) : p.kind === 'gp' ? f1GpPage(p) : p.kind === 'tnev' ? tnEvPage(p) : p.kind === 'tnm' ? tnMPage(p) : p.kind === 'mmev' ? mmEvPage(p) : p.kind === 'mmb' ? mmBPage(p) : p.kind === 'team' ? (isRace(p.lk) ? f1Person(p) : isTen(p.lk) ? tnPerson(p) : isMma(p.lk) ? mmPerson(p) : teamPage(p)) : isRace(p.lk) ? f1League(p) : isTen(p.lk) ? tnLeague(p) : isMma(p.lk) ? mmLeague(p) : leaguePage(p), p); seaAfterRender(p); mlFit('#page'); fix(); tmPlace(p); if (p.kind === 'gp' || p.kind === 'tnm' || p.kind === 'mmb') shXPrep(p); }
+function renderPage() { const p = pgTop(); if (!p) return; const fix = fsPatch($('#page-in'), $('#page'), p.kind === 'ath' ? paPage(p) : p.kind === 'duel' ? duPage(p) : p.kind === 'mpx' ? mpPage(p) : p.kind === 'ns' ? nsPage(p) : p.kind === 'gl' ? glPage(p) : p.kind === 'sea' ? ssPage(p) : p.kind === 'gp' ? f1GpPage(p) : p.kind === 'tnev' ? tnEvPage(p) : p.kind === 'tnm' ? tnMPage(p) : p.kind === 'mmev' ? mmEvPage(p) : p.kind === 'mmb' ? mmBPage(p) : p.kind === 'team' ? (isRace(p.lk) ? f1Person(p) : isTen(p.lk) ? tnPerson(p) : isMma(p.lk) ? mmPerson(p) : teamPage(p)) : isRace(p.lk) ? f1League(p) : isTen(p.lk) ? tnLeague(p) : isMma(p.lk) ? mmLeague(p) : leaguePage(p), p); seaAfterRender(p); mlFit('#page'); fix(); tmPlace(p); if (p.kind === 'gp' || p.kind === 'tnm' || p.kind === 'mmb') shXPrep(p); }
 
 /* =========================================================
    RANGEMENT AU DOIGT (rail, Mon espace, premiers pas)
@@ -17530,6 +17694,10 @@ document.addEventListener('click', e => {
     case 'ry-rev': if (k) RY.rev[k] = true; renderPage(); break;
     case 'cr-o': if (k) CR.op[k] = !CR.op[k]; if (UI.view === 'home' && t.closest('#v-home')) renderHome(); else renderPage(); break;
     case 'mp-open': mpOpen(); break;
+    case 'ns-open': nsOpen(t.dataset.d); break;
+    case 'ns-day': { const p = pgTop(); if (!p || p.kind !== 'ns' || p.d === +t.dataset.d) break; p.d = +t.dataset.d; p.all = false; nsPgLoad(p).then(() => { if (pgTop() === p) renderPage(); }); renderPage(); break; }
+    case 'ns-all': { const p = pgTop(); if (!p || p.kind !== 'ns') break; p.all = true; nsPgLoad(p).then(() => { if (pgTop() === p) renderPage(); }); renderPage(); break; }
+    case 'ns-go': (UI.nsV = UI.nsV || {})[t.dataset.id] = 1; openMatch(t.dataset.id); break;
     case 'mp-off': if (t.dataset.id) { MP.off.add(t.dataset.id); MP.pin.delete(t.dataset.id); } renderPage(); break;
     case 'mp-pin': if (t.dataset.id) { MP.pin.add(t.dataset.id); MP.off.delete(t.dataset.id); MP.up[t.dataset.id] = now() + MP_UP; } renderPage(); break;
     case 'af-rev': if (k) AF.rev[k] = true; renderHome(); break;
