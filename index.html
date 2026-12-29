@@ -1614,6 +1614,8 @@ button.hrow.ssr{width:100%;text-align:left;color:inherit;grid-template-columns:m
 @keyframes mnin{from{opacity:0;transform:translateY(-14px)}}
 .mnct{position:sticky;bottom:0;z-index:3;padding:4px 20px calc(14px + var(--safe-b,0px));background:var(--bg);box-shadow:0 -1px 0 var(--line2)}
 .mnct>*{max-width:560px;margin-left:auto;margin-right:auto}
+.mnck.lv{color:var(--red)}.mnck.lv::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-right:7px;vertical-align:1px}.mnls .lvn span{color:var(--red);font-weight:600}
+.mngo{display:none;width:100%;margin-top:12px;justify-content:center;background:var(--fg);color:var(--fgi)}.mnct.fin .mngo{display:flex}
 .mnct input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:36px;margin-top:0;margin-bottom:0;background:none;cursor:pointer}
 .mnct input::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(var(--fg),var(--fg)) 0/var(--p) 100% no-repeat var(--s2)}
 .mnct input::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(var(--fg),var(--fg)) 0/var(--p) 100% no-repeat var(--s2)}
@@ -18140,23 +18142,23 @@ const nsClk = s => { const m = String(s || '').split(':'); return m.length === 2
 /* le déroulé du score : [avancement, points du club qui reçoit, points de l'autre] ; 1 = la fin du temps réglementaire.
    null quand ESPN ne permet pas de retrouver le score final (une note fausse serait pire que pas de note) */
 function nsTrack(sp, j, hid, fin) {
-  const T = [[0, 0, 0]]; let end = 1, ot = 0, so = 0; const F = j.format || {}; const R = F.regulation || {};
+  const T = [[0, 0, 0]]; let end = 1, ot = 0, so = 0, at = 0; const F = j.format || {}; const R = F.regulation || {};
   const add = (t, h, a) => { const p = T[T.length - 1]; if (h === p[1] && a === p[2]) return; if (h < p[1] || a < p[2]) { while (T.length > 1 && (T[T.length - 1][1] > h || T[T.length - 1][2] > a)) T.pop(); const q = T[T.length - 1]; if (h === q[1] && a === q[2]) return; } T.push([t, h, a]); }; // un point refusé après coup disparaît
   if (sp === 'soccer') { const ke = j.keyEvents || []; let h = 0, a = 0;
     ke.filter(x => x.scoringPlay && !x.shootout).map(x => ({ p: (x.period || {}).number || 1, c: (x.clock || {}).value || 0, h: String((x.team || {}).id) === hid })).sort((x, y) => x.p - y.p || x.c - y.c)
       .forEach(x => { if (x.h) h++; else a++; add(x.p <= 2 ? Math.min(1, x.c / 5400) : Math.min(4 / 3, x.c / 5400), h, a); });
     ot = ke.some(x => (x.period || {}).number >= 3 && !x.shootout) ? 1 : 0; so = (j.shootout || []).length || ke.some(x => x.shootout) ? 1 : 0; if (ot) end = 4 / 3; } // des coupes vont aux tirs au but sans prolongation
   else if (sp === 'baseball') { const n = R.periods || 9; let mx = 0;
-    (j.plays || []).forEach(p => { const i = (p.period || {}).number; if (!i || p.homeScore == null) return; mx = Math.max(mx, i); add(((i - 1) * 2 + (/bot|end/i.test((p.period || {}).type || '') ? 1.5 : .5)) / (2 * n), p.homeScore, p.awayScore); });
+    (j.plays || []).forEach(p => { const i = (p.period || {}).number; if (!i || p.homeScore == null) return; mx = Math.max(mx, i); at = Math.max(at, ((i - 1) * 2 + (/bot|end/i.test((p.period || {}).type || '') ? 1.5 : .5)) / (2 * n)); add(((i - 1) * 2 + (/bot|end/i.test((p.period || {}).type || '') ? 1.5 : .5)) / (2 * n), p.homeScore, p.awayScore); });
     ot = Math.max(0, mx - n); end = Math.max(1, mx / n); }
   else { const n = R.periods || (sp === 'hockey' ? 3 : 4), len = R.clock || (sp === 'hockey' ? 1200 : sp === 'football' ? 900 : 720), ol = (F.overtime || {}).clock || (sp === 'football' ? 600 : 300); let last = 0;
     const pl = sp === 'football' ? ((j.drives || {}).previous || []).flatMap(d => d.plays || []) : j.plays || [];
     pl.forEach(p => { const i = (p.period || {}).number; if (!i || p.homeScore == null) return; if (sp === 'hockey' && i === 5 && !(+((j.header || {}).season || {}).type === 3)) { so = 1; return; }
       const L = i > n ? ol : len; const c = nsClk((p.clock || {}).displayValue); const t = (Math.min(i - 1, n) * len + Math.max(0, i - 1 - n) * ol + nsCl(sp === 'hockey' ? c : L - c, 0, L)) / (n * len); last = Math.max(last, t); ot = Math.max(ot, i - n); add(t, p.homeScore, p.awayScore); });
-    if (!pl.length) return null; end = Math.max(1, last); }
+    if (!pl.length) return null; end = Math.max(1, last); at = last; }
   const z = T[T.length - 1]; const ok = (z[1] === fin[0] && z[2] === fin[1]) || (sp === 'basketball' && Math.max(Math.abs(z[1] - fin[0]), Math.abs(z[2] - fin[1])) <= 3 && Math.sign(z[1] - z[2]) === Math.sign(fin[0] - fin[1])); // au basket, ESPN corrige parfois un panier après coup
   if (!ok && !(so && Math.abs(fin[0] - fin[1]) <= 1 && z[1] === z[2])) return null;
-  return { T, end, ot, so };
+  return { T, end, ot, so, at };
 }
 // l'écart « ouvert » : 1 quand une action change tout, 0 quand le match est plié (l'écart qui compte se resserre avec le temps en basket et en NFL)
 const NS_OP = { soccer: [1, .8, .25, .05], hockey: [1, .85, .35, .08], baseball: [1, .85, .6, .35, .18, .06] };
@@ -18191,8 +18193,9 @@ function nsScale(lk, v) {
 }
 const NS_KEY = 'sifflet.nsp', NS_MAX = 24;
 const NS = { m: null, q: [], run: 0, p: {}, vu: {} };
-const nsOk = g => !!g && !g.demo && g.state === 'post' && !!LEAGUES[g.lk] && !!(LEAGUES[g.lk].sport === 'soccer' || NS_Q[g.lk]) && !!g.home.id && g.home.score !== '' && g.away.score !== ''
+const nsCan = g => !!g && !g.demo && !!LEAGUES[g.lk] && !!(LEAGUES[g.lk].sport === 'soccer' || NS_Q[g.lk]) && !!g.home.id && g.home.score !== '' && g.away.score !== ''
   && !/postponed|cancel|suspended|abandoned|forfeit|walkover/i.test(g.stName || '');
+const nsOk = g => nsCan(g) && g.state === 'post';
 // les notes gardées : { numéro du match : [note × 10, suspense, fin, rebondissements, spectacle (0 à 100), jour] } ; note 0 : ESPN n'a pas assez de détail
 function nsStore() {
   if (NS.m) return NS.m; NS.m = {};
@@ -18370,6 +18373,18 @@ function grBtn(d) {
    film découvre le score au fur et à mesure : rien n'annonce la suite (ni durée, ni prolongation, ni échelle de la courbe). */
 const MN = { id: '', s: 0, on: false, at: 0, raf: 0, k: 0, i: -1 }, MNF = new WeakMap();
 const MN_MAX = 14, MN_SEC = 60;
+/* « Tu arrives en cours de match » (idée C de la liste du 29 décembre 2026) : le même film pendant un match, en vingt secondes au plus,
+   jusqu'à l'instant présent, puis le direct. Le film est figé à l'ouverture (MN.lf) : le match, lui, continue. */
+const MN_LMAX = 8, MN_LSEC = 20, MN_LBACK = 2500, MNL = {};
+const mnLive = g => nsCan(g) && g.state === 'in';
+// où en est le match : le score et l'horloge du même résumé que le film (la ligne du jour peut avoir une minute d'avance)
+function mnNow(g, j, F, tr) {
+  const c = (((j.header || {}).competitions || [])[0]) || {}, st = c.status || {}, ck = String(st.displayClock || g.clock || ''), n = +st.period || +g.period || 1; const nm = String((st.type || {}).name || g.stName || '');
+  let t = tr.at, w = ''; const m = /^(\d+)'?(?:\+(\d+))?/.exec(ck);
+  if (F.sp === 'soccer') { const x = m ? +m[1] * 60 : 0; t = n === 1 ? Math.min(.5, x / 5400) : n === 2 ? nsCl(x / 5400, .5, 1) : nsCl(x / 5400, 1, 4 / 3); w = n > 4 || /SHOOTOUT/.test(nm) ? 'Tirs au but' : /HALF/.test(nm) && !/FIRST|SECOND/.test(nm) ? 'Mi-temps' : m && +m[1] ? `${m[1]}${+m[1] === 1 && !m[2] ? 're' : 'e'}${m[2] ? '+' + m[2] : ''} minute` : ''; }
+  else if (/HALFTIME/.test(nm)) w = 'Mi-temps';
+  return { n, t: Math.max(t, tr.T[tr.T.length - 1][0]), w };
+}
 // le temps du match : [avancement (1 = fin du temps réglementaire), format]
 const mnF = (sp, j) => { const F = (j && j.format) || {}, R = F.regulation || {}; const hk = sp === 'hockey', nf = sp === 'football';
   return { sp, n: sp === 'soccer' ? 2 : R.periods || (hk ? 3 : sp === 'baseball' ? 9 : 4), len: sp === 'soccer' ? 2700 : R.clock || (hk ? 1200 : nf ? 900 : 720), ot: (F.overtime || {}).clock || (nf ? 600 : 300), half: sp === 'soccer' || /half/i.test(String(R.slug || R.displayName || '')) }; };
@@ -18416,7 +18431,7 @@ function mnFoo(g, j, F) {
     while (per < n) { E.push({ t: mnT(F, bkEnd(F, per)), h, a, m: per === 2 || per >= F.n ? { k: 'mk', b: per === 2 ? 'Mi-temps' : 'Prolongation' } : null }); per++; }
     const d = (+x.homeScore || 0) - h + (+x.awayScore || 0) - a; h = +x.homeScore || 0; a = +x.awayScore || 0; const sd = nfSide(g, x.team && x.team.id), f = nfScFr(x) || (sd && { k: 'x', b: (sd === 'h' ? g.home : g.away).short, s: mxPl(d, 'point', 'points') });
     E.push({ t: mnT(F, (n <= F.n ? (n - 1) * F.len : F.n * F.len + (n - 1 - F.n) * F.ot) + Math.max(0, L - c)), h, a, m: f && sd ? { k: f.k === 'td' ? 'goal' : 'pt', sd, c: `${mnQ(F, n)} ${String((x.clock || {}).displayValue || '')}`, b: nfNm(f.b), s: f.s, w: f.k === 'td' ? 4 : 2 } : null }); });
-  while (per < F.n) { E.push({ t: mnT(F, bkEnd(F, per)), h, a, m: per === 2 ? { k: 'mk', b: 'Mi-temps' } : null }); per++; }
+  while (per < Math.min(F.n, F.cur || F.n)) { E.push({ t: mnT(F, bkEnd(F, per)), h, a, m: per === 2 ? { k: 'mk', b: 'Mi-temps' } : null }); per++; }
   return E;
 }
 function mnBas(g, j, F) {
@@ -18447,26 +18462,40 @@ function mnBkt(g, j, F) {
   return E;
 }
 function mnBuild(g, j) {
-  const sp = LEAGUES[g.lk].sport, fin = [+g.home.score, +g.away.score]; const tr = nsTrack(sp, j, String(g.home.id), fin); if (!tr) return null;
-  const F = mnF(sp, j); if (sp === 'soccer' && tr.ot) F.ot2 = 4 / 3; const E = sp === 'soccer' ? mnSoc(g, j, F) : sp === 'hockey' ? mnHoc(g, j) : sp === 'football' ? mnFoo(g, j, F) : sp === 'baseball' ? mnBas(g, j, F) : mnBkt(g, j, F); if (!E) return null;
+  const sp = LEAGUES[g.lk].sport, lv = g.state === 'in'; let fin = [+g.home.score, +g.away.score];
+  if (lv) { const cs = ((((j.header || {}).competitions || [])[0]) || {}).competitors || [], sc = id => { const c = cs.find(x => String(x.id || (x.team || {}).id) === String(id)); return c ? +c.score : NaN; }; fin = [sc(g.home.id), sc(g.away.id)]; if (!(fin[0] >= 0 && fin[1] >= 0)) return null; }
+  const tr = nsTrack(sp, j, String(g.home.id), fin); if (!tr) return null;
+  const F = mnF(sp, j), nw = lv && mnNow(g, j, F, tr); if (sp === 'soccer' && tr.ot) F.ot2 = 4 / 3; if (lv) F.cur = nw.n; const E = sp === 'soccer' ? mnSoc(g, j, F) : sp === 'hockey' ? mnHoc(g, j) : sp === 'football' ? mnFoo(g, j, F) : sp === 'baseball' ? mnBas(g, j, F) : mnBkt(g, j, F); if (!E) return null;
   const z = E[E.length - 1] || { h: 0, a: 0 }; if (sp !== 'basketball' && !(z.h === fin[0] && z.a === fin[1]) && !(tr.so && z.h === z.a)) return null;
   // les étiquettes (égalisation, passe devant…) et l'ordre du temps
   let ph = 0, pa = 0, pt = 0; const led = {}; E.forEach(e => { e.t = pt = Math.max(pt, e.t); const m = e.m; if (m && m.sd && !m.tg && (e.h !== ph || e.a !== pa) && sp !== 'basketball') { const s = m.sd === 'h' ? 1 : -1; m.tg = mnTag((ph - pa) * s, (e.h - e.a) * s, !ph && !pa, sp === 'soccer' || sp === 'hockey', led[m.sd]); if (/galisation|devant|avantage/.test(m.tg)) m.w += 4; } ph = e.h; pa = e.a; if (ph !== pa) led[ph > pa ? 'h' : 'a'] = 1; });
-  const ms = E.filter(e => e.m && !['mk', 'so'].includes(e.m.k)); if (ms.length > MN_MAX) ms.slice().sort((x, y) => x.m.w - y.m.w).slice(0, ms.length - MN_MAX).forEach(e => { e.m = null; });
+  const ms = E.filter(e => e.m && !['mk', 'so'].includes(e.m.k)); const mx = lv ? MN_LMAX : MN_MAX; if (ms.length > mx) ms.slice().sort((x, y) => x.m.w - y.m.w).slice(0, ms.length - mx).forEach(e => { e.m = null; });
+  if (lv) E.push({ t: Math.max(pt, nw.t), h: fin[0], a: fin[1], m: { k: 'now', b: 'En direct' } }); // pendant un match : l'instant présent
+  else {
   // la fin : le vainqueur
   const zs = E.filter(e => e.m && e.m.k === 'so').pop(), so = zs || tr.so || g.cup && g.cup.so && Object.keys(g.cup.so).length; const c = zs ? zs.m.so : so && g.cup && g.cup.so ? [+g.cup.so[g.home.id], +g.cup.so[g.away.id]] : null;
   // un match nul d'un aller-retour a un « vainqueur » chez ESPN (l'équipe qualifiée) : seul le score du soir compte ici
   const w = fin[0] > fin[1] ? 'h' : fin[1] > fin[0] ? 'a' : !so ? null : c && c[0] !== c[1] ? (c[0] > c[1] ? 'h' : 'a') : g.home.winner ? 'h' : g.away.winner ? 'a' : null; const W = w && (w === 'h' ? g.home : g.away);
   const sc = w === 'a' ? `${fin[1]}-${fin[0]}` : `${fin[0]}-${fin[1]}`;
   E.push({ t: Math.max(pt, tr.end), h: fin[0], a: fin[1], m: { k: 'end', sd: w, c: 'Fin', b: W ? W.short || W.name : 'Match nul', s: !W ? sc : so ? `Victoire aux tirs au but${c && c[0] >= 0 && c[1] >= 0 ? ` (${Math.max(...c)}-${Math.min(...c)})` : ''}` : `Victoire ${sc}${tr.ot ? (sp === 'baseball' ? ` en ${F.n + tr.ot} manches` : ' après prolongation') : ''}` } });
+  }
   // le minutage du film : une pause à chaque moment, le reste réparti selon le temps du match, une minute au plus
-  const run = sp === 'basketball' ? 34 : 20, hold = m => !m ? 0 : m.k === 'mk' ? 1 : m.k === 'end' ? .8 : m.k === 'so' ? 1.4 : 2.3; const end = E[E.length - 1].t; let s = .5, p = 0;
+  const run = lv ? (sp === 'basketball' ? 9 : 5) : sp === 'basketball' ? 34 : 20, hold = m => !m ? 0 : m.k === 'mk' ? (lv ? .5 : 1) : m.k === 'end' ? .8 : m.k === 'now' ? .4 : m.k === 'so' ? (lv ? 1 : 1.4) : lv ? 1.7 : 2.3; const end = E[E.length - 1].t || 1; let s = .5, p = 0;
   E.forEach(e => { s += (e.t - p) / end * run; p = e.t; e.s = s; s += e.d = hold(e.m); });
-  const q = s > MN_SEC ? MN_SEC / s : 1; E.forEach(e => { e.s *= q; e.d *= q; });
+  const lim = lv ? MN_LSEC : MN_SEC, q = s > lim ? lim / s : 1; E.forEach(e => { e.s *= q; e.d *= q; });
   let top = 0; E.forEach(e => { top = Math.max(top, Math.abs(e.h - e.a)); e.top = top; });
-  return { E, F, D: s * q, sp, min: sp === 'basketball' ? 8 : sp === 'football' ? 7 : 2, n: E.filter(e => e.m && !['mk', 'end'].includes(e.m.k)).length, sig: ((j.header || {}).id || '') };
+  const f = { E, F, D: s * q, sp, lv, min: sp === 'basketball' ? 8 : sp === 'football' ? 7 : 2, n: E.filter(e => e.m && !['mk', 'end', 'now'].includes(e.m.k)).length, sig: ((j.header || {}).id || '') };
+  if (lv) { const x = { i: 0, t: nw.t }; f.nw = nw.w || mnClk({ F, E: [{ t: -1 }, {}, {}] }, x); E[E.length - 1].m.b = 'En direct · ' + f.nw; }
+  return f;
 }
-function mnFilm(g, j) { if (!j || !nsOk(g)) return null; if (MNF.has(j)) return MNF.get(j); let f = null; try { f = mnBuild(g, j); } catch (e) { } MNF.set(j, f); return f; }
+function mnFilm(g, j) {
+  if (!j || !(nsOk(g) || mnLive(g))) return null; let f = MNF.get(j); if (f !== undefined && (!f || !!f.lv === (g.state === 'in'))) return f || mnLast(g); f = null; try { f = mnBuild(g, j); } catch (e) { } MNF.set(j, f);
+  if (f && f.lv) MNL[g.id] = { f, at: now() }; return f || mnLast(g);
+}
+// pendant un match, le score d'ESPN peut précéder son déroulé de quelques secondes : le film d'avant reste, dix minutes au plus
+const mnLast = g => { const x = g.state === 'in' && MNL[g.id]; return x && now() - x.at < 10 * MIN ? x.f : null; };
+// le film de la page ouverte : figé pour un match en direct
+const mnCur = p => { const g = findGame(p.a); return MN.lf && MN.lf.id === p.a ? MN.lf.f : g && mnFilm(g, mnJ(p.a)); };
 const mnJ = id => { const s = D.summary[id]; return s && s.j; };
 // l'état du film à la seconde s : la dernière étape passée et le temps du match
 function mnAt(f, s) {
@@ -18474,7 +18503,7 @@ function mnAt(f, s) {
   return { i, t: !n ? t0 : t0 + (n.t - t0) * nsCl((s - s0) / Math.max(.001, n.s - s0)), h: e ? e.h : 0, a: e ? e.a : 0, top: Math.max(f.min, e ? e.top : 0) };
 }
 function mnClk(f, x) {
-  const F = f.F, e = f.E[x.i], m = e && Math.abs(x.t - e.t) < 1e-6 && e.m; if (x.i === f.E.length - 1) return 'Terminé'; if (x.t < 1e-6) return 'Début du match'; if (m && (m.k === 'mk' || m.k === 'so')) return m.k === 'so' ? 'Tirs au but' : m.b;
+  const F = f.F, e = f.E[x.i], m = e && Math.abs(x.t - e.t) < 1e-6 && e.m; if (x.i === f.E.length - 1) return f.lv ? 'En direct · ' + f.nw : 'Terminé'; if (x.t < 1e-6) return 'Début du match'; if (m && (m.k === 'mk' || m.k === 'so')) return m.k === 'so' ? 'Tirs au but' : m.b;
   if (F.sp === 'soccer') { const q = m && /^(\d+)’(?:\+(\d+))?/.exec(m.c || ''); const n = q ? +q[1] : Math.min(120, Math.max(1, Math.ceil(x.t * 90 - 1e-4))); return `${n}${n === 1 ? 're' : 'e'}${q && q[2] ? '+' + q[2] : ''} minute`; }
   if (F.sp === 'baseball') { const u = x.t * 2 * F.n, k = Math.floor(u / 2) + 1; return `${u % 2 < 1 ? 'Haut' : 'Bas'} de la ${mbOrd(k)} manche`; }
   // arrêté sur un moment, la fin d'une période reste dans cette période (0:00, pas 12:00 de la suivante)
@@ -18485,9 +18514,9 @@ const MN_W = 320, MN_H = 140;
 // l'écart, en unités du match : l'échelle suit le film (elle ne dit rien de la suite)
 function mnPath(f, up) { let d = 'M0 0', p = 0; const v = x => up ? Math.max(0, x) : Math.min(0, x); f.E.forEach(e => { const x = (e.t * MN_W).toFixed(2); d += `L${x} ${v(p)}L${x} ${v(e.h - e.a)}`; p = e.h - e.a; }); return d + `L${(f.E[f.E.length - 1].t * MN_W).toFixed(2)} 0Z`; }
 const mnG = (x, k) => `translate(0 ${MN_H / 2}) scale(${(1 / Math.max(1, x.t)).toFixed(4)} ${(-(MN_H / 2 - 10) / k).toFixed(4)})`;
-const mnDots = (f, x, k) => f.E.slice(0, x.i + 1).filter(e => e.m && !['mk', 'end', 'so'].includes(e.m.k)).map(e => `<circle class="${e.m.sd}" cx="${(e.t / Math.max(1, x.t) * MN_W).toFixed(1)}" cy="${(MN_H / 2 - (e.h - e.a) * (MN_H / 2 - 10) / k).toFixed(1)}" r="3.6"/>`).join('');
+const mnDots = (f, x, k) => f.E.slice(0, x.i + 1).filter(e => e.m && !['mk', 'end', 'now', 'so'].includes(e.m.k)).map(e => `<circle class="${e.m.sd}" cx="${(e.t / Math.max(1, x.t) * MN_W).toFixed(1)}" cy="${(MN_H / 2 - (e.h - e.a) * (MN_H / 2 - 10) / k).toFixed(1)}" r="3.6"/>`).join('');
 function mnRow(g, e, nw) {
-  const m = e.m; if (m.k === 'mk') return `<li class="mk${nw ? ' nw' : ''}"><span>${esc(m.b)}</span><b>${mnSc(g, e)}</b></li>`; const T = m.sd ? (m.sd === 'h' ? g.home : g.away) : null;
+  const m = e.m; if (m.k === 'mk' || m.k === 'now') return `<li class="mk${m.k === 'now' ? ' lvn' : ''}${nw ? ' nw' : ''}"><span>${esc(m.b)}</span><b>${mnSc(g, e)}</b></li>`; const T = m.sd ? (m.sd === 'h' ? g.home : g.away) : null;
   return `<li class="${m.k}${nw ? ' nw' : ''}">${T ? svTile(g.lk, { id: T.id, abbreviation: T.abbr, logos: [{ href: T.logo }] }) : '<span></span>'}<span class="tx">${m.tg ? `<em>${esc(m.tg)}</em>` : m.k === 'end' ? '<em>Fin du match</em>' : ''}<b>${esc(m.b)}</b><small>${esc(m.s)}</small></span><span class="r"><b>${m.so ? mnSc(g, { h: m.so[0], a: m.so[1] }) : mnSc(g, e)}</b><small>${esc(m.k === 'end' ? '' : m.k === 'so' ? 'TAB' : m.c || '')}</small></span></li>`;
 }
 const mnSc = (g, e) => awayFirst(g) ? `${e.a}–${e.h}` : `${e.h}–${e.a}`;
@@ -18495,25 +18524,25 @@ const mnList = (g, f, x, nw) => f.E.slice(0, x.i + 1).filter(e => e.m).reverse()
 const mnIco = f => MN.s >= f.D ? svg('sync') : svg(MN.on ? 'pause' : 'play');
 const mnLab = f => MN.s >= f.D ? 'Revoir le film' : MN.on ? 'Pause' : 'Lecture';
 // la méthode, sous les moments (écrite pareil pour tous les matchs d'un sport : elle n'annonce rien de celui-ci)
-const mnHow = f => 'Le match est rejoué par FanSight d’après le déroulé d’ESPN, en une minute au plus, avec une pause à chaque moment clé. ' + (f.sp === 'basketball' ? 'Il y a trop de paniers pour les montrer tous. Sont gardés : la plus grosse série (8 points d’écart ou plus), le plus gros écart de chaque équipe (10 points ou plus), un joueur à 30, 40 ou 50 points, les paniers qui égalisent ou changent l’équipe en tête dans les deux dernières minutes, et la dernière prise d’avantage.'
-  : `Sont gardés : ${{ soccer: 'les buts, les cartons rouges, les penalties manqués et les tirs au but', hockey: 'les buts et les tirs au but', football: 'les touchdowns, les field goals et les safeties', baseball: 'les actions qui rapportent des points' }[f.sp]} (${MN_MAX} au plus${f.sp === 'soccer' || f.sp === 'hockey' ? ', tirs au but à part' : ''} : les égalisations et les changements d’équipe en tête d’abord).`);
+const mnHow = f => `Le match est rejoué par FanSight d’après le déroulé d’ESPN, ${f.lv ? 'jusqu’au moment où tu ouvres cette page, en vingt secondes au plus' : 'en une minute au plus'}, avec une pause à chaque moment clé. ` + (f.sp === 'basketball' ? 'Il y a trop de paniers pour les montrer tous. Sont gardés : la plus grosse série (8 points d’écart ou plus), le plus gros écart de chaque équipe (10 points ou plus), un joueur à 30, 40 ou 50 points, les paniers qui égalisent ou changent l’équipe en tête dans les deux dernières minutes, et la dernière prise d’avantage.'
+  : `Sont gardés : ${{ soccer: 'les buts, les cartons rouges, les penalties manqués et les tirs au but', hockey: 'les buts et les tirs au but', football: 'les touchdowns, les field goals et les safeties', baseball: 'les actions qui rapportent des points' }[f.sp]} (${f.lv ? MN_LMAX : MN_MAX} au plus${f.sp === 'soccer' || f.sp === 'hockey' ? ', tirs au but à part' : ''} : les égalisations et les changements d’équipe en tête d’abord).`);
 function mnPage(p) {
-  const g = findGame(p.a), f = g && mnFilm(g, mnJ(p.a)); if (!f) return `<div class="pgbar mnb" style="background:var(--bg);color:var(--tx)"><button class="gb" data-act="pg-back" aria-label="Retour">${svg('back')}</button><b class="pgt">Le match en une minute</b><span style="width:44px"></span></div><div class="lhempty"><b>Film indisponible</b><span>ESPN ne détaille pas assez ce match pour le rejouer.</span></div>`;
+  const g = findGame(p.a), f = g && mnCur(p); if (!f) return `<div class="pgbar mnb" style="background:var(--bg);color:var(--tx)"><button class="gb" data-act="pg-back" aria-label="Retour">${svg('back')}</button><b class="pgt">Le match en une minute</b><span style="width:44px"></span></div><div class="lhempty"><b>Film indisponible</b><span>ESPN ne détaille pas assez ce match pour le rejouer.</span></div>`;
   const x = mnAt(f, MN.s), k = MN.k || x.top; const [L, R] = amSides(g); const side = t => `<div class="tm">${logo(t.logo, t.abbr, 'xl')}<b>${esc(t.short || t.name)}</b></div>`; const v = t => t === g.home ? x.h : x.a;
   const F = f.F; const seps = f.sp === 'baseball' ? [] : Array.from({ length: F.n - 1 }, (_, i) => (i + 1) / F.n); const cx = Math.min(1, x.t) * MN_W;
-  return `<div class="pgbar mnb" style="background:var(--bg);color:var(--tx)"><button class="gb" data-act="pg-back" aria-label="Retour">${svg('back')}</button><b class="pgt">Le match en une minute</b><span style="width:44px"></span></div>
+  return `<div class="pgbar mnb" style="background:var(--bg);color:var(--tx)"><button class="gb" data-act="pg-back" aria-label="Retour">${svg('back')}</button><b class="pgt">${f.lv ? 'Depuis le début du match' : 'Le match en une minute'}</b><span style="width:44px"></span></div>
   <div class="mnw">${tcWrap(g.home, g.away, `<section class="mnst"><p class="mnd">${esc(LEAGUES[g.lk].name)} · ${esc(new Date(g.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }))}</p>
-    <div class="mnsc">${side(L)}<div class="n"><b id="mnl">${v(L)}</b><i>–</i><b id="mnr2">${v(R)}</b></div>${side(R)}</div><p class="mnck" id="mnck">${esc(mnClk(f, x))}</p>
+    <div class="mnsc">${side(L)}<div class="n"><b id="mnl">${v(L)}</b><i>–</i><b id="mnr2">${v(R)}</b></div>${side(R)}</div><p class="mnck${f.lv && MN.s >= f.D ? ' lv' : ''}" id="mnck">${esc(mnClk(f, x))}</p>
     <div class="mnch"><span class="up">${esc(g.home.short || g.home.name)} devant</span><span class="dn">${esc(g.away.short || g.away.name)} devant</span><svg viewBox="0 0 ${MN_W} ${MN_H}" role="img" aria-label="L’écart au score, dessiné pendant le film"><defs><clipPath id="mncp"><rect x="0" y="0" height="${MN_H}" width="${cx.toFixed(1)}"/></clipPath></defs>
       <g class="sp">${seps.map(s => `<line x1="${s * MN_W}" x2="${s * MN_W}" y1="6" y2="${MN_H - 6}"/>`).join('')}</g><g clip-path="url(#mncp)"><g id="mng" transform="${mnG(x, k)}"><path class="h" d="${mnPath(f, true)}"/><path class="a" d="${mnPath(f, false)}"/></g></g><line class="ax" x1="0" x2="${MN_W}" y1="${MN_H / 2}" y2="${MN_H / 2}"/><g id="mndt">${mnDots(f, x, k)}</g><line class="cu" id="mncu" x1="${cx.toFixed(1)}" x2="${cx.toFixed(1)}" y1="4" y2="${MN_H - 4}"/></svg></div></section>`)}
     <div><ol class="mnls" id="mnls">${mnList(g, f, x)}</ol><p class="bxs mnm">${mnHow(f)}</p><p class="sr" id="mnsr" aria-live="polite"></p></div></div>
-  <div class="mnct"><input type="range" id="mnr" min="0" max="${f.D.toFixed(1)}" step="0.1" value="${MN.s.toFixed(1)}" style="--p:${(MN.s / f.D * 100).toFixed(1)}%" aria-label="Avancement du film"><div class="bt"><button data-act="mn-re" aria-label="Revenir au début">${svg('mnre')}</button><button class="pl" data-act="mn-pl" id="mnpl" aria-label="${mnLab(f)}">${mnIco(f)}</button><button data-act="mn-nx" aria-label="Moment suivant">${svg('mnnx')}</button></div></div>`;
+  <div class="mnct${f.lv && MN.s >= f.D ? ' fin' : ''}">${f.lv ? '<button class="btn mngo" data-act="mn-go">Voir le direct</button>' : ''}<input type="range" id="mnr" min="0" max="${f.D.toFixed(1)}" step="0.1" value="${MN.s.toFixed(1)}" style="--p:${(MN.s / f.D * 100).toFixed(1)}%" aria-label="Avancement du film"><div class="bt"><button data-act="mn-re" aria-label="Revenir au début">${svg('mnre')}</button><button class="pl" data-act="mn-pl" id="mnpl" aria-label="${mnLab(f)}">${mnIco(f)}</button><button data-act="mn-nx" aria-label="Moment suivant">${svg('mnnx')}</button></div></div>`;
 }
 function mnDraw(g, f, jump) {
   const x = mnAt(f, MN.s); const $$1 = id => document.getElementById(id); if (!$$1('mnls')) return; const [L, R] = amSides(g); const v = t => t === g.home ? x.h : x.a;
   MN.k = jump || !MN.k ? x.top : MN.k + (x.top - MN.k) * .18; const k = MN.k;
   [['mnl', v(L)], ['mnr2', v(R)]].forEach(([id, n]) => { const e = $$1(id); if (e.textContent !== String(n)) { e.textContent = n; if (!jump && f.sp !== 'basketball') { e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); } } });
-  const c = mnClk(f, x); if ($$1('mnck').textContent !== c) $$1('mnck').textContent = c;
+  const c = mnClk(f, x); if ($$1('mnck').textContent !== c) $$1('mnck').textContent = c; if (f.lv) { const e = x.i === f.E.length - 1; $$1('mnck').classList.toggle('lv', e); document.querySelector('#page .mnct').classList.toggle('fin', e); }
   const cx = (Math.min(1, x.t) * MN_W).toFixed(1); document.querySelector('#mncp rect').setAttribute('width', cx); ['x1', 'x2'].forEach(a => $$1('mncu').setAttribute(a, cx)); $$1('mng').setAttribute('transform', mnG(x, k));
   document.querySelector('.mnch .sp').style.opacity = x.t > 1 ? 0 : ''; $$1('mndt').innerHTML = mnDots(f, x, k);
   if (x.i !== MN.i) { const m = f.E[x.i] && f.E[x.i].m; if (m && !jump) $$1('mnsr').textContent = [m.tg, m.b, m.s, m.so ? '' : mnSc(g, f.E[x.i])].filter(Boolean).join(', ');
@@ -18523,19 +18552,23 @@ function mnDraw(g, f, jump) {
 const mnRM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 function mnBtn2(f) { const b = document.getElementById('mnpl'); if (b) { b.innerHTML = mnIco(f); b.setAttribute('aria-label', mnLab(f)); } }
 function mnTick(at) {
-  MN.raf = 0; const p = pgTop(); if (!p || p.kind !== 'mn' || !MN.on) { MN.on = false; return; } const g = findGame(p.a), f = g && mnFilm(g, mnJ(p.a)); if (!f || document.hidden) { MN.on = false; if (f) mnBtn2(f); return; }
+  MN.raf = 0; const p = pgTop(); if (!p || p.kind !== 'mn' || !MN.on) { MN.on = false; return; } const g = findGame(p.a), f = g && mnCur(p); if (!f || document.hidden) { MN.on = false; if (f) mnBtn2(f); return; }
   const dt = Math.min(.1, Math.max(0, (at - (MN.at || at)) / 1000));
   // animations réduites : pas de courbe qui avance, on passe d'un moment au suivant toutes les deux secondes et demie
   if (mnRM()) { MN.w = (MN.w || 0) + dt; if (MN.w < 2.5) { MN.at = at; MN.raf = requestAnimationFrame(mnTick); return; } MN.w = 0; mnNext(f); } else MN.s = Math.min(f.D, MN.s + dt);
-  MN.at = at; mnDraw(g, f, mnRM()); if (MN.s >= f.D) mnEnd(g, f); else MN.raf = requestAnimationFrame(mnTick);
+  MN.at = at; mnDraw(g, f, mnRM()); if (MN.s >= f.D) { mnEnd(g, f); if (f.lv && !mnRM()) mnBack(p); } else MN.raf = requestAnimationFrame(mnTick);
 }
 function mnEnd(g, f) { MN.on = false; MN.s = f.D; mnBtn2(f); if (masked(g)) { rgSeen(g.id); if (UI.match === g.id) renderMatch(); } }
+// le film d'un match en cours fini : retour au direct, sauf si on touche la page (relire un moment, revoir le film)
+function mnBack(p) { clearTimeout(MN.go); MN.go = setTimeout(() => { if (pgTop() === p && !MN.on && !document.hidden) pgBack(); }, MN_LBACK); }
+const mnStay = () => { clearTimeout(MN.go); MN.go = 0; };
+['pointerdown', 'keydown', 'wheel'].forEach(k => addEventListener(k, mnStay, { passive: true, capture: true }));
 function mnNext(f) { const e = f.E.find(e => e.m && e.s > MN.s + .01); MN.s = e && e !== f.E[f.E.length - 1] ? e.s + .01 : f.D; }
-function mnPlay(on) { const p = pgTop(); const g = p && p.kind === 'mn' && findGame(p.a), f = g && mnFilm(g, mnJ(p.a)); if (!f) return; if (on && MN.s >= f.D) { MN.s = 0; MN.k = 0; mnDraw(g, f, true); } MN.on = on; MN.at = 0; MN.w = 2.5; mnBtn2(f); if (on && !MN.raf) MN.raf = requestAnimationFrame(mnTick); }
-function mnSeek(s, nx) { const p = pgTop(); const g = p && p.kind === 'mn' && findGame(p.a), f = g && mnFilm(g, mnJ(p.a)); if (!f) return; if (nx) mnNext(f); else MN.s = nsCl(s, 0, f.D); MN.w = 0; mnDraw(g, f, true); if (MN.s >= f.D) mnEnd(g, f); else mnBtn2(f); }
-function mnOpen(id) { const g = findGame(id); if (!g || !mnFilm(g, mnJ(id)) || (pgTop() && pgTop().kind === 'mn')) return; Object.assign(MN, { id, s: 0, k: 0, i: -1, on: false }); pgPush({ kind: 'mn', tab: 'res', a: id }); setTimeout(() => mnPlay(true), 500); }
+function mnPlay(on) { clearTimeout(MN.st); const p = pgTop(); const g = p && p.kind === 'mn' && findGame(p.a), f = g && mnCur(p); if (!f) return; if (on && MN.s >= f.D) { MN.s = 0; MN.k = 0; mnDraw(g, f, true); } MN.on = on; MN.at = 0; MN.w = 2.5; mnBtn2(f); if (on && !MN.raf) MN.raf = requestAnimationFrame(mnTick); }
+function mnSeek(s, nx) { clearTimeout(MN.st); const p = pgTop(); const g = p && p.kind === 'mn' && findGame(p.a), f = g && mnCur(p); if (!f) return; if (nx) mnNext(f); else MN.s = nsCl(s, 0, f.D); MN.w = 0; mnDraw(g, f, true); if (MN.s >= f.D) mnEnd(g, f); else mnBtn2(f); }
+function mnOpen(id) { const g = findGame(id), f = g && mnFilm(g, mnJ(id)); if (!f || (pgTop() && pgTop().kind === 'mn')) return; mnStay(); clearTimeout(MN.st); Object.assign(MN, { id, s: 0, k: 0, i: -1, on: false, lf: f.lv ? { id, f } : null }); pgPush({ kind: 'mn', tab: 'res', a: id }); MN.st = setTimeout(() => mnPlay(true), 500); } // toucher une commande avant cette demi-seconde : la lecture ne part plus seule
 // l'entrée, en tête de l'onglet Match d'un match terminé (en mode sans spoiler aussi : aucun chiffre n'y est écrit)
-function mnBtn(g, j) { const f = mnFilm(g, j); return f && (f.n || masked(g)) ? `<button class="mpbt mnbt" data-act="mn-open" data-id="${esc(g.id)}"><span class="mpbi">${svg('play')}</span><span><b>Le match en une minute</b><small>${masked(g) ? 'Le score se découvre au fil du film' : `Le score, la courbe et ${f.n > 1 ? `${f.n} moments clés` : 'les moments clés'}`}</small></span>${chevSvg()}</button>` : ''; }
+function mnBtn(g, j) { const f = mnFilm(g, j); if (f && f.lv) return f.n || masked(g) ? `<button class="mpbt mnbt" data-act="mn-open" data-id="${esc(g.id)}"><span class="mpbi">${svg('play')}</span><span><b>Tu arrives en cours de match ?</b><small>${masked(g) ? 'Le score se découvre au fil du film, puis le direct' : `${f.n > 1 ? `${f.n} moments clés` : 'Le moment clé'} en ${Math.round(f.D)} s, puis le direct`}</small></span>${chevSvg()}</button>` : ''; return f && (f.n || masked(g)) ? `<button class="mpbt mnbt" data-act="mn-open" data-id="${esc(g.id)}"><span class="mpbi">${svg('play')}</span><span><b>Le match en une minute</b><small>${masked(g) ? 'Le score se découvre au fil du film' : `Le score, la courbe et ${f.n > 1 ? `${f.n} moments clés` : 'les moments clés'}`}</small></span>${chevSvg()}</button>` : ''; }
 
 /* les caps : le chiffre rond suivant d'un total en carrière (saison régulière), d'après ESPN */
 const CA_DEF = {
@@ -19579,6 +19612,7 @@ document.addEventListener('click', e => {
     case 'cr-o': if (k) CR.op[k] = !CR.op[k]; if (UI.view === 'home' && t.closest('#v-home')) renderHome(); else renderPage(); break;
     case 'mp-open': mpOpen(); break;
     case 'mn-open': mnOpen(t.dataset.id); break;
+    case 'mn-go': mnStay(); pgBack(); break;
     case 'mn-pl': mnPlay(!MN.on); break;
     case 'mn-re': mnSeek(0); mnPlay(true); break;
     case 'mn-nx': mnSeek(0, true); break;
