@@ -2139,6 +2139,14 @@ button.duv.duq:active{transform:scale(.9);background:var(--s2)}
 .dumt b{font-weight:600;overflow-wrap:anywhere}
 .dumt.lose{color:var(--mu)}
 .dumt .lg{width:22px;height:22px}
+/* « Ses records » : la saison à gauche, la carrière à droite */
+.mqh,.mqc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.mqh{margin-top:8px;font-size:12px;color:var(--mu)}
+.mqr{padding:14px 0;border-top:1px solid var(--line)}.mqh+.mqr,.mqbx .bxsub+.mqr{margin-top:10px}.mqr h3{font-size:13px;font-weight:600;margin:0 0 6px}
+.mqb{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left}.mqb>b{font-family:var(--an);font-weight:400;font-size:34px;line-height:1}.mqb.no>b{color:var(--mu)}
+.mqb>span:not(.skel){display:flex;align-items:center;gap:6px;min-width:0;width:100%;font-size:12px}.mqb em{font-style:normal;min-width:0;overflow-wrap:anywhere}.mqb .lg{width:18px;height:18px;flex:none}.mqb small{font-size:11px;line-height:1.35;color:var(--mu)}
+.mqf{margin:10px 0 14px;padding:12px 14px;border-radius:14px;background:var(--s2)}.mqf p{margin:0}.mqf p+p{margin-top:8px}.mqf b,.mqf span{display:block}.mqf b{font-size:14px}.mqf span{margin-top:2px;font-size:12px;color:var(--mu)}
+.mqt{width:100%;margin-top:6px;border-collapse:collapse;font-size:12px}.mqt th,.mqt td{padding:7px 0 7px 8px;text-align:right;font-weight:400;color:var(--mu);border-top:1px solid var(--line);vertical-align:bottom}.mqt th:first-child{padding-left:0;text-align:left;white-space:nowrap}.mqt td{color:inherit}.mqt td.on{font-weight:700}
+.mqs{font-weight:600;color:var(--tx)!important}
 .pjl{font-size:11px;line-height:1.35;color:var(--mu);min-width:0}.pjl.a{grid-column:1;text-align:right}.pjl.b{grid-column:3}
 .pjs{margin-top:18px}.pjb .duh{margin-top:14px;align-items:flex-start}.pjb .dumr{row-gap:5px}.pjb .duml{margin-top:16px}
 .dugo small{display:block;margin-top:3px;font-size:11px;font-weight:400;color:var(--mu)}
@@ -16994,7 +17002,7 @@ function paPage(p) {
   else if (p.tab === 'games') b = paGames(p, sp);
   else if (c.a) {
     const rg = rgAth(p); // un match de son club est gardé pour plus tard
-    b = rg ? duBtn('p', p) + paNext(p, c.ov) + rgGate(rg) + paFiche(a, sp) : duBtn('p', p) + paNext(p, c.ov) + paSum(a, sp) + slBox(p, a) + paCaps(p, a) + paLast(p, c.ov, sp) + paSplits(c.ov) + paAwards(c.ov) + paFiche(a, sp);
+    b = rg ? duBtn('p', p) + paNext(p, c.ov) + rgGate(rg) + paFiche(a, sp) : duBtn('p', p) + paNext(p, c.ov) + paSum(a, sp) + slBox(p, a) + mqBox(p) + paCaps(p, a) + paLast(p, c.ov, sp) + paSplits(c.ov) + paAwards(c.ov) + paFiche(a, sp);
     const ns = teamNews(p, { info: { name } }).concat(rgNews(paNews(p))).sort((x, y) => (y.date || 0) - (x.date || 0)).filter((n, i, l) => (!rg || UI.rgNw || (n.date || 0) <= rg.d) && l.findIndex(m => norm(m.title) === norm(n.title)) === i).slice(0, 3);
     if (ns.length) b += bx('paan', 'Dernières actus', `<button class="bxp" data-act="pg-tab" data-k="news"><span>Tout voir</span>${chevSvg()}</button>`, `<div class="lht2">${ns.map(lhRow).join('')}</div>`, 'news');
   }
@@ -17021,13 +17029,13 @@ function paRowPt(k, o = {}) {
   const nd = ne && Date.parse(ne.date); const tmId = String(((c.a || {}).team || {}).id || T.tm || '');
   let next = ''; if (nd && nd > now() - 3 * HOUR && nd - now() < 7 * DAY) { const op = (ne.competitors || []).find(x => String(x.id) !== tmId) || {}; const home = ((ne.competitors || []).find(x => String(x.id) === tmId) || {}).homeAway === 'home';
     next = `${frDay(nd, { weekday: 'short', day: 'numeric', month: 'short' })}, ${fmtT(nd)} · ${home ? 'c.' : 'à'} ${op.abbreviation || op.displayName || ''}`; }
-  let last = ''; if (L && (!o.from || L.d >= o.from)) { const r = paGame(p, L.e); const e = L.e; const mine = String((e.team && e.team.id) || tmId);
+  let last = '', rec = ''; if (L && (!o.from || L.d >= o.from)) { const r = paGame(p, L.e); const e = L.e; const mine = String((e.team && e.team.id) || tmId);
     const ms = String(e.homeTeamId) === mine ? e.homeTeamScore : e.awayTeamScore, os = String(e.homeTeamId) === mine ? e.awayTeamScore : e.homeTeamScore; const rs = { W: 'V', L: 'D', D: 'N', T: 'N' }[e.gameResult] || '';
     last = r.hide ? 'Résultat masqué' : [(e.atVs === '@' ? 'à ' : 'c. ') + ((e.opponent || {}).abbreviation || ''), rs && ms !== undefined ? rs + ' ' + ms + '-' + os : '', L.txt].filter(Boolean).join(' · ');
-    last = frDay(L.d, { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + last; }
-  if (o.from) return L && L.d >= o.from ? { date: L.d, h: `<div class="ptr"><button class="f1sr dn" data-act="page-ath" data-lk="${esc(T.l)}" data-id="${esc(T.ath)}"><span class="tx"><b>${esc(T.name)}</b><small>${esc(last)}</small></span></button></div>` } : null;
+    last = frDay(L.d, { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + last; if (!r.hide && now() - L.d < 7 * DAY) rec = mqFlag(T.l, T.ath, e.id); }
+  if (o.from) return L && L.d >= o.from ? { date: L.d, h: `<div class="ptr"><button class="f1sr dn" data-act="page-ath" data-lk="${esc(T.l)}" data-id="${esc(T.ath)}"><span class="tx"><b>${esc(T.name)}</b><small>${esc(last)}</small>${rec ? `<small class="mqs">${esc(rec)}</small>` : ''}</span></button></div>` } : null;
   if (!last && !next) return '';
-  return `<button class="f1sr" data-act="page-ath" data-lk="${esc(T.l)}" data-id="${esc(T.ath)}">${face(T.logo, T.name, 'xs')}<span class="tx"><b>${esc(T.name)}</b>${last ? `<small>${esc(last)}</small>` : ''}${next ? `<small>Prochain : ${esc(next)}</small>` : ''}</span></button>`;
+  return `<button class="f1sr" data-act="page-ath" data-lk="${esc(T.l)}" data-id="${esc(T.ath)}">${face(T.logo, T.name, 'xs')}<span class="tx"><b>${esc(T.name)}</b>${last ? `<small>${esc(last)}</small>` : ''}${rec ? `<small class="mqs">${esc(rec)}</small>` : ''}${next ? `<small>Prochain : ${esc(next)}</small>` : ''}</span></button>`;
 }
 function paPt() {
   const ks = paMine(); if (!ks.length) return ''; const rows = ks.slice(0, 8).map(k => paRowPt(k)).filter(Boolean); if (!rows.length) return '';
@@ -19999,6 +20007,93 @@ function pjBox(p, A, B) {
   else if (more.length) body += `<button class="dugo" data-act="pj-all">${svg('duel')}<span>${more.length > 1 ? `Lire aussi leurs ${more.length} saisons d’avant` : 'Lire aussi leur saison d’avant'}<small>Environ ${ko < 1000 ? ko + ' Ko' : (ko / 1000).toFixed(1).replace('.', ',') + ' Mo'}, une seule fois</small></span>${chevSvg()}</button>`;
   const nr = e.nr.size; return bx('dupj', t, '', body + `<p class="zlnote">${sp === 'soccer' ? 'D’après les feuilles de match d’ESPN, en club, toutes compétitions, matchs amicaux écartés' : `D’après les carnets de matchs d’ESPN, playoffs compris, présaison et ${sp === 'football' ? 'Pro Bowl' : 'All‑Star Game'} écartés`} : seulement les matchs que ${el ? 'toutes les deux' : 'tous les deux'} ont joués.${sp === 'baseball' && n ? ' CS : coups sûrs, CC : coups de circuit, PP : points produits, ML : manches lancées, RP : retraits sur prises, PM : points mérités.' : ''}${nr ? ` ${mxPl(nr, 'feuille de match manque', 'feuilles de match manquent')} chez ESPN.` : ''}</p>`, 'dubx pjb');
 }
+/* ---------- « Ses records » (n° 7 de la liste du 29 décembre 2026 au soir) ----------
+   La meilleure marque d'un joueur dans un match, cette saison et en carrière, d'après ses carnets de matchs (athletes/{id}/gamelog?season=AAAA),
+   playoffs compris, présaison et exhibitions écartées. Les saisons finies ne changent plus : l'app n'en garde que les meilleures marques
+   (sifflet.marques, trente joueurs) : { 'nba:3934672': { t, ys: [années lues], n: matchs, v: { points: { 2024: 61 } }, r: { points: [61, fois, match] }, f: [dernier match, signal] } }.
+   En football, ESPN ne donne que le championnat en cours : pas de record en carrière. Les groupes suivent ceux de PJ_ST ; le nombre : à partir de quand une marque compte. */
+const MQ = { m: null, v: {} }, MQ_KEY = 'sifflet.marques', MQ_MIN = 10;
+const MQ_ST = {
+  basketball: [[['points', 'Points', 'point|points', 5], ['totalRebounds', 'Rebonds', 'rebond|rebonds', 3], ['assists', 'Passes décisives', 'passe décisive|passes décisives', 3], ['threePointFieldGoalsMade-threePointFieldGoalsAttempted', 'Paniers à trois points', 'panier à trois points|paniers à trois points', 2]]],
+  hockey: [[['goals', 'Buts', 'but|buts', 2], ['assists', 'Passes décisives', 'passe décisive|passes décisives', 2], ['points', 'Points', 'point|points', 2]], [['saves', 'Arrêts', 'arrêt|arrêts', 10]]],
+  football: [[['passingYards', 'Yards à la passe', 'yard à la passe|yards à la passe', 100], ['passingTouchdowns', 'Touchdowns à la passe', 'touchdown à la passe|touchdowns à la passe', 2], ['rushingYards', 'Yards à la course', 'yard à la course|yards à la course', 20]],
+    [['rushingYards', 'Yards à la course', 'yard à la course|yards à la course', 20], ['rushingTouchdowns', 'Touchdowns à la course', 'touchdown à la course|touchdowns à la course', 2], ['receivingYards', 'Yards à la réception', 'yard à la réception|yards à la réception', 20]],
+    [['receivingYards', 'Yards à la réception', 'yard à la réception|yards à la réception', 20], ['receptions', 'Réceptions', 'réception|réceptions', 3], ['receivingTouchdowns', 'Touchdowns à la réception', 'touchdown à la réception|touchdowns à la réception', 2]],
+    [['totalTackles', 'Plaquages', 'plaquage|plaquages', 3], ['sacks', 'Sacks', 'sack|sacks', 2], ['interceptions', 'Interceptions', 'interception|interceptions', 2]]],
+  baseball: [[['hits', 'Coups sûrs', 'coup sûr|coups sûrs', 2], ['homeRuns', 'Coups de circuit', 'coup de circuit|coups de circuit', 2], ['RBIs', 'Points produits', 'point produit|points produits', 2]], [['strikeouts', 'Retraits sur prises', 'retrait sur prises|retraits sur prises', 3], ['innings', 'Manches lancées', 'manche lancée|manches lancées', 6, 'i']]],
+  soccer: [[['totalGoals', 'Buts', 'but|buts', 2], ['goalAssists', 'Passes décisives', 'passe décisive|passes décisives', 2]], [['saves', 'Arrêts', 'arrêt|arrêts', 3]]]
+};
+const mqGrp = (sp, N) => sp === 'soccer' ? (N || []).includes('saves') ? 1 : (N || []).includes('totalGoals') ? 0 : -1 : pjGrp(sp, N);
+const mqOk = lk => !!(LEAGUES[lk] && MQ_ST[LEAGUES[lk].sport] && !LEAGUES[lk].nat);
+const mqTxt = (q, v) => { const [a, b] = q[2].split('|'); return pjSh(v, q[4]) + ' ' + ((q[4] ? v / 3 : v) >= 2 ? b : a); };
+function mqStore() {
+  if (MQ.m) return MQ.m; MQ.m = {}; let o = null; try { o = JSON.parse(localStorage.getItem(MQ_KEY) || 'null'); } catch (e) { }
+  const num = v => typeof v === 'number' && isFinite(v), row = r => Array.isArray(r) && r.length === 11 && /^\d{1,12}$/.test(r[0]) && [1, 2, 3, 4, 5].every(i => num(r[i])) && [6, 7, 8, 9, 10].every(i => typeof r[i] === 'string' && r[i].length < 200) && /^\d{1,12}$/.test(r[6]);
+  if (isObj(o)) Object.entries(o).slice(-30).forEach(([k, e]) => { if (/^[a-z0-9]{2,12}:\d{1,12}$/.test(k) && isObj(e) && num(e.t) && num(e.n) && Array.isArray(e.ys) && e.ys.every(Number.isInteger) && isObj(e.v) && Object.values(e.v).every(x => isObj(x) && Object.values(x).every(num)) && isObj(e.r) && Object.values(e.r).every(x => Array.isArray(x) && x.length === 3 && num(x[0]) && num(x[1]) && row(x[2]))
+    && (!e.f || Array.isArray(e.f) && e.f.length === 2 && e.f.every(x => typeof x === 'string' && x.length < 160))) MQ.m[k] = { t: e.t, ys: e.ys, n: e.n, v: e.v, r: e.r, f: e.f || null }; });
+  return MQ.m;
+}
+// les matchs d'un carnet, du plus ancien au plus récent : [[match, seconde, à domicile, son score, l'autre, playoffs, adversaire (numéro, nom, sigle, logo), son club], ses chiffres]
+function mqGames(j, G) {
+  const N = (j && j.names) || [], out = [], seen = new Set(); ((j && j.seasonTypes) || []).forEach(t => { const nm = t.displayName || ''; if (/pre-?season|all-?star/i.test(nm)) return; const ph = /post-?season/i.test(nm) ? 1 : 0;
+    (t.categories || []).forEach(c => { if (c.type && c.type !== 'event') return; (c.events || []).forEach(x => { const e = (j.events || {})[x.eventId], o = e && e.opponent, d = e && Date.parse(e.gameDate); if (!d || !o || !safe.id(x.eventId) || !/^\d{1,12}$/.test(String(o.id)) || seen.has(x.eventId) || [e.team, o].some(z => z && z.isAllStar) || /all-?star|4 nations/i.test(e.eventNote || '')) return; seen.add(x.eventId);
+      const h = String(e.awayTeamId) === String(o.id), sc = [+e.homeTeamScore, +e.awayTeamScore].map(z => isFinite(z) ? z : 0); out.push([[String(x.eventId), Math.round(d / 1000), h ? 1 : 0, sc[h ? 0 : 1], sc[h ? 1 : 0], ph, String(o.id), String(o.displayName || '').slice(0, 80), String(o.abbreviation || '').slice(0, 12), safe.url(o.logo) || '', String((e.team || {}).id || (h ? e.homeTeamId : e.awayTeamId) || '')], G.map(q => { const i = N.indexOf(q[0]); return i < 0 ? null : pjNum((x.stats || [])[i], q[4]); })]); }); }); });
+  return out.sort((a, b) => a[0][1] - b[0][1]);
+}
+// la meilleure marque d'une liste : [valeur, fois, le match le plus récent]
+const mqBest = (l, i) => l.reduce((b, [r, v]) => v[i] == null ? b : !b || v[i] > b[0] ? [v[i], 1, r] : v[i] === b[0] ? [b[0], b[1] + 1, r] : b, null);
+const mqMax = (a, b) => !a ? b : !b ? a : a[0] > b[0] ? a : b[0] > a[0] ? b : [a[0], a[1] + b[1], a[2][1] > b[2][1] ? a[2] : b[2]];
+// `full` : toute la carrière ; sinon la saison en cours, et la carrière seulement si le dernier match a battu la marque de la saison
+function mqLoad(lk, id, full) {
+  const k = lk + ':' + id, sp = LEAGUES[lk].sport; let e = MQ.v[k]; if (e && e.p) { if (full && !e.full) { e.full = 1; } return e; } if (e && now() - e.at < 10 * MIN && (!full || e.done || e.bad || e.err)) return e;
+  if (!e) e = MQ.v[k] = { at: 0, ys: [], G: null, l: [], bad: 0, done: false }; if (full) e.full = 1; e.err = 0; const u = paApi(lk, id, 'gamelog');
+  e.p = (async () => {
+    if (!e.at || now() - e.at >= 10 * MIN) { const j = await pjGet(u), f = (j.filters || []).find(x => x.name === 'season') || {}, g = mqGrp(sp, j.names); e.G = (MQ_ST[sp] || [])[g] || null; e.l = e.G ? mqGames(j, e.G) : []; e.cy = +f.value || 0; e.ys = sp === 'soccer' ? [e.cy] : (f.options || []).map(o => +o.value).filter(y => y && y !== e.cy).concat(e.cy); const c = ((j.filters || []).find(x => x.name === 'league') || {}).value; e.lk = sp === 'soccer' && lkOfSlug(c) || lk; if (!D.lteams[e.lk]) loadLeagueTeams(e.lk).then(() => { if (!e.p) mqDraw(lk, id); }); e.at = now(); if (e.full) mqDraw(lk, id); }
+    if (!e.G || sp === 'soccer' || !e.cy) { e.done = true; return; }
+    const M = mqStore(), P = M[k] || { t: 0, ys: [], n: 0, v: {}, r: {}, f: null }; e.P = P; const todo = e.ys.filter(y => y !== e.cy && !P.ys.includes(y)); if (!todo.length) { e.done = true; e.bad = 0; return; }
+    if (!e.full && !mqNew(e, e.l).length) return; // le dernier match n'a rien battu : la carrière attend qu'on ouvre sa page
+    let bad = 0; await pjEach(todo, async y => { let l; try { l = mqGames(await pjGet(u + '?season=' + y), e.G); } catch (er) { bad++; return; }
+      e.G.forEach((q, i) => { const b = mqBest(l, i); if (!b) return; (P.v[q[0]] = P.v[q[0]] || {})[y] = b[0]; P.r[q[0]] = mqMax(P.r[q[0]], b); }); P.ys.push(y); P.n += l.length; });
+    e.bad = bad; e.done = !bad; delete M[k]; P.t = now(); M[k] = P; mqSave();
+  })().catch(() => { e.err = 1; e.at = now() - 9 * MIN; }).finally(() => { e.p = null; if (e.done || !e.full) mqPut(k, e); mqDraw(lk, id); });
+  return e;
+}
+function mqDraw(lk, id) { const q = pgTop(); if (q && q.kind === 'ath' && q.lk === lk && q.id === String(id)) renderPage(); else if (!q && UI.view === 'home' && UI.comp === 'all') renderHome(); }
+function mqSave() { try { localStorage.setItem(MQ_KEY, JSON.stringify(Object.fromEntries(Object.entries(mqStore()).sort((a, b) => a[1].t - b[1].t).slice(-30)))); } catch (e) { } }
+// ce que son dernier match a battu : il faut dix matchs avant lui dans la saison, vingt en carrière pour parler de record
+function mqNew(e, l) {
+  if (!e.G || l.length <= MQ_MIN) return []; const L = l[l.length - 1], pr = l.slice(0, -1); if (now() - L[0][1] * 1000 > 7 * DAY) return [];
+  return e.G.map((q, i) => { const v = L[1][i], b = mqBest(pr, i); if (v == null || v < q[3] || !b || v <= b[0]) return null; const c = e.P && e.P.r[q[0]], car = e.done && e.ys.length > 1 && e.P && e.P.n + pr.length >= 20; return { q, v, r: L[0], car: !!(car && c && v > c[0]), old: car && c && v > c[0] ? Math.max(c[0], b[0]) : b[0] }; }).filter(Boolean).sort((a, b) => b.car - a.car);
+}
+// Pour toi : le signal sous le dernier match d'un joueur suivi ; un carnet lu une fois par match
+function mqFlag(lk, id, ev) {
+  if (!mqOk(lk) || !ev) return ''; const k = lk + ':' + id, M = mqStore(), f = M[k] && M[k].f; if (f && f[0] === String(ev)) return f[1];
+  const e = mqLoad(lk, id, false); return !e.p && e.l.length && e.l[e.l.length - 1][0][0] === String(ev) ? mqSay(e) : '';
+}
+const mqSay = e => { const n = mqNew(e, e.l)[0]; return n ? `${n.car ? 'Son record en carrière' : 'Sa meilleure marque de la saison'} : ${mqTxt(n.q, n.v)}` : ''; };
+function mqPut(k, e) { if (!e.l.length || e.err || e.bad) return; const M = mqStore(), P = M[k] || { t: 0, ys: [], n: 0, v: {}, r: {}, f: null }; P.f = [e.l[e.l.length - 1][0][0], mqSay(e)]; P.t = now(); delete M[k]; M[k] = P; mqSave(); }
+// le match d'une marque, dans la forme de l'app : il s'ouvre au toucher
+function mqGame(r, lk, y, cy) {
+  const G = findGame(r[0]); if (G && !(G.mq && D.lteams[lk])) return G; const C = { type: { id: '3', state: 'post', completed: true, name: 'STATUS_FINAL' } }, t = i => ((D.lteams[lk] || []).find(q => String(q.t.id) === i) || {}).t || {};
+  const c = (i, h, s, n, ab, lg) => { const T = t(i); return { id: i, homeAway: h ? 'home' : 'away', score: String(s), team: { id: i, displayName: n || T.displayName || T.name || '', shortDisplayName: T.shortDisplayName || T.name || n || '', abbreviation: ab || T.abbreviation || '', logo: lg || (T.logos && T.logos[0] && T.logos[0].href) || T.logo || '' } }; };
+  const g = normGame({ id: r[0], date: new Date(r[1] * 1000).toISOString(), status: C, competitions: [{ id: r[0], status: C, competitors: [c(r[10], r[2], r[3]), c(r[6], !r[2], r[4], r[7], r[8], r[9])] }] }, lk); if (y !== cy) g.past = 1; if (!D.lteams[lk]) g.mq = 1; D.extra[g.id] = g; return g; // les noms courts arrivent avec la liste des clubs
+}
+function mqBox(p) {
+  if (!mqOk(p.lk)) return ''; const T = 'Ses records', k = p.lk + ':' + p.id, sp = LEAGUES[p.lk].sport, e = mqLoad(p.lk, p.id, true);
+  if (!e.at || !e.G && e.p) return e.err ? '' : bx('pamq', T, '', '<div class="skel"></div>'.repeat(2), 'mqbx'); if (!e.G) return '';
+  const l = e.l.filter(x => !paHide(p, x[0][1] * 1000)), hid = l.length < e.l.length, one = e.ys.length < 2, P = e.P || { v: {}, r: {} }, rdy = e.done && !one, Y = pjY(p.lk, e.cy || new Date(now()).getFullYear());
+  const S1 = e.G.map((q, i) => mqBest(l, i)), S2 = e.G.map((q, i) => mqMax(P.r[q[0]], S1[i])), top = (i, y) => Math.max((P.v[e.G[i][0]] || {})[y] || 0, y === e.cy && S1[i] ? S1[i][0] : 0);
+  const cell = (b, q) => { if (!b) return '<span class="mqb no"><b>–</b></span>'; const r = b[2], y = S1.some(x => x && x[2] === r) ? e.cy : 0, g = mqGame(r, e.lk, y, e.cy), o = r[2] ? g.away : g.home;
+    return `<button class="mqb" data-act="match" data-id="${esc(r[0])}"><b>${pjSh(b[0], q[4])}</b><span>${logo(o.logo, o.abbr)}<em>${esc(o.short || o.name)}</em></span><small>${esc(frDay(r[1] * 1000, { day: 'numeric', month: 'short', year: 'numeric' }))}${r[5] ? ' · Playoffs' : ''}${b[1] > 1 ? ` · ${b[1]}ᵉ\u00a0fois` : ''}</small></button>`; };
+  const rows = e.G.map((q, i) => { const m = one || !rdy ? S1[i] : S2[i]; if (!m || m[0] < q[3]) return ''; return `<div class="mqr"><h3>${esc(q[1])}</h3><div class="mqc">${cell(S1[i], q)}${one ? '' : rdy ? cell(S2[i], q) : e.p ? '<span class="mqb no"><span class="skel"></span></span>' : '<span class="mqb no"><b>–</b></span>'}</div></div>`; }).join(''); if (!rows) return '';
+  const nw = mqNew(e, l), fl = nw.length ? `<div class="mqf">${nw.map(n => `<p><b>${n.car ? 'Record en carrière battu' : 'Meilleure marque de la saison'}</b><span>${esc(mqTxt(n.q, n.v))} ${esc(relDay(n.r[1] * 1000).toLowerCase() || 'le ' + frDay(n.r[1] * 1000, { day: 'numeric', month: 'long' }))}, ${pjSh(n.old, n.q[4])} jusque‑là</span></p>`).join('')}</div>` : '';
+  const key = 'mq:' + k, open = !!SR.op[key], ys = e.ys.slice().sort((a, b) => b - a), kp = e.G.map((q, i) => i).filter(i => S2[i] && S2[i][0] >= e.G[i][3]);
+  const tab = rdy && ys.length > 2 ? `<button class="more" data-act="sr-o" data-k="${esc(key)}" aria-expanded="${open}"><span>${open ? 'Réduire' : 'Saison par saison'}</span>${chevSvg()}</button>${open ? `<table class="mqt"><thead><tr><th scope="col">Saison</th>${kp.map(i => `<th scope="col">${esc(e.G[i][1])}</th>`).join('')}</tr></thead><tbody>${ys.map(y => `<tr><th scope="row">${pjY(p.lk, y)}</th>${kp.map(i => { const v = top(i, y); return `<td${v && v === S2[i][0] ? ' class="on"' : ''}>${v ? pjSh(v, e.G[i][4]) : '–'}</td>`; }).join('')}</tr>`).join('')}</tbody></table>` : ''}` : '';
+  const hd = one && sp !== 'soccer' ? `<p class="bxsub">Son meilleur match dans chaque domaine, pour sa première saison</p>` : sp === 'soccer' ? `<p class="bxsub">${esc(LEAGUES[e.lk].name)}, ${Y}</p>` : `<div class="mqh"><span>${Y}</span><span>Carrière</span></div>`;
+  const ko = !one && !rdy && !e.p ? '<p class="bxs">Des saisons n’ont pas pu être lues : le record en carrière attend.</p><button class="btn line" style="width:100%" data-act="mq-re">Réessayer</button>' : '';
+  return bx('pamq', T, '', fl + hd + rows + ko + tab + (hid ? `<p class="bxs">Un match récent est masqué, il n’est pas compté.</p><button class="btn s" data-act="pa-rev" data-id="${esc(p.id)}">Révéler les résultats</button>` : '')
+    + `<p class="zlnote">${sp === 'soccer' ? 'D’après ESPN, qui ne donne en football que les matchs du championnat en cours : pas de record en carrière.' : `D’après les carnets de matchs d’ESPN, playoffs compris, présaison et ${sp === 'football' ? 'Pro Bowl' : 'All‑Star Game'} écartés.`}</p>`, 'mqbx');
+}
 function duAthPage(p) {
   const A = duAth(duSides(p)[0]), B = duAth(duSides(p)[1]); const sp = A.L.sport;
   const head = duHead(p, A, B, SPORT_FR[sp] || '');
@@ -20172,6 +20267,7 @@ document.addEventListener('click', e => {
     case 'du-qx': { const p = pgTop(); if (p && p.kind === 'duel') { p.qz = null; renderPage(); } break; }
     case 'du-a': { const p = pgTop(); if (p && p.kind === 'duel' && p.qz) { p.qz.ans[t.dataset.k] = t.dataset.s; renderPage(); } break; }
     case 'pj-all': case 'pj-re': { const p = pgTop(); if (p && p.kind === 'duel') { const e = PJ.v[pjKey(p)]; if (a === 'pj-re' && e && (e.err || e.bad) && !e.all) e.at = 0; pjLoad(p, a === 'pj-all' || !!(e && e.all)); renderPage(); } break; }
+    case 'mq-re': { const p = pgTop(), e = p && MQ.v[p.lk + ':' + p.id]; if (e && !e.p) { e.bad = 0; if (e.err) e.at = 0; renderPage(); } break; }
     case 'du-rev': UI.revealed['du:' + t.dataset.k] = 1; renderPage(); break;
     case 'pa-rev': UI.revealed['pa:' + t.dataset.id] = 1; renderPage(); break;
     case 'page-team': e.stopPropagation(); if (t.dataset.id) openTeam(t.dataset.lk, t.dataset.id, { name: t.dataset.n || '', logo: t.dataset.logo || '', abbr: t.dataset.abbr || '' }); break;
