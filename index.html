@@ -1517,6 +1517,92 @@ button.hrow.ssr{width:100%;text-align:left;color:inherit;grid-template-columns:m
 .ptr .mln{padding:0}
 .ptrv{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:16px;background:var(--s1);font-size:12px;font-weight:600;color:var(--tx)}
 .ptrv svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
+/* « À voir ou pas ? » (n° 1 de la liste du 28 décembre 2026) */
+.ptrn{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.nsp{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:16px;box-shadow:inset 0 0 0 1px var(--line2);font-size:12px;color:var(--tx2)}
+.nsp b{font-weight:600;color:var(--fg);font-variant-numeric:tabular-nums}
+.nsn{flex:none;width:52px;font-family:var(--an);font-size:30px;line-height:1;letter-spacing:.01em;text-align:center;font-variant-numeric:tabular-nums;color:var(--fg)}
+.nsk{list-style:none;margin:4px 0 0;padding:0}
+.nsk li{display:grid;grid-template-columns:116px minmax(0,1fr) 64px;gap:12px;align-items:center;padding:7px 0;font-size:13px}
+.nsk i{height:6px;border-radius:3px;background:var(--s1);overflow:hidden}.nsk i b{display:block;height:100%;border-radius:3px;background:var(--fg)}
+.nsk em{font-style:normal;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}.nsk small{font-size:11px;font-weight:400;color:var(--mu)}
+.nshd h1{line-height:1.08}.nshd .eyebrow{color:var(--mu)}
+/* La grille de ta soirée : le nom au-dessus de sa barre ; sur grand écran, les noms à gauche et la ligne du temps à droite (--gl) */
+.grb{--gl:0px;position:relative;padding:0 14px 10px;margin:14px 0 0}
+.grx{position:absolute;left:var(--gl);right:0;top:0;bottom:0}
+.gra{position:sticky;top:calc(56px + var(--safe-t,0px));z-index:2;height:34px;margin:0 -14px;padding:0 14px}
+.gra::before,.gra::after{content:'';position:absolute;inset:0;z-index:-1}.gra::before{bottom:8px;background:var(--bg)}.gra::after{background:var(--box);border-radius:24px 24px 0 0;box-shadow:inset 0 0 0 1px var(--boxl)}
+.gra .grx{left:calc(14px + var(--gl));right:14px}.gra span{position:absolute;top:10px;font-size:11px;font-weight:600;color:var(--mu);white-space:nowrap;font-variant-numeric:tabular-nums}
+.grl{position:absolute;inset:34px 14px 10px;pointer-events:none}.grl i{position:absolute;top:0;bottom:0;width:1px;background:var(--line2)}
+.grl i.nw{display:none;width:2px;margin-left:-1px;background:var(--red)}.gra i{position:absolute;bottom:0;width:6px;height:6px;margin:0 0 3px -3px;border-radius:50%;background:var(--red)}
+.grb.on .tk::after{content:'';position:absolute;left:var(--nw);top:-3px;bottom:-3px;width:2px;margin-left:-1px;border-radius:1px;background:var(--red)}
+.grs{position:relative;height:42px;margin-top:8px}.grs small{position:relative;font-size:11px;color:var(--mu)}
+.grs .grx{top:18px}.grs i{position:absolute;font-style:normal;top:0;height:20px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--fg) calc(var(--n)*100%),transparent);font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--tx)}
+.grs i:first-child{border-radius:6px 0 0 6px}.grs i:last-child{border-radius:0 6px 6px 0}
+.grh{position:relative;margin:20px 0 4px;font-size:15px;font-weight:600}.grh small{display:block;margin-top:1px;font-size:11px;font-weight:400;color:var(--mu)}
+.grr{position:relative;display:block;width:100%;padding:7px 0 9px;text-align:left;color:var(--tx)}
+.grr .i{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
+.grr .lgs{display:flex}.grr .lg{width:26px;height:26px}.grr .lg+.lg{margin-left:-6px;box-shadow:0 0 0 2px var(--box)}
+.grr .x b{display:block;font-size:14px;font-weight:600;overflow-wrap:anywhere}.grr .x small,.grr .h small{display:block;font-size:11px;color:var(--mu)}
+.grr .h{text-align:right;font-variant-numeric:tabular-nums}.grr .h b{font-size:14px;font-weight:600}.grr .h .lv{display:flex;align-items:center;justify-content:flex-end;gap:5px;color:var(--red)}.grr .h .dot{width:6px;height:6px}
+.grr .tk{position:relative;display:block;height:8px;margin-top:6px}
+.grr .tk i{position:absolute;top:0;height:8px;border-radius:4px;background:var(--mu);-webkit-mask:linear-gradient(90deg,#000 82%,rgba(0,0,0,.35));mask:linear-gradient(90deg,#000 82%,rgba(0,0,0,.35))}
+.grr{--tl:var(--tld);--tr:var(--trd)}.grr .tk .l{background:var(--tl)}.grr .tk .r{background:var(--tr)}.grr .tk .lr{background:linear-gradient(90deg,var(--tl) 50%,var(--tr) 50%)}.grr .tk .m{background:var(--fg)}
+.grr.dn .i,.grr.dn .tk{opacity:.5}
+.grp{list-style:none;margin:0 0 4px;padding:0;color:var(--tx2);font-size:14px;line-height:1.45}.grp li+li{margin-top:6px}.grp b{color:var(--tx);font-weight:600}
+.grm{margin:12px 0 4px}
+.ptday .mpbt{width:100%;margin:16px 0 0;background:var(--s1);box-shadow:none}
+@media (min-width:768px) and (min-height:500px){.grb{--gl:356px}.grr{display:grid;grid-template-columns:332px minmax(0,1fr);gap:24px;align-items:center;min-height:48px}.grr .tk{height:14px;margin:0}.grr .tk i{height:14px;border-radius:7px}
+.grl i.nw{display:block}.grb.on .tk::after{display:none}
+.grs{height:26px;margin-top:14px}.grs small{line-height:20px}.grs .grx{top:0}}
+/* « Le match en une minute » : le score en grand, la courbe, les moments (le dernier en tête), les commandes en bas */
+.mnbt{width:100%;margin:8px 0 12px}
+.mnb .pgt{opacity:1;transform:none}
+#page .wrap:has(.mnct){min-height:100dvh;display:flex;flex-direction:column;padding-bottom:0}
+.mnw{flex:1;width:100%;padding:0 20px;max-width:1080px;margin:0 auto}
+.mnd{margin:0;text-align:center;font-size:12px;color:var(--mu)}
+.mnsc{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;margin-top:14px}
+.mnsc .tm{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}.mnsc .tm b{font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.mnsc .n{display:flex;align-items:center;gap:8px;font-family:var(--an);font-size:60px;line-height:1;font-variant-numeric:tabular-nums}.mnsc .n b{font-weight:400;display:inline-block;min-width:.5em;text-align:center}.mnsc .n i{font-style:normal;font-size:32px;color:var(--mu)}
+.mnsc .pop{animation:mnpop .45s cubic-bezier(.2,.9,.3,1)}
+@keyframes mnpop{0%{transform:scale(1.45)}100%{transform:none}}
+.mnck{margin:10px 0 0;text-align:center;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.mnch{position:relative;margin-top:12px;padding:20px 0}.mnch svg{display:block;width:100%;height:auto;overflow:visible}
+.mnch span{position:absolute;left:0;font-size:11px;color:var(--mu)}.mnch .up{top:0}.mnch .dn{bottom:0}
+.mnch .h{fill:var(--tl)}.mnch .a{fill:var(--tr)}.mnch .ax{stroke:var(--line);stroke-width:1}.mnch .sp line{stroke:var(--line2);stroke-width:1}.mnch .cu{stroke:var(--fg);stroke-width:1.5}
+.mnch circle{stroke:var(--bg);stroke-width:1.5;fill:var(--fg)}
+.mnls{list-style:none;margin:12px 0 0;padding:0}.mnls:empty{display:none}.mnls .svtl{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px}.mnls .svtl .lg.rt{width:40px;height:40px;border-radius:12px;font-size:9px}.mnm{margin:12px 0 20px}
+.mnls li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line2)}
+.mnls li:first-child{border-top:0}.mnls .tx b{display:block;font-size:16px;font-weight:600}.mnls .tx small,.mnls .r small{display:block;font-size:12px;color:var(--mu)}
+.mnls em{display:block;font-style:normal;font-size:12px;font-weight:600;color:var(--tx2)}
+.mnls .r{text-align:right;font-variant-numeric:tabular-nums}.mnls .r b{font-family:var(--an);font-weight:400;font-size:20px;line-height:1.1}
+.mnls .mk{grid-template-columns:minmax(0,1fr) auto;font-size:12px;color:var(--mu);padding:8px 0}.mnls .mk b{font-weight:600;color:var(--tx2);font-variant-numeric:tabular-nums}
+.mnls .nw{animation:mnin .4s cubic-bezier(.2,.8,.3,1)}
+@keyframes mnin{from{opacity:0;transform:translateY(-14px)}}
+.mnct{position:sticky;bottom:0;z-index:3;padding:4px 20px calc(14px + var(--safe-b,0px));background:var(--bg);box-shadow:0 -1px 0 var(--line2)}
+.mnct>*{max-width:560px;margin-left:auto;margin-right:auto}
+.mnct input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:36px;margin-top:0;margin-bottom:0;background:none;cursor:pointer}
+.mnct input::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(var(--fg),var(--fg)) 0/var(--p) 100% no-repeat var(--s2)}
+.mnct input::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(var(--fg),var(--fg)) 0/var(--p) 100% no-repeat var(--s2)}
+.mnct input::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:50%;background:var(--fg);border:0}
+.mnct input::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--fg);border:0}
+.mnct .bt{display:flex;align-items:center;justify-content:center;gap:28px}
+.mnct .bt button{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--tx)}.mnct .bt svg{width:22px;height:22px}
+.mnct .bt .pl{width:56px;height:56px;background:var(--fg);color:var(--fgi)}.mnct .bt .pl svg{width:26px;height:26px}
+@media (min-width:768px) and (min-height:500px){.mnw{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:start;padding-top:16px}.mnsc .n{font-size:84px}.mnls{margin-top:0}.mnw>.tcx{position:sticky;top:64px}}
+@media (max-width:359px){.mnsc .n{font-size:46px}}
+@media (max-height:700px) and (max-width:767px){.mnsc{margin-top:8px}.mnch{margin-top:6px}.mnch svg{max-height:110px}}
+@media (prefers-reduced-motion:reduce){.mnsc .pop,.mnls .nw{animation:none}}
+.nsd{margin:14px 0 16px}
+.nsg{display:grid;gap:16px}.nsg .lbx{margin:0}
+.nsr{display:flex;align-items:center;gap:14px;width:100%;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left}
+.nsr:last-of-type{border-bottom:0;padding-bottom:0}
+.nsr .chev{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;color:var(--mu)}
+.nst{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.nst span{display:flex;align-items:center;gap:8px;min-width:0}.nst b{font-size:14px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.nst .lg{width:22px;height:22px;font-size:8px;flex:none}.nst small{font-size:11px;color:var(--mu)}
+.nsm{margin-top:16px}
+@media (min-width:1000px) and (min-height:500px){.nsg{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
 .ptk{align-self:flex-start;display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:11px;background:var(--fg);color:var(--fgi);font-size:11px;font-weight:700}
 .ptch{display:flex;align-items:center;gap:12px;min-width:0}
 .ptch .lg{flex:none;width:32px;height:32px;border-radius:0;background:transparent}
@@ -5797,6 +5883,8 @@ const I = {
   duel: '<path d="M7 4v14M3.5 14.5 7 18l3.5-3.5"/><path d="M17 20V6M13.5 9.5 17 6l3.5 3.5"/>',
   play: '<path d="M8 5.5v13l10.5-6.5z"/>',
   pause: '<path d="M9 5.5v13M15 5.5v13"/>',
+  mnre: '<path d="M18 6v12l-8.5-6z"/><path d="M6 6v12"/>',
+  mnnx: '<path d="M6 6v12l8.5-6z"/><path d="M18 6v12"/>',
   vol: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>',
   mute: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',
   flip: '<path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5"/>',
@@ -5807,6 +5895,7 @@ const I = {
   info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>',
   list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
   grip: '<path d="M5 8h14M5 12h14M5 16h14"/>',
+  gril: '<path d="M4 6.5h9M9 12h11M6.5 17.5H15"/>',
   grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>',
   share: '<path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M8.5 10.5H6.5a1 1 0 0 0-1 1v7.5a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-7.5a1 1 0 0 0-1-1h-2"/>',
   bell: '<path d="M6 9a6 6 0 1 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9Z"/><path d="M10 19a2 2 0 0 0 4 0"/>',
@@ -6236,7 +6325,7 @@ function normGame(ev, lk) {
     clock: st.displayClock || '', period: st.period || 0,
     home, away, venue: (comp.venue && comp.venue.fullName) || '', details, lp: normLast(comp), ld: normLead(comp),
     tv: ((comp.broadcasts || [])[0] || {}).names ? comp.broadcasts[0].names.join(', ') : '',
-    cup: L.cup ? cupInfo(comp, ev) : null, rd: L.po ? safe.id((ev.season && ev.season.slug) || '') : ''
+    tba: comp.timeValid === false, cup: L.cup ? cupInfo(comp, ev) : null, rd: L.po ? safe.id((ev.season && ev.season.slug) || '') : ''
   };
 }
 // demande n° 77 : la dernière action du tableau des scores (son type, les points qu'elle rapporte, l'équipe, les joueurs nommés)
@@ -6370,6 +6459,7 @@ function clubOf(t, lk) {
 const gameClubs = g => [clubOf(g.home, g.lk), clubOf(g.away, g.lk)].filter(Boolean);
 const isMine = g => gameClubs(g).length > 0;
 function masked(g) {
+  if (g.state !== 'pre' && !g.past && !UI.revealed[g.id] && nsVeil(g)) return true; // ouvert depuis « Quel match regarder ? »
   if (g.state === 'pre' || g.past || UI.revealed[g.id]) return false; // g.past : un match d'une saison passée (onglets Matchs et Saisons d'un club)
   return gameClubs(g).some(k => S.spoiler[k]) || !!S.spoiler[g.lk];
 }
@@ -7050,7 +7140,7 @@ function ptToday(mine, skip) {
   if (!all.length) return mine.length ? '' : ptNext();
   const live = all.filter(g => g.state === 'in').length, n = mine.length;
   const sub = `<p class="bxsub">${live ? `<span class="tag lv"><span class="dot"></span>${live} en direct</span> · ` : ''}${n} match${n > 1 ? 's' : ''} de tes suivis</p>`;
-  return bx('ptd', 'Aujourd’hui', ptGo('games', 'Tous les matchs'), sub + ptLines(all.slice(0, 5)), 'ptday');
+  return bx('ptd', 'Aujourd’hui', ptGo('games', 'Tous les matchs'), sub + ptLines(all.slice(0, 5)) + grBtn(0), 'ptday');
 }
 // Prochainement : sans match aujourd'hui, le prochain match de chaque club suivi (14 jours au plus)
 function ptNext() {
@@ -7062,9 +7152,14 @@ function ptNext() {
 }
 // Depuis ta visite : les résultats de tes clubs (nightGames). En mode sans spoiler, le score reste caché derrière « Révéler ».
 // xs : les lignes de la Formule 1 (f1Night), rangées avec les matchs, le plus récent d'abord
+function ptNightRow(g) {
+  const np = nsPill(g), rv = masked(g) ? `<button class="ptrv" data-act="reveal" data-id="${g.id}">${svg('eye')}Révéler</button>` : '';
+  return `<div class="ptr">${mline(g, { st: ptSt(g, true) })}${np ? `<div class="ptrn">${np}${rv}</div>` : rv}</div>`;
+}
 function ptNight(gs, xs = []) {
   if (!gs.length && !xs.length) return '';
-  const rows = gs.map(g => ({ date: g.date, h: `<div class="ptr">${mline(g, { st: ptSt(g, true) })}${masked(g) ? `<button class="ptrv" data-act="reveal" data-id="${g.id}">${svg('eye')}Révéler</button>` : ''}</div>` }))
+  nsLoad(gs).then(() => { if (UI.view === 'home' && UI.comp === 'all' && gs.some(g => nsGet(g) && !NS.vu[g.id])) { gs.forEach(g => { NS.vu[g.id] = 1; }); renderHome(); } }); // « À voir ou pas ? » : la note de chaque résultat
+  const rows = gs.map(g => ({ date: g.date, h: ptNightRow(g) }))
     .concat(xs).sort((a, b) => b.date - a.date).map(x => x.h).join('');
   const n = gs.length + xs.length;
   return bx('ptv', nightWord(gs.concat(xs)) ? 'Pendant ta nuit' : 'Depuis ta visite', '', `<p class="bxsub">${n} résultat${n > 1 ? 's' : ''} de tes ${xs.length ? 'suivis' : 'clubs'}</p><div class="ptl">${rows}</div>`, 'ptnight');
@@ -7197,7 +7292,7 @@ function renderGames() {
   const sbM = sb.filter(x => x[1]).map(x => x[0]).join(''), sbR = sb.filter(x => !x[1]).map(x => x[0]).join('');
   const box = k => { const L = LEAGUES[k]; const gs = byLg[k].slice().sort(byT); const lv = gs.filter(g => g.state === 'in').length;
     return `<section class="gbx" aria-labelledby="gl-${k}"><button class="gbh" data-act="g-league" data-k="${k}">${logo(L.logo, L.abbr, 'cpl')}<span><b id="gl-${k}">${esc(L.name)}</b><small>${lv ? `<span class="dot"></span>${lv} en direct · ` : ''}${gs.length} match${gs.length > 1 ? 's' : ''}</small></span><svg class="chev" viewBox="0 0 24 24">${I.chev}</svg></button><div class="gbl">${gs.map(g => mrow(g, { meta: '' })).join('')}</div></section>`; };
-  let h = `<div class="vfix"><div class="vin"><header class="top"><div class="brand"><h1>Matchs</h1>${day && day.demo ? '<span class="pill">Démo</span>' : ''}</div></header></div></div><div class="vspace"></div><div class="gmain">` + daysStrip() + mpBtn();
+  let h = `<div class="vfix"><div class="vin"><header class="top"><div class="brand"><h1>Matchs</h1>${day && day.demo ? '<span class="pill">Démo</span>' : ''}</div></header></div></div><div class="vspace"></div><div class="gmain">` + daysStrip() + mpBtn() + grBtn(UI.day) + nsBtn();
   if (day && !day.demo && !day.off && day.ko && day.ko.length) h += staleLine(day);
   if (!day) h += `<div class="sec">${'<div class="skel"></div>'.repeat(6)}</div>`;
   else if (day.off) h += offEmpty(false);
@@ -9265,7 +9360,7 @@ const MX_ZONE = [[/from the centre of the box/, 'depuis le centre de la surface'
   [/from the left side of the box/, 'depuis le côté gauche de la surface'], [/from the right side of the box/, 'depuis le côté droit de la surface'], [/from very close range/, 'à bout portant'], [/from a difficult angle and long range on the left/, 'de loin, dans un angle fermé à gauche'],
   [/from a difficult angle and long range on the right/, 'de loin, dans un angle fermé à droite'], [/from a difficult angle on the left/, 'dans un angle fermé à gauche'], [/from a difficult angle on the right/, 'dans un angle fermé à droite'], [/from long range on the left/, 'de loin, à gauche'], [/from long range on the right/, 'de loin, à droite'], [/from more than 35 yards/, 'à plus de 30 mètres'], [/from a (?:direct )?free kick/, 'sur coup franc']];
 const MX_BODY = [[/header/, 'de la tête'], [/left footed/, 'du gauche'], [/right footed/, 'du droit']];
-const mxDe = n => /^[aeiouyàâéèêëîïôöûüAEIOUYÀÂÉÈÊËÎÏÔÖÛÜ]/.test(n) ? 'd’' + n : 'de ' + n;
+const mxDe = n => /^([aeiouàâéèêëîïôöûü]|y(?![aeiouàâéèêëîïôöûü]))/i.test(n) ? 'd’' + n : 'de ' + n;
 const MX_GOALZ = [[/to the bottom left corner/, 'en bas à gauche'], [/to the bottom right corner/, 'en bas à droite'], [/to the top left corner/, 'en haut à gauche'], [/to the top right corner/, 'en haut à droite'], [/to the high centre of the goal/, 'en haut, au centre du but'], [/to the centre of the goal/, 'au centre du but']];
 const MX_MISS = [[/is just a bit too high/, 'passe juste au-dessus'], [/is too high/, 'passe au-dessus'], [/is close, but misses the top (?:left|right) corner/, 'frôle la lucarne'], [/is close, but misses to the (?:left|right)/, 'passe juste à côté'],
   [/is high and wide to the (?:left|right)/, 'passe au-dessus et à côté'], [/misses to the (?:left|right)/, 'passe à côté']];
@@ -10593,6 +10688,13 @@ function nhGoalies(g, j) {
   return rows ? bx('nh-g', 'Les gardiens', '', rows + '<p class="bxs">Feuille de match d’ESPN. BUTS ENC. : buts encaissés.</p>', 'amb') : '';
 }
 // temps forts en miroir : l'équipe de l'extérieur à gauche, celle qui reçoit à droite, comme l'en-tête ; buts, pénalités, tirs au but
+// un but en français : { b (le buteur), s (les passes, le tir, la situation) }
+function nhGoalFr(p) {
+  const t = p.t, w = p.who; const m = /^(.+?) Goal/.exec(t); const b = m ? m[1] : (w[0] && w[0].n) || 'But'; const as = /assists: (.+)$/.exec(t);
+  const al = as && !/^none/i.test(as[1]) ? as[1].split(/, (?=[^,]+\(\d+\))/).map(x => x.replace(/\s*\(\d+\)\s*$/, '').trim()).filter(Boolean) : []; const sh = nhShot(t);
+  const sit = p.st === 'power-play' ? 'supériorité numérique' : p.st === 'short-handed' ? 'infériorité numérique' : p.st === 'empty-net' || p.en ? 'cage vide' : '';
+  return { b, s: [al.length ? 'Passe' + (al.length > 1 ? 's ' : ' ') + al.map(mxDe).join(' et ') : 'Sans passe', sh ? sh[1].toLowerCase() : '', sit].filter(Boolean).join(' · ') };
+}
 function nhTimeline(g, j, ps) {
   const [L, R] = amSides(g); const ls = L === g.home ? 'h' : 'a'; const rows = []; let prev = 0, soH = 0, soA = 0;
   ps.forEach(p => { const isG = p.k === 'goal', isPen = p.pm > 0 && p.sd, isSo = p.pk === 'so' && (p.k === 'goal' || p.k === 'on' || p.k === 'miss') && p.sd;
@@ -10601,10 +10703,7 @@ function nhTimeline(g, j, ps) {
     const t = p.t, w = p.who; let b = '', s = '', k = 'nf', c = '', ctr = esc(p.pk === 'so' ? '' : p.lab);
     if (isSo) { if (p.k === 'goal') { if (p.sd === 'h') soH++; else soA++; } b = nhLead(t, w[0] && w[0].n) || (w[0] && w[0].n) || ''; s = p.k === 'goal' ? 'Tir au but réussi' : p.k === 'on' ? 'Tir au but arrêté' : 'Tir au but manqué'; k = p.k === 'goal' ? 'goal' : 'nf';
       c = `<b>${esc(ls === 'a' ? `${soA}–${soH}` : `${soH}–${soA}`)}</b>`; ctr = 'TAB'; }
-    else if (isG) { const m = /^(.+?) Goal/.exec(t); b = m ? m[1] : (w[0] && w[0].n) || 'But'; const as = /assists: (.+)$/.exec(t);
-      const al = as && !/^none/i.test(as[1]) ? as[1].split(/, (?=[^,]+\(\d+\))/).map(x => x.replace(/\s*\(\d+\)\s*$/, '').trim()).filter(Boolean) : []; const sh = nhShot(t);
-      const sit = p.st === 'power-play' ? 'supériorité numérique' : p.st === 'short-handed' ? 'infériorité numérique' : p.st === 'empty-net' || p.en ? 'cage vide' : '';
-      s = [al.length ? 'Passe' + (al.length > 1 ? 's ' : ' ') + al.map(mxDe).join(' et ') : 'Sans passe', sh ? sh[1].toLowerCase() : '', sit].filter(Boolean).join(' · '); k = 'goal';
+    else if (isG) { const f = nhGoalFr(p); b = f.b; s = f.s; k = 'goal';
       c = `<b>${esc(ls === 'a' ? `${p.as}–${p.hs}` : `${p.hs}–${p.as}`)}</b>`; }
     else { const fr = nhPenFr(p.ty, t) || 'pénalité'; const bench = /bench/i.test(p.pt) || !w.length || /^too many men/i.test(t);
       b = bench ? 'Pénalité de banc' : nhLead(t, w[0].n) || w[0].n; s = `${nhCap(fr)} · ${p.pm} min`; k = 'pen'; }
@@ -10756,6 +10855,10 @@ function mbErr(s) {
 // un coureur : marque, avance, est retiré, vole un but
 function mbRun(c) {
   let m;
+  // « scored on a passed ball by Heim », « scored on Johnson wild pitch », « scored on pickoff error by pitcher Martin »
+  if ((m = /^(.+?) scored on (?:a )?passed ball(?: by (.+))?$/.exec(c))) return `${m[1]} marque sur une balle passée${m[2] ? ' ' + mxDe(m[2]) : ''}`;
+  if ((m = /^(.+?) scored on (?:a )?(?:(.+?) )?wild pitch(?: by (.+))?$/.exec(c))) return `${m[1]} marque sur un mauvais lancer${m[2] || m[3] ? ' ' + mxDe(m[2] || m[3]) : ''}`;
+  if ((m = /^(.+?) scored on pickoff error(?: by (?:[a-z ]+ )?(.+))?$/.exec(c))) return `${m[1]} marque sur une erreur de relais${m[2] ? ' ' + mxDe(m[2]) : ''}`;
   if ((m = /^(.+?) scored(?: (on .+))?$/.exec(c))) { if (!m[2]) return `${m[1]} marque`; const e = mbErr(m[2]); return e ? `${m[1]} marque${e}` : null; }
   if ((m = /^(.+?) to (second|third|home)(?: on (wild pitch|passed ball|fielder's indifference|balk|.*error.*)(?: by (.+))?)?$/.exec(c))) {
     const v = m[2] === 'home' ? `${m[1]} rentre au marbre` : `${m[1]} avance ${MB_BASE[m[2]]}`; if (!m[3]) return v;
@@ -10788,6 +10891,7 @@ function mbMain(c) {
     const w = { singled: 'un simple', doubled: 'un double', tripled: 'un triple' }[m[2]]; return { s: m[1], k: { singled: '1b', doubled: '2b', tripled: '3b' }[m[2]], t: `${m[1]} frappe ${w}${m[3] ? to(m[3], 2) : ''}` }; }
   if ((m = new RegExp(`^(.+?) reached on (infield|bunt) single(?: to (${P}))?$`).exec(c))) return { s: m[1], k: '1b', t: `${m[1]} frappe un simple ${m[2] === 'bunt' ? 'sur un amorti' : 'à l’avant-champ'}${m[3] ? to(m[3], 2) : ''}` };
   if ((m = new RegExp(`^(.+?) homered(?: to (${P}))?(?: \\((\\d+) feet\\))?$`).exec(c))) return { s: m[1], k: 'hr', d: m[3] ? Math.round(+m[3] * 0.3048) : null, t: `${m[1]} frappe un coup de circuit${m[2] ? to(m[2], 2) : ''}${m[3] ? ` (${Math.round(+m[3] * 0.3048)} m)` : ''}` };
+  if ((m = new RegExp(`^(.+?) hit inside-the-park home run(?: to (${P}))?(?: \\((\\d+) feet\\))?$`).exec(c))) return { s: m[1], k: 'hr', d: m[3] ? Math.round(+m[3] * 0.3048) : null, t: `${m[1]} frappe un coup de circuit sans que la balle sorte du terrain${m[2] ? to(m[2], 2) : ''}` };
   if ((m = new RegExp(`^(.+?) hit a ground rule double(?: to (${P}))?$`).exec(c))) return { s: m[1], k: '2b', t: `${m[1]} frappe un double automatique${m[2] ? to(m[2], 2) : ''}` };
   if ((m = new RegExp(`^(.+?) hit sacrifice fly to (${P})( in foul territory)?$`).exec(c))) return { s: m[1], k: 'sf', t: `${m[1]} frappe un ballon sacrifice${to(m[2], 2)}${m[3] ? ', en territoire des fausses balles' : ''}` };
   if ((m = new RegExp(`^(.+?) hit sacrifice bunt to (${P})$`).exec(c))) return { s: m[1], k: 'sh', t: `${m[1]} réussit un amorti sacrifice${to(m[2], 2)}` };
@@ -11587,9 +11691,9 @@ function renderMatch() {
   if (!tabs.some(t => t[0] === UI.mtab)) UI.mtab = tabs[0][0];
   h += `<div class="chips hx mtabs">${tabs.map(([k, l]) => `<button class="chip ${UI.mtab === k ? 'on' : ''}" data-act="mtab" data-k="${k}" aria-pressed="${UI.mtab === k}">${l}</button>`).join('')}</div><div style="padding:8px 20px 0">`;
   let body = '';
-  if (hide && UI.mtab !== 'lineup' && UI.mtab !== 'table') body = `<div class="empty" style="padding:32px 0 0"><b>Score masqué</b><span>Révèle le score pour voir le résumé et les statistiques.</span></div>`;
+  if (hide && UI.mtab !== 'lineup' && UI.mtab !== 'table') body = mnBtn(g, j) + `<div class="empty" style="padding:32px 0 0"><b>Score masqué</b><span>Révèle le score pour voir le résumé et les statistiques.</span></div>` + nsBox(g, j);
   else if (UI.mtab === 'pre') body = preHTML(g, j);
-  else if (UI.mtab === 'res') { body = g.sport === 'soccer' ? mxMatch(g, j) : g.sport === 'basketball' ? bkMatch(g, j) : g.sport === 'football' ? nfMatch(g, j) : g.sport === 'hockey' ? nhMatch(g, j) : g.sport === 'baseball' ? mbMatch(g, j) : leadersHTML(g, j); if (body || j) body = (body || '') + cxHTML(g, j); const fx = fxBox(g, j); if (fx) body = fx + (body || ''); } // demande n° 60 : forme, confrontations et lieu ; demande n° 6 de la liste : les faits du match en tête
+  else if (UI.mtab === 'res') { body = g.sport === 'soccer' ? mxMatch(g, j) : g.sport === 'basketball' ? bkMatch(g, j) : g.sport === 'football' ? nfMatch(g, j) : g.sport === 'hockey' ? nhMatch(g, j) : g.sport === 'baseball' ? mbMatch(g, j) : leadersHTML(g, j); if (body || j) body = (body || '') + cxHTML(g, j); const fx = mnBtn(g, j) + fxBox(g, j) + nsBox(g, j); if (fx) body = fx + (body || ''); } // demande n° 60 : forme, confrontations et lieu ; demande n° 6 de la liste : les faits du match en tête
   else if (UI.mtab === 'stats') body = g.sport === 'soccer' ? mxStats(g, j) : g.sport === 'basketball' ? bkStats(g, j) : g.sport === 'football' ? nfStats(g, j) : g.sport === 'hockey' ? nhStats(g, j) : g.sport === 'baseball' ? mbStats(g, j) : statsHTML(g, j);
   else if (UI.mtab === 'pbp') body = g.sport === 'hockey' ? nhLv(g, j) + nhPbp(g, j) : g.sport === 'baseball' ? mbLv(g, j) + mbPbp(g, j) : bkLv(g, j) + bkPbp(g, j); // la carte des actions en tête (28 décembre 2026)
   else if (UI.mtab === 'drv') body = nfSeries(g, j);
@@ -11843,6 +11947,9 @@ async function pgLoad(p) {
   if (p.kind === 'ath') return paLoad(p.lk, p.id); // un joueur : sa fiche et son aperçu ESPN
   if (p.kind === 'duel') return duLoad(p); // le comparateur (demande n° 72, partie 6)
   if (p.kind === 'mpx') return loadDay(TODAY(), true);
+  if (p.kind === 'ns') return nsPgLoad(p); // « Quel match regarder ? »
+  if (p.kind === 'gr') return grLoad(p); // « La grille de ta soirée »
+  if (p.kind === 'mn') return Promise.resolve(); // « Le match en une minute » : le résumé est déjà là
   if (p.kind === 'sea') return Promise.all([tsLoad(p, p.y), ssStand(p, p.y).p]); // une saison d'un club (demande n° 74, partie 3) // le multiplex (demande n° 73, partie 6)
   if (isMma(p.lk)) return Promise.all([mmLoad(), lhLoad(p.lk)]); // UFC : les galas et les actus ESPN
   if (isTen(p.lk)) return Promise.all([tnLoad(p.lk), lhLoad(p.lk)]); // tennis : le circuit, ses tournois et ses actus ESPN
@@ -16734,6 +16841,413 @@ function fxBox(g, j) {
   return '<div class="fxw">' + bx('fx-h', 'Les faits du match', '', r.list.map((f, i) => fxRow(g, f, i)).join('') + `<p class="bxs">${m}${r.wait ? ' Recherche en cours dans les saisons passées.' : ''}</p>`, 'fxbx srbx') + '</div>';
 }
 
+/* ---------- « À voir ou pas ? » (n° 1 de la liste du 28 décembre 2026) ----------
+   Une note sur 10 d'un match terminé, sans le score ni le vainqueur, calculée par FanSight d'après le déroulé du score chez ESPN :
+   le suspense (combien de temps le match est resté ouvert, la fin compte le plus), la fin de match (quand il s'est décidé), les
+   rebondissements (retards remontés, changements d'équipe en tête) et le spectacle (buts, points, tirs cadrés). L'échelle de chaque
+   sport vient d'environ 1 500 matchs de 2026 : 8 ou plus, c'est à peu près un match sur dix. Gardée sur l'appareil (sifflet.nsp). */
+const nsCl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const nsClk = s => { const m = String(s || '').split(':'); return m.length === 2 ? +m[0] * 60 + +m[1] : +m[0] || 0; };
+/* le déroulé du score : [avancement, points du club qui reçoit, points de l'autre] ; 1 = la fin du temps réglementaire.
+   null quand ESPN ne permet pas de retrouver le score final (une note fausse serait pire que pas de note) */
+function nsTrack(sp, j, hid, fin) {
+  const T = [[0, 0, 0]]; let end = 1, ot = 0, so = 0; const F = j.format || {}; const R = F.regulation || {};
+  const add = (t, h, a) => { const p = T[T.length - 1]; if (h === p[1] && a === p[2]) return; if (h < p[1] || a < p[2]) { while (T.length > 1 && (T[T.length - 1][1] > h || T[T.length - 1][2] > a)) T.pop(); const q = T[T.length - 1]; if (h === q[1] && a === q[2]) return; } T.push([t, h, a]); }; // un point refusé après coup disparaît
+  if (sp === 'soccer') { const ke = j.keyEvents || []; let h = 0, a = 0;
+    ke.filter(x => x.scoringPlay && !x.shootout).map(x => ({ p: (x.period || {}).number || 1, c: (x.clock || {}).value || 0, h: String((x.team || {}).id) === hid })).sort((x, y) => x.p - y.p || x.c - y.c)
+      .forEach(x => { if (x.h) h++; else a++; add(x.p <= 2 ? Math.min(1, x.c / 5400) : Math.min(4 / 3, x.c / 5400), h, a); });
+    ot = ke.some(x => (x.period || {}).number >= 3 && !x.shootout) ? 1 : 0; so = (j.shootout || []).length || ke.some(x => x.shootout) ? 1 : 0; if (ot) end = 4 / 3; } // des coupes vont aux tirs au but sans prolongation
+  else if (sp === 'baseball') { const n = R.periods || 9; let mx = 0;
+    (j.plays || []).forEach(p => { const i = (p.period || {}).number; if (!i || p.homeScore == null) return; mx = Math.max(mx, i); add(((i - 1) * 2 + (/bot|end/i.test((p.period || {}).type || '') ? 1.5 : .5)) / (2 * n), p.homeScore, p.awayScore); });
+    ot = Math.max(0, mx - n); end = Math.max(1, mx / n); }
+  else { const n = R.periods || (sp === 'hockey' ? 3 : 4), len = R.clock || (sp === 'hockey' ? 1200 : sp === 'football' ? 900 : 720), ol = (F.overtime || {}).clock || (sp === 'football' ? 600 : 300); let last = 0;
+    const pl = sp === 'football' ? ((j.drives || {}).previous || []).flatMap(d => d.plays || []) : j.plays || [];
+    pl.forEach(p => { const i = (p.period || {}).number; if (!i || p.homeScore == null) return; if (sp === 'hockey' && i === 5 && !(+((j.header || {}).season || {}).type === 3)) { so = 1; return; }
+      const L = i > n ? ol : len; const c = nsClk((p.clock || {}).displayValue); const t = (Math.min(i - 1, n) * len + Math.max(0, i - 1 - n) * ol + nsCl(sp === 'hockey' ? c : L - c, 0, L)) / (n * len); last = Math.max(last, t); ot = Math.max(ot, i - n); add(t, p.homeScore, p.awayScore); });
+    if (!pl.length) return null; end = Math.max(1, last); }
+  const z = T[T.length - 1]; const ok = (z[1] === fin[0] && z[2] === fin[1]) || (sp === 'basketball' && Math.max(Math.abs(z[1] - fin[0]), Math.abs(z[2] - fin[1])) <= 3 && Math.sign(z[1] - z[2]) === Math.sign(fin[0] - fin[1])); // au basket, ESPN corrige parfois un panier après coup
+  if (!ok && !(so && Math.abs(fin[0] - fin[1]) <= 1 && z[1] === z[2])) return null;
+  return { T, end, ot, so };
+}
+// l'écart « ouvert » : 1 quand une action change tout, 0 quand le match est plié (l'écart qui compte se resserre avec le temps en basket et en NFL)
+const NS_OP = { soccer: [1, .8, .25, .05], hockey: [1, .85, .35, .08], baseball: [1, .85, .6, .35, .18, .06] };
+const nsGap = (sp, d, t) => { d = Math.abs(d); return NS_OP[sp] ? NS_OP[sp][d] || 0 : nsCl(1 - (d - 3) / (sp === 'basketball' ? 26 - 14 * nsCl(t) : 22 - 8 * nsCl(t))); };
+// le total de points d'un match ordinaire et d'un festival, par ligue de basket
+const NS_BK = { nba: [195, 260], wnba: [140, 195], ncaa: [120, 185] };
+/* les quatre critères, de 0 à 1 */
+function nsParts(sp, lk, tr, j) {
+  const { T, end, ot, so } = tr; const W = t => t * t * t * 2 / 3 + t / 3; // la fin pèse jusqu'à sept fois plus que le début
+  let s = 0, w = 0; T.forEach((x, i) => { const a = x[0], b = i + 1 < T.length ? T[i + 1][0] : end, d = x[1] - x[2]; const n = Math.max(1, Math.ceil((b - a) * 40)); for (let k = 0; k < n; k++) { const u = a + (b - a) * k / n, q = W(a + (b - a) * (k + 1) / n) - W(u); s += q * nsGap(sp, d, u); w += q; } });
+  const z = T[T.length - 1], sg = Math.sign(z[1] - z[2]); let since = 0; for (let i = T.length - 1; i >= 0; i--) if (Math.sign(T[i][1] - T[i][2]) !== sg) { since = T[i + 1] ? T[i + 1][0] : end; break; }
+  let lead = 0, ch = 0; T.forEach(x => { const q = Math.sign(x[1] - x[2]); if (q && lead && q !== lead) ch++; if (q) lead = q; });
+  const back = sg ? Math.max(0, ...T.map(x => (x[2] - x[1]) * sg)) : Math.max(...T.map(x => Math.abs(x[1] - x[2])));
+  const U = { soccer: 2, hockey: 2, baseball: 4, basketball: 16, football: 14 }[sp], C = { basketball: 16, football: 5 }[sp] || 3;
+  const st = n => ((j.boxscore || {}).teams || []).reduce((m, t) => m + (parseFloat(((t.statistics || []).find(x => x.name === n) || {}).displayValue) || 0), 0); const tot = z[1] + z[2]; let act;
+  if (sp === 'soccer') act = (tot + st('shotsOnTarget') / 5 - 1) / 5.5;
+  else if (sp === 'basketball') { const b = NS_BK[lk] || NS_BK.nba; act = (tot / (1 + ot * .1) - b[0]) / (b[1] - b[0]); }
+  else if (sp === 'hockey') act = (tot + st('shotsTotal') / 20 - 4) / 7;
+  else if (sp === 'football') { const pl = ((j.drives || {}).previous || []).flatMap(d => d.plays || []); const ty = p => (p.type || {}).text || ''; act = (pl.filter(p => p.scoringPlay && /touchdown/i.test(ty(p))).length + pl.filter(p => +p.statYardage >= 30 && !/punt|kick/i.test(ty(p))).length / 2 - 2) / 8; }
+  else act = (tot + 2 * (j.plays || []).filter(p => p.scoringPlay && /home run/i.test((p.type || {}).text || '')).length - 4) / 14;
+  return { su: w ? s / w : 0, fi: so || ot ? 1 : nsCl((since - .5) / .47), re: nsCl(back / U * .75 + ch / C * .5), sp: nsCl(act) };
+}
+// la note brute : le suspense compte moins quand il ne se passe rien (un 0-0 sans occasions n'est pas un grand match)
+const nsRaw = p => 1.5 + 3.9 * p.su * (.55 + .45 * p.sp) + 1.9 * p.fi * (.5 + .5 * p.su) + 1.2 * p.re + 2.3 * p.sp;
+// l'échelle : la note brute de 0, 10, 25, 50, 75, 90, 97 et 100 % des matchs relevés, et la note donnée à chacun de ces paliers
+const NS_Y = [2, 3.5, 4.5, 5.7, 7, 8, 9, 10];
+const NS_Q = { soccer: [3.17, 3.87, 4.55, 5.79, 7.42, 8.74, 9.49, 10.1], nba: [2.07, 3.19, 4.23, 5.58, 7.04, 7.99, 8.66, 9.51], wnba: [2.03, 3.14, 4.14, 6.12, 7.7, 9.34, 9.95, 10.56],
+  ncaa: [1.82, 2.53, 3.07, 4.09, 5.7, 7.31, 8.29, 9.28], nfl: [3.08, 4.04, 4.7, 6.42, 8.41, 9.71, 10.16, 10.6], nhl: [2.83, 3.89, 4.53, 6.28, 8.08, 9.13, 10.1, 10.54], mlb: [2, 2.68, 3.19, 4.18, 5.7, 6.81, 8.43, 10.05] };
+function nsScale(lk, v) {
+  const X = NS_Q[LEAGUES[lk].sport === 'soccer' ? 'soccer' : lk]; if (!X) return null; let i = 1; while (i < 7 && v > X[i]) i++;
+  return Math.round(nsCl(NS_Y[i - 1] + (NS_Y[i] - NS_Y[i - 1]) * (v - X[i - 1]) / (X[i] - X[i - 1]), 1, 10) * 10) / 10;
+}
+const NS_KEY = 'sifflet.nsp', NS_MAX = 24;
+const NS = { m: null, q: [], run: 0, p: {}, vu: {} };
+const nsOk = g => !!g && !g.demo && g.state === 'post' && !!LEAGUES[g.lk] && !!(LEAGUES[g.lk].sport === 'soccer' || NS_Q[g.lk]) && !!g.home.id && g.home.score !== '' && g.away.score !== ''
+  && !/postponed|cancel|suspended|abandoned|forfeit|walkover/i.test(g.stName || '');
+// les notes gardées : { numéro du match : [note × 10, suspense, fin, rebondissements, spectacle (0 à 100), jour] } ; note 0 : ESPN n'a pas assez de détail
+function nsStore() {
+  if (NS.m) return NS.m; NS.m = {};
+  try { const o = JSON.parse(localStorage.getItem(NS_KEY) || '{}'); if (o && o.v === 1 && o.m && typeof o.m === 'object') Object.keys(o.m).forEach(k => { const a = o.m[k]; if (/^\d+$/.test(k) && Array.isArray(a) && a.length === 6 && a.every(x => typeof x === 'number' && x >= 0) && a[0] <= 100) NS.m[k] = a; }); } catch (e) { }
+  return NS.m;
+}
+function nsSave() { const m = nsStore(); const ks = Object.keys(m); if (ks.length > 800) ks.sort((a, b) => m[a][5] - m[b][5]).slice(0, ks.length - 600).forEach(k => { delete m[k]; }); try { localStorage.setItem(NS_KEY, JSON.stringify({ v: 1, m })); } catch (e) { } }
+const nsDayN = () => Math.floor(now() / DAY);
+// la note d'un match : un objet, 0 quand ESPN ne permet pas de la calculer, null tant qu'elle n'est pas lue
+function nsGet(g) { const a = nsStore()[g.id]; if (!a) return null; if (!a[0]) return a[5] === nsDayN() ? 0 : null; return { n: a[0] / 10, su: a[1], fi: a[2], re: a[3], sp: a[4] }; }
+function nsPut(g, j) {
+  const sp = LEAGUES[g.lk].sport; let r = [0, 0, 0, 0, 0, nsDayN()];
+  try {
+    const shots = sp !== 'soccer' || ((j.boxscore || {}).teams || []).some(t => (t.statistics || []).some(x => x.name === 'shotsOnTarget')); // un petit match sans tirs publiés : pas de note
+    const tr = shots && nsTrack(sp, j, String(g.home.id), [+g.home.score, +g.away.score]);
+    if (tr) { const p = nsParts(sp, g.lk, tr, j); const n = nsScale(g.lk, nsRaw(p)); if (n) r = [Math.round(n * 10), ...['su', 'fi', 're', 'sp'].map(k => Math.round(p[k] * 100)), nsDayN()]; }
+  } catch (e) { }
+  nsStore()[g.id] = r; nsSave(); return nsGet(g);
+}
+// les résumés d'ESPN des matchs sans note, six à la fois ; le résumé (0,5 à 1 Mo) n'est pas gardé en mémoire, seulement la note
+function nsLoad(gs) {
+  const need = gs.filter(g => nsOk(g) && nsGet(g) == null);
+  need.forEach(g => { if (NS.p[g.id]) return; const s = D.summary[g.id]; if (s && s.j) { nsPut(g, s.j); return; }
+    NS.p[g.id] = new Promise(res => NS.q.push(async () => { try { nsPut(g, await getJSON(`${espnBase(LEAGUES[g.lk])}/summary?event=${g.id}`, { timeout: 9000 })); } catch (e) { /* ESPN n'a pas répondu : redemandé plus tard */ }
+      setTimeout(() => { delete NS.p[g.id]; }, 30000); res(); })); });
+  const go = () => { while (NS.run < 6 && NS.q.length) { NS.run++; NS.q.shift()().finally(() => { NS.run--; go(); }); } }; go();
+  return Promise.all(need.map(g => NS.p[g.id]).filter(Boolean));
+}
+const nsNum = n => String(n.toFixed(1)).replace('.', ',');
+const NS_W = [[8, 'À ne pas manquer'], [6.5, 'À voir'], [4.5, 'Correct'], [0, 'Tu peux passer']];
+const nsWord = n => NS_W.find(w => n >= w[0])[1];
+const nsPill = g => { const r = nsOk(g) && nsGet(g); return r ? `<span class="nsp"><b>${nsNum(r.n)}</b>${nsWord(r.n)}</span>` : ''; };
+const NS_ACT = { soccer: 'les buts et les tirs cadrés', basketball: 'les points marqués', football: 'les touchdowns et les actions de 30 yards ou plus', hockey: 'les buts et les tirs cadrés', baseball: 'les points et les coups de circuit' };
+const nsHow = sp => `le déroulé du score chez ESPN : combien de temps le match est resté ouvert (la fin compte le plus), quand il s’est décidé, les retards remontés et les changements d’équipe en tête, puis ${sp ? NS_ACT[sp] : 'les buts, les points ou les tirs'}. 8 ou plus, c’est environ un match sur dix dans ${sp ? 'ce sport' : 'chaque sport'}. Une note basse veut souvent dire un match à sens unique. Ni cote ni pronostic.`;
+// la boîte du centre de match : la note et le mot ; les quatre critères au toucher (ils en disent un peu plus, jamais le score)
+function nsBox(g, j) {
+  if (!nsOk(g)) return ''; let r = nsGet(g); if (r == null && j) r = nsPut(g, j); if (!r) return '';
+  const ok = 'ns:' + g.id, open = !!SR.op[ok];
+  const bar = (l, v) => `<li><span>${l}</span><i aria-hidden="true"><b style="width:${Math.max(2, v)}%"></b></i><em>${Math.round(v / 10)}<small> sur 10</small></em></li>`;
+  return bx('ns-h', 'À voir ou pas ?', '', `<div class="srr nsx${open ? ' on' : ''}"><button class="srh" data-act="sr-o" data-k="${ok}" aria-expanded="${open}"><span class="nsn">${nsNum(r.n)}</span><span class="srt"><b>${nsWord(r.n)}</b><small>Note FanSight sur 10, sans le score</small></span>${chevSvg()}</button>
+    ${open ? `<ul class="nsk">${bar('Suspense', r.su)}${bar('Fin de match', r.fi)}${bar('Rebondissements', r.re)}${bar('Spectacle', r.sp)}</ul>` : ''}</div><p class="bxs">Calcul FanSight${open ? ' d’après ' + nsHow(LEAGUES[g.lk].sport) : '. Touche pour voir pourquoi, toujours sans le score.'}</p>`, 'nsbx srbx');
+}
+/* la page « Quel match regarder ? » : les matchs terminés de tes suivis, un jour à la fois, rangés par note, sans aucun score, que le mode
+   sans spoiler soit actif ou non. Un match ouvert d'ici garde son score masqué jusqu'à « Révéler le score » (nsVeil, lu par masked). */
+const nsVeil = g => !!(UI.nsV && UI.nsV[g.id]) && PG.stack.some(p => p.kind === 'ns');
+const nsDayGames = d => { const day = D.days[ymd(dayOf(d))]; if (!day || day.demo || day.off) return []; return day.games.filter(g => nsOk(g) && (isMine(g) || S.leagues.includes(g.lk))).sort((a, b) => isMine(b) - isMine(a) || a.date - b.date); };
+function nsBtn() {
+  const n = UI.day <= 0 ? nsDayGames(UI.day).length : 0; if (n < 2) return '';
+  return `<button class="mpbt" data-act="ns-open" data-d="${UI.day}"><span class="mpbi">${svg('eye')}</span><span><b>Quel match regarder ?</b><small>${n} matchs terminés, notés sans le score</small></span>${chevSvg()}</button>`;
+}
+const nsOpen = d => { if (pgTop() && pgTop().kind === 'ns') return; pgPush({ kind: 'ns', tab: 'res', d: +d || 0, all: false }); };
+async function nsPgLoad(p) {
+  const d = p.d; p.rdy = null; if (!D.days[ymd(dayOf(d))]) await loadDay(ymd(dayOf(d)));
+  const gs = nsDayGames(d); await Promise.race([nsLoad(p.all ? gs : gs.slice(0, NS_MAX)), new Promise(r => setTimeout(r, 15000))]); if (p.d === d) p.rdy = d;
+}
+function nsRow(g, r) {
+  const [a, b] = awayFirst(g) ? [g.away, g.home] : [g.home, g.away]; const nm = t => `<span>${logo(t.logo, t.abbr)}<b>${esc(t.short || t.name)}</b></span>`;
+  return `<button class="nsr" data-act="ns-go" data-id="${g.id}" aria-label="${esc((a.short || a.name) + ' contre ' + (b.short || b.name) + (r ? ', ' + nsNum(r.n) + ' sur 10' : ''))}"><span class="nsn">${r ? nsNum(r.n) : '–'}</span><span class="nst">${nm(a)}${nm(b)}<small>${esc(LEAGUES[g.lk].name)} · ${esc(fmtT(g.date))}</small></span>${chevSvg()}</button>`;
+}
+function nsPage(p) {
+  const ds = [0, -1, -2, -3, -4]; if (!ds.includes(p.d)) ds.push(p.d); const lab = d => d === 0 ? 'Aujourd’hui' : d === -1 ? 'Hier' : cap1(dayOf(d).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric' }));
+  const all = nsDayGames(p.d), gs = p.all ? all : all.slice(0, NS_MAX);
+  const head = `<div class="pgbar" style="background:var(--bg);color:var(--tx)"><button class="gb" data-act="pg-back" aria-label="Retour">${svg('back')}</button><b class="pgt" aria-hidden="true">Quel match regarder ?</b><span style="width:44px"></span></div>
+  <header class="mphd nshd"><p class="eyebrow">Sans aucun score</p><h1>Quel match regarder ?</h1><p>Les matchs terminés de tes suivis, du plus prenant au plus tranquille.</p></header>`;
+  let body = `<div class="lhseg nsd" role="group" aria-label="Jour">${ds.map(d => `<button data-act="ns-day" data-d="${d}" class="${d === p.d ? 'on' : ''}" aria-pressed="${d === p.d}">${esc(lab(d))}</button>`).join('')}</div>`;
+  if (p.rdy !== p.d) body += `<div class="nsg">${'<div class="skel"></div>'.repeat(5)}</div>`;
+  else if (!gs.length) body += `<div class="lhempty"><b>Aucun match terminé</b><span>Tes clubs et tes compétitions n’ont pas de match terminé ce jour-là.</span></div>`;
+  else { const R = gs.map(g => ({ g, r: nsGet(g) })), ok = R.filter(x => x.r).sort((a, b) => b.r.n - a.r.n), no = R.filter(x => !x.r);
+    body += `<div class="nsg">${NS_W.map((w, i) => { const xs = ok.filter(x => nsWord(x.r.n) === w[1]); return xs.length ? bx('nsw' + i, w[1], '', xs.map(x => nsRow(x.g, x.r)).join(''), 'nswb') : ''; }).join('')}${no.length ? bx('nswn', 'Sans note', '', no.map(x => nsRow(x.g, null)).join('') + '<p class="bxs">ESPN ne détaille pas assez ces matchs pour les noter.</p>', 'nswb') : ''}</div>`;
+    if (all.length > gs.length) body += `<button class="btn s nsm" data-act="ns-all">Noter les ${all.length - gs.length} autres matchs</button>`;
+    body += `<p class="bxs">Calcul FanSight d’après ${nsHow('')}</p>`; }
+  return head + `<div class="mpw">${body}</div>`;
+}
+
+/* ---------- « La grille de ta soirée » (n° 4 de la liste du 28 décembre 2026) ----------
+   Les matchs de tes suivis sur une ligne du temps, à ton heure, avec le diffuseur habituel en France quand il est connu : ce qui se
+   chevauche se voit d'un coup d'œil. Une soirée va de 5 h à 5 h, pour garder ensemble un match de 20 h et un match NBA de 1 h du matin.
+   ESPN ne donne pas l'heure de fin : la durée est celle mesurée sur de vrais matchs (du coup d'envoi prévu à la dernière action, médiane
+   de 30 matchs par sport en 2026, arrondie à 5 min). Aucun score sur cette page. */
+const GR_DUR = { soccer: 115, wnba: 130, ncaa: 130, basketball: 150, football: 185, hockey: 160, baseball: 165 };
+const GR_SES = { Race: 120, SR: 60, SS: 45, Qual: 60, FP1: 60, FP2: 60, FP3: 60 }; // la Formule 1 : le format officiel, deux heures au plus pour une course
+const GR_CUT = 5, GR_MAX = 24;
+const grDur = g => (GR_DUR[g.lk] || GR_DUR[g.sport] || 120) * MIN;
+const grOff = () => new Date(now()).getHours() < GR_CUT ? -1 : 0; // à 1 h du matin, la soirée en cours est celle de la veille
+const grBounds = d => { const a = dayOf(d); a.setHours(GR_CUT, 0, 0, 0); const b = new Date(a); b.setDate(b.getDate() + 1); return [+a, +b]; };
+const grLab = d => d === grOff() ? (d < 0 ? 'Cette nuit' : 'Aujourd’hui') : d === 0 ? 'Aujourd’hui' : d === 1 ? 'Demain' : cap1(dayOf(d).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric' }));
+const grHr = t => S.h12 ? new Date(t).toLocaleTimeString('fr-FR', { hour: 'numeric', hour12: true }) : new Date(t).getHours() + '\u00a0h';
+// les matchs de tes suivis entre 5 h et 5 h : les journées déjà lues (celles d'ESPN suivent l'heure de New York, d'où la veille et le lendemain), puis le calendrier de tes clubs
+function grItems(d) {
+  const [a, b] = grBounds(d), m = new Map(), favAt = id => { const i = S.fav.indexOf(id); return i < 0 ? 1e3 : i; };
+  const put = g => { if (!g || g.demo || g.past || m.has(g.id) || g.tba || !(g.date >= a && g.date < b) || !mpFollowed(g) || /POSTPONED|CANCEL/.test(g.stName)) return; m.set(g.id, g); };
+  [d - 1, d, d + 1].forEach(o => { const D0 = D.days[ymd(dayOf(o))]; if (D0) D0.games.forEach(put); });
+  S.clubs.filter(k => !isSoloK(k)).forEach(k => clubGames(k).forEach(put));
+  const t = now(), out = [...m.values()].map(g => { const cs = gameClubs(g), [L, R] = amSides(g), lv = g.state === 'in', done = g.state === 'post';
+    return { id: g.id, g, lk: g.lk, a: g.date, b: Math.max(g.date + grDur(g), lv ? t + 10 * MIN : 0), lv, done, mine: cs.length > 0, rk: Math.min(...cs.map(k => favAt('C:' + k)), 100 + favAt('L:' + g.lk)),
+      L, R, l: cs.includes(clubOf(L, g.lk)), r: cs.includes(clubOf(R, g.lk)), n: `${L.short || L.name} – ${R.short || R.name}` }; });
+  if (f1Followed()) { const my = f1My(), mt = f1MyT(); F1.gp.forEach(g => g.ses.forEach(s => { if (s.cx || !(s.date >= a && s.date < b)) return;
+    out.push({ id: 'f1' + g.id + s.t, f1: g.id, t: s.t, lk: 'f1', a: s.date, b: Math.max(s.date + (GR_SES[s.t] || 60) * MIN, s.state === 'in' ? t + 10 * MIN : 0), lv: s.state === 'in', done: s.state === 'post', mine: my.size + mt.size > 0, rk: 50, n: g.name, sub: s.lab }); })); }
+  return out.sort((x, y) => x.a - y.a || x.rk - y.rk || x.b - y.b);
+}
+// combien de matchs en même temps : la ligne du temps coupée à chaque début et à chaque fin
+function grSegs(its) {
+  const ts = [...new Set(its.flatMap(x => [x.a, x.b]))].sort((a, b) => a - b), out = [];
+  for (let i = 1; i < ts.length; i++) { const n = its.filter(x => x.a < ts[i] && x.b > ts[i - 1]).length, p = out[out.length - 1]; if (p && p.n === n) p.b = ts[i]; else out.push({ a: ts[i - 1], b: ts[i], n }); }
+  return out.filter(s => s.n);
+}
+const grMin = ms => { const m = Math.round(ms / MIN), h = Math.floor(m / 60); return h ? `${h}\u00a0h${m % 60 ? '\u00a0' + pad(m % 60) : ''}` : `${m}\u00a0min`; };
+const grShort = x => x.l && x.r || (!x.l && !x.r) ? x.n : (x.l ? x.L.short || x.L.name : x.R.short || x.R.name);
+// les phrases du haut : tes équipes d'abord (celles qui se chevauchent vraiment), sinon le moment le plus chargé
+function grSay(its) {
+  const my = its.filter(x => x.mine), out = [];
+  my.forEach((x, i) => my.slice(i + 1).forEach(y => { const o = Math.min(x.b, y.b) - Math.max(x.a, y.a); if (o >= 5 * MIN) out.push({ o, h: `<b>${esc(grShort(x))}</b> et <b>${esc(grShort(y))}</b> se chevauchent pendant environ ${grMin(o)}, à partir de ${esc(fmtT(Math.max(x.a, y.a)))}.` }); }));
+  const top = out.sort((a, b) => b.o - a.o).slice(0, 3).map(x => x.h);
+  if (!out.length && my.length > 1) top.push('Tes équipes jouent l’une après l’autre : aucun de leurs matchs ne se chevauche.');
+  const sg = grSegs(its), mx = Math.max(0, ...sg.map(s => s.n)); const s = sg.find(x => x.n === mx);
+  if (mx > 1 && !(mx === 2 && out.length)) top.push(`Le moment le plus chargé : <b>${mx} matchs en même temps</b> vers ${esc(fmtT(s.a))}.`);
+  return top;
+}
+// l'échelle : de l'heure pleine d'avant le premier match à l'heure pleine d'après le dernier, sept repères au plus
+function grScale(its) {
+  const f = t => { const d = new Date(t); d.setMinutes(0, 0, 0); return +d; }; const a = f(Math.min(...its.map(x => x.a))), e = Math.max(...its.map(x => x.b)), b = f(e) + (f(e) < e ? HOUR : 0);
+  const n = Math.round((b - a) / HOUR), st = [1, 2, 3, 4, 6].find(s => n / s <= 6) || 6; const tk = []; for (let i = 0; i < n; i += st) tk.push(a + i * HOUR);
+  return { a, b, tk, x: t => Math.max(0, Math.min(100, (t - a) / (b - a) * 100)).toFixed(2) };
+}
+// solo : la ligne dit aussi sa compétition et son diffuseur ; sinon le titre du groupe les donne une fois pour toutes
+function grRow(x, sc, solo) {
+  const T = TV_FR[x.lk], L = LEAGUES[x.lk], sub = (solo ? [L.name, x.sub, T] : [x.sub]).filter(Boolean).join(' · ');
+  const st = x.lv ? '<small class="lv"><span class="dot"></span>En direct</small>' : x.done ? '<small>Terminé</small>' : '';
+  const lg = x.g ? logo(x.L.logo, x.L.abbr) + logo(x.R.logo, x.R.abbr) : logo(L.logo, L.abbr);
+  const act = x.g ? `data-act="match" data-id="${x.id}"` : `data-act="f1-gp" data-id="${x.f1}" data-t="${esc(x.t)}"`;
+  return `<button class="grr${x.done ? ' dn' : ''}" ${act}${x.g && x.mine ? ` style="${tcVars(x.L, x.R)}"` : ''}><span class="i"><span class="lgs">${lg}</span><span class="x"><b>${esc(x.n)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span><span class="h"><b>${esc(fmtT(x.a))}</b>${st}</span></span><span class="tk" aria-hidden="true"><i class="${x.l && x.r ? 'lr' : x.l ? 'l' : x.r ? 'r' : x.mine ? 'm' : ''}" style="left:${sc.x(x.a)}%;width:${(sc.x(x.b) - sc.x(x.a)).toFixed(2)}%"></i></span></button>`;
+}
+function grGrid(p, its) {
+  const sc = grScale(its), t = now(), on = t > sc.a && t < sc.b, my = its.filter(x => x.mine), ot = its.filter(x => !x.mine);
+  const cut = !p.all && ot.length > GR_MAX, os = cut ? ot.slice().sort((x, y) => y.lv - x.lv || x.rk - y.rk || x.a - y.a).slice(0, GR_MAX).sort((x, y) => x.a - y.a) : ot;
+  const seg = grSegs(its), mx = Math.max(...seg.map(s => s.n));
+  // les compétitions dans l'ordre de tes favoris, chacune avec son diffuseur ; ses matchs par heure
+  const lks = [...new Set(os.slice().sort((x, y) => x.rk - y.rk).map(x => x.lk))];
+  return `<section class="gbx grb${on ? ' on' : ''}" style="--nw:${sc.x(t)}%" aria-label="Ligne du temps"><div class="gra" aria-hidden="true"><div class="grx">${sc.tk.map(k => `<span style="left:${sc.x(k)}%">${esc(grHr(k))}</span>`).join('')}${on ? `<i style="left:${sc.x(t)}%"></i>` : ''}</div></div>
+  <div class="grl" aria-hidden="true"><div class="grx">${sc.tk.map(k => `<i style="left:${sc.x(k)}%"></i>`).join('')}${on ? `<i class="nw" style="left:${sc.x(t)}%"></i>` : ''}</div></div>
+  ${mx > 1 ? `<div class="grs" aria-hidden="true"><small>En même temps</small><div class="grx">${seg.map(s => `<i style="left:${sc.x(s.a)}%;width:${(sc.x(s.b) - sc.x(s.a)).toFixed(2)}%;--n:${(.1 + .5 * (s.n - 1) / Math.max(1, mx - 1)).toFixed(2)}">${s.n > 1 && (s.n === mx || (s.b - s.a) / (sc.b - sc.a) > .05) ? s.n : ''}</i>`).join('')}</div></div>` : ''}
+  ${my.length ? `<h2 class="grh">Tes favoris</h2>${my.map(x => grRow(x, sc, true)).join('')}` : ''}${lks.map(lk => `<h2 class="grh">${esc(LEAGUES[lk].name)}${TV_FR[lk] ? `<small>${esc(TV_FR[lk])}</small>` : ''}</h2>${os.filter(x => x.lk === lk).map(x => grRow(x, sc)).join('')}`).join('')}${cut ? `<button class="btn s grm" data-act="gr-all">Voir les ${ot.length - os.length} autres matchs</button>` : ''}</section>`;
+}
+const grName = its => its.length && new Date(its[0].a).getHours() >= GR_CUT && new Date(its[0].a).getHours() < 17 ? 'La grille de ta journée' : 'La grille de ta soirée';
+const grSpan = its => { const f = fmtT(its[0].a), z = its[its.length - 1].a; return `${its.length} match${its.length > 1 ? 's' : ''} de tes suivis, ${z > its[0].a ? `de ${f} à\u00a0${fmtT(z)}` : `à\u00a0${f}`}`; };
+function grPage(p) {
+  const all = grItems(p.d), left = all.filter(x => !x.done), its = p.dn || !left.length ? all : left, nm = grName(its), rdy = p.rdy === p.d || its.length > 0;
+  const ds = [0, 1, 2, 3].map(i => grOff() + i); if (!ds.includes(p.d)) ds.push(p.d);
+  let body = `<div class="lhseg nsd" role="group" aria-label="Jour">${ds.map(d => `<button data-act="gr-day" data-d="${d}" class="${d === p.d ? 'on' : ''}" aria-pressed="${d === p.d}">${esc(grLab(d))}</button>`).join('')}</div>`;
+  if (!rdy) body += '<div class="nsg">' + '<div class="skel"></div>'.repeat(4) + '</div>';
+  else if (!its.length) body += '<div class="lhempty"><b>Aucun match</b><span>Tes équipes et tes compétitions ne jouent pas entre 5 h et 5 h ce jour-là.</span></div>';
+  else { const say = grSay(left.length ? left : all);
+    body += (say.length ? `<ul class="grp">${say.map(s => `<li>${s}</li>`).join('')}</ul>` : '') + grGrid(p, its);
+    if (left.length && left.length < all.length) { const n = all.length - left.length; body += `<button class="btn s grm" data-act="gr-dn" aria-pressed="${!!p.dn}">${p.dn ? 'Masquer' : 'Voir'} ${n > 1 ? `les ${n} matchs terminés` : 'le match terminé'}</button>`; }
+    body += `<p class="bxs">Heures de ton téléphone. La fin est une estimation FanSight : la durée habituelle d’un match de ce sport, mesurée sur de vrais matchs, sans prolongation.${its.some(x => TV_FR[x.lk]) ? ' Diffuseurs : ceux qui montrent d’habitude la compétition en France.' : ''}</p>`; }
+  return `<div class="pgbar" style="background:var(--bg);color:var(--tx)"><button class="gb" data-act="pg-back" aria-label="Retour">${svg('back')}</button><b class="pgt" aria-hidden="true">${nm}</b><span style="width:44px"></span></div>
+  <header class="mphd nshd"><p class="eyebrow">${esc(dayOf(p.d).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }))}</p><h1>${nm}</h1><p>${its.length ? esc(grSpan(its)) : 'Les matchs de tes suivis, à ton heure'}</p></header><div class="mpw">${body}</div>`;
+}
+async function grLoad(p) {
+  const d = p.d; if (f1Followed()) f1Load();
+  await Promise.race([Promise.allSettled([d - 1, d, d + 1].map(o => loadDay(ymd(dayOf(o))))), new Promise(r => setTimeout(r, 15000))]); if (p.d === d) p.rdy = d;
+}
+const grOpen = d => { if (pgTop() && pgTop().kind === 'gr') return; pgPush({ kind: 'gr', tab: 'res', d: +d || grOff(), all: false, dn: false }); };
+const grGo = (p, f) => { f(); grLoad(p).then(() => { if (pgTop() === p) renderPage(); }); renderPage(); };
+setInterval(() => { if (document.hidden) return; const p = pgTop(); if (p && p.kind === 'gr') grLoad(p).then(() => { if (pgTop() === p) renderPage(); }); }, 60000);
+// l'entrée : dans l'onglet Matchs (aujourd'hui et les jours à venir) et dans « Aujourd'hui » de Pour toi, dès que deux matchs restent à jouer
+function grBtn(d) {
+  if (d < 0) return ''; d = d || grOff(); const its = grItems(d).filter(x => !x.done); if (its.length < 2) return '';
+  return `<button class="mpbt" data-act="gr-open" data-d="${d}"><span class="mpbi">${svg('gril')}</span><span><b>${grName(its)}</b><small>${esc(grSpan(its))}</small></span>${chevSvg()}</button>`;
+}
+
+/* ---------- « Le match en une minute » (n° 2 de la liste du 28 décembre 2026) ----------
+   Un match terminé rejoué en une minute au plus : le score monte, la courbe de l'écart se dessine, les moments clés arrivent un par un.
+   Tout vient du résumé d'ESPN (nsTrack vérifie que le déroulé retrouve le score final ; sinon, pas de film). En mode sans spoiler, le
+   film découvre le score au fur et à mesure : rien n'annonce la suite (ni durée, ni prolongation, ni échelle de la courbe). */
+const MN = { id: '', s: 0, on: false, at: 0, raf: 0, k: 0, i: -1 }, MNF = new WeakMap();
+const MN_MAX = 14, MN_SEC = 60;
+// le temps du match : [avancement (1 = fin du temps réglementaire), format]
+const mnF = (sp, j) => { const F = (j && j.format) || {}, R = F.regulation || {}; const hk = sp === 'hockey', nf = sp === 'football';
+  return { sp, n: sp === 'soccer' ? 2 : R.periods || (hk ? 3 : sp === 'baseball' ? 9 : 4), len: sp === 'soccer' ? 2700 : R.clock || (hk ? 1200 : nf ? 900 : 720), ot: (F.overtime || {}).clock || (nf ? 600 : 300), half: sp === 'soccer' || /half/i.test(String(R.slug || R.displayName || '')) }; };
+const mnT = (F, sec) => sec / (F.n * F.len);
+const mnMS = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const mnQ = (F, n) => n > F.n ? 'Prol.' : (F.half ? 'MT' : 'QT') + n;
+// ce qu'un but ou des points changent au score (o : l'écart d'avant pour le club qui marque, n : celui d'après)
+const mnTag = (o, n, first, soc, led) => first ? (soc ? 'Ouverture du score' : 'Premiers points') : o < 0 && n === 0 ? 'Égalisation' : o < 0 && n > 0 ? 'Passe devant' : o === 0 && n > 0 ? (led ? 'Reprend l’avantage' : 'Prend l’avantage') : o < 0 ? 'Réduit l’écart' : 'Creuse l’écart';
+// un tir au but : le compte de la séance est dans l'ordre de l'en-tête, comme le score
+const mnSo = (t, h, a, sd, b, ok, z) => { if (ok) z[sd]++; return { t, h, a, m: { k: 'so', sd, b, s: ok ? 'Tir au but réussi' : 'Tir au but manqué', so: [z.h, z.a] } }; };
+function mnShots(g, j) {
+  const hid = String(g.home.id), aid = String(g.away.id); const l = (j.shootout || []).flatMap(t => (t.shots || []).map(x => ({ n: +x.id || 0, k: +x.shotNumber || 0, sd: String(t.id) === hid ? 'h' : String(t.id) === aid ? 'a' : null, b: x.player || 'Tir au but', ok: !!x.didScore }))).filter(x => x.sd).sort((x, y) => x.k - y.k || x.n - y.n);
+  const c = (g.cup && g.cup.so) || {}, n = s => l.filter(x => x.sd === s && x.ok).length, w = g.home.winner ? 1 : g.away.winner ? -1 : 0; return l.length && (!w || Math.sign(n('h') - n('a')) === w) && (c[hid] == null || (+c[hid] === n('h') && +c[aid] === n('a'))) ? l : null;
+}
+function mnSoc(g, j, F) {
+  let h = 0, a = 0; const hid = String(g.home.id), aid = String(g.away.id); const E = []; let half = 0;
+  const ke = (j.keyEvents || []).map((e, i) => ({ e, i, p: (e.period || {}).number || 1, c: (e.clock || {}).value || 0 })).sort((x, y) => x.p - y.p || x.c - y.c || x.i - y.i);
+  ke.forEach(({ e, p, c }) => { const ty = String((e.type || {}).text || ''); const id = String((e.team || {}).id); const sd = id === hid ? 'h' : id === aid ? 'a' : null; if (e.shootout || p > 4) return;
+    const t = p === 1 ? Math.min(.5, c / 5400) : p === 2 ? Math.min(1, c / 5400) : Math.min(4 / 3, c / 5400);
+    const who = (e.participants || []).map(x => x.athlete && (x.athlete.shortName || x.athlete.displayName)).filter(Boolean); const k = String((e.clock || {}).displayValue || '').replace(/'/g, '’');
+    if (e.scoringPlay && sd) { if (sd === 'h') h++; else a++; const og = /own goal/i.test(ty), pen = /penalty/i.test(ty);
+      E.push({ t, h, a, m: { k: 'goal', sd, c: k, b: who[0] || 'But', s: og ? 'Contre son camp' : pen ? 'But sur penalty' : /header/i.test(ty) ? 'But de la tête' + (who[1] ? ', passe ' + mxDe(who[1]) : '') : who[1] ? 'Passe ' + mxDe(who[1]) : 'But', w: 9 } }); }
+    else if (/^red card/i.test(ty) && sd) E.push({ t, h, a, m: { k: 'red', sd, c: k, b: who[0] || 'Carton rouge', s: 'Carton rouge', w: 8 } });
+    else if (/^penalty - (saved|missed)/i.test(ty) && sd) E.push({ t, h, a, m: { k: 'miss', sd, c: k, b: who[0] || 'Penalty', s: /saved/i.test(ty) ? 'Penalty arrêté' : 'Penalty manqué', w: 7 } });
+    else if (ty === 'Halftime' && !half) { half = 1; E.push({ t: .5, h, a, m: { k: 'mk', b: 'Mi-temps' } }); }
+    else if (ty === 'Start Extra Time') E.push({ t: 1, h, a, m: { k: 'mk', b: 'Prolongation' } });
+  });
+  // la séance de tirs au but, tir par tir, quand le compte retrouve celui d'ESPN
+  const so = mnShots(g, j); if (so) { const t = Math.max(1, E.length ? E[E.length - 1].t : 1, F.ot2 || 1), z = { h: 0, a: 0 }; E.push({ t, h, a, m: { k: 'mk', b: 'Tirs au but' } }); so.forEach(x => E.push(mnSo(t, h, a, x.sd, x.b, x.ok, z))); }
+  return E;
+}
+function mnHoc(g, j) {
+  const ps = nhPlays(g, j); const E = [], z = { h: 0, a: 0 }; let per = 1, h = 0, a = 0;
+  ps.forEach(p => { if (p.pk === 'so') { if (per !== 9) { per = 9; E.push({ t: p.sec / 3600, h, a, m: { k: 'mk', b: 'Tirs au but' } }); }
+      if (p.sd && /^(goal|on|miss)$/.test(p.k)) E.push(mnSo(p.sec / 3600, h, a, p.sd, nhLead(p.t, p.who[0] && p.who[0].n) || (p.who[0] && p.who[0].n) || 'Tir au but', p.k === 'goal', z)); return; }
+    if (p.per > per) { per = p.per; const e = p.pk === 'ot' ? 3600 + (p.per - 4) * ps.otLen : (p.per - 1) * 1200; E.push({ t: e / 3600, h, a, m: { k: 'mk', b: p.pk === 'ot' ? nhCap(nhPerName(p.per, p.pdv)) : `Fin de la ${nhPerName(p.per - 1)}` } }); }
+    if (p.k !== 'goal' || !p.sd || (p.hs === h && p.as === a)) return; h = p.hs; a = p.as; const f = nhGoalFr(p);
+    E.push({ t: p.sec / 3600, h, a, m: { k: 'goal', sd: p.sd, c: `${p.pk === 'ot' ? 'Prol.' : 'P' + p.per} ${p.lab}`, b: f.b, s: f.s, w: 9 } }); });
+  return E;
+}
+function mnFoo(g, j, F) {
+  const E = []; let per = 1, h = 0, a = 0;
+  (j.scoringPlays || []).forEach(x => { const n = +((x.period || {}).number) || 1, L = n > F.n ? F.ot : F.len, c = bkClk((x.clock || {}).displayValue);
+    while (per < n) { E.push({ t: mnT(F, bkEnd(F, per)), h, a, m: per === 2 || per >= F.n ? { k: 'mk', b: per === 2 ? 'Mi-temps' : 'Prolongation' } : null }); per++; }
+    const d = (+x.homeScore || 0) - h + (+x.awayScore || 0) - a; h = +x.homeScore || 0; a = +x.awayScore || 0; const sd = nfSide(g, x.team && x.team.id), f = nfScFr(x) || (sd && { k: 'x', b: (sd === 'h' ? g.home : g.away).short, s: mxPl(d, 'point', 'points') });
+    E.push({ t: mnT(F, (n <= F.n ? (n - 1) * F.len : F.n * F.len + (n - 1 - F.n) * F.ot) + Math.max(0, L - c)), h, a, m: f && sd ? { k: f.k === 'td' ? 'goal' : 'pt', sd, c: `${mnQ(F, n)} ${String((x.clock || {}).displayValue || '')}`, b: nfNm(f.b), s: f.s, w: f.k === 'td' ? 4 : 2 } : null }); });
+  while (per < F.n) { E.push({ t: mnT(F, bkEnd(F, per)), h, a, m: per === 2 ? { k: 'mk', b: 'Mi-temps' } : null }); per++; }
+  return E;
+}
+function mnBas(g, j, F) {
+  const E = []; let h = 0, a = 0; const T = s => bkLoc(g, j, s);
+  mbRes(mbPlays(g, j)).forEach(p => { const d = p.bat === 'h' ? p.hs - h : p.as - a; if (!p.bat || (p.hs <= h && p.as <= a)) return; h = Math.max(h, p.hs); a = Math.max(a, p.as);
+    const f = d > 0 && mbFr(g, j, p.t); const hr = f && f.k === 'hr';
+    E.push({ t: ((p.inn - 1) * 2 + (p.bat === 'h' ? 1.5 : .5)) / (2 * F.n), h, a, m: d > 0 ? { k: hr ? 'goal' : 'pt', sd: p.bat, c: mbHalfName(p, true), b: (f && f.s) || T(p.bat), s: [(f && MB_K[f.k]) || '', f && f.d ? f.d + ' m' : '', mxPl(d, 'point', 'points')].filter(Boolean).join(' · '), w: (hr ? 3 : 1) + d } : null }); });
+  return E;
+}
+/* basket : trop de paniers pour les montrer tous. Les moments gardés : les fins de périodes, la plus grosse série, le plus gros écart de
+   chaque équipe (10 points ou plus), un joueur à 30, 40, 50 points, les paniers qui égalisent ou changent le leader dans les deux
+   dernières minutes, et la prise d'avantage définitive. */
+function mnBkt(g, j, F) {
+  const ps = bkPlays(g, j).filter(p => p.sc), N = bkNames(j); if (ps.length < 10) return null; const E = []; const at = new Map(); const L = s => bkLoc(g, j, s);
+  const nm = p => N[p.who[0]] || ''; const clk = p => `${mnQ(F, p.per)} ${p.lab}`; const kind = p => p.sv === 3 ? 'Panier à 3 points' : p.sv === 1 ? 'Lancer franc' : /dunk/i.test(p.t) ? 'Dunk' : 'Panier à 2 points';
+  const put = (p, m) => { const o = at.get(p.i); if (!o || m.w > o.w) at.set(p.i, Object.assign(m, { c: clk(p) })); };
+  const T = bkEnd(F, Math.max(F.n, ...ps.map(p => p.per))); let last = null, prev = 0; const pts = {}; const hi = { h: 0, a: 0 }, hp = {};
+  ps.forEach(p => { const d = p.hs - p.as; if (d > hi.h) { hi.h = d; hp.h = p; } if (-d > hi.a) { hi.a = -d; hp.a = p; }
+    if (Math.sign(d) && Math.sign(d) !== Math.sign(last ? last.d : 0)) last = { p, d };
+    const end = bkEnd(F, p.per); if (p.sd && p.per >= F.n && end - p.sec <= 120 && d !== prev && (d === 0 || (Math.sign(d) !== Math.sign(prev) && nm(p)))) put(p, { k: 'goal', sd: p.sd, b: nm(p) || L(p.sd), s: kind(p), tg: d === 0 ? 'Égalisation' : 'Passe devant', w: 9 });
+    const id = p.who[0]; if (id && p.sv && N[id]) { const o = pts[id] || 0; pts[id] = o + p.sv; const x = Math.floor(pts[id] / 10) * 10; if (x >= 30 && o < x) put(p, { k: 'pt', sd: p.sd, b: N[id], s: `Déjà ${pts[id]} points`, w: x / 10 + 1 }); }
+    prev = d; });
+  const run = bkRun(ps); if (run && run.net >= 8) put(run.b, { k: 'pt', sd: run.sd, b: `Série de ${run.p}-${run.q}`, s: `${L(run.sd)}, en ${bkMin(run.dur)}`, w: 6 });
+  ['h', 'a'].forEach(s => { if (hi[s] >= 10) put(hp[s], { k: 'pt', sd: s, b: `${hi[s]} points d’avance`, s: L(s), w: 5.5 }); });
+  if (last && last.p.sec > T * .15) put(last.p, { k: 'goal', sd: last.d > 0 ? 'h' : 'a', b: nm(last.p) && last.p.sd === (last.d > 0 ? 'h' : 'a') ? nm(last.p) : L(last.d > 0 ? 'h' : 'a'), s: kind(last.p), tg: 'Passe devant', w: 8 });
+  let per = 1, h = 0, a = 0; const mark = n => ({ k: 'mk', b: n > F.n ? cap1(bkPerName(F, n)) : F.half ? 'Mi-temps' : n === 3 ? 'Mi-temps' : `Fin du ${bkPerName(F, n - 1)}` });
+  ps.forEach(p => { while (per < p.per) { per++; E.push({ t: mnT(F, bkEnd(F, per - 1)), h, a, m: mark(per) }); } h = Math.max(h, p.hs); a = Math.max(a, p.as); E.push({ t: mnT(F, p.sec), h, a, m: at.get(p.i) || null }); });
+  return E;
+}
+function mnBuild(g, j) {
+  const sp = LEAGUES[g.lk].sport, fin = [+g.home.score, +g.away.score]; const tr = nsTrack(sp, j, String(g.home.id), fin); if (!tr) return null;
+  const F = mnF(sp, j); if (sp === 'soccer' && tr.ot) F.ot2 = 4 / 3; const E = sp === 'soccer' ? mnSoc(g, j, F) : sp === 'hockey' ? mnHoc(g, j) : sp === 'football' ? mnFoo(g, j, F) : sp === 'baseball' ? mnBas(g, j, F) : mnBkt(g, j, F); if (!E) return null;
+  const z = E[E.length - 1] || { h: 0, a: 0 }; if (sp !== 'basketball' && !(z.h === fin[0] && z.a === fin[1]) && !(tr.so && z.h === z.a)) return null;
+  // les étiquettes (égalisation, passe devant…) et l'ordre du temps
+  let ph = 0, pa = 0, pt = 0; const led = {}; E.forEach(e => { e.t = pt = Math.max(pt, e.t); const m = e.m; if (m && m.sd && !m.tg && (e.h !== ph || e.a !== pa) && sp !== 'basketball') { const s = m.sd === 'h' ? 1 : -1; m.tg = mnTag((ph - pa) * s, (e.h - e.a) * s, !ph && !pa, sp === 'soccer' || sp === 'hockey', led[m.sd]); if (/galisation|devant|avantage/.test(m.tg)) m.w += 4; } ph = e.h; pa = e.a; if (ph !== pa) led[ph > pa ? 'h' : 'a'] = 1; });
+  const ms = E.filter(e => e.m && !['mk', 'so'].includes(e.m.k)); if (ms.length > MN_MAX) ms.slice().sort((x, y) => x.m.w - y.m.w).slice(0, ms.length - MN_MAX).forEach(e => { e.m = null; });
+  // la fin : le vainqueur
+  const zs = E.filter(e => e.m && e.m.k === 'so').pop(), so = zs || tr.so || g.cup && g.cup.so && Object.keys(g.cup.so).length; const c = zs ? zs.m.so : so && g.cup && g.cup.so ? [+g.cup.so[g.home.id], +g.cup.so[g.away.id]] : null;
+  // un match nul d'un aller-retour a un « vainqueur » chez ESPN (l'équipe qualifiée) : seul le score du soir compte ici
+  const w = fin[0] > fin[1] ? 'h' : fin[1] > fin[0] ? 'a' : !so ? null : c && c[0] !== c[1] ? (c[0] > c[1] ? 'h' : 'a') : g.home.winner ? 'h' : g.away.winner ? 'a' : null; const W = w && (w === 'h' ? g.home : g.away);
+  const sc = w === 'a' ? `${fin[1]}-${fin[0]}` : `${fin[0]}-${fin[1]}`;
+  E.push({ t: Math.max(pt, tr.end), h: fin[0], a: fin[1], m: { k: 'end', sd: w, c: 'Fin', b: W ? W.short || W.name : 'Match nul', s: !W ? sc : so ? `Victoire aux tirs au but${c && c[0] >= 0 && c[1] >= 0 ? ` (${Math.max(...c)}-${Math.min(...c)})` : ''}` : `Victoire ${sc}${tr.ot ? (sp === 'baseball' ? ` en ${F.n + tr.ot} manches` : ' après prolongation') : ''}` } });
+  // le minutage du film : une pause à chaque moment, le reste réparti selon le temps du match, une minute au plus
+  const run = sp === 'basketball' ? 34 : 20, hold = m => !m ? 0 : m.k === 'mk' ? 1 : m.k === 'end' ? .8 : m.k === 'so' ? 1.4 : 2.3; const end = E[E.length - 1].t; let s = .5, p = 0;
+  E.forEach(e => { s += (e.t - p) / end * run; p = e.t; e.s = s; s += e.d = hold(e.m); });
+  const q = s > MN_SEC ? MN_SEC / s : 1; E.forEach(e => { e.s *= q; e.d *= q; });
+  let top = 0; E.forEach(e => { top = Math.max(top, Math.abs(e.h - e.a)); e.top = top; });
+  return { E, F, D: s * q, sp, min: sp === 'basketball' ? 8 : sp === 'football' ? 7 : 2, n: E.filter(e => e.m && !['mk', 'end'].includes(e.m.k)).length, sig: ((j.header || {}).id || '') };
+}
+function mnFilm(g, j) { if (!j || !nsOk(g)) return null; if (MNF.has(j)) return MNF.get(j); let f = null; try { f = mnBuild(g, j); } catch (e) { } MNF.set(j, f); return f; }
+const mnJ = id => { const s = D.summary[id]; return s && s.j; };
+// l'état du film à la seconde s : la dernière étape passée et le temps du match
+function mnAt(f, s) {
+  const E = f.E; let i = -1; while (i + 1 < E.length && E[i + 1].s <= s) i++; const e = E[i], n = E[i + 1]; const t0 = e ? e.t : 0, s0 = e ? e.s + e.d : 0;
+  return { i, t: !n ? t0 : t0 + (n.t - t0) * nsCl((s - s0) / Math.max(.001, n.s - s0)), h: e ? e.h : 0, a: e ? e.a : 0, top: Math.max(f.min, e ? e.top : 0) };
+}
+function mnClk(f, x) {
+  const F = f.F, e = f.E[x.i], m = e && Math.abs(x.t - e.t) < 1e-6 && e.m; if (x.i === f.E.length - 1) return 'Terminé'; if (x.t < 1e-6) return 'Début du match'; if (m && (m.k === 'mk' || m.k === 'so')) return m.k === 'so' ? 'Tirs au but' : m.b;
+  if (F.sp === 'soccer') { const q = m && /^(\d+)’(?:\+(\d+))?/.exec(m.c || ''); const n = q ? +q[1] : Math.min(120, Math.max(1, Math.ceil(x.t * 90 - 1e-4))); return `${n}${n === 1 ? 're' : 'e'}${q && q[2] ? '+' + q[2] : ''} minute`; }
+  if (F.sp === 'baseball') { const u = x.t * 2 * F.n, k = Math.floor(u / 2) + 1; return `${u % 2 < 1 ? 'Haut' : 'Bas'} de la ${mbOrd(k)} manche`; }
+  // arrêté sur un moment, la fin d'une période reste dans cette période (0:00, pas 12:00 de la suivante)
+  const sec = Math.max(0, x.t * F.n * F.len + (m ? -1e-3 : 1e-3)), R = F.n * F.len; const per = sec < R ? Math.floor(sec / F.len) + 1 : F.n + 1 + Math.floor((sec - R) / F.ot); const len = per > F.n ? F.ot : F.len, el = Math.round(sec < R ? sec % F.len : (sec - R) % F.ot);
+  return F.sp === 'hockey' ? `${nhCap(nhPerName(per))} · ${mnMS(el)}` : `${cap1(bkPerName(F, per))} · ${mnMS(len - el)}`;
+}
+const MN_W = 320, MN_H = 140;
+// l'écart, en unités du match : l'échelle suit le film (elle ne dit rien de la suite)
+function mnPath(f, up) { let d = 'M0 0', p = 0; const v = x => up ? Math.max(0, x) : Math.min(0, x); f.E.forEach(e => { const x = (e.t * MN_W).toFixed(2); d += `L${x} ${v(p)}L${x} ${v(e.h - e.a)}`; p = e.h - e.a; }); return d + `L${(f.E[f.E.length - 1].t * MN_W).toFixed(2)} 0Z`; }
+const mnG = (x, k) => `translate(0 ${MN_H / 2}) scale(${(1 / Math.max(1, x.t)).toFixed(4)} ${(-(MN_H / 2 - 10) / k).toFixed(4)})`;
+const mnDots = (f, x, k) => f.E.slice(0, x.i + 1).filter(e => e.m && !['mk', 'end', 'so'].includes(e.m.k)).map(e => `<circle class="${e.m.sd}" cx="${(e.t / Math.max(1, x.t) * MN_W).toFixed(1)}" cy="${(MN_H / 2 - (e.h - e.a) * (MN_H / 2 - 10) / k).toFixed(1)}" r="3.6"/>`).join('');
+function mnRow(g, e, nw) {
+  const m = e.m; if (m.k === 'mk') return `<li class="mk${nw ? ' nw' : ''}"><span>${esc(m.b)}</span><b>${mnSc(g, e)}</b></li>`; const T = m.sd ? (m.sd === 'h' ? g.home : g.away) : null;
+  return `<li class="${m.k}${nw ? ' nw' : ''}">${T ? svTile(g.lk, { id: T.id, abbreviation: T.abbr, logos: [{ href: T.logo }] }) : '<span></span>'}<span class="tx">${m.tg ? `<em>${esc(m.tg)}</em>` : m.k === 'end' ? '<em>Fin du match</em>' : ''}<b>${esc(m.b)}</b><small>${esc(m.s)}</small></span><span class="r"><b>${m.so ? mnSc(g, { h: m.so[0], a: m.so[1] }) : mnSc(g, e)}</b><small>${esc(m.k === 'end' ? '' : m.k === 'so' ? 'TAB' : m.c || '')}</small></span></li>`;
+}
+const mnSc = (g, e) => awayFirst(g) ? `${e.a}–${e.h}` : `${e.h}–${e.a}`;
+const mnList = (g, f, x, nw) => f.E.slice(0, x.i + 1).filter(e => e.m).reverse().map((e, i) => mnRow(g, e, nw && !i)).join('');
+const mnIco = f => MN.s >= f.D ? svg('sync') : svg(MN.on ? 'pause' : 'play');
+const mnLab = f => MN.s >= f.D ? 'Revoir le film' : MN.on ? 'Pause' : 'Lecture';
+// la méthode, sous les moments (écrite pareil pour tous les matchs d'un sport : elle n'annonce rien de celui-ci)
+const mnHow = f => 'Le match est rejoué par FanSight d’après le déroulé d’ESPN, en une minute au plus, avec une pause à chaque moment clé. ' + (f.sp === 'basketball' ? 'Il y a trop de paniers pour les montrer tous. Sont gardés : la plus grosse série (8 points d’écart ou plus), le plus gros écart de chaque équipe (10 points ou plus), un joueur à 30, 40 ou 50 points, les paniers qui égalisent ou changent l’équipe en tête dans les deux dernières minutes, et la dernière prise d’avantage.'
+  : `Sont gardés : ${{ soccer: 'les buts, les cartons rouges, les penalties manqués et les tirs au but', hockey: 'les buts et les tirs au but', football: 'les touchdowns, les field goals et les safeties', baseball: 'les actions qui rapportent des points' }[f.sp]} (${MN_MAX} au plus${f.sp === 'soccer' || f.sp === 'hockey' ? ', tirs au but à part' : ''} : les égalisations et les changements d’équipe en tête d’abord).`);
+function mnPage(p) {
+  const g = findGame(p.a), f = g && mnFilm(g, mnJ(p.a)); if (!f) return `<div class="pgbar mnb" style="background:var(--bg);color:var(--tx)"><button class="gb" data-act="pg-back" aria-label="Retour">${svg('back')}</button><b class="pgt">Le match en une minute</b><span style="width:44px"></span></div><div class="lhempty"><b>Film indisponible</b><span>ESPN ne détaille pas assez ce match pour le rejouer.</span></div>`;
+  const x = mnAt(f, MN.s), k = MN.k || x.top; const [L, R] = amSides(g); const side = t => `<div class="tm">${logo(t.logo, t.abbr, 'xl')}<b>${esc(t.short || t.name)}</b></div>`; const v = t => t === g.home ? x.h : x.a;
+  const F = f.F; const seps = f.sp === 'baseball' ? [] : Array.from({ length: F.n - 1 }, (_, i) => (i + 1) / F.n); const cx = Math.min(1, x.t) * MN_W;
+  return `<div class="pgbar mnb" style="background:var(--bg);color:var(--tx)"><button class="gb" data-act="pg-back" aria-label="Retour">${svg('back')}</button><b class="pgt">Le match en une minute</b><span style="width:44px"></span></div>
+  <div class="mnw">${tcWrap(g.home, g.away, `<section class="mnst"><p class="mnd">${esc(LEAGUES[g.lk].name)} · ${esc(new Date(g.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }))}</p>
+    <div class="mnsc">${side(L)}<div class="n"><b id="mnl">${v(L)}</b><i>–</i><b id="mnr2">${v(R)}</b></div>${side(R)}</div><p class="mnck" id="mnck">${esc(mnClk(f, x))}</p>
+    <div class="mnch"><span class="up">${esc(g.home.short || g.home.name)} devant</span><span class="dn">${esc(g.away.short || g.away.name)} devant</span><svg viewBox="0 0 ${MN_W} ${MN_H}" role="img" aria-label="L’écart au score, dessiné pendant le film"><defs><clipPath id="mncp"><rect x="0" y="0" height="${MN_H}" width="${cx.toFixed(1)}"/></clipPath></defs>
+      <g class="sp">${seps.map(s => `<line x1="${s * MN_W}" x2="${s * MN_W}" y1="6" y2="${MN_H - 6}"/>`).join('')}</g><g clip-path="url(#mncp)"><g id="mng" transform="${mnG(x, k)}"><path class="h" d="${mnPath(f, true)}"/><path class="a" d="${mnPath(f, false)}"/></g></g><line class="ax" x1="0" x2="${MN_W}" y1="${MN_H / 2}" y2="${MN_H / 2}"/><g id="mndt">${mnDots(f, x, k)}</g><line class="cu" id="mncu" x1="${cx.toFixed(1)}" x2="${cx.toFixed(1)}" y1="4" y2="${MN_H - 4}"/></svg></div></section>`)}
+    <div><ol class="mnls" id="mnls">${mnList(g, f, x)}</ol><p class="bxs mnm">${mnHow(f)}</p><p class="sr" id="mnsr" aria-live="polite"></p></div></div>
+  <div class="mnct"><input type="range" id="mnr" min="0" max="${f.D.toFixed(1)}" step="0.1" value="${MN.s.toFixed(1)}" style="--p:${(MN.s / f.D * 100).toFixed(1)}%" aria-label="Avancement du film"><div class="bt"><button data-act="mn-re" aria-label="Revenir au début">${svg('mnre')}</button><button class="pl" data-act="mn-pl" id="mnpl" aria-label="${mnLab(f)}">${mnIco(f)}</button><button data-act="mn-nx" aria-label="Moment suivant">${svg('mnnx')}</button></div></div>`;
+}
+function mnDraw(g, f, jump) {
+  const x = mnAt(f, MN.s); const $$1 = id => document.getElementById(id); if (!$$1('mnls')) return; const [L, R] = amSides(g); const v = t => t === g.home ? x.h : x.a;
+  MN.k = jump || !MN.k ? x.top : MN.k + (x.top - MN.k) * .18; const k = MN.k;
+  [['mnl', v(L)], ['mnr2', v(R)]].forEach(([id, n]) => { const e = $$1(id); if (e.textContent !== String(n)) { e.textContent = n; if (!jump && f.sp !== 'basketball') { e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); } } });
+  const c = mnClk(f, x); if ($$1('mnck').textContent !== c) $$1('mnck').textContent = c;
+  const cx = (Math.min(1, x.t) * MN_W).toFixed(1); document.querySelector('#mncp rect').setAttribute('width', cx); ['x1', 'x2'].forEach(a => $$1('mncu').setAttribute(a, cx)); $$1('mng').setAttribute('transform', mnG(x, k));
+  document.querySelector('.mnch .sp').style.opacity = x.t > 1 ? 0 : ''; $$1('mndt').innerHTML = mnDots(f, x, k);
+  if (x.i !== MN.i) { const m = f.E[x.i] && f.E[x.i].m; if (m && !jump) $$1('mnsr').textContent = [m.tg, m.b, m.s, m.so ? '' : mnSc(g, f.E[x.i])].filter(Boolean).join(', ');
+    const had = f.E.slice(0, MN.i + 1).filter(e => e.m).length, has = f.E.slice(0, x.i + 1).filter(e => e.m).length; if (had !== has) $$1('mnls').innerHTML = mnList(g, f, x, !jump && has === had + 1); MN.i = x.i; }
+  const r = $$1('mnr'); r.value = MN.s.toFixed(1); r.style.setProperty('--p', (MN.s / f.D * 100).toFixed(1) + '%'); r.setAttribute('aria-valuetext', c);
+}
+const mnRM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function mnBtn2(f) { const b = document.getElementById('mnpl'); if (b) { b.innerHTML = mnIco(f); b.setAttribute('aria-label', mnLab(f)); } }
+function mnTick(at) {
+  MN.raf = 0; const p = pgTop(); if (!p || p.kind !== 'mn' || !MN.on) { MN.on = false; return; } const g = findGame(p.a), f = g && mnFilm(g, mnJ(p.a)); if (!f || document.hidden) { MN.on = false; if (f) mnBtn2(f); return; }
+  const dt = Math.min(.1, Math.max(0, (at - (MN.at || at)) / 1000));
+  // animations réduites : pas de courbe qui avance, on passe d'un moment au suivant toutes les deux secondes et demie
+  if (mnRM()) { MN.w = (MN.w || 0) + dt; if (MN.w < 2.5) { MN.at = at; MN.raf = requestAnimationFrame(mnTick); return; } MN.w = 0; mnNext(f); } else MN.s = Math.min(f.D, MN.s + dt);
+  MN.at = at; mnDraw(g, f, mnRM()); if (MN.s >= f.D) mnEnd(g, f); else MN.raf = requestAnimationFrame(mnTick);
+}
+function mnEnd(g, f) { MN.on = false; MN.s = f.D; mnBtn2(f); if (masked(g)) { UI.revealed[g.id] = true; if (UI.match === g.id) renderMatch(); } }
+function mnNext(f) { const e = f.E.find(e => e.m && e.s > MN.s + .01); MN.s = e && e !== f.E[f.E.length - 1] ? e.s + .01 : f.D; }
+function mnPlay(on) { const p = pgTop(); const g = p && p.kind === 'mn' && findGame(p.a), f = g && mnFilm(g, mnJ(p.a)); if (!f) return; if (on && MN.s >= f.D) { MN.s = 0; MN.k = 0; mnDraw(g, f, true); } MN.on = on; MN.at = 0; MN.w = 2.5; mnBtn2(f); if (on && !MN.raf) MN.raf = requestAnimationFrame(mnTick); }
+function mnSeek(s, nx) { const p = pgTop(); const g = p && p.kind === 'mn' && findGame(p.a), f = g && mnFilm(g, mnJ(p.a)); if (!f) return; if (nx) mnNext(f); else MN.s = nsCl(s, 0, f.D); MN.w = 0; mnDraw(g, f, true); if (MN.s >= f.D) mnEnd(g, f); else mnBtn2(f); }
+function mnOpen(id) { const g = findGame(id); if (!g || !mnFilm(g, mnJ(id)) || (pgTop() && pgTop().kind === 'mn')) return; Object.assign(MN, { id, s: 0, k: 0, i: -1, on: false }); pgPush({ kind: 'mn', tab: 'res', a: id }); setTimeout(() => mnPlay(true), 500); }
+// l'entrée, en tête de l'onglet Match d'un match terminé (en mode sans spoiler aussi : aucun chiffre n'y est écrit)
+function mnBtn(g, j) { const f = mnFilm(g, j); return f && (f.n || masked(g)) ? `<button class="mpbt mnbt" data-act="mn-open" data-id="${esc(g.id)}"><span class="mpbi">${svg('play')}</span><span><b>Le match en une minute</b><small>${masked(g) ? 'Le score se découvre au fil du film' : `Le score, la courbe et ${f.n > 1 ? `${f.n} moments clés` : 'les moments clés'}`}</small></span>${chevSvg()}</button>` : ''; }
+
 /* les caps : le chiffre rond suivant d'un total en carrière (saison régulière), d'après ESPN */
 const CA_DEF = {
   basketball: [[/^totals$/, 'PTS', 'point', 'points', 'points'], [/^totals$/, 'REB', 'rebond', 'rebonds', 'rebonds'], [/^totals$/, 'AST', 'passe décisive', 'passes décisives', 'passes décisives'],
@@ -17525,7 +18039,7 @@ function duAthPage(p) {
   return head + `<div class="pgbody"><div class="duw">${duQuiz(q)}${sec.join('')}</div></div>`;
 }
 const duPage = p => p.w === 'p' ? duAthPage(p) : duTeamsPage(p);
-function renderPage() { const p = pgTop(); if (!p) return; const fix = fsPatch($('#page-in'), $('#page'), p.kind === 'ath' ? paPage(p) : p.kind === 'duel' ? duPage(p) : p.kind === 'mpx' ? mpPage(p) : p.kind === 'gl' ? glPage(p) : p.kind === 'sea' ? ssPage(p) : p.kind === 'gp' ? f1GpPage(p) : p.kind === 'tnev' ? tnEvPage(p) : p.kind === 'tnm' ? tnMPage(p) : p.kind === 'mmev' ? mmEvPage(p) : p.kind === 'mmb' ? mmBPage(p) : p.kind === 'team' ? (isRace(p.lk) ? f1Person(p) : isTen(p.lk) ? tnPerson(p) : isMma(p.lk) ? mmPerson(p) : teamPage(p)) : isRace(p.lk) ? f1League(p) : isTen(p.lk) ? tnLeague(p) : isMma(p.lk) ? mmLeague(p) : leaguePage(p), p); seaAfterRender(p); mlFit('#page'); fix(); tmPlace(p); if (p.kind === 'gp' || p.kind === 'tnm' || p.kind === 'mmb') shXPrep(p); }
+function renderPage() { const p = pgTop(); if (!p) return; const fix = fsPatch($('#page-in'), $('#page'), p.kind === 'ath' ? paPage(p) : p.kind === 'duel' ? duPage(p) : p.kind === 'mpx' ? mpPage(p) : p.kind === 'ns' ? nsPage(p) : p.kind === 'gr' ? grPage(p) : p.kind === 'mn' ? mnPage(p) : p.kind === 'gl' ? glPage(p) : p.kind === 'sea' ? ssPage(p) : p.kind === 'gp' ? f1GpPage(p) : p.kind === 'tnev' ? tnEvPage(p) : p.kind === 'tnm' ? tnMPage(p) : p.kind === 'mmev' ? mmEvPage(p) : p.kind === 'mmb' ? mmBPage(p) : p.kind === 'team' ? (isRace(p.lk) ? f1Person(p) : isTen(p.lk) ? tnPerson(p) : isMma(p.lk) ? mmPerson(p) : teamPage(p)) : isRace(p.lk) ? f1League(p) : isTen(p.lk) ? tnLeague(p) : isMma(p.lk) ? mmLeague(p) : leaguePage(p), p); seaAfterRender(p); mlFit('#page'); fix(); tmPlace(p); if (p.kind === 'gp' || p.kind === 'tnm' || p.kind === 'mmb') shXPrep(p); }
 
 /* =========================================================
    RANGEMENT AU DOIGT (rail, Mon espace, premiers pas)
@@ -17598,6 +18112,18 @@ document.addEventListener('click', e => {
     case 'ry-rev': if (k) RY.rev[k] = true; renderPage(); break;
     case 'cr-o': if (k) CR.op[k] = !CR.op[k]; if (UI.view === 'home' && t.closest('#v-home')) renderHome(); else renderPage(); break;
     case 'mp-open': mpOpen(); break;
+    case 'mn-open': mnOpen(t.dataset.id); break;
+    case 'mn-pl': mnPlay(!MN.on); break;
+    case 'mn-re': mnSeek(0); mnPlay(true); break;
+    case 'mn-nx': mnSeek(0, true); break;
+    case 'gr-open': grOpen(t.dataset.d); break;
+    case 'gr-day': { const p = pgTop(); if (!p || p.kind !== 'gr' || p.d === +t.dataset.d) break; grGo(p, () => { p.d = +t.dataset.d; p.all = p.dn = false; }); break; }
+    case 'gr-all': { const p = pgTop(); if (p && p.kind === 'gr') { p.all = true; renderPage(); } break; }
+    case 'gr-dn': { const p = pgTop(); if (p && p.kind === 'gr') { p.dn = !p.dn; renderPage(); } break; }
+    case 'ns-open': nsOpen(t.dataset.d); break;
+    case 'ns-day': { const p = pgTop(); if (!p || p.kind !== 'ns' || p.d === +t.dataset.d) break; p.d = +t.dataset.d; p.all = false; nsPgLoad(p).then(() => { if (pgTop() === p) renderPage(); }); renderPage(); break; }
+    case 'ns-all': { const p = pgTop(); if (!p || p.kind !== 'ns') break; p.all = true; nsPgLoad(p).then(() => { if (pgTop() === p) renderPage(); }); renderPage(); break; }
+    case 'ns-go': (UI.nsV = UI.nsV || {})[t.dataset.id] = 1; openMatch(t.dataset.id); break;
     case 'mp-off': if (t.dataset.id) { MP.off.add(t.dataset.id); MP.pin.delete(t.dataset.id); } renderPage(); break;
     case 'mp-pin': if (t.dataset.id) { MP.pin.add(t.dataset.id); MP.off.delete(t.dataset.id); MP.up[t.dataset.id] = now() + MP_UP; } renderPage(); break;
     case 'af-rev': if (k) AF.rev[k] = true; renderHome(); break;
@@ -17805,7 +18331,7 @@ document.addEventListener('click', e => {
   } } finally { FS_TAP = null; }
 });
 document.addEventListener('change', e => { if (e.target.id === 'ctheme') { const v = e.target.value; S.theme = ['auto', 'dark', 'light'].includes(v) ? v : 'auto'; save(); if (window.fsTheme) window.fsTheme(S.theme); } if (e.target.id === 'copen') { const v = e.target.value; S.compOpen = v === 'all' || v === 'last' || LEAGUES[v] ? v : 'all'; save(); } });
-document.addEventListener('input', e => { if (e.target.id === 'obq') { OB.q = e.target.value; obUpdate(); return; } if (e.target.id === 'q') { UI.query = e.target.value; UI._focusQ = true; renderHome(); } });
+document.addEventListener('input', e => { if (e.target.id === 'mnr') { mnSeek(+e.target.value); return; } if (e.target.id === 'obq') { OB.q = e.target.value; obUpdate(); return; } if (e.target.id === 'q') { UI.query = e.target.value; UI._focusQ = true; renderHome(); } });
 // sur l'accueil, le calendrier ouvre l'onglet Matchs au jour choisi
 $('#datepick').addEventListener('change', e => { const v = e.target.value; if (!v) return; const d = new Date(v + 'T12:00:00'); const o = Math.round((d - dayOf(0)) / DAY); if (UI.view === 'home') { UI.day = o; go('games'); loadDay(ymd(dayOf(o))).then(() => { if (UI.day === o) reDay(); }); } else changeDay(o); });
 window.addEventListener('popstate', () => { if (UI.skipPop) { UI.skipPop--; return; } const top = UI.layers[UI.layers.length - 1]; if (top === 'page') pgBack(true); else if (top === 'me') meBack(true); else if (top === 'yr') yrClose(true); else if (top === 'reader') closeReader(true); else if (top === 'match') closeMatch(true); });
