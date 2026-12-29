@@ -2139,6 +2139,9 @@ button.duv.duq:active{transform:scale(.9);background:var(--s2)}
 .dumt b{font-weight:600;overflow-wrap:anywhere}
 .dumt.lose{color:var(--mu)}
 .dumt .lg{width:22px;height:22px}
+.pjl{font-size:11px;line-height:1.35;color:var(--mu);min-width:0}.pjl.a{grid-column:1;text-align:right}.pjl.b{grid-column:3}
+.pjs{margin-top:18px}.pjb .duh{margin-top:14px;align-items:flex-start}.pjb .dumr{row-gap:5px}.pjb .duml{margin-top:16px}
+.dugo small{display:block;margin-top:3px;font-size:11px;font-weight:400;color:var(--mu)}
 .dums{font-family:var(--an);font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .dusbk{display:flex;align-items:center;gap:6px;padding:6px 0 10px;font-size:13px;font-weight:600;color:var(--tx2)}
 .dusbk .ic{width:18px;height:18px}
@@ -19883,6 +19886,119 @@ function duAth(s) {
   return { s, c, a, ov: c.ov, L, name: a.displayName || '', short: f1Last(a.displayName || '') || a.displayName || '', lg: paHs(a), abbr: initials(a.displayName || ''),
     sub: [amPos(L.sport, a.position), tm.displayName || tm.name || ''].filter(Boolean).join(' · '), tile: '#ffffff' };
 }
+/* ---------- quand ils se sont affrontés (n° 6 de la liste du 29 décembre 2026 au soir) ----------
+   Dans le comparateur de joueurs : les matchs où ils ont joué tous les deux, l'un contre l'autre. Hors football, les carnets de matchs
+   d'ESPN (athletes/{id}/gamelog?season=AAAA) des deux joueurs, recoupés match par match. En football, ESPN ne rend pour les saisons
+   passées que la Ligue des champions : l'app part donc des clubs de chacun (athletes/{id}/bio), lit les calendriers, puis la feuille de
+   chaque match entre deux de ces clubs. D'office les six dernières saisons communes, le reste sur demande. Les saisons finies ne changent
+   plus, elles sont gardées (sifflet.duels, douze duels) : { 'nba:1966:3975': { t, ys: [années lues], T: { id: [nom, court, sigle, logo] },
+   l: [[match, seconde, ligue, année, premier joueur à domicile, son score, l'autre, son club, l'autre, ses chiffres, les siens, playoffs, prolongation, compétition], …] } } */
+const PJ = { m: null, v: {} }, PJ_KEY = 'sifflet.duels', PJ_N = 6, PJ_SOC = 'https://site.api.espn.com/apis/site/v2/sports/soccer/';
+// [nom chez ESPN, libellé, abrégé « un|plusieurs », m : moyenne par match, l : le plus bas est le mieux, i : manches]
+const PJ_ST = {
+  basketball: [[['points', 'Points par match', 'pt|pts', 'm'], ['totalRebounds', 'Rebonds par match', 'reb', 'm'], ['assists', 'Passes décisives par match', 'pd', 'm']]],
+  hockey: [[['goals', 'Buts', 'but|buts', ''], ['assists', 'Passes décisives', 'passe|passes', '']], [['saves', 'Arrêts', 'arrêt|arrêts', ''], ['goalsAgainst', 'Buts encaissés', 'encaissé|encaissés', 'l']]],
+  football: [[['passingYards', 'Yards à la passe par match', 'yds', 'm'], ['passingTouchdowns', 'Touchdowns à la passe', 'TD', ''], ['interceptions', 'Interceptions lancées', 'int', 'l']],
+    [['rushingYards', 'Yards à la course par match', 'yds', 'm'], ['rushingTouchdowns', 'Touchdowns à la course', 'TD', '']],
+    [['receivingYards', 'Yards à la réception par match', 'yds', 'm'], ['receptions', 'Réceptions', 'réc.', ''], ['receivingTouchdowns', 'Touchdowns à la réception', 'TD', '']],
+    [['totalTackles', 'Plaquages', 'plaq.', ''], ['sacks', 'Sacks', 'sack|sacks', ''], ['passesDefended', 'Passes défendues', 'p. déf.', '']]],
+  baseball: [[['hits', 'Coups sûrs', 'CS', ''], ['homeRuns', 'Coups de circuit', 'CC', ''], ['RBIs', 'Points produits', 'PP', '']], [['innings', 'Manches lancées', 'ML', 'i'], ['strikeouts', 'Retraits sur prises', 'RP', ''], ['earnedRuns', 'Points mérités', 'PM', 'l']]],
+  soccer: [[['goals', 'Buts', 'but|buts', ''], ['assists', 'Passes décisives', 'passe|passes', '']]]
+};
+// le groupe de chiffres d'un joueur : celui dont le premier vient en tête de son carnet (-1 : un botteur, par exemple)
+function pjGrp(sp, N) { let b = -1, bi = 1e3; (PJ_ST[sp] || []).forEach((g, i) => { const k = (N || []).indexOf(g[0][0]); if (k >= 0 && k < bi) { bi = k; b = i; } }); return b; }
+const pjNum = (v, i) => { const n = parseFloat(String(v == null ? '' : v).replace(',', '')); return !isFinite(n) ? null : i ? Math.floor(n) * 3 + Math.round(n % 1 * 10) : n; }; // les manches se comptent en tiers
+const pjSh = (v, i) => i ? Math.floor(v / 3) + (v % 3 ? ['', '⅓', '⅔'][v % 3] : '') : String(v).replace('.', ',');
+const pjKey = p => { const a = String(p.a), b = String(p.b); return [famOf(p.la), ...(+a < +b ? [a, b] : [b, a])].join(':'); };
+const pjY = (lk, y) => (rtCal(lk) || LEAGUES[lk].sport === 'football' ? String(y) : LEAGUES[lk].sport === 'soccer' ? `${y}-${String(y + 1).slice(2)}` : `${y - 1}-${String(y).slice(2)}`).replace('-', '\u2011');
+function pjStore() {
+  if (PJ.m) return PJ.m; PJ.m = {}; let o = null; try { o = JSON.parse(localStorage.getItem(PJ_KEY) || 'null'); } catch (e) { }
+  const int = v => Number.isInteger(v), id = v => typeof v === 'string' && /^\d{1,12}$/.test(v), st = v => typeof v === 'string' && v.length < 200, vals = v => Array.isArray(v) && v.length < 5 && v.every(x => x === null || typeof x === 'number' && isFinite(x));
+  const row = r => Array.isArray(r) && r.length === 14 && id(r[0]) && [1, 3, 4, 5, 6, 11].every(i => int(r[i])) && st(r[2]) && id(r[7]) && id(r[8]) && vals(r[9]) && vals(r[10]) && st(r[12]) && st(r[13]);
+  if (isObj(o)) Object.entries(o).slice(-12).forEach(([k, v]) => { if (/^[a-z]{2,12}:\d{1,12}:\d{1,12}$/.test(k) && isObj(v) && int(v.t) && Array.isArray(v.ys) && v.ys.every(int) && Array.isArray(v.l) && v.l.every(row) && isObj(v.T) && Object.values(v.T).every(t => Array.isArray(t) && t.length === 4 && t.every(st)) && v.l.every(r => v.T[r[7]] && v.T[r[8]])) PJ.m[k] = { t: v.t, ys: v.ys, T: v.T, l: v.l }; });
+  return PJ.m;
+}
+async function pjEach(q, f, n = 6) { q = q.slice(); await Promise.all(Array.from({ length: Math.min(n, q.length) }, async () => { while (q.length) await f(q.shift()); })); }
+const pjGet = async (u, ms = 12000) => JSON.parse(await fetchT(u + (u.includes('?') ? '&' : '?') + 'fs-idx=1', ms));
+// un carnet : { match: [playoffs, ses chiffres] }, présaison écartée
+function pjLog(j, sp, gi) {
+  const o = {}, N = (j && j.names) || [], g = (PJ_ST[sp] || [])[gi] || []; ((j && j.seasonTypes) || []).forEach(t => { const nm = t.displayName || ''; if (/pre-?season|all-?star/i.test(nm)) return; const ph = /post-?season/i.test(nm) ? 1 : /play.?in/i.test(nm) ? 2 : 0;
+    (t.categories || []).forEach(c => { if (c.type === 'event') (c.events || []).forEach(e => { o[e.eventId] = [ph, g.map(q => { const i = N.indexOf(q[0]); return i < 0 ? null : pjNum((e.stats || [])[i], q[3] === 'i'); })]; }); }); });
+  return o;
+}
+function pjCross(lk, y, ja, jb, e, out) {
+  const sp = LEAGUES[lk].sport, a = pjLog(ja, sp, e.g[0]), b = pjLog(jb, sp, e.g[1]), tm = x => String((x.team || {}).id || (String((x.opponent || {}).id) === String(x.homeTeamId) ? x.awayTeamId : x.homeTeamId));
+  Object.keys(a).forEach(id => { const x = b[id] && ja.events && ja.events[id], z = x && jb.events && jb.events[id]; if (!z || !x.opponent || !z.opponent || !safe.id(id)) return; const ta = tm(x), tb = tm(z);
+    if (String(x.opponent.id) !== tb || String(z.opponent.id) !== ta || ta === tb || [x.team, x.opponent, z.team].some(t => t && t.isAllStar) || /all-?star|4 nations/i.test(x.eventNote || '')) return; // coéquipiers, exhibitions
+    [[tb, x.opponent], [ta, z.opponent]].forEach(([i, t]) => { const T = (D.lteams[lk] || []).find(q => String(q.t.id) === i); e.T[i] = [t.displayName || '', (T && (T.t.shortDisplayName || T.t.name)) || t.displayName || '', t.abbreviation || '', safe.url(t.logo) || '']; });
+    const h = String(x.homeTeamId) === ta, sc = [+x.homeTeamScore, +x.awayTeamScore]; if (!sc.every(isFinite)) return; const ot = /\b(\d?OT|SO)\b/.exec(x.score || '');
+    out.push([String(id), Math.round(Date.parse(x.gameDate) / 1000), lk, y, h ? 1 : 0, sc[h ? 0 : 1], sc[h ? 1 : 0], ta, tb, a[id][1], b[id][1], a[id][0], ot ? ot[1] : '', '']); });
+}
+// la feuille d'un match de football : le club de chacun s'il a joué, ses buts et ses passes (les actions d'ESPN, car les statistiques manquent en coupe)
+function pjSheet(j, id) {
+  const t = ((j && j.rosters) || []).find(r => (r.roster || []).some(x => x.athlete && String(x.athlete.id) === id && (x.starter || x.subbedIn))); if (!t) return null;
+  let g = 0, a = 0; (j.keyEvents || []).forEach(k => { if (!k.scoringPlay || k.shootout || /own goal/i.test((k.type || {}).text || '')) return; const P = (k.participants || []).map(x => String((x.athlete || {}).id)); if (P[0] === id) g++; if (P[1] === id) a++; });
+  return [String((t.team || {}).id), [g, a]];
+}
+async function pjSoc(e, ids, all) {
+  if (!e.bio) e.bio = await Promise.all(ids.map(async i => ((await pjGet(paApi('pl', i, 'bio'))).teamHistory || []).filter(t => t && /^\d{1,9}$/.test(String(t.id)) && !/\/countries\//.test(t.logo || '')).map(t => [String(t.id), rtSp(t.seasons)])));
+  const on = (i, y) => e.bio[i].filter(t => t[1].some(([a, b]) => y >= a && (!b || y <= b))).map(t => t[0]); // la dernière année comprise : la feuille tranche
+  if (!e.cy) { const now0 = e.bio[0].concat(e.bio[1]).find(t => t[1].some(z => !z[1])); const j = now0 ? await pjGet(`${PJ_SOC}all/teams/${now0[0]}/schedule`) : null; e.cy = +(((j || {}).requestedSeason || {}).year) || new Date(now()).getFullYear() - (new Date(now()).getMonth() < 6 ? 1 : 0); }
+  const com = []; for (let y = e.cy; y >= TS_MIN; y--) if (on(0, y).length && on(1, y).length) com.push(y); e.com = com;
+  const ys = pjTodo(e, all), m = +(ys.reduce((n, y) => n + on(1, y).length, 0) < ys.reduce((n, y) => n + on(0, y).length, 0)), Q = [], bad = new Set(), got = new Set(); ys.forEach(y => on(m, y).forEach(t => Q.push([y, t])));
+  const C = {}; await pjEach(Q, async ([y, t]) => { let j; try { j = await pjGet(`${PJ_SOC}all/teams/${t}/schedule?season=${y}`); } catch (er) { bad.add(y); return; } if (+((j.requestedSeason || {}).year) !== y) return; const op = on(1 - m, y);
+    tsClean(j.events, true).forEach(ev => { const c = (ev.competitions || [])[0] || {}, cs = c.competitors || [], sl = (ev.league || {}).slug || ''; if (cs.length === 2 && safe.id(ev.id) && ((c.status || {}).type || {}).completed && !RV_AM.test(sl) && /^[a-z0-9._-]{3,40}$/.test(sl) && cs.some(x => x.team && String(x.team.id) !== t && op.includes(String(x.team.id)))) C[ev.id] = { ev, cs, sl, y }; }); });
+  await pjEach(Object.values(C), async ({ ev, cs, sl, y }) => { let j; try { j = await pjGet(`${PJ_SOC}${sl}/summary?event=${ev.id}`, 15000); } catch (er) { bad.add(y); return; }
+    if (!((j.rosters || []).some(r => (r.roster || []).length))) { e.nr.add(String(ev.id)); return; } const a = pjSheet(j, ids[0]), b = pjSheet(j, ids[1]); if (!a || !b || a[0] === b[0]) return;
+    const sc = t => { const c = cs.find(x => String(x.team.id) === t); return c ? +(isObj(c.score) ? c.score.value : c.score) : NaN; }, s = [sc(a[0]), sc(b[0])], h = cs.find(c => c.homeAway === 'home'); if (!s.every(Number.isInteger)) return;
+    cs.forEach(c => { const t = c.team; e.T[t.id] = [t.displayName || '', t.shortDisplayName || t.displayName || '', t.abbreviation || '', safe.url(((t.logos || [])[0] || {}).href || t.logo) || '']; });
+    const lk = lkOfSlug(sl); e.nw.push([String(ev.id), Math.round(Date.parse(ev.date) / 1000), lk || '', y, h && String(h.team.id) === a[0] ? 1 : 0, s[0], s[1], a[0], b[0], a[1], b[1], 0, cs.some(c => c.shootoutScore != null || (c.score || {}).shootoutScore != null) ? 'SO' : '', lk ? '' : String((ev.league || {}).shortName || (ev.league || {}).name || '').slice(0, 60)]); }, 5);
+  ys.forEach(y => { if (!bad.has(y)) got.add(y); }); return [got, bad];
+}
+async function pjUs(e, lk, ids, all) {
+  loadLeagueTeams(lk); if (!e.J) { const J = await Promise.all(ids.map(i => pjGet(paApi(lk, i, 'gamelog')))); e.J = J.map(j => { const f = (j.filters || []).find(x => x.name === 'season') || {}; return { v: +f.value || 0, ys: (f.options || []).map(o => +o.value).filter(Boolean), j }; }); e.cy = Math.max(e.J[0].v, e.J[1].v); e.g = J.map(j => pjGrp(LEAGUES[lk].sport, j.names)); }
+  await loadLeagueTeams(lk); e.com = e.J[0].ys.filter(y => e.J[1].ys.includes(y)).sort((a, b) => b - a); const got = new Set(), bad = new Set();
+  await pjEach(pjTodo(e, all), async y => { try { const [a, b] = await Promise.all([0, 1].map(k => e.J[k].v === y ? e.J[k].j : pjGet(paApi(lk, ids[k], 'gamelog') + '?season=' + y))); pjCross(lk, y, a, b, e, e.nw); got.add(y); } catch (er) { bad.add(y); } }, 4);
+  return [got, bad];
+}
+const pjTodo = (e, all) => e.com.filter(y => (all || y > e.com[0] - PJ_N) && !e.ys.has(y));
+function pjLoad(p, all) {
+  const k = pjKey(p), ids = k.split(':').slice(1), L = LEAGUES[p.la]; let e = PJ.v[k]; if (e && e.p) return e; if (e && !all && now() - e.at < 30 * MIN) return e;
+  if (!e || !all) { const s = pjStore()[k]; e = PJ.v[k] = { at: 0, ys: new Set(s ? s.ys : []), T: s ? { ...s.T } : {}, l: s ? s.l.slice() : [], com: [], nr: new Set(), g: [0, 0], cy: 0 }; } e.nw = []; e.all = all; const rr = () => { const q = pgTop(); if (q && q.kind === 'duel' && q.w === 'p' && pjKey(q) === k) renderPage(); };
+  e.p = (L.sport === 'soccer' ? pjSoc(e, ids, all) : pjUs(e, p.la, ids, all)).then(([got, bad]) => { got.forEach(y => e.ys.add(y)); e.bad = bad.size; e.l = e.l.concat(e.nw.filter(r => got.has(r[3]) && !e.l.some(q => q[0] === r[0]))).sort((a, b) => b[1] - a[1]); e.at = now(); e.err = 0;
+    const M = pjStore(), keep = e.l.filter(r => r[3] < e.cy), T = {}; keep.forEach(r => { T[r[7]] = e.T[r[7]]; T[r[8]] = e.T[r[8]]; }); delete M[k]; M[k] = { t: now(), ys: [...e.ys].filter(y => y < e.cy), T, l: keep };
+    try { localStorage.setItem(PJ_KEY, JSON.stringify(Object.fromEntries(Object.entries(M).sort((a, b) => a[1].t - b[1].t).slice(-12)))); } catch (er) { } })
+    .catch(() => { e.err = 1; e.at = now() - 29 * MIN; }).finally(() => { e.p = null; rr(); });
+  return e;
+}
+// un match du duel, dans la forme de l'app : il s'ouvre au toucher ; ceux des saisons passées ne sont jamais masqués
+function pjGame(r, e, lk) {
+  const G = findGame(r[0]); if (G) return G; const C = { type: { id: '3', state: 'post', completed: true, name: 'STATUS_FINAL' } }, c = (i, h) => { const T = e.T[r[7 + i]] || ['', '', '', '']; return { id: r[7 + i], homeAway: h ? 'home' : 'away', score: String(r[5 + i]), team: { id: r[7 + i], displayName: T[0], shortDisplayName: T[1], abbreviation: T[2], logo: T[3] } }; };
+  const g = normGame({ id: r[0], date: new Date(r[1] * 1000).toISOString(), status: C, competitions: [{ id: r[0], status: C, competitors: [c(0, r[4]), c(1, !r[4])] }] }, r[2] || lk); if (r[3] < e.cy) g.past = 1; D.extra[g.id] = g; return g;
+}
+const pjLine = (g, v) => { if (!g || !v) return ''; const l = g.map((q, i) => { const n = v[i], w = q[2].split('|'); return n == null ? null : [n, `${pjSh(n, q[3] === 'i')} ${n > 1 && w[1] || w[0]}`]; }).filter(Boolean); const k = g[0][0] === 'points' ? l : l.filter(x => x[0]); return (k.length ? k : l.slice(0, 1)).map(x => x[1].replace(/ /g, '\u00a0')).join(' · '); };
+function pjBox(p, A, B) {
+  const tm = x => ({ s: { lk: x.s.lk, id: String((x.a.team || {}).id || '') }, ck: catClub(x.s.lk, (x.a.team || {}).id) }); if (duSpo(tm(A)) || duSpo(tm(B))) return '';
+  const el = p.la === 'wnba' || !!LEAGUES[p.la].fem, sp = A.L.sport, lk = p.la, e = pjLoad(p), t = el ? 'Quand elles se sont affrontées' : 'Quand ils se sont affrontés', sw = pjKey(p).split(':')[1] !== String(p.a) ? 1 : 0;
+  if (e.p && !e.at) return bx('dupj', t, '', '<div class="skel"></div>'.repeat(3), 'dubx pjb'); if (e.err && !e.l.length) return bx('dupj', t, '', `<div class="lhempty"><span>ESPN n’a pas répondu.</span></div><button class="btn line" style="width:100%" data-act="pj-re">Réessayer</button>`, 'dubx pjb');
+  const l = e.l.filter(r => LEAGUES[r[2] || lk] && !masked(pjGame(r, e, lk))), n = l.length, more = e.com.filter(y => !e.ys.has(y)), y0 = pjY(lk, Math.min(...e.ys, e.cy)), G = [0, 1].map(i => (PJ_ST[sp] || [])[e.g[sw ? 1 - i : i]]), V = (r, i) => r[9 + (sw ? 1 - i : i)], Z = (r, i) => r[5 + (sw ? 1 - i : i)];
+  const un = el ? 'l’une contre l’autre' : 'l’un contre l’autre', po = l.filter(r => r[11] === 1).length; let body = '';
+  if (!n) body = `<p class="bxsub">${el ? 'Elles ne se sont pas affrontées' : 'Ils ne se sont pas affrontés'}${e.ys.size ? ' depuis ' + y0 : ''}.</p>`;
+  else {
+    const wa = l.filter(r => Z(r, 0) > Z(r, 1)).length, wb = l.filter(r => Z(r, 1) > Z(r, 0)).length, eq = n - wa - wb, seg = (v, c) => v ? `<i class="${c}" style="flex:${v}"></i>` : '';
+    body = `<p class="bxsub">${mxPl(n, 'match', 'matchs')} ${un} depuis ${y0}${po ? `, dont ${po} en playoffs` : ''}</p><div class="duh"><span class="duhn a"><b>${wa}</b><small>${wa > 1 ? 'victoires' : 'victoire'} ${esc(mxDe(A.short))}</small></span>${sp === 'soccer' || eq ? `<span class="duhn"><b>${eq}</b><small>nul${eq > 1 ? 's' : ''}</small></span>` : ''}<span class="duhn b"><b>${wb}</b><small>${wb > 1 ? 'victoires' : 'victoire'} ${esc(mxDe(B.short))}</small></span></div><div class="duhb" aria-hidden="true">${seg(wa, 'a')}${seg(eq, 'n')}${seg(wb, 'b')}</div>`;
+    if (G[0] && G[0] === G[1]) body += '<div class="pjs">' + duRows(p, G[0].map((q, i) => { const z = k => { const v = l.map(r => V(r, k)[i]).filter(x => x != null); if (!v.length) return [NaN, '']; const x = v.reduce((a, b) => a + b, 0); return q[3] === 'm' ? [x / v.length, duFix(x / v.length, 1)] : [x, pjSh(x, q[3] === 'i')]; }, a = z(0), b = z(1);
+      return { k: 'pj' + q[0], lab: q[1], a: a[0], b: b[0], fa: a[1], fb: b[1], d: q[3] === 'l' ? 'l' : 'h' }; }), null) + '</div>';
+    const key = 'pj:' + pjKey(p), open = !!SR.op[key]; body += `<div class="duml">${(open ? l : l.slice(0, 5)).map(r => { const g = pjGame(r, e, lk), s = r[7 + sw] === g.home.id ? [g.home, g.away] : [g.away, g.home], a = Z(r, 0), b = Z(r, 1), lo = a < b ? 'a' : b < a ? 'b' : '';
+      const sm = [frDay(g.date, { day: 'numeric', month: 'short', year: 'numeric' }), sp === 'soccer' ? r[13] || (LEAGUES[r[2]] || {}).name || '' : r[11] === 1 ? 'Playoffs' : r[11] === 2 ? 'Play-in' : '', r[12] === 'SO' ? 'tirs au but' : r[12] ? 'prolongation' : ''].filter(Boolean).join(' · ');
+      const T = (x, c) => `<span class="dumt ${c}${lo === c ? ' lose' : ''}">${c === 'a' ? `<b>${esc(x.short || x.name)}</b>${logo(x.logo, x.abbr)}` : `${logo(x.logo, x.abbr)}<b>${esc(x.short || x.name)}</b>`}</span>`;
+      return `<button class="dum" data-act="match" data-id="${esc(g.id)}"><small>${esc(sm)}</small><span class="dumr">${T(s[0], 'a')}<span class="dums">${a} – ${b}</span>${T(s[1], 'b')}<small class="pjl a">${esc(pjLine(G[0], V(r, 0)))}</small><small class="pjl b">${esc(pjLine(G[1], V(r, 1)))}</small></span></button>`; }).join('')}</div>`;
+    if (n > 5) body += `<button class="more" data-act="sr-o" data-k="${esc(key)}" aria-expanded="${open}"><span>${open ? 'Réduire' : `Voir les ${n}`}</span>${chevSvg()}</button>`;
+  }
+  const ko = more.length * (sp === 'soccer' ? 110 : 50); if (e.p) body += '<div class="skel"></div>'; else if (e.bad || e.err) body += `<p class="bxs">Des saisons n’ont pas pu être lues.</p><button class="btn line" style="width:100%" data-act="pj-re">Réessayer</button>`;
+  else if (more.length) body += `<button class="dugo" data-act="pj-all">${svg('duel')}<span>${more.length > 1 ? `Lire aussi leurs ${more.length} saisons d’avant` : 'Lire aussi leur saison d’avant'}<small>Environ ${ko < 1000 ? ko + ' Ko' : (ko / 1000).toFixed(1).replace('.', ',') + ' Mo'}, une seule fois</small></span>${chevSvg()}</button>`;
+  const nr = e.nr.size; return bx('dupj', t, '', body + `<p class="zlnote">${sp === 'soccer' ? 'D’après les feuilles de match d’ESPN, en club, toutes compétitions, matchs amicaux écartés' : `D’après les carnets de matchs d’ESPN, playoffs compris, présaison et ${sp === 'football' ? 'Pro Bowl' : 'All‑Star Game'} écartés`} : seulement les matchs que ${el ? 'toutes les deux' : 'tous les deux'} ont joués.${sp === 'baseball' && n ? ' CS : coups sûrs, CC : coups de circuit, PP : points produits, ML : manches lancées, RP : retraits sur prises, PM : points mérités.' : ''}${nr ? ` ${mxPl(nr, 'feuille de match manque', 'feuilles de match manquent')} chez ESPN.` : ''}</p>`, 'dubx pjb');
+}
 function duAthPage(p) {
   const A = duAth(duSides(p)[0]), B = duAth(duSides(p)[1]); const sp = A.L.sport;
   const head = duHead(p, A, B, SPORT_FR[sp] || '');
@@ -19897,6 +20013,7 @@ function duAthPage(p) {
   if (ks.length) sec.push(duBox('dups', 'La saison', ks.map(k => { const x = sa[k], y = sb[k]; const v = s => s.name === 'starts-subIns' ? String(s.displayValue).replace(/^(\d+)-(\d+)$/, '$1 ($2)') : paNum(s.displayValue);
     return { k, lab: PA_SUM[k].replace(/^./, c => c.toUpperCase()), a: duNum(x.displayValue), b: duNum(y.displayValue), fa: v(x), fb: v(y), d: /^(starts-subIns|gamesPlayed|avgMinutes)$/.test(k) ? '' : 'h', sa: paRank(x.rankDisplayValue), sb: paRank(y.rankDisplayValue) }; }), p, q,
     ks.some(k => sa[k].rankDisplayValue || sb[k].rankDisplayValue) ? 'D’après ESPN, avec le rang de chacun dans sa ligue.' : 'D’après ESPN.', la === lb ? la : `${la} · ${lb}`));
+  if (!q && famOf(p.la) === famOf(p.lb)) sec.push(pjBox(p, A, B)); // le jeu garde ses chiffres cachés
   // les statistiques par partie de saison (sports américains) ou dans le championnat (football)
   const st = x => x.ov && x.ov.statistics; const ta = st(A), tb = st(B);
   if (ta && tb && Array.isArray(ta.labels) && Array.isArray(tb.labels)) {
@@ -20054,6 +20171,7 @@ document.addEventListener('click', e => {
     case 'du-qz': case 'du-qr': { const p = pgTop(); if (p && p.kind === 'duel') { p.qz = { ans: {} }; renderPage(); } break; }
     case 'du-qx': { const p = pgTop(); if (p && p.kind === 'duel') { p.qz = null; renderPage(); } break; }
     case 'du-a': { const p = pgTop(); if (p && p.kind === 'duel' && p.qz) { p.qz.ans[t.dataset.k] = t.dataset.s; renderPage(); } break; }
+    case 'pj-all': case 'pj-re': { const p = pgTop(); if (p && p.kind === 'duel') { const e = PJ.v[pjKey(p)]; if (a === 'pj-re' && e && (e.err || e.bad) && !e.all) e.at = 0; pjLoad(p, a === 'pj-all' || !!(e && e.all)); renderPage(); } break; }
     case 'du-rev': UI.revealed['du:' + t.dataset.k] = 1; renderPage(); break;
     case 'pa-rev': UI.revealed['pa:' + t.dataset.id] = 1; renderPage(); break;
     case 'page-team': e.stopPropagation(); if (t.dataset.id) openTeam(t.dataset.lk, t.dataset.id, { name: t.dataset.n || '', logo: t.dataset.logo || '', abbr: t.dataset.abbr || '' }); break;
