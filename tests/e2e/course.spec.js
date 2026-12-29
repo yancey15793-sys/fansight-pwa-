@@ -67,7 +67,7 @@ test('NFL : les qualifiées et les éliminées que marque ESPN, sans calcul', as
   await boot(page); await homeReady(page); await comp(page, 'nfl');
   await expect(home(page).locator('.cqgn')).toHaveText(['AFC', 'NFC']);
   await expect(home(page).locator('.cql').first()).toContainText('Qualifiées : Bills et Jaguars. Encore en course : 6 équipes. Éliminées : 8 équipes.');
-  await expect(home(page).locator('.bxs')).toContainText('FanSight ne les calcule pas');
+  await expect(home(page).locator('.bxs')).toContainText('FanSight ne calcule pas qui en est déjà assuré');
   await expect(home(page).locator('.cqx')).toHaveCount(0);
   await club(page, 'nfl', '23');
   await expect(pg(page).locator('.cqme')).toContainText('8-5-1');

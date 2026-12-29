@@ -2358,6 +2358,23 @@ button.koc:active{transform:scale(.97)}
 .kon{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mu);margin-top:1px}
 .koc.lv .kon{color:var(--red)}
 .kols{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:6px}
+/* « Si ça s'arrêtait ce soir » : les affiches du premier tour d'après le classement du jour */
+.csqs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:10px;align-items:start}.cqq+.csqs{margin-top:14px}
+.csq{container-type:inline-size;padding:6px 12px;border-radius:14px;background:var(--s1)}
+.csq2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.csq2>div{min-width:0}
+.csq small{display:block;margin:6px 0 0;font-size:11px;line-height:1.35;color:var(--mu)}.csq>small:not(:first-child){margin-top:4px;padding-top:10px;border-top:1px solid var(--line)}
+.cst{display:flex;align-items:center;gap:7px;width:100%;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:13px;line-height:1.2;text-align:left;-webkit-tap-highlight-color:transparent}
+.cst i,.csr i{flex:none;width:15px;font-style:normal;font-size:11px;font-weight:600;color:var(--mu);font-variant-numeric:tabular-nums}
+.cst i{white-space:nowrap}.csq:has(.wc) .csq2>div:last-child .cst>i{width:26px}.cst .kn,.csr .kn{flex:1;min-width:0;overflow-wrap:break-word}.cst.me .kn,.csr.me .kn{color:var(--acx);font-weight:700}.cst.ph .kn{color:var(--mu);font-size:12px}
+.csbx .svtl{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px}.csbx .svtl .lg.rt{width:28px;height:28px;border-radius:8px;font-size:8px}
+.cst.lw{font-size:12px}
+.cst,.csr{transition:opacity .16s ease}button.cst:active,.csr:active{opacity:.6}
+.cshd{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:20px 0 8px}.cshd.first{margin-top:0}.cshd b{font-size:13px;font-weight:600}.cshd span{font-size:12px;color:var(--mu);text-align:right}
+.csr{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 0;border:0;border-top:1px solid var(--line2);background:none;color:inherit;font:inherit;font-size:13px;text-align:left;-webkit-tap-highlight-color:transparent}
+.csg{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-variant-numeric:tabular-nums}.csg b{font-weight:600}.csg small{font-size:11px;color:var(--mu)}
+@container (max-width:289px){.csq2{gap:0 8px}.cst{gap:5px;font-size:12px}.cst i{width:12px;font-size:10px}.csbx .cst .svtl,.csbx .cst .svtl .lg.rt{width:22px;height:22px;border-radius:6px}}
+@container (max-width:239px){.csq2{grid-template-columns:1fr;padding:4px 0}.csq2+.csq2{border-top:1px solid var(--line)}.csq:has(.wc) .csq2 .cst>i{width:26px}.cst{min-height:40px;font-size:13px;gap:8px}.cst i{width:16px;font-size:11px}}
+@media (prefers-reduced-motion:reduce){.cst,.csr{transition:none}}
 .korv{display:inline-flex;align-items:center;gap:6px;margin-top:12px}.korv svg{width:16px;height:16px}
 .kogm{margin-bottom:14px}.kogm .eyebrow{display:block;margin-bottom:6px}
 @media (min-width:768px) and (min-height:500px){.kot{margin:6px 0 0;padding:0 0 2px;scroll-snap-type:none}.kocol{flex:1 0 200px}.kors{display:none}}
@@ -13308,7 +13325,7 @@ function teamOverview(p, d, T, info) {
   const L = LEAGUES[p.lk]; const se = standEntry(p.lk, p.id); const cs = D.stand[p.lk];
   const soc = L.sport === 'soccer', pts = soc || L.sport === 'hockey';
   if (LEAGUES[p.lk].nat) tcupLoad(p); // une sélection : prochain match et forme sur toutes ses compétitions
-  const gs = LEAGUES[p.lk].nat ? tmGames(p, d) : d.games; let b = duBtn('t', p) + teamNext(p, gs) + teamWeek(p) + teamYear(p, T, info) + teamRhythm(p, info) + teamRace(p) + teamForm(p, gs) + teamStreaks(p);
+  const gs = LEAGUES[p.lk].nat ? tmGames(p, d) : d.games; let b = duBtn('t', p) + teamNext(p, gs) + teamWeek(p) + teamYear(p, T, info) + teamRhythm(p, info) + teamRace(p) + teamSoon(p) + teamForm(p, gs) + teamStreaks(p);
   b += teamYt(p, tmGames(p, d)); // résumés vidéo officiels des derniers matchs
   // demande n° 34 : les joueurs clés de la saison, puis la dernière composition (avec les matchs de coupe déjà chargés)
   const ag = tmGames(p, d); b += teamKeys(p, ag) + teamCaps(p, d) + teamXI(p, ag, d);
@@ -13939,9 +13956,9 @@ function koOpen(lk, r, i) {
   $('#sheet').classList.add('on'); $('#sheet').setAttribute('aria-hidden', 'false'); mlFit('#sheet-in');
 }
 const LH_SPORT = {
-  soccer: { mods: ['head', 'aff', 'week', 'news', 'table', 'race', 'ko', 'video', 'dossier', 'past', 'players', 'clubs'], table: 'soccer', pl: [['goalsLeaders', 'Buts'], ['assistsLeaders', 'Passes déc.']] },
-  basketball: { mods: ['head', 'aff', 'week', 'news', 'table', 'race', 'ko', 'video', 'dossier', 'past', 'players', 'clubs'], table: 'conf', pl: [['pointsPerGame', 'Points'], ['reboundsPerGame', 'Rebonds'], ['assistsPerGame', 'Passes']] },
-  _: { mods: ['head', 'aff', 'week', 'news', 'table', 'race', 'ko', 'video', 'dossier', 'past', 'clubs'], table: 'generic' }
+  soccer: { mods: ['head', 'aff', 'week', 'news', 'table', 'race', 'soon', 'ko', 'video', 'dossier', 'past', 'players', 'clubs'], table: 'soccer', pl: [['goalsLeaders', 'Buts'], ['assistsLeaders', 'Passes déc.']] },
+  basketball: { mods: ['head', 'aff', 'week', 'news', 'table', 'race', 'soon', 'ko', 'video', 'dossier', 'past', 'players', 'clubs'], table: 'conf', pl: [['pointsPerGame', 'Points'], ['reboundsPerGame', 'Rebonds'], ['assistsPerGame', 'Passes']] },
+  _: { mods: ['head', 'aff', 'week', 'news', 'table', 'race', 'soon', 'ko', 'video', 'dossier', 'past', 'clubs'], table: 'generic' }
 };
 // coupe nationale : pas de classement ni de joueurs ; « Encore en course » à la place du classement
 const LH_CUP = { mods: ['head', 'aff', 'news', 'alive', 'ko', 'video', 'dossier', 'past'], table: 'soccer' };
@@ -15903,7 +15920,7 @@ function renderComp() {
   const row0 = $('#v-home .sports'), ln0 = row0 && $('.slens', row0);
   const prevLens = row0 ? { sl: row0.scrollLeft, l: ln0 ? ln0.offsetLeft : 0, w: ln0 ? ln0.offsetWidth : 0 } : null;
   const swap = UI._swap; UI._swap = false;
-  const M = { head: lhHead, aff: lhAff, news: lhNews, top25: lhTop25, table: lhTable, race: lhRace, week: lhAffiches, alive: lhAlive, ko: lhKo, past: lhPast, video: lhVideo, dossier: lhDossier, players: lhPlayers, clubs: lhClubs };
+  const M = { head: lhHead, aff: lhAff, news: lhNews, top25: lhTop25, table: lhTable, race: lhRace, soon: lhSoon, week: lhAffiches, alive: lhAlive, ko: lhKo, past: lhPast, video: lhVideo, dossier: lhDossier, players: lhPlayers, clubs: lhClubs };
   const side = WIDE.matches ? LH_SIDE : [];
   const main = isRace(lk) || isTen(lk) || isMma(lk) ? '' : cfg.mods.filter(m => !side.includes(m)).map(m => M[m](lk)).join('') + glBox(LEAGUES[lk].sport); // Comprendre (demande n° 9)
   let h = homeTop();
@@ -16459,6 +16476,125 @@ function cjNext() {
   if (CJ.rows.length < 2) return; CJ.i = (CJ.i + 1) % CJ.rows.length; CJ.fr = true; renderHome(); const i = CJ.i, g = CJ.rows[i].g, nx = CJ.rows[(i + 1) % CJ.rows.length].g;
   (D.summary[g.id] ? Promise.resolve() : cjSum(g).then(() => { if (cjHome()) renderHome(); })).then(() => cjSum(nx)); // le suivant est lu d'avance
 }
+/* ---------- « Si ça s'arrêtait ce soir » (liste du 29 décembre 2026, n° 1) ----------
+   Les affiches du premier tour d'après le classement du jour et la règle de chaque compétition, tant que la saison régulière (ou la phase
+   de ligue) n'est pas finie et que le vrai tableau n'existe pas. NFL : le 1er exempté, 2-7, 3-6, 4-5 ; NBA : 4-5, 3-6, le play-in des 7e à 10e ;
+   NHL : trois par division et deux wild cards par conférence ; coupes d'Europe : 1 à 8 en huitièmes, 9 à 24 en barrages (deux adversaires
+   possibles, le tirage choisit). Règles vérifiées sur les vrais premiers tours de la saison passée. Les égalités : l'ordre d'ESPN. Aucune projection. */
+const CS = { nfl: { tot: 17, min: 4 }, nba: { tot: 82, min: 10 }, nhl: { tot: 84, min: 10 }, ucl: { tot: 8, min: 3 }, uel: { tot: 8, min: 3 }, uecl: { tot: 6, min: 3 } };
+const CS_PATH = [[15, 16, 17, 18, 1, 2], [13, 14, 19, 20, 3, 4], [11, 12, 21, 22, 5, 6], [9, 10, 23, 24, 7, 8]]; // un barrage : les deux têtes de série, leurs deux adversaires possibles, puis les deux qui attendent en huitièmes
+const CS_RULE = {
+  nfl: 'Le 1er de chaque conférence est exempté, puis le 2e reçoit le 7e, le 3e le 6e et le 4e le 5e',
+  nba: 'Les 6 premiers de chaque conférence vont en playoffs, les 7e à 10e se disputent les deux dernières places au play-in ; dans une même case, les vainqueurs se retrouvent au tour suivant',
+  nhl: 'Les 3 premiers de chaque division, puis les 2 meilleurs suivants de la conférence (WC, pour wild card) ; dans une même case, les vainqueurs se retrouvent au tour suivant',
+  eu: 'Les 8 premiers vont en huitièmes, les 9e à 24e en barrages, et le tirage au sort choisit entre les deux adversaires possibles'
+};
+UI.csC = {};
+const csEu = lk => LEAGUES[lk].sport === 'soccer';
+const csPaint = () => { if (UI.view === 'home' && CS[UI.comp]) renderHome(); const p = pgTop(); if (p && p.kind === 'team') renderPage(); };
+// la couleur des clubs hors catalogue, pour les tuiles : la liste des clubs de la compétition, lue une fois
+const csCols = lk => { const C = CS[lk]; if (C.c || D.lteams[lk] || D.lteamsR[lk] || (D.lteamsErr[lk] && now() - D.lteamsErr[lk] < 10 * MIN)) return; C.c = true; loadLeagueTeams(lk).catch(() => { }).then(() => { C.c = false; if (D.lteams[lk]) csPaint(); }); };
+function csRow(e) {
+  const t = e.team, n = k => +stv(e, [k]) || 0; const W = n('wins'), L = n('losses');
+  return { id: String(t.id), name: t.shortDisplayName || t.displayName || t.abbreviation || '', full: t.displayName || '', ab: t.abbreviation || '', lg: (t.logos && t.logos[0] && t.logos[0].href) || '', W, L, pts: n('points'), gp: n('gamesPlayed') || W + L + n('ties'), rk: n('rank') || n('playoffSeed'), out: /e/.test(stv(e, ['clincher']) || '') };
+}
+const csRows = en => { const r = en.filter(e => e.team && e.team.id).map(csRow); return r.every(x => x.rk) ? r.sort((a, b) => a.rk - b.rk) : null; };
+// l'état du jour, ou null : trop tôt, vrai tableau connu, classement d'une saison finie, ou calendrier qui ne colle pas
+function csRead(lk) {
+  const C = CS[lk], st = D.stand[lk]; if (!C || !st || !st.groups.length) return null; let src = st, eu = csEu(lk);
+  if (lk === 'nhl') { const c = D.standL['nhl:d']; if (!c || (!c.p && now() - c.at > (c.groups.length ? 10 * MIN : 30000))) pgStandLv('nhl', 'd').then(csPaint); if (!c || !c.groups.length) return null; src = c; } // les divisions
+  const gs = src.groups.map(g => ({ g, r: csRows(g.entries) })); if (gs.some(x => !x.r)) return null; const all = gs.flatMap(x => x.r);
+  if (Math.min(...all.map(x => x.gp)) < C.min || all.some(x => x.gp > C.tot)) return null;
+  const K = KO[lk], V = K && K.v; if (V && !V.past) return null; const yr = st.dyear || (st.season && +st.season.year) || 0;
+  if (eu) { const d = new Date(now()); if (yr && yr !== d.getFullYear() - (d.getMonth() < 6 ? 1 : 0)) return null; }
+  const X = { lk, eu, at: src.at, done: all.every(x => x.gp === C.tot), rem: [Math.max, Math.min].map(f => C.tot - f(...all.map(x => x.gp))), g: [] };
+  if (X.done) { if (!K || !K.done) { koLoad(lk).then(csPaint); return null; } if (K.err || (!eu && V && yr <= (lk === 'nfl' ? V.base.y - 1 : V.base.y))) return null; } // tout est joué : seulement avant le vrai tableau
+  if (eu) { const r = gs[0].r; if (r.length < 25) return null; X.g.push({ r, last: r[23], lab: 'le 24e', out: r.slice(24), path: CS_PATH.map(q => q.map(k => r[k - 1])) }); return X; }
+  if (lk === 'nhl') {
+    [['Conférence Est', /^(Atlantic|Metropolitan)/], ['Conférence Ouest', /^(Central|Pacific)/]].forEach(([name, re]) => {
+      const dv = gs.filter(x => re.test(x.g.name)).map(x => ({ n: divFr(x.g.name.replace(/ Division$/, '')), r: x.r })).sort((a, b) => a.r[0].rk - b.r[0].rk); if (dv.length !== 2 || dv.some(d => d.r.length < 4)) return;
+      const wc = dv.flatMap(d => d.r.slice(3)).sort((a, b) => a.rk - b.rk);
+      const box = dv.map((d, i) => ({ n: d.n, t: [{ a: d.r[0], sa: '1', b: wc[1 - i], sb: 'WC' + (2 - i) }, { a: d.r[1], sa: '2', b: d.r[2], sb: '3' }] }));
+      X.g.push({ name, r: dv.flatMap(d => d.r).sort((a, b) => a.rk - b.rk), box, last: wc[1], lab: 'la 2e wild card', out: wc.slice(2) });
+    });
+    return X.g.length === 2 ? X : null;
+  }
+  gs.forEach(({ g, r }) => { const T = (a, b) => ({ a: r[a - 1], sa: String(a), b: r[b - 1], sb: String(b) }); const name = GROUP_FR[g.name] || g.name; if (r.length < 11) return;
+    if (lk === 'nfl') X.g.push({ name, r, bye: r[0], box: [{ n: '', t: [{ a: r[0], sa: '1', ph: 'Exempté du 1er tour' }, T(2, 7), T(3, 6), T(4, 5)] }], last: r[6], lab: 'le 7e', out: r.slice(7) });
+    else X.g.push({ name, r, pi: [T(7, 8), T(9, 10)], box: [{ n: '', t: [{ a: r[0], sa: '1', ph: 'Dernier qualifié du play-in' }, T(4, 5)] }, { n: '', t: [{ a: r[1], sa: '2', ph: `Vainqueur de ${r[6].name}–${r[7].name}` }, T(3, 6)] }], last: r[9], lab: 'le 10e', out: r.slice(10) }); });
+  return X.g.length === 2 ? X : null;
+}
+const csTit = X => !X.done ? 'Si ça s’arrêtait ce soir' : X.eu ? 'Les barrages, avant le tirage' : 'Les affiches du 1er tour';
+const csTile = (lk, x) => svTile(lk, { id: x.id, abbreviation: x.ab, logos: [{ href: x.lg }] });
+const csTap = (lk, x) => `data-act="page-team" data-lk="${lk}" data-id="${esc(x.id)}" data-n="${esc(x.full)}" data-abbr="${esc(x.ab)}" data-logo="${esc(x.lg)}"`;
+const csTeam = (lk, x, sd, mine) => `<button class="cst${mine.has(x.id) ? ' me' : ''}${/[^\s-]{13}/.test(x.name) ? ' lw' : ''}" ${csTap(lk, x)}><i${/^WC/.test(sd) ? ' class="wc"' : ''}>${esc(sd)}</i>${csTile(lk, x)}<span class="kn">${esc(x.name)}</span></button>`;
+// une affiche : les deux équipes côte à côte, ou celle qui attend et son adversaire à venir
+const csVs = (lk, t, mine) => `${t.lab ? `<small>${esc(t.lab)}</small>` : ''}<div class="csq2"><div>${csTeam(lk, t.a, t.sa, mine)}</div><div>${t.b ? csTeam(lk, t.b, t.sb, mine) : `<span class="cst ph"><span class="kn">${esc(t.ph)}</span></span>`}</div></div>`;
+const csCard = (lk, ts, mine, tit = '') => `<div class="csq">${tit ? `<small>${esc(tit)}</small>` : ''}${ts.map(t => csVs(lk, t, mine)).join('')}</div>`;
+// un chemin des coupes d'Europe : le barrage, puis les deux clubs qui attendent son vainqueur
+const csPath = (lk, q, mine) => { const T = i => csTeam(lk, q[i], q[i].rk, mine); return `<div class="csq"><div class="csq2"><div><small>Barrage</small>${T(0)}${T(1)}</div><div><small>contre l’un des deux</small>${T(2)}${T(3)}</div></div><small>Puis en huitièmes, contre l’un des deux</small><div class="csq2"><div>${T(4)}</div><div>${T(5)}</div></div></div>`; };
+// l'écart avec la dernière place : en points (NHL, Europe), en matchs de retard ailleurs
+function csGap(X, G, x) {
+  const l = G.last, pt = X.eu || X.lk === 'nhl'; const v = pt ? l.pts - x.pts : ((l.W - l.L) - (x.W - x.L)) / 2; const d = l.gp - x.gp;
+  return { t: v <= 0 ? '' : pt ? crPl(v, 'point', 'points') : `${String(v).replace('.', ',')} ${v >= 2 ? 'matchs' : 'match'}`, s: pt && d ? `${crPl(Math.abs(d), 'match joué', 'matchs joués')} en ${d > 0 ? 'moins' : 'plus'}` : '' };
+}
+function csOut(X, G, mine) {
+  const o = G.out.filter(x => !x.out); const l = o.filter((x, i) => i < 3 || mine.has(x.id)); if (X.done || !l.length) return '';
+  return `<div class="cshd"><b>Les premiers éliminés</b><span>Retard sur ${esc(G.lab)}</span></div>` + l.map(x => { const g = csGap(X, G, x);
+    return `<button class="csr${mine.has(x.id) ? ' me' : ''}" ${csTap(X.lk, x)}><i>${x.rk}</i>${csTile(X.lk, x)}<span class="kn">${esc(x.name)}</span><span class="csg"><b>${g.t || 'À égalité'}</b>${g.s ? `<small>${g.s}</small>` : ''}</span></button>`; }).join('');
+}
+// la note : dans l'accueil de la compétition, avec la règle ; dans l'Aperçu d'un club, la source seule
+const csNote = (X, rule) => `Calcul FanSight d’après le classement d’ESPN du ${frDay(X.at, { day: 'numeric', month: 'long' }).replace(/^1 /, '1er ')} à ${fmtT(X.at)}${rule ? '. ' + CS_RULE[X.eu ? 'eu' : X.lk] + '. Les égalités suivent l’ordre d’ESPN' : ' et la règle de la compétition'}. Aucune projection.`;
+const csHidden = key => `<div class="lhempty"><b>Affiches masquées</b><span>Mode sans spoiler : elles diraient les derniers résultats.</span><button class="btn s" data-act="cr-rev" data-k="${esc(key)}">${svg('eye')}Révéler</button></div>`;
+// l'accueil de la compétition
+function lhSoon(lk) {
+  const X = csRead(lk); if (!X) return ''; const key = 'cs:' + lk; if (crMasked(lk, '', key)) return bx('csb', csTit(X), '', csHidden(key), 'csbx');
+  csCols(lk); const mine = crMine(lk), L = LEAGUES[lk]; const sub = `${L.name}${X.done ? '' : X.eu ? ` · il reste ${X.rem[0] === X.rem[1] ? crPl(X.rem[0], 'match', 'matchs') : X.rem[0] ? `${X.rem[0]} ou ${X.rem[1]} matchs` : `au plus ${crPl(X.rem[1], 'match', 'matchs')}`} à chaque club` : ''}`; let b = '';
+  if (X.eu) b = `<p class="bxsub">${esc(sub)}</p><div class="csqs">${X.g[0].path.map(q => csPath(lk, q, mine)).join('')}</div>` + csOut(X, X.g[0], mine);
+  else {
+    const df = Math.max(0, X.g.findIndex(g => g.r.some(x => mine.has(x.id)))); const ci = UI.csC[lk] != null ? UI.csC[lk] : df; const G = X.g[ci] || X.g[0];
+    b = `<div class="lhseg" role="group" aria-label="Conférence">${X.g.map((g, i) => `<button data-act="cs-c" data-k="${lk}" data-i="${i}" class="${g === G ? 'on' : ''}" aria-pressed="${g === G}">${esc(g.name.replace(/^Conférence /, ''))}</button>`).join('')}</div>`
+      + (G.pi ? '<div class="cshd first"><b>1er tour</b></div>' : '') + `<div class="csqs">${G.box.map(x => csCard(lk, x.t, mine, x.n)).join('')}</div>`
+      + (G.pi ? `<div class="cshd"><b>Play-in</b></div><div class="csqs">${csCard(lk, G.pi.map((t, i) => Object.assign({ lab: i ? 'Le perdant est éliminé' : 'Le vainqueur passe, le perdant rejoue' }, t)), mine)}</div>` : '')
+      + csOut(X, G, mine);
+  }
+  return bx('csb', csTit(X), '', b + `<p class="bxs">${esc(csNote(X, 1))}</p>`, 'csbx');
+}
+// la coupe d'Europe que joue le club : les trois classements de la phase de ligue, lus une fois toutes les dix minutes, seulement pour un club d'un pays européen
+const CS_EU = ['ucl', 'uel', 'uecl']; let csEuP = null;
+function csCup(p) {
+  if (CS[p.lk]) return p.lk; const L = LEAGUES[p.lk]; if (L.sport !== 'soccer' || L.nat || L.up || !tcupKeys(p.lk, p.id).includes('ucl')) return '';
+  const old = CS_EU.filter(k => { const st = D.stand[k]; return !st || now() - st.at > (st.groups.length ? 10 * MIN : 30000); });
+  if (old.length && !csEuP) csEuP = Promise.all(old.map(k => pgStand(k))).then(() => { csEuP = null; csPaint(); });
+  return CS_EU.find(k => D.stand[k] && D.stand[k].groups.some(g => g.entries.some(e => e.team && String(e.team.id) === String(p.id)))) || '';
+}
+// « les Celtics », « le Heat », « l’Avalanche » ; un club de football garde son nom seul
+const csThe = (x, lk) => csEu(lk) ? x.name : /[sx]$/.test(x.name) ? 'les ' + x.name : /^[AEIOU]/.test(x.name) ? 'l’' + x.name : 'le ' + x.name;
+// l'Aperçu d'un club : son affiche du jour, ou ce qui lui manque
+function teamSoon(p) {
+  if (!p || !p.id || isSoloK(p.ck || '')) return ''; const lk = csCup(p); if (!lk) return ''; const X = csRead(lk); if (!X) return ''; const id = String(p.id);
+  const G = X.g.find(g => g.r.some(x => x.id === id)); const me = G && G.r.find(x => x.id === id); if (!me || me.out) return ''; const L = LEAGUES[lk], key = 'cst:' + lk + ':' + id, mine = new Set([id]);
+  const sub = `<p class="bxsub">${esc(L.name + (G.name ? ' · ' + G.name : ''))}</p>`; if (crMasked(lk, p.ck, key)) return bx('csb', csTit(X), '', sub + csHidden(key), 'csbx');
+  csCols(lk); const N = x => esc(x.name), A = x => esc(csThe(x, lk)); let ln = '', q = '', card = '';
+  const oi = G.out.indexOf(me);
+  if (oi >= 0) { if (X.done) return ''; const g = csGap(X, G, me); ln = X.eu ? 'Hors des barrages' : lk === 'nba' ? 'Hors du play-in' : 'Hors des playoffs'; q = `${g.t ? `${g.t} de retard sur` : 'À égalité avec'} ${G.lab}, ${A(G.last)}${g.s ? `, avec ${g.s}` : ''}.`; }
+  else if (X.eu) {
+    const P = G.path.find(r => r.includes(me)), i = P.indexOf(me);
+    if (i > 3) { ln = 'Directement en huitièmes'; q = `Contre un vainqueur de barrage : ${crJoin(P.slice(0, 4).map(N)).replace(/ et (?=[^,]*$)/, ' ou ')}. Le tirage au sort choisira.`; }
+    else { const o = i < 2 ? [P[2], P[3]] : [P[0], P[1]]; ln = `Un barrage contre ${N(o[0])} ou ${N(o[1])}`; q = `Match retour ${i < 2 ? 'à domicile' : 'à l’extérieur'}. Puis, en huitièmes, ${N(P[4])} ou ${N(P[5])}. Le tirage au sort choisira.`; }
+    card = `<div class="csqs">${csPath(lk, P, mine)}</div>`;
+  } else if (G.bye === me) { ln = 'Exempté du 1er tour'; q = 'Entrée au tour de division, à domicile, contre le moins bien classé des vainqueurs de sa conférence.'; }
+  else {
+    const pi = (G.pi || []).findIndex(t => t.a === me || t.b === me); const t = pi >= 0 ? G.pi[pi] : G.box.flatMap(z => z.t).find(z => z.a === me || z.b === me); if (!t) return ''; const top = t.a === me, op = top ? t.b : t.a, os = top ? t.sb : t.sa;
+    const rk = /^WC/.test(os || '') ? (os === 'WC1' ? '1re' : '2e') + ' wild card' : os ? ordFr(+os) + (lk === 'nhl' ? ' de la division' : '') : '';
+    if (pi === 0) { ln = `Au play-in, contre ${A(op)} (${rk})`; q = `Le vainqueur irait au 1er tour contre ${A(G.r[1])}, 2e. Le perdant aurait une seconde chance contre le vainqueur de ${N(G.pi[1].a)}–${N(G.pi[1].b)}.`; }
+    else if (pi === 1) { ln = `Au play-in, contre ${A(op)} (${rk})`; q = `Le perdant serait éliminé. Le vainqueur jouerait la dernière place contre le perdant de ${N(G.pi[0].a)}–${N(G.pi[0].b)}.`; }
+    else { ln = op ? `Au 1er tour, contre ${A(op)} (${rk})` : `Au 1er tour, contre le ${me === G.r[0] ? 'dernier qualifié du play-in' : `vainqueur de ${N(G.r[6])}–${N(G.r[7])}`}`;
+      q = lk === 'nfl' ? `Un seul match, ${top ? 'à domicile' : 'à l’extérieur'}.` : `Une série en 7 matchs, ${top ? 'avec' : 'sans'} l’avantage ${lk === 'nhl' ? 'de la glace' : 'du terrain'}.`; }
+    card = `<div class="csqs">${csCard(lk, [t], mine)}</div>`;
+  }
+  return bx('csb', csTit(X), '', `${sub}<p class="cqln">${ln}</p><p class="cqq">${q}</p>${card}<p class="bxs">${esc(csNote(X))}</p>`, 'csbx');
+}
 /* Pour toi, le lundi et le mardi : « Ta semaine », un panneau par club suivi (ceux qui ont joué d'abord) */
 function wkBox() {
   if (!wkShow()) return ''; const cs = wkClubs(); if (!cs.length) return '';
@@ -16775,7 +16911,7 @@ function crChart(G, key, mine) {
   const rows = G.rows.map((r, i) => `<div class="cqr${mine.has(r.id) ? ' me' : ''}" style="--i:${i}" aria-label="${esc(r.name)} : ${r.rk}e aujourd’hui, ${r.best === r.worst ? `place acquise` : `de la ${ordFrF(r.best)} à la ${ordFrF(r.worst)} place`}"><span class="cqk">${r.rk}</span>${logo(r.lg, r.ab)}<span class="cqn">${esc(r.name)}</span>${crTrack(G, r)}</div>`).join('');
   return btn + `<div class="cqc"><div class="cqax" aria-hidden="true"><span>1re</span><span>${G.n}e place</span></div>${rows}</div>${zoneLeg(new Map(G.zones.map(z => [z.z, z.lab])))}`;
 }
-const crNote = G => G.mk ? 'Qualifiées et éliminées : les marques du classement d’ESPN. Les places de playoffs dépendent aussi des divisions : FanSight ne les calcule pas.'
+const crNote = G => G.mk ? 'Qualifiées et éliminées : les marques du classement d’ESPN. Les places de playoffs dépendent aussi des divisions : FanSight ne calcule pas qui en est déjà assuré.'
   : `Calcul FanSight d’après le classement d’ESPN : ${G.soc ? 'les points de chaque club' : 'les victoires de chaque équipe'} et ses matchs restants (${G.tot} par ${G.soc ? 'club' : 'équipe'} sur la saison), chacun pouvant être gagné ou perdu. Une égalité compte comme une menace : « assuré » veut dire que personne ne peut plus l’égaler. ${G.soc ? 'Les zones sont celles du classement d’ESPN aujourd’hui. Hors pénalités de points à venir.' : 'Les 6 premiers de la conférence vont en playoffs, les 7e à 10e au play-in.'} Aucune projection.`;
 const crMasked = (lk, ck, key) => !!(S.spoiler[lk] || (ck && S.spoiler[ck])) && !CR.rev[key];
 const crHidden = key => `<div class="lhempty"><b>Classement masqué</b><span>Mode sans spoiler : ce qui est décidé reste caché.</span><button class="btn s" data-act="cr-rev" data-k="${esc(key)}">${svg('eye')}Révéler</button></div>`;
@@ -18532,6 +18668,7 @@ document.addEventListener('click', e => {
     case 'mp-off': if (t.dataset.id) { MP.off.add(t.dataset.id); MP.pin.delete(t.dataset.id); } renderPage(); break;
     case 'mp-pin': if (t.dataset.id) { MP.pin.add(t.dataset.id); MP.off.delete(t.dataset.id); MP.up[t.dataset.id] = now() + MP_UP; } renderPage(); break;
     case 'af-rev': if (k) AF.rev[k] = true; renderHome(); break;
+    case 'cs-c': UI.csC[k] = +t.dataset.i; renderHome(); break;
     case 'cr-rev': if (k) CR.rev[k] = true; if (UI.view === 'home' && t.closest('#v-home')) renderHome(); else renderPage(); break;
     case 'sr-o': if (k) SR.op[k] = !SR.op[k]; if (t.closest('#match-in')) renderMatch(); else renderPage(); break;
     case 'sr-rev': if (k) SR.rev[k] = true; if (t.closest('#match-in')) renderMatch(); else renderPage(); break;
