@@ -1372,6 +1372,7 @@ body.cmp .gmain>.days{top:var(--fixc,var(--fixh,0px))}
 .amin:last-child{border-bottom:0}
 .amin .ph{width:36px;height:36px}
 .amin b{display:block;font-size:13px;font-weight:600;line-height:1.3}
+.amin .rt1{color:var(--tx)}
 .amin small{display:block;margin-top:2px;font-size:11px;line-height:1.35;color:var(--mu)}
 .amst{min-width:44px;height:24px;padding:0 8px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;letter-spacing:.02em;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--tx2)}
 .amst.out{background:var(--fg);color:var(--fgi);box-shadow:none}
@@ -9329,6 +9330,68 @@ function amInj(g, j) {
   if (!blocks) return '';
   return bx('am-i', 'Blessures', '', blocks + `<p class="bxs">OUT : absent · GTD : incertain, décision le jour du match</p>`, 'amb');
 }
+/* ---------- les retrouvailles (n° 5 de la liste du 29 décembre 2026 au soir) ----------
+   Avant un match de clubs : les joueurs qui retrouvent un ancien club. L'app lit les deux effectifs, puis le parcours de chaque joueur
+   chez ESPN (athletes/{id}/bio, teamHistory ; 30 à 110 Ko en tout), une fois par match, et ne garde que les retrouvailles
+   (sifflet.retro : { idDuMatch: { t, l: [[domicile, id, nom, poste, photo, années, matchs, chiffre, départ récent], …] } }, vingt matchs, 12 h).
+   Hors football, ESPN donne aussi ses matchs et ses points (ou ses buts) avec ce club. */
+const RT = { m: null }, RT_KEY = 'sifflet.retro', RT_OK = ['soccer', 'basketball', 'football', 'hockey', 'baseball'];
+const rtOk = g => { const L = LEAGUES[g.lk]; return !!L && !L.nat && !L.rnat && !L.conf && !L.solo && L.cup !== 'int' && RT_OK.includes(L.sport) && /^\d{1,9}$/.test(g.home.id || '') && /^\d{1,9}$/.test(g.away.id || ''); };
+function rtStore() {
+  if (RT.m) return RT.m; RT.m = {}; let o = null; try { o = JSON.parse(localStorage.getItem(RT_KEY) || 'null'); } catch (e) { }
+  const yr = v => Number.isInteger(v) && v >= 0 && v < 2100, ok = x => Array.isArray(x) && x.length === 9 && /^\d{1,12}$/.test(x[1]) && [2, 3, 4].every(i => typeof x[i] === 'string' && x[i].length < 200) && Array.isArray(x[5]) && x[5].length > 0 && x[5].length < 9 && x[5].every(q => Array.isArray(q) && q.length === 2 && q.every(yr)) && Number.isInteger(x[6]) && (x[7] === null || isFinite(x[7]) && typeof x[7] === 'number') && yr(x[8]);
+  if (o && typeof o === 'object' && !Array.isArray(o)) Object.entries(o).slice(-20).forEach(([k, v]) => { if (/^\d{1,12}$/.test(k) && v && now() - v.t < 12 * HOUR && v.t <= now() && Array.isArray(v.l) && v.l.length < 90 && v.l.every(ok)) RT.m[k] = { t: v.t, l: v.l }; });
+  return RT.m;
+}
+// « 2017-2018, 2022-2022* », « 2021-CURRENT » : [[2017, 2018], [2022, 2022]], [[2021, 0]] ; l'étoile : une saison partagée avec un autre club.
+// ESPN compte en saisons : 2021-2023 va de la saison 2021-22 à la saison 2022-23 (en NFL, de 2021 à 2022) ; en MLB, MLS et WNBA, l'année est la saison
+const rtSp = s => [...String(s || '').matchAll(/(\d{4})\*?\s*-\s*(\d{4}|CURRENT)/g)].map(m => [+m[1], +m[2] || 0]).slice(0, 8);
+// ses matchs avec ce club, en saison régulière, et ses points par match (basket) ou ses buts (hockey)
+function rtStat(j, op, sp) {
+  const by = {}; let v = 0, vn = 0; ((j && j.categories) || []).filter(c => !/postseason/i.test(c.name || '')).forEach(c => { const L = c.labels || [], ig = L.indexOf('GP'), iv = sp === 'basketball' && c.name === 'averages' ? L.indexOf('PTS') : sp === 'hockey' ? L.indexOf('G') : -1; if (ig < 0) return;
+    (c.statistics || []).forEach(x => { if (String(x.teamId) !== op) return; const y = (x.season || {}).year, n = +(x.stats || [])[ig] || 0, w = iv < 0 ? NaN : +x.stats[iv]; by[y] = Math.max(by[y] || 0, n); if (isFinite(w)) { v += sp === 'basketball' ? w * n : w; vn += n; } }); });
+  const n = Object.values(by).reduce((a, b) => a + b, 0); return [n, !vn ? null : sp === 'basketball' ? Math.round(v / vn * 10) / 10 : v];
+}
+function rtLoad(g) {
+  const M = rtStore(), L = LEAGUES[g.lk], old = M[g.id]; if (old && (old.p || now() - old.t < 12 * HOUR)) return old; const e = M[g.id] = { p: 1, t: 0, l: [] };
+  const get = async u => JSON.parse(await fetchT(u + '?fs-idx=1', 12000));
+  (async () => {
+    const T = await Promise.all([g.home, g.away].map(async (t, i) => { const j = await get(`${espnBase(L)}/teams/${encodeURIComponent(t.id)}/roster`), a = (j && j.athletes) || [], l = Array.isArray(a[0] && a[0].items) ? [].concat(...a.map(x => x.items || [])) : a;
+      if (!l.length) throw 0; return l.filter(x => x && /^\d{1,12}$/.test(String(x.id))).map(x => ({ i, x, me: String(t.id), op: String((i ? g.home : g.away).id) })); }));
+    const q = [...T[0], ...T[1]], n = q.length, F = []; let bad = 0;
+    const one = async () => { while (q.length) { const { i, x, me, op } = q.shift(); let h = null; try { h = (await get(paApi(g.lk, x.id, 'bio'))).teamHistory; } catch (er) { } if (!Array.isArray(h)) { bad++; continue; }
+      const o = h.find(t => t && String(t.id) === op), sp = o && rtSp(o.seasons); if (!sp || !sp.length) continue; const m = h.find(t => t && String(t.id) === me), c = m && /^(\d{4})-/.exec(m.seasons || ''); // arrivé l'année de son départ, sans saison partagée
+      const end = Math.max(...sp.map(z => z[1])); let st = [0, null]; if (L.sport !== 'soccer') try { st = rtStat(await get(paApi(g.lk, x.id, 'stats')), op, L.sport); } catch (er) { }
+      F.push([i, String(x.id), String(x.displayName || x.fullName || '').slice(0, 80), String((x.position || {}).abbreviation || ''), String((x.headshot || {}).href || '').slice(0, 199), sp, st[0], st[1], c && sp.every(z => z[1]) && +c[1] === end + (rtCal(g.lk) ? 1 : 0) ? +c[1] : 0]); } };
+    await Promise.all(Array.from({ length: 6 }, one)); if (bad > n / 2) throw 0;
+    F.sort((a, b) => b[6] - a[6] || rtLen(b) - rtLen(a) || (a[2] < b[2] ? -1 : 1)); delete M[g.id]; M[g.id] = { t: now(), l: F }; const ks = Object.keys(M).filter(k => !M[k].p); try { localStorage.setItem(RT_KEY, JSON.stringify(Object.fromEntries(ks.sort((a, b) => M[a].t - M[b].t).slice(-20).map(k => [k, M[k]])))); } catch (er) { }
+  })().catch(() => { Object.assign(e, { p: 0, t: now() - 12 * HOUR + 5 * MIN }); }).then(() => { if (UI.match === g.id) renderMatch(); });
+  return e;
+}
+const rtLen = x => x[5].reduce((n, [a, b]) => n + (b || new Date(now()).getFullYear()) - a, 0);
+const rtCal = lk => LEAGUES[lk].sport === 'baseball' || LEAGUES[lk].lg === 'wnba' || /^(usa|bra|conmebol|concacaf)\./.test(LEAGUES[lk].lg);
+function rtYr(lk, sp) {
+  const cal = rtCal(lk), nfl = LEAGUES[lk].sport === 'football', y2 = y => cal || nfl ? String(y) : `${y}-${String(y + 1).slice(2)}`;
+  const l = []; sp.map(([a, b]) => [a, !b ? 0 : cal ? b : Math.max(a, b - 1)]).sort((x, y) => x[0] - y[0]).forEach(([a, z]) => { const v = l[l.length - 1]; if (v && (!v[1] || a <= v[1] + 1)) v[1] = v[1] && z ? Math.max(v[1], z) : 0; else l.push([a, z]); }); // deux périodes qui se suivent n'en font qu'une
+  return l.map(([a, z]) => !z ? `depuis ${y2(a)}` : z === a ? `en ${y2(a)}` : `de ${y2(a)} à ${y2(z)}`).join(', puis ').replace(/-/g, '\u2011'); // tiret insécable
+}
+// la première rencontre depuis son départ : parti l'été dernier, sans club entre les deux, et aucun match des deux équipes depuis (calendrier du club)
+function rtFirst(g, x) {
+  if (!x[8]) return false; const d = new Date(g.date), y = rtCal(g.lk) || d.getMonth() >= 6 ? d.getFullYear() : d.getFullYear() - 1; if (x[8] !== y) return false;
+  const t = x[0] ? g.away : g.home, o = x[0] ? g.home : g.away, c = wkSched(g.lk, t.id); if (!c.at) { if (c.p && !c.rt) { c.rt = 1; c.p.then(() => { if (UI.match === g.id) renderMatch(); }); } return false; }
+  if (c.fail || !(c.gs || []).some(m => m.state === 'post')) return false; // sans ses résultats, on ne dit rien
+  return !c.gs.some(m => m.id !== g.id && m.state !== 'pre' && m.date < g.date && [m.home, m.away].some(z => String(z.id) === String(o.id)));
+}
+function amRetro(g, j) {
+  if (!rtOk(g)) return ''; const e = rtLoad(g); if (e.p || !e.l.length) return ''; const el = g.lk === 'wnba', n = e.l.length, key = 'rt:' + g.id, open = !!SR.op[key], all = n <= 6 || open;
+  const inj = t => { const T = amTm((j && j.injuries) || [], t), O = {}; ((T && T.injuries) || []).forEach(i => { if (i.athlete) { const f = ((i.details || {}).fantasyStatus || {}).abbreviation; O[i.athlete.id] = f === 'OUT' || f === 'GTD' ? f : AM_ST[i.status] || (/out/i.test(i.status || '') ? 'OUT' : 'GTD'); } }); return O; };
+  const dec = v => String(v).replace('.', ','), blocks = amSides(g).map(t => { const w = t === g.away ? 1 : 0, o = w ? g.home : g.away, l = e.l.filter(x => (x[0] ? 1 : 0) === w); if (!l.length) return ''; const I = inj(t);
+    const rows = (all ? l : l.slice(0, 3)).map(x => { const s = x[6] ? mxPl(x[6], 'match', 'matchs') + (x[7] === null ? '' : g.sport === 'basketball' ? `, ${dec(x[7])} point${x[7] >= 2 ? 's' : ''} par match` : x[7] ? `, ${mxPl(x[7], 'but', 'buts')}` : '') : '', c = I[x[1]];
+      return `<div class="amin"${paTap(g.lk, { id: x[1], displayName: x[2] })}>${face(x[4], x[2])}<div><b>${esc(x[2])}</b><small>${esc(`${o.short || o.name} ${rtYr(g.lk, x[5])}`)}</small>${s ? `<small>${esc(s)}</small>` : ''}${rtFirst(g, x) ? `<small class="rt1">Première rencontre depuis son départ</small>` : ''}</div>${c ? `<span class="amst ${c === 'OUT' ? 'out' : ''}">${c}</span>` : '<span></span>'}</div>`; }).join('');
+    return `<div class="amib"><div class="amfh">${logo(t.logo, t.abbr)}<span>${esc(t.short || t.name)}</span><em>${l.length}</em></div>${rows}</div>`; }).join('');
+  const more = n > 6 ? `<button class="more" data-act="sr-o" data-k="${esc(key)}" aria-expanded="${open}"><span>${open ? 'Réduire' : `Voir les ${n}`}</span>${chevSvg()}</button>` : '';
+  return bx('am-rt', 'Les retrouvailles', '', `<p class="bxsub">${el ? (n > 1 ? `${n} joueuses retrouvent un ancien club` : '1 joueuse retrouve un ancien club') : n > 1 ? `${n} joueurs retrouvent un ancien club` : '1 joueur retrouve un ancien club'}</p>${blocks}${more}<p class="bxs">Effectifs et parcours d’ESPN${g.sport === 'soccer' ? '' : ' ; matchs de saison régulière avec ce club'}. Leur présence sur la feuille de match n’est pas assurée.${/class="amst/.test(blocks) ? ' OUT : absent, GTD : incertain.' : ''}</p>`, 'amb');
+}
 // tableau comparé (design des stats du centre de match : valeurs, libellé au milieu, barres)
 function amCmp(rows, g) {
   const [tl, tr] = amSides(g);
@@ -9428,7 +9491,7 @@ function amRecaps(g, j) {
   return cards ? bx('am-s', 'Résumés des dernières rencontres', '', cards, 'amb') : '';
 }
 function amSoccer(g, j) {
-  return amKick(g, j) + ejBox(g, j) + amVenue(g, j, 'Le stade') + amRefs(g, j) + amForm(g, j) + amStreaks(g) + amKeySoc(g, j) + amInj(g, j) + amH2H(g, j) + amRecaps(g, j);
+  return amKick(g, j) + ejBox(g, j) + amVenue(g, j, 'Le stade') + amRefs(g, j) + amForm(g, j) + amStreaks(g) + amKeySoc(g, j) + amRetro(g, j) + amInj(g, j) + amH2H(g, j) + amRecaps(g, j);
 }
 
 /* ---------- basket (NBA, WNBA) ---------- */
@@ -9464,7 +9527,7 @@ function amKeyNba(g, j) {
   return bx('am-p', 'Joueurs clés', seg, (rows || `<div class="lhempty"><span>Pas encore de joueurs clés pour cette équipe.</span></div>`) + `<p class="bxs">Moyennes par match en saison régulière : points, rebonds, passes, interceptions, contres</p>`, 'amb');
 }
 function amBasket(g, j) {
-  return amKick(g, j) + ejBox(g, j) + amRec(g, j) + amStreaks(g) + amAdv(g) + amKeyNba(g, j) + amInj(g, j) + amVenue(g, j, 'L’aréna') + amLast(g, j);
+  return amKick(g, j) + ejBox(g, j) + amRec(g, j) + amStreaks(g) + amAdv(g) + amKeyNba(g, j) + amRetro(g, j) + amInj(g, j) + amVenue(g, j, 'L’aréna') + amLast(g, j);
 }
 
 /* ---------- autres sports (NFL, MLB, NHL, et ce qui viendra) ---------- */
@@ -9478,7 +9541,7 @@ function amKeyGen(g, j) {
   return rows ? bx('am-p', 'Joueurs clés', '', rows + `<p class="bxs">Saison en cours, statistiques d’ESPN</p>`, 'amb') : '';
 }
 function amOther(g, j) {
-  return amKick(g, j) + ejBox(g, j) + amRec(g, j) + amForm(g, j) + amStreaks(g) + amKeyGen(g, j) + amInj(g, j) + amVenue(g, j, g.sport === 'hockey' ? 'La patinoire' : 'Le stade') + amLast(g, j);
+  return amKick(g, j) + ejBox(g, j) + amRec(g, j) + amForm(g, j) + amStreaks(g) + amKeyGen(g, j) + amRetro(g, j) + amInj(g, j) + amVenue(g, j, g.sport === 'hockey' ? 'La patinoire' : 'Le stade') + amLast(g, j);
 }
 function amRugby(g, j) { return amKick(g, j) + ejBox(g, j) + amForm(g, j) + amH2H(g, j) + amVenue(g, j, 'Le stade'); }
 function preHTML(g, j) {
