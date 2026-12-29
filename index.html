@@ -2093,6 +2093,49 @@ button.duv.duq:active{transform:scale(.9);background:var(--s2)}
 .dums{font-family:var(--an);font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .dusbk{display:flex;align-items:center;gap:6px;padding:6px 0 10px;font-size:13px;font-weight:600;color:var(--tx2)}
 .dusbk .ic{width:18px;height:18px}
+/* la rivalité : le bilan en grand, une frise d'un trait par match, les grands rendez-vous, les saisons */
+.rvgo{margin-top:14px;background:var(--s1);box-shadow:none}
+.rvhd .eyebrow{font-weight:700}
+.rvhd{overflow-x:clip}
+@media (max-width:350px){.rvsg button{padding-left:11px;padding-right:11px}}
+.rvhd .duvs{grid-template-columns:minmax(0,1fr) minmax(48px,auto) minmax(0,1fr);align-items:stretch}
+.rvhd .dusd{justify-content:flex-start}.rvhd .dunm{flex:1}
+.rvmd{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px}
+.rvn{font-family:var(--an);font-weight:400;font-size:64px;line-height:.9;font-variant-numeric:tabular-nums;margin-top:8px}
+.rvmd .rvn{color:var(--mu)}.rvmd small{font-size:11px;color:var(--mu);line-height:1.35}
+.rvhd .duhb{max-width:520px;margin:18px auto 0}.rvhd .duhb .a{background:var(--tl)}.rvhd .duhb .b{background:var(--tr)}
+.rvs{margin:12px 0 0;font-size:12px;color:var(--mu)}
+.rvpg{display:block;max-width:220px;height:4px;margin:10px auto 0;border-radius:2px;background:var(--s2);overflow:hidden}.rvpg i{display:block;height:100%;border-radius:2px;background:var(--fg);transition:width .3s}
+.rvsg{display:flex;width:max-content;max-width:100%;margin:0 auto 18px;scrollbar-width:none}.rvsg::-webkit-scrollbar{display:none}
+.rvw{display:flex;align-items:center;gap:12px;margin:0 0 16px;padding:10px 10px 10px 16px;border-radius:18px;background:var(--s1);font-size:12px;line-height:1.4;color:var(--tx2)}.rvw span{flex:1;min-width:0}.rvw .btn{background:var(--s2)}
+.rvbx>.duml{margin-top:0}.rvbx .duml>.dum:first-child{border-top:0;padding-top:0}
+.rvf{position:relative;display:flex;gap:10px;height:132px;touch-action:pan-y;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.rvfl{display:flex;flex-direction:column;justify-content:space-between;flex:none}.rvfl .lg{width:22px;height:22px}
+.rvfx{position:relative;flex:1;min-width:0;display:flex}
+.rvfx::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--line)}
+.rvfx>span{position:relative;flex:1;min-width:0}
+.rvfx i{position:absolute;left:0;right:0;width:min(64%,14px);margin:0 auto;height:calc(var(--h)*.5 - 1px);border-radius:3px;animation:rvup .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*8ms)}
+.rvf.th i{width:76%;border-radius:2px}
+.rvfx .a{bottom:calc(50% + 1px);background:var(--tl);transform-origin:bottom}.rvfx .b{top:calc(50% + 1px);background:var(--tr);transform-origin:top}
+.rvfx .n{top:calc(50% - 3px);height:6px;background:var(--mu)}
+.rvfx>span{transition:opacity .15s}.rvf.on .rvfx>span{opacity:.32}.rvf.on .rvfx>.s{opacity:1}
+.rvrg{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}.rvf:focus-within{outline:2px solid var(--fg);outline-offset:6px;border-radius:6px}.rvf:has(input:not(:focus-visible)){outline:0}
+.rvft{position:relative;height:14px;margin:8px 0 0 32px;font-size:10px;color:var(--mu);font-variant-numeric:tabular-nums}.rvft span{position:absolute;transform:translateX(-50%);white-space:nowrap}.rvft .f{transform:none;left:0!important}.rvft .l{transform:none;left:auto!important;right:0}
+.rvfc{min-height:62px;margin-top:10px;border-top:1px solid var(--line2)}.rvfc .dum{border-top:0}.rvcy{margin:0;padding:20px 0;text-align:center;font-size:14px}
+.rvrc>b{display:block;padding-top:14px;font-size:12px;font-weight:600;color:var(--tx2)}.rvrc .dum{border-top:0;padding-top:6px}.rvrc+.rvrc{border-top:1px solid var(--line2)}.bxh+.rvrc>b{padding-top:0}
+.rvtr{display:flex;align-items:center;gap:12px;width:100%;padding:12px 0;text-align:left;border-top:1px solid var(--line2)}.bxsub+.rvtr{border-top:0;padding-top:0}
+.rvtr>.lg,.rvnw{width:32px;height:32px;flex:none}.rvnw{display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--s1);color:var(--mu)}.rvnw .ic{width:16px;height:16px}
+.rvtr .x{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.rvtr b{font-size:13px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}.rvtr small{font-size:11px;line-height:1.35;color:var(--mu)}
+.rvtr .n{font-family:var(--an);font-size:22px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rvy{border-top:1px solid var(--line2)}.bxh+.rvy{border-top:0;margin-top:-14px}
+.rvy>button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;text-align:left}.rvy>button>b{min-width:60px;flex:none;white-space:nowrap;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.rvyv{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px;padding:8px 0}.rvyv .lg,.rvyv .n{width:22px;height:22px}.rvyv .n{display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--s2);font-style:normal;font-size:10px;font-weight:700;color:var(--tx2)}
+.rvyv em{display:inline-flex;align-items:center;gap:8px;font-style:normal;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.rvy .chev{width:16px;height:16px;flex:none;opacity:.5;transform:rotate(90deg);transition:transform .2s}.rvy.on .chev{transform:rotate(-90deg)}
+.rvy .duml{margin:0 0 8px}.rvmo{width:100%;margin-top:12px}
+@keyframes rvup{from{transform:scaleY(0)}}
+@media (min-width:900px){.rvg.duw{max-width:1120px}.rvcl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px;align-items:start}.rvf{height:168px}}
+@media (prefers-reduced-motion:reduce){.rvfx i,.rvy .chev{animation:none;transition:none}}
 .wkln{margin:4px 0 0;font-size:15px;line-height:1.45;font-weight:600}
 .wkh{margin:18px 0 6px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mu)}
 .wkh.sp{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -8833,7 +8876,7 @@ function amLast(g, j, title = 'Dernière confrontation') {
   const nx = ss.next.filter(x => x.id !== g.id);
   const nxs = nx.length ? `Encore ${nx.length === 1 ? 'une rencontre' : nx.length + ' rencontres'} cette saison : ${nx.map(x => frDay(Date.parse(x.date), { day: 'numeric', month: 'long' })).join(', ')}` : '';
   if (!h && !ser && !nxs) return '';
-  return bx('am-l', title, '', h + (ser ? `<p class="amser">${esc(ser)}</p>` : '') + (nxs ? `<p class="bxs">${esc(nxs)}</p>` : '') + (ss.past.length ? '' : `<p class="bxs">Première rencontre de la saison.</p>`), 'amb');
+  return bx('am-l', title, '', h + (ser ? `<p class="amser">${esc(ser)}</p>` : '') + (nxs ? `<p class="bxs">${esc(nxs)}</p>` : '') + (ss.past.length ? '' : `<p class="bxs">Première rencontre de la saison.</p>`) + rvGoG(g), 'amb');
 }
 
 /* ---------- football ---------- */
@@ -8864,7 +8907,7 @@ function amH2H(g, j) {
     const comp = String(e.competitionName || '').replace(/^\d{4}(-\d{2,4})?\s+/, ''); const cf = AM_COMP[comp] || comp;
     return `<div class="amh"><span class="d">${esc(frDay(Date.parse(e.date), { day: 'numeric', month: 'short', year: 'numeric' }))}${cf ? `<small>${esc(cf)}</small>` : ''}</span><span class="t r ${lh ? 'lose' : ''}">${esc(th.short || th.name || '')}</span>${logo(th.logo, th.abbr)}<b>${esc(hid ? '–' : H.score + '-' + A.score)}</b>${logo(ta.logo, ta.abbr)}<span class="t ${la ? 'lose' : ''}">${esc(ta.short || ta.name || '')}</span></div>`; };
   const list = ev.map(lineOf).join('');
-  return bx('am-h', 'Face-à-face', '', bar + `<div class="amhl">${list}</div>`, 'amb');
+  return bx('am-h', 'Face-à-face', '', bar + `<div class="amhl">${list}</div>` + rvGoG(g), 'amb');
 }
 function amRecaps(g, j) {
   const ss = amSeries(j); const ev = ss.past.slice(0, 2).filter(e => !amHide(g, e.id, Date.parse(e.date))); if (!ev.length) return '';
@@ -11946,6 +11989,7 @@ async function pgLoad(p) {
   if (p.kind === 'gl') return; // le lexique : rien à charger
   if (p.kind === 'ath') return paLoad(p.lk, p.id); // un joueur : sa fiche et son aperçu ESPN
   if (p.kind === 'duel') return duLoad(p); // le comparateur (demande n° 72, partie 6)
+  if (p.kind === 'riv') return rvLoad(p); // la rivalité
   if (p.kind === 'mpx') return loadDay(TODAY(), true);
   if (p.kind === 'ns') return nsPgLoad(p); // « Quel match regarder ? »
   if (p.kind === 'gr') return grLoad(p); // « La grille de ta soirée »
@@ -12271,17 +12315,24 @@ const TS_RD = { Final: 'Finale', Semifinals: 'Demi-finale', Quarterfinals: 'Quar
   'Group Stage': 'Phase de groupes', 'League Phase': 'Phase de ligue', 'Knockout Round Playoffs': 'Barrages', 'First Round': '1er tour', 'Second Round': '2e tour', 'Third Round': '3e tour',
   'Fourth Round': '4e tour', 'Fifth Round': '5e tour', 'Sixth Round': '6e tour', 'Seventh Round': '7e tour', 'Eighth Round': '8e tour', 'Ninth Round': '9e tour', 'Round of 64': '32e de finale',
   'Third Place': 'Match pour la 3e place', 'Qualifying Rounds': 'Tours préliminaires', 'First Qualifying Round': '1er tour préliminaire', 'Second Qualifying Round': '2e tour préliminaire',
-  'Third Qualifying Round': '3e tour préliminaire', Playoff: 'Barrage', 'Playoff Round': 'Barrage' };
+  'Third Qualifying Round': '3e tour préliminaire', Playoff: 'Barrage', 'Playoff Round': 'Barrage', 'Playoff round': 'Barrage', 'Third Place Match': 'Match pour la 3e place', 'Qualifying Round': 'Tour préliminaire' };
 // les autres façons d'ESPN d'écrire un tour (« 3rd Round », « Second Round », « Quarterfinal ») ; un tour inconnu : rien
 const TS_ORD = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9 };
 function tsRd(n) {
-  n = String(n || '').trim(); if (TS_RD[n]) return TS_RD[n];
+  n = String(n || '').trim().replace(/^(?:Football League Cup|Coupe de la Ligue|Coupe de France)(?: -)? /, '').replace(/^Qualifying (\w+) Round$/, '$1 Qualifying Round').replace(/^Play-off/, 'Playoff').replace(/^Round (\d+)$/, '$1th Round'); if (TS_RD[n]) return TS_RD[n];
   const m = /^(\d+)(?:st|nd|rd|th) (Qualifying )?Round$/i.exec(n) || /^(First|Second|Third|Fourth|Fifth|Sixth|Seventh|Eighth|Ninth) (Qualifying )?Round$/i.exec(n);
   if (m) { const k = +m[1] || TS_ORD[m[1].toLowerCase()]; return (k === 1 ? '1er' : k + 'e') + (m[2] ? ' tour préliminaire' : ' tour'); }
   return /^Quarter-?finals?$/i.test(n) ? 'Quart de finale' : /^Semi-?finals?$/i.test(n) ? 'Demi-finale' : /^Finals?$/i.test(n) ? 'Finale' : '';
 }
+// les coupes d'Europe d'avant 2016-17, où ESPN numérote les tours, et leurs tours préliminaires (vérifié sur les dates de 2005 à 2016)
+const TS_EU = { 'uefa.europa': { 'Second Round': 'Seizième de finale', 'Third Round': 'Huitième de finale' }, 'uefa.uefa': { 'Third Round': 'Seizième de finale', 'Fourth Round': 'Huitième de finale' } };
+function tsEuRd(sl, n) {
+  n = String(n || '').trim(); const t = (TS_EU[sl] || {})[n]; if (t) return t;
+  if (/^uefa\.(europa|uefa)$/.test(sl) && /^\d{4}(\/\d\d)? (First Round|Second Round|Group Stage)$/.test(n)) return 'Phase de groupes';
+  return tsRd(/^uefa\..*_qual$/.test(sl) ? n.replace(/^(\w+) Round$/, (m, a) => a === 'Playoff' ? m : a + ' Qualifying Round') : n);
+}
 const TS_NFL = { 1: 'Wild card', 2: 'Tour de division', 3: 'Finale de conférence', 5: 'Super Bowl' };
-const TS_FR = { 'club.friendly': 'Match amical', 'fifa.cwc': 'Coupe du monde des clubs',
+const TS_FR = { 'uefa.uefa': 'Coupe UEFA', 'uefa.intertoto': 'Coupe Intertoto', 'uefa.champions_qual': 'Ligue des champions', 'uefa.europa_qual': 'Ligue Europa', 'uefa.europa.conf_qual': 'Ligue Conférence', 'fra.coupe_de_la_ligue': 'Coupe de la Ligue', 'club.friendly': 'Match amical', 'fifa.cwc': 'Coupe du monde des clubs',
   // les compétitions des sélections absentes du catalogue (noms relevés dans les calendriers d'ESPN le 28 décembre 2026)
   'fifa.friendly.w': 'Match amical', 'fifa.wworldq.uefa': 'Éliminatoires du Mondial féminin, Europe', 'uefa.w.nations': 'Ligue des nations féminine', 'uefa.weuro': 'EURO féminin',
   'caf.nations_qual': 'Éliminatoires de la CAN', 'fifa.worldq.ofc': 'Éliminatoires de la Coupe du monde, Océanie', 'fifa.wcq.ply': 'Barrages de la Coupe du monde', 'fifa.wwcq.ply': 'Barrages du Mondial féminin',
@@ -12297,6 +12348,30 @@ async function tsNatEvs(p, y) {
   if (!last && rs.every(r => r.status !== 'fulfilled')) throw new Error('nat');
   return { events: (last || []).concat(...rs.filter(r => r.status === 'fulfilled').map(r => r.value)).filter(ev => { const a = new Date(ev.date).getFullYear(); return cur ? a >= y : a === y; }) };
 }
+// les erreurs des calendriers d'ESPN, vérifiées le 29 décembre 2026. La Premier League 2009-10 y est deux fois, dont une avec de faux scores
+// (numéros 678004 à 678375) ; des matchs de la MLB 2015 et de la NCAA y sont sous deux numéros, un ancien et un nouveau (40…) ; la WNBA y mêle
+// ses matchs de préparation (seasonType 1). Deux matchs du même jour au même score ne sont un doublon que si leurs numéros sont des deux sortes.
+function tsClean(evs, soc) {
+  const seen = {};
+  return (evs || []).filter(ev => {
+    if (soc) return !(ev.league && ev.league.slug === 'eng.1' && +ev.id >= 678000 && +ev.id < 679000);
+    if (ev.seasonType && ev.seasonType.type === 1) return false;
+    const cs = ((ev.competitions || [])[0] || {}).competitors || []; const sc = cs.map(c => [c.team && c.team.id, c.homeAway, c.score && c.score.displayValue].join(':')); if (cs.some(c => !c.score)) return true;
+    const k = sc.sort().join('|'), t = +new Date(ev.date), n = /^40\d{7}$/.test(ev.id); if ((seen[k] || []).some(x => x.n !== n && Math.abs(x.t - t) < 6 * 36e5)) return false;
+    (seen[k] = seen[k] || []).push({ t, n }); return true;
+  });
+}
+// un match du calendrier d'ESPN d'une saison (po : un match de playoffs) : sa compétition, son tour, sa semaine, les tirs au but
+function tsEv(ev, lk, po) {
+  const L = LEAGUES[lk], soc = L.sport === 'soccer'; po = po || (!soc && !!ev.seasonType && ev.seasonType.type === 3); // la WNBA rend les playoffs avec la saison
+  const sl = (ev.league && ev.league.slug) || ''; const lk2 = soc ? TS_SLUG()[sl] || lk : lk; const g = normGame(ev, lk2);
+  if (soc) { g.slug = sl; if (!TS_SLUG()[sl]) g.cn = TS_FR[sl] || AM_COMP[(ev.league && ev.league.name) || ''] || (ev.league && (ev.league.abbreviation || ev.league.name)) || ''; }
+  const rd = ev.seasonType && ev.seasonType.name; if (soc && rd && sl !== L.lg && sl !== 'club.friendly') g.rd2 = tsEuRd(sl, rd);
+  if (ev.week && ev.week.number) g.wk = ev.week.number;
+  if (po) { g.note = ((((ev.competitions || [])[0] || {}).notes || [])[0] || {}).headline || ''; g.po = true; g.rd2 = L.sport === 'football' ? TS_NFL[g.wk] || 'Playoffs' : 'Playoffs'; if (L.sport === 'football') { g.wkLab = TS_NFL[g.wk] || 'Playoffs'; g.wk = 0; } }
+  if (soc) { const so = {}; (((ev.competitions || [])[0] || {}).competitors || []).forEach(c => { const v = c.score && c.score.shootoutScore; if (v != null && c.team) so[String(c.team.id)] = +v; }); if (Object.keys(so).length === 2) g.so = so; }
+  return g;
+}
 function tsLoad(p, y) {
   const k = tsK(p, y); if (D.tsea[k]) return D.tsea[k].p || Promise.resolve(D.tsea[k]);
   const L = LEAGUES[p.lk]; const soc = L.sport === 'soccer';
@@ -12306,12 +12381,8 @@ function tsLoad(p, y) {
   const cy = (tsCur(p, D.team[p.lk + ':' + p.id]) || {}).y; // une saison passée reste visible en mode sans spoiler (demande n° 74, partie 3)
   e.p = Promise.allSettled(L.nat ? [tsNatEvs(p, y)] : urls.map(u => getJSON(u, { timeout: 9000 }))).then(rs => {
     const out = [];
-    rs.forEach((r, i) => { if (r.status !== 'fulfilled' || !r.value) return; (r.value.events || []).forEach(ev => { try {
-      const sl = (ev.league && ev.league.slug) || ''; const lk2 = soc ? TS_SLUG()[sl] || p.lk : p.lk; const g = normGame(ev, lk2);
-      if (soc) { g.slug = sl; if (!TS_SLUG()[sl]) g.cn = TS_FR[sl] || AM_COMP[(ev.league && ev.league.name) || ''] || (ev.league && (ev.league.abbreviation || ev.league.name)) || ''; }
-      const rd = ev.seasonType && ev.seasonType.name; if (soc && rd && sl !== L.lg && sl !== 'club.friendly') g.rd2 = tsRd(rd);
-      if (ev.week && ev.week.number) g.wk = ev.week.number;
-      if (i === 1) { g.note = ((((ev.competitions || [])[0] || {}).notes || [])[0] || {}).headline || ''; g.po = true; g.rd2 = L.sport === 'football' ? TS_NFL[g.wk] || 'Playoffs' : 'Playoffs'; if (L.sport === 'football') { g.wkLab = TS_NFL[g.wk] || 'Playoffs'; g.wk = 0; } }
+    rs.forEach((r, i) => { if (r.status !== 'fulfilled' || !r.value) return; tsClean(r.value.events, soc).forEach(ev => { try {
+      const g = tsEv(ev, p.lk, i === 1);
       if (!out.some(x => x.id === g.id)) { out.push(g); D.extra[g.id] = D.extra[g.id] || Object.assign({}, g); if (cy && y < cy) g.past = 1; } } catch (er) { } }); });
     if (!soc && rs[1] && rs[1].status === 'fulfilled' && rs[1].value && !(rs[1].value.events || []).length) e.po0 = true;
     e.games = out.sort((a, b) => a.date - b.date); e.fail = rs.every(r => r.status !== 'fulfilled'); e.at = now(); e.p = null; return e;
@@ -12487,15 +12558,24 @@ function ssGames(p) {
 const ssWon = (g, id) => { const s = wkSide(g, id); if (!s) return false; const me = g[s], op = g[s === 'home' ? 'away' : 'home']; return +me.score > +op.score || (+me.score === +op.score && me.winner && !op.winner); };
 const ssPlayed = g => g.state === 'post' && g.home.score !== '' && !/POSTPONED|CANCEL|SUSPENDED/i.test(g.stName || '');
 // le tour des playoffs hors NFL, d'après la note d'ESPN (« East Semifinals - Game 4 ») ; inconnu : rien
+// les tours de la NCAA ; de 2011 à 2015, son premier tour (les 64) s'appelait « 2nd Round » ; NIT et College Basketball Crown : d'autres tournois
+function ncaaRd(g, n) {
+  const o = /^NIT\b/.test(n) ? 'NIT' : /^College Basketball Crown/i.test(n) ? 'College Basketball Crown' : ''; const y = new Date(g.date).getFullYear(), d = !o && y >= 2011 && y <= 2015 ? 1 : 0; const m = /\b([1-3])(?:st|nd|rd) R(?:oun)?d/i.exec(n);
+  const r = /National Championship|NCAA Championship$|^NIT - Championship/i.test(n) ? 'Finale' : /Final Four/i.test(n) ? 'Final Four' : /Semifinals/i.test(n) ? 'Demi-finale' : /Elite 8|Quarterfinals/i.test(n) ? 'Quart de finale' : /Sweet 16/i.test(n) ? 'Huitième de finale'
+    : /First Four/i.test(n) ? 'First Four' : m && +m[1] > d ? (+m[1] - d === 1 ? '1er tour' : `${+m[1] - d}e tour`) : '';
+  return o ? [o, r].filter(Boolean).join(', ') : r || (/Region/i.test(n) ? 'Tournoi NCAA' : '');
+}
 function ssPoRd(p, g) {
   if (g.wkLab) return g.wkLab; const n = g.note || ''; const mlb = LEAGUES[p.lk].sport === 'baseball';
-  if (/play-?in/i.test(n)) return 'Play-in';
+  if (/play-?in/i.test(n)) return 'Play-in'; const nc = LEAGUES[p.lk].lg === 'mens-college-basketball' ? ncaaRd(g, n) : ''; if (nc) return nc;
+  if (LEAGUES[p.lk].lg === 'wnba') { if (/^WNBA Semifinals/i.test(n)) return 'Demi-finale'; if (/^Finals$/i.test(n)) return 'Finale'; if (/^Second Round/i.test(n)) return '2e tour'; }
   if (/NBA Finals|Stanley Cup Final|WNBA Finals/i.test(n)) return 'Finale';
   if (/World Series/i.test(n)) return 'Série mondiale';
   if (/ALCS|NLCS|Championship Series/i.test(n)) return 'Série de championnat';
-  if (/ALDS|NLDS|Division Series/i.test(n)) return 'Série de division';
-  if (/Wild ?Card/i.test(n)) return mlb ? 'Wild card' : '1er tour';
+  if (/ALDS|NLDS|Division Series|Divisional Playoffs/i.test(n)) return 'Série de division';
+  if (/Wild ?Card|ALWC|NLWC/i.test(n)) return mlb ? 'Wild card' : '1er tour';
   if (/(East|West|Eastern|Western)( Conference)? Finals?/i.test(n)) return 'Finale de conférence';
+  if (/Conference Quarterfinals/i.test(n)) return 'Quart de finale de conférence';
   if (/Semifinals|2nd Round|Second Round/i.test(n)) return 'Demi-finale de conférence';
   if (/1st Round|First Round/i.test(n)) return '1er tour';
   return '';
@@ -16099,7 +16179,7 @@ function wkSched(lk, id) {
   const urls = [base, soc ? base + '?fixture=true' : base + '?seasontype=3'];
   const pr = Promise.allSettled(urls.map(u => getJSON(u, { timeout: 8000 }))).then(res => { const gs = []; let ok = 0;
     res.forEach(r => { if (r.status !== 'fulfilled' || !r.value) return; ok++;
-      (r.value.events || []).forEach(ev => { try { const sl = (ev.league && ev.league.slug) || ''; if (/friendly/i.test(sl)) return;
+      tsClean(r.value.events, LEAGUES[lk].sport === 'soccer').forEach(ev => { try { const sl = (ev.league && ev.league.slug) || ''; if (/friendly/i.test(sl)) return;
         const glk = sl ? lkOfSlug(sl) : lk; if (!glk || !LEAGUES[glk]) return; const g0 = normGame(ev, glk); if (!g0 || !g0.id || gs.some(x => x.id === g0.id) || !wkSide(g0, id)) return;
         if (!findGame(g0.id)) D.extra[g0.id] = g0; gs.push(findGame(g0.id) || g0); } catch (er) { } }); });
     gs.sort((a, b) => a.date - b.date); WK.s[k] = { at: now() - (ok ? 0 : 29 * MIN), gs, fail: !ok }; wkRedraw();
@@ -17326,7 +17406,7 @@ function rySched(lk, id, y) {
   const k = lk + ':' + id + ':' + (y || ''), c = RY.s[k]; if (c && (c.p || now() - c.at < 30 * MIN)) return c;
   const u = `${espnBase(LEAGUES[lk])}/teams/${encodeURIComponent(id)}/schedule${y ? '?season=' + y : ''}`;
   const pr = getJSON(u, { timeout: 8000 }).then(j => {
-    const rq = (j && (j.requestedSeason || j.season)) || {}; const ev = (j && j.events) || []; const gs = [];
+    const rq = (j && (j.requestedSeason || j.season)) || {}; let ev = tsClean(j && j.events, LEAGUES[lk].sport === 'soccer'); const gs = []; const st = e => LEAGUES[lk].sport !== 'soccer' && e.seasonType && e.seasonType.type; if (ev.some(e => st(e) === 2)) ev = ev.filter(e => st(e) !== 3); // la WNBA rend aussi les playoffs
     let n = 0; ev.forEach(e => { try {
       const nt = ((((e.competitions || [])[0] || {}).notes || [])[0] || {}).headline || '';
       if (/cup championship/i.test(nt)) return; n++; // la finale de la NBA Cup ne compte pas au classement
@@ -17822,7 +17902,7 @@ async function duH2h(p) {
   const pr = (async () => {
     const res = await Promise.allSettled(urls.map(u => getJSON(u, { timeout: 8000 }))); const gs = []; let ok = 0;
     res.forEach(r => { if (r.status !== 'fulfilled' || !r.value) return; ok++;
-      (r.value.events || []).forEach(ev => { try { const cs = ((ev.competitions || [])[0] || {}).competitors || []; if (!cs.some(x => x.team && String(x.team.id) === p.b)) return;
+      tsClean(r.value.events, soc).forEach(ev => { try { const cs = ((ev.competitions || [])[0] || {}).competitors || []; if (!cs.some(x => x.team && String(x.team.id) === p.b)) return;
         const sl = (ev.league && ev.league.slug) || ''; if (/friendly/i.test(sl)) return; const glk = (sl && lkOfSlug(sl)) || p.la;
         const g = normGame(ev, glk); if (!g || !g.id || gs.some(x => x.id === g.id)) return; if (!LEAGUES[g.lk] || glk !== lkOfSlug(sl)) g.duCn = (ev.league && (ev.league.shortName || ev.league.name)) || '';
         gs.push(g); if (!findGame(g.id)) D.extra[g.id] = g; } catch (er) { } }); });
@@ -17982,12 +18062,180 @@ function duH2hBox(p, A, B) {
     }
     if (next) body += `<div class="eyebrow" style="padding:16px 0 6px">Prochaine rencontre</div><div class="duml">${duMeet(next)}</div>`;
   }
-  return bx('duh2', 'Confrontations', '', body + `<p class="zlnote">D’après les calendriers d’ESPN, cette saison et les cinq d’avant${soc ? ', toutes compétitions, matchs amicaux écartés' : ', playoffs compris'}.</p>`, 'dubx');
+  return bx('duh2', 'Confrontations', '', body + `<p class="zlnote">D’après les calendriers d’ESPN, cette saison et les cinq d’avant${soc ? ', toutes compétitions, matchs amicaux écartés' : ', playoffs compris'}.</p>` + rvBtn(p.la, p.a, p.lb, p.b), 'dubx');
 }
-function duMeet(g) {
+function duMeet(g, x, one) { // x : un complément (le tour, les tirs au but) ; one : sans le nom de la ligue quand le sport n'en a qu'une
   const [a, b] = awayFirst(g) ? [g.away, g.home] : [g.home, g.away]; const pl = g.state !== 'pre' && g.home.score !== ''; const cn = g.duCn || (LEAGUES[g.lk] ? LEAGUES[g.lk].name : '');
   const t = (x, y, c) => `<span class="dumt ${c}${g.state === 'post' && pl && +x.score < +y.score ? ' lose' : ''}">${c === 'a' ? `<b>${esc(x.short || x.name)}</b>${logo(x.logo, x.abbr)}` : `${logo(x.logo, x.abbr)}<b>${esc(x.short || x.name)}</b>`}</span>`;
-  return `<button class="dum" data-act="match" data-id="${esc(g.id)}"><small>${esc([frDay(g.date, { day: 'numeric', month: 'short', year: 'numeric' }), cn].filter(Boolean).join(' · '))}</small><span class="dumr">${t(a, b, 'a')}<span class="dums">${pl ? `${esc(a.score)} – ${esc(b.score)}` : esc(fmtT(g.date))}</span>${t(b, a, 'b')}</span></button>`;
+  return `<button class="dum" data-act="match" data-id="${esc(g.id)}"><small>${esc([frDay(g.date, { day: 'numeric', month: 'short', year: 'numeric' }), one && g.sport !== 'soccer' ? '' : cn, x].filter(Boolean).join(' · '))}</small><span class="dumr">${t(a, b, 'a')}<span class="dums">${pl ? `${esc(a.score)} – ${esc(b.score)}` : esc(g.tba ? 'à fixer' : fmtT(g.date))}</span>${t(b, a, 'b')}</span></button>`;
+}
+/* ---------- la rivalité (n° 7 de la liste du 28 décembre 2026) ----------
+   Une page par duel de clubs, depuis 2005-06 : le bilan, une frise d'un trait par match, les séries, les plus larges victoires,
+   les grands rendez-vous (coupes, playoffs) et toutes les rencontres saison par saison. Tout vient des calendriers d'ESPN du premier
+   club, une saison à la fois (quatre lectures en même temps) ; les matchs amicaux et les tournois d'été sont écartés.
+   Les erreurs connues d'ESPN (matchs en double, faux scores) sont écartées par tsClean. Rien n'est affirmé sur une saison qu'ESPN n'a pas rendue : la page le dit et propose de réessayer.
+   Pas pour les sélections : ESPN ne donne pas leurs saisons passées. */
+const RV = { d: {}, pt: null };
+const RV_AM = /friendly|champs_cup|football_challenge|world_challenge|joan_gamper|audi_cup|asia_trophy|emirates_cup/; // tournois d'été et amicaux
+const RV_MANY = 90; // au-delà, la frise passe d'un trait par match à une colonne par saison
+const rvOk = lk => duOk(lk) && !LEAGUES[lk].nat;
+// le championnat d'un club, même ouvert depuis un match de coupe
+const rvLk = (lk, id) => { const k = catClub(lk, id); return k && LEAGUES[TEAMS[k].l] ? TEAMS[k].l : lk; };
+const rvBtn = (la, a, lb, b) => rvOk(la) && rvOk(lb) && a && b && a !== b ? `<button class="dugo rvgo" data-act="rv-open" data-la="${esc(la)}" data-a="${esc(a)}" data-lb="${esc(lb)}" data-b="${esc(b)}">${svg('duel')}<span>Toute la rivalité depuis ${TS_MIN}</span>${chevSvg()}</button>` : '';
+const rvGoG = g => g.sport && LEAGUES[g.lk] ? rvBtn(g.lk, g.home.id, g.lk, g.away.id) : '';
+function rvOpen(d) {
+  if (!LEAGUES[d.la] || !LEAGUES[d.lb] || !/^\d{1,9}$/.test(d.a) || !/^\d{1,9}$/.test(d.b)) return;
+  pgPush({ kind: 'riv', la: rvLk(d.la, d.a), a: d.a, lb: rvLk(d.lb, d.b), b: d.b, tab: 'res', cat: 'all', op: {}, fi: -1 });
+}
+/* ---------- les données ---------- */
+const rvCur = p => { const c = tsCur({ lk: p.la, id: p.a }, D.team[p.la + ':' + p.a]); if (c) return c; const d = new Date(now()), y = d.getFullYear(); return LEAGUES[p.la].sport === 'soccer' ? { y: d.getMonth() >= 6 ? y : y - 1, split: true, end: false } : { y, split: false, end: false }; };
+async function rvLoad(p) {
+  const rr = () => { if (pgTop() === p) renderPage(); };
+  await Promise.all(duSides(p).map(s => pgLoad({ kind: 'team', lk: s.lk, id: s.id }).catch(() => { }))); rr();
+  const k = duHk(p), o = RV.d[k] || (RV.d[k] = { s: {}, ys: [], c: null, p: null }); if (o.p) return o.p;
+  o.c = rvCur(p); o.ys = tsYears(o.c); const L = LEAGUES[p.la], soc = L.sport === 'soccer';
+  const base = soc ? `https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/${encodeURIComponent(p.a)}/schedule` : `${espnBase(L)}/teams/${encodeURIComponent(p.a)}/schedule`;
+  const one = async y => {
+    const us = [`${base}?season=${y}`]; if (!soc) us.push(`${base}?season=${y}&seasontype=3`); else if (y === o.c.y) us.push(base + '?fixture=true');
+    if (L.lg === 'nba' && y >= 2020) us.push(`${base}?season=${y}&seasontype=5`); // le play-in a son propre calendrier
+    const rs = await Promise.allSettled(us.map(u => getJSON(u, { timeout: 12000 }))); const gs = []; let n = 0;
+    rs.forEach((r, i) => tsClean(r.status === 'fulfilled' && r.value && r.value.events, soc).forEach(ev => { n++; try {
+      const cs = ((ev.competitions || [])[0] || {}).competitors || []; if (!cs.some(x => x.team && String(x.team.id) === p.b)) return;
+      if (RV_AM.test((ev.league && ev.league.slug) || '')) return; const g = tsEv(ev, p.la, !soc && i > 0); if (i === 2) g.rd2 = 'Play-in';
+      if (gs.some(x => x.id === g.id)) return; g.y = y; if (y < o.c.y) g.past = 1; gs.push(g); if (!findGame(g.id)) D.extra[g.id] = g; } catch (er) { } }));
+    o.s[y] = { at: now(), gs, n, ko: rs.some(r => r.status !== 'fulfilled') };
+  };
+  const todo = o.ys.filter(y => { const s = o.s[y]; return !s || s.ko || (y === o.c.y && now() - s.at > 5 * MIN); }); if (!todo.length) return null;
+  o.p = (async () => { await Promise.all([0, 1, 2, 3].map(async () => { while (todo.length) { await one(todo.shift()); rr(); } })); o.p = null; o.done = true; })();
+  await o.p; return null;
+}
+// championnat, coupes nationales, Europe ; saison régulière et playoffs ailleurs
+function rvCat(g) {
+  if (g.sport !== 'soccer') return g.po ? 'po' : 'reg';
+  const sl = g.slug || (LEAGUES[g.lk] && LEAGUES[g.lk].lg) || ''; return /^[a-z]{3}\.\d$/.test(sl) ? 'lg' : /^(uefa|fifa|conmebol|concacaf|afc|caf)\./.test(sl) ? 'eu' : 'cup';
+}
+// le match tel que l'app le connaît maintenant (en direct, terminé depuis)
+const rvFresh = g => { if (g.past) return g; const f = findGame(g.id); return !f || f === g || (f.state === g.state && f.state !== 'in') ? g : Object.assign({}, g, { state: f.state, stName: f.stName, short: f.short, clock: f.clock, period: f.period, home: f.home, away: f.away }); };
+function rvData(p, o) {
+  const all = o.ys.flatMap(y => (o.s[y] || { gs: [] }).gs).map(rvFresh).filter((g, i, a) => a.findIndex(x => x.id === g.id) === i).sort((a, b) => a.date - b.date);
+  const pl = all.filter(ssPlayed), hid = pl.filter(masked), ok = pl.filter(g => !masked(g) && wkRes(g, p.a));
+  return { all, hid, ok, next: all.find(g => g.state !== 'post' && !fxNo(g)) || null, ko: o.ys.filter(y => (o.s[y] || {}).ko), min: Math.min(...o.ys.filter(y => (o.s[y] || {}).n)) };
+}
+// la plus longue suite de matchs qui remplissent une condition (la plus récente à égalité), et celle en cours
+function rvRun(gs, ok) { let b = null, c = null; gs.forEach(g => { if (ok(g)) { c = c ? { n: c.n + 1, a: c.a, z: g } : { n: 1, a: g, z: g }; if (!b || c.n >= b.n) b = c; } else c = null; }); return { b, c }; }
+// « de Marseille », « du PSG », « des Celtics », « du Heat », « de l’Avalanche »
+const rvDe = (x, lk) => { const n = x.short || x.name; if (/^[A-Z]{3,5}( |$)|^Real (?!S)/.test(n)) return 'du ' + n; if (LEAGUES[lk].sport === 'soccer' || LEAGUES[lk].conf) return mxDe(n); return /[sx]$/.test(n) ? 'des ' + n : /^[AEIOU]/.test(n) ? 'de l’' + n : 'du ' + n; };
+const rvMY = g => frDay(g.date, { month: 'short', year: 'numeric' });
+const rvDM = g => frDay(g.date, { day: 'numeric', month: 'long', year: 'numeric' }).replace(/^1 /, '1er ');
+const rvSpan = r => !r ? '' : r.n === 1 ? rvMY(r.a) : rvMY(r.a) === rvMY(r.z) ? rvMY(r.a) : `${rvMY(r.a)} – ${rvMY(r.z)}`;
+// le tour d'un match de coupe ou de playoffs ; « match 7 » d'une série
+function rvRd(g) {
+  if (g.sport === 'soccer') return g.rd2 || ''; if (!g.po) return ''; const n = g.note || '';
+  if (g.rd2 === 'Play-in') return 'Play-in'; if (/round robin/i.test(n)) return '';
+  return ssPoRd({ lk: g.lk }, g);
+}
+const rvGm = g => { const m = /\bgame (\d)\b/i.exec(g.note || ''); return g.po && m ? `match ${m[1]}` : ''; };
+const rvPen = (g, a) => { if (!g.so) return ''; const s = wkSide(g, a); if (!s) return ''; const x = g.so[g[s].id], y = g.so[g[s === 'home' ? 'away' : 'home'].id]; return x == null || y == null ? '' : [x, y]; };
+const rvX = (g, a) => { const s = rvPen(g, a); return [[rvRd(g), rvGm(g)].filter(Boolean).join(', '), s ? `tirs au but ${Math.max(...s)}-${Math.min(...s)}` : ''].filter(Boolean).join(' · '); };
+/* ---------- les grands rendez-vous : une ligne par confrontation à élimination directe ---------- */
+function rvTies(gs, p, next) {
+  const by = new Map();
+  gs.forEach(g => { const c = rvCat(g); if (c === 'lg' || c === 'reg') return; const r = rvRd(g); if (/^Phase|^Tours? préliminaire/.test(r) || (!r && g.po && /round robin/i.test(g.note || ''))) return;
+    const sup = LEAGUES[g.lk] && LEAGUES[g.lk].sup; if (!r && c === 'eu' && !sup) return; const k = [g.y, g.slug || g.lk, r].join('|'); if (!by.has(k)) by.set(k, []); by.get(k).push(g); });
+  return [...by.values()].map(ms => {
+    const z = ms[ms.length - 1], soc = z.sport === 'soccer'; let x = 0, y = 0, w = '', t = '';
+    // Coupe d'Angleterre et Coupe d'Écosse : un nul se rejouait, le score est celui du dernier match, pas un cumul
+    const rj = soc && ms.length > 1 && /^(eng\.fa|sco\.tennents)$/.test(z.slug || ''), back = soc && next && next.y === z.y && (next.slug || next.lk) === (z.slug || z.lk) && rvRd(next) === rvRd(z);
+    if (soc) { (rj ? [z] : ms).forEach(g => { const s = fxSc(g, p.a); x += s[0]; y += s[1]; }); const s = rvPen(z, p.a), me = z[wkSide(z, p.a)], op = z[wkSide(z, p.b)];
+      w = x !== y ? (x > y ? 'a' : 'b') : s ? (s[0] > s[1] ? 'a' : 'b') : me.winner !== op.winner && ms.length > 1 && !rj ? (me.winner ? 'a' : 'b') : '';
+      t = [rj ? 'match rejoué' : ms.length > 1 ? 'cumul des deux matchs' : '', s ? `${Math.max(...s)}-${Math.min(...s)} aux tirs au but` : ''].filter(Boolean).join(', '); if (back) { w = ''; t = 'match retour à venir'; } }
+    else if (ms.length > 1 || LEAGUES[z.lk].sport !== 'football' && rvGm(z)) { ms.forEach(g => { if (wkRes(g, p.a) === 'V') x++; else y++; }); w = x > y ? 'a' : y > x ? 'b' : ''; t = `en ${ms.length} matchs`; if (next && next.po && next.y === z.y) { w = ''; t = 'Série en cours'; } }
+    else { const s = fxSc(z, p.a); x = s[0]; y = s[1]; w = x > y ? 'a' : 'b'; }
+    return { z, x, y, w, t, r: rvRd(z) };
+  }).sort((a, b) => b.z.date - a.z.date);
+}
+/* ---------- la frise : un trait par match, vers le haut pour le premier club, vers le bas pour l'autre, haut comme l'écart ---------- */
+function rvFrise(p, gs, A, B, o) {
+  const many = gs.length > RV_MANY, ys = [...new Set(gs.map(g => g.y))]; let it;
+  if (many) { const t = ys.map(y => { const m = gs.filter(g => g.y === y); return { y, a: m.filter(g => wkRes(g, p.a) === 'V').length, b: m.filter(g => wkRes(g, p.a) === 'D').length }; }), mx = Math.max(...t.map(x => Math.max(x.a, x.b)), 1);
+    it = t.map(x => ({ y: x.y, h: `<i class="a" style="--h:${(x.a / mx * 100).toFixed(0)}%"></i><i class="b" style="--h:${(x.b / mx * 100).toFixed(0)}%"></i>`, tx: `${tsLab(o.c, x.y)} : ${A.short} ${x.a}, ${B.short} ${x.b}` })); }
+  else { const mx = Math.max(...gs.map(g => { const s = fxSc(g, p.a); return Math.abs(s[0] - s[1]); }), 1);
+    it = gs.map(g => { const s = fxSc(g, p.a), d = s[0] - s[1], r = wkRes(g, p.a); return { y: g.y, g, h: r === 'N' ? '<i class="n"></i>' : `<i class="${r === 'V' ? 'a' : 'b'}" style="--h:${(14 + 86 * Math.min(1, Math.abs(d) / mx)).toFixed(0)}%"></i>`,
+      tx: `${rvDM(g)}, ${A.short} ${s[0]}, ${B.short} ${s[1]}` }; }); }
+  const n = it.length, i = p.fi >= 0 && p.fi < n ? p.fi : -1; RV.pt = { p, it, gs, many };
+  const w = o.c.split ? 21 : 12; let end = -99; const tk = it.map((x, j) => (!j || it[j - 1].y !== x.y) && (!j || x.y % 5 === 0) ? [(j + .5) / n * 100, x.y] : null).filter(Boolean).filter(t => { const l = Math.min(100 - w, Math.max(0, t[0] - w / 2)); if (l < end + 3) return false; end = l + w; t[2] = !l ? ' class="f"' : l === 100 - w ? ' class="l"' : ''; return true; }); // w : une étiquette à 320 px, en %
+  return bx('rvfr', many ? 'Saison après saison' : 'Match après match', '', `<div class="rvf${i >= 0 ? ' on' : ''}${n > 45 ? ' th' : ''}"><span class="rvfl" aria-hidden="true">${logo(A.lg, A.abbr)}${logo(B.lg, B.abbr)}</span><div class="rvfx" aria-hidden="true">${it.map((x, j) => `<span${j === i ? ' class="s"' : ''} style="--i:${j}">${x.h}</span>`).join('')}</div>`
+    + `<input type="range" class="rvrg" min="0" max="${n - 1}" step="1" value="${i < 0 ? n - 1 : i}" aria-label="${many ? 'Choisir une saison' : 'Choisir un match'} sur la frise" aria-valuetext="${esc(it[i < 0 ? n - 1 : i].tx)}"></div>
+    <div class="rvft" aria-hidden="true">${tk.map(t => `<span style="left:${t[0].toFixed(1)}%"${t[2]}>${esc(tsLab(o.c, t[1]))}</span>`).join('')}</div>
+    <div class="rvfc">${rvCap(i < 0 ? n - 1 : i)}</div><p class="bxs">${many ? `Vers le haut, les victoires ${esc(rvDe(A, p.la))} ; vers le bas, celles ${esc(rvDe(B, p.lb))}. Glisse le doigt pour lire chaque saison.` : `Vers le haut, une victoire ${esc(rvDe(A, p.la))} ; vers le bas, ${esc(rvDe(B, p.lb))}. Plus le trait est long, plus l’écart est large. Glisse le doigt pour lire chaque match.`}</p>`, 'dubx rvbx');
+}
+const rvCap = i => { const d = RV.pt, x = d && d.it[i]; return !x ? '' : d.many ? `<p class="rvcy"><b>${esc(x.tx)}</b></p>` : duMeet(x.g, rvX(x.g, d.p.a), 1); };
+function rvPick(i, el) {
+  const d = RV.pt; if (!d || pgTop() !== d.p) return; i = Math.max(0, Math.min(d.it.length - 1, i)); if (d.p.fi === i) return; d.p.fi = i;
+  const f = el || $('#page .rvf'); if (!f) return; f.classList.add('on'); f.querySelectorAll('.rvfx>span').forEach((s, j) => s.classList.toggle('s', j === i));
+  const r = f.querySelector('input'); r.value = i; r.setAttribute('aria-valuetext', d.it[i].tx); const c = $('#page .rvfc'); if (c) c.innerHTML = rvCap(i);
+}
+const rvMove = (e, el) => { const x = el.querySelector('.rvfx').getBoundingClientRect(); if (RV.pt) rvPick(Math.floor((e.clientX - x.left) / x.width * RV.pt.it.length), el); };
+document.addEventListener('pointerdown', e => { const el = e.target.closest && e.target.closest('.rvf'); if (el) rvMove(e, el); }, { passive: true });
+document.addEventListener('pointermove', e => { const el = e.target.closest && e.target.closest('.rvf'); if (el && (e.buttons || e.pressure)) rvMove(e, el); }, { passive: true });
+document.addEventListener('input', e => { if (e.target.classList && e.target.classList.contains('rvrg')) rvPick(+e.target.value); });
+/* ---------- la page ---------- */
+// les phrases du haut : la série en cours, la dernière victoire de l'autre
+function rvSay(gs, p, A, B) {
+  const out = [], z = gs[gs.length - 1], r = wkRes(z, p.a); const nm = { V: A, D: B };
+  const run = v => rvRun(gs, g => wkRes(g, p.a) === v).c, und = v => rvRun(gs, g => wkRes(g, p.a) !== v).c; const last = v => gs.filter(g => wkRes(g, p.a) === v).pop();
+  const sc = g => { const s = fxSc(g, p.a); return `${Math.max(...s)}-${Math.min(...s)}`; };
+  if (r === 'N') { const n = run('N').n; out.push(n > 1 ? `<b>${n} matchs nuls de suite</b>, le dernier le ${rvDM(z)}.` : `Match nul ${sc(z)} la dernière fois, le ${rvDM(z)}.`); }
+  else { const c = run(r), T = nm[r]; out.push(c.n > 1 ? `<b>${c.n} victoires de suite</b> ${esc(rvDe(T, p.la))}, depuis le ${rvDM(c.a)}.` : `Dernier vainqueur : <b>${esc(T.short)}</b>, ${sc(z)} le ${rvDM(z)}.`);
+    const u = und(r === 'V' ? 'D' : 'V'); if (z.sport === 'soccer' && u.n > Math.max(3, c.n)) out.push(`${esc(T.short)} sans défaite depuis ${u.n} matchs.`); }
+  (r === 'N' ? ['V', 'D'] : [r === 'V' ? 'D' : 'V']).forEach(v => { const g = last(v), T = nm[v]; out.push(g ? `Dernière victoire ${esc(rvDe(T, p.la))} : ${sc(g)}, le ${rvDM(g)}.` : `Aucune victoire ${esc(rvDe(T, p.la))} sur ces ${gs.length} matchs.`); });
+  return out.slice(0, 3);
+}
+function rvPage(p) {
+  const A = duTeam(duSides(p)[0]), B = duTeam(duSides(p)[1]), k = duHk(p), o = RV.d[k], soc = LEAGUES[p.la].sport === 'soccer';
+  const bar = () => `<div class="pgbar" style="background:var(--bg);color:var(--tx)"><button class="gb" data-act="pg-back" aria-label="Retour">${svg('back')}</button><b class="pgt" aria-hidden="true">${esc(A.short || A.name)} – ${esc(B.short || B.name)}</b><button class="gb dusw" data-act="du-sw" aria-label="Inverser les côtés">${svg('duel')}</button></div>`;
+  if (!A.d || !B.d || !o || !o.ys.length) return bar() + `<div class="pgbody">${pgSkel()}</div>`;
+  const T = x => ({ col: (x.info && x.info.color) || x.col, ac: (x.info && x.info.alternateColor) || '' }); const d = rvData(p, o), z0 = d.all[d.all.length - 1]; if (z0) [[A, p.a], [B, p.b]].forEach(([x, id]) => { const s = z0[wkSide(z0, id)]; if (s && s.short) x.short = s.short; }); // le même nom court que sur les lignes des matchs
+  const rdy = o.ys.every(y => o.s[y]);
+  const cats = soc ? [['all', 'Tout'], ['lg', 'Championnat'], ['cup', 'Coupes'], ['eu', LEAGUES[p.la].reg ? 'International' : 'Europe']] : [['all', 'Tout'], ['reg', 'Saison régulière'], ['po', 'Playoffs']];
+  const has = cats.filter(([c]) => c === 'all' || d.ok.some(g => rvCat(g) === c)); const cat = has.some(([c]) => c === p.cat) ? p.cat : 'all'; const gs = cat === 'all' ? d.ok : d.ok.filter(g => rvCat(g) === cat);
+  let v = 0, n = 0, l = 0; gs.forEach(g => { const r = wkRes(g, p.a); if (r === 'V') v++; else if (r === 'D') l++; else n++; });
+  const side = (x, c, w) => `<div class="dusd ${c}"><span class="dutl" style="background:${x.T && x.T.col ? x.T.col : '#ffffff'}">${logo(x.lg, x.abbr || initials(x.name), 'pt')}</span><b class="dunm">${esc(x.name)}</b>${rdy && gs.length ? `<span class="rvn">${w}</span><small>victoire${w > 1 ? 's' : ''}</small>` : ''}</div>`;
+  const seg = (w, c) => w ? `<i class="${c}" style="flex:${w}"></i>` : ''; const since = isFinite(d.min) ? tsLab(o.c, d.min) : '';
+  const tc = tcVars(T(A), T(B)); let h = bar() + `<header class="duhd rvhd tcx" style="${tc}"><h1 class="eyebrow">La rivalité</h1><div class="duvs">${side(A, 'a', v)}<div class="rvmd">${rdy && gs.length && (soc || n) ? `<span class="rvn">${n}</span><small>nul${n > 1 ? 's' : ''}</small>` : ''}</div>${side(B, 'b', l)}</div>`;
+  if (!rdy) { const m = o.ys.filter(y => o.s[y]).length; return h + `<p class="rvs" role="status">Lecture des saisons : ${m} sur ${o.ys.length}</p><span class="rvpg" aria-hidden="true"><i style="width:${(m / o.ys.length * 100).toFixed(0)}%"></i></span></header><div class="pgbody"><div class="duw">${'<div class="skel"></div>'.repeat(4)}</div></div>`; }
+  h += `${gs.length ? `<div class="duhb" aria-hidden="true">${seg(v, 'a')}${seg(n, 'n')}${seg(l, 'b')}</div><p class="rvs">${gs.length} match${gs.length > 1 ? 's' : ''}${cat === 'all' ? '' : ' de ' + { lg: 'championnat', cup: 'coupe nationale', eu: 'coupe d’Europe', reg: 'saison régulière', po: 'playoffs' }[cat]} depuis ${esc(since)}</p>` : ''}</header>`;
+  const warn = [d.ko.length ? `<div class="rvw" role="status"><span>ESPN n’a pas répondu pour ${d.ko.length > 3 ? d.ko.length + ' saisons' : d.ko.map(y => esc(tsLab(o.c, y))).join(', ')} : ${d.ko.length > 1 ? 'leurs' : 'ses'} matchs manquent ici.</span><button class="btn s ghost" data-act="rv-rt">Réessayer</button></div>` : '',
+    d.hid.length ? `<div class="rvw"><span>Mode sans spoiler : ${d.hid.length > 1 ? `${d.hid.length} matchs de cette saison ne comptent pas ici.` : 'un match de cette saison ne compte pas ici.'}</span><button class="btn s ghost" data-act="rv-rev">Révéler</button></div>` : ''].join('');
+  const nx = d.next ? bx('rvnx', d.next.state === 'in' ? 'En ce moment' : 'Prochaine rencontre', '', `<div class="duml">${duMeet(d.next, d.next.state === 'in' ? 'En direct' : rvX(d.next, p.a), 1)}</div>`, 'dubx rvbx') : '';
+  if (!gs.length) return h + `<div class="pgbody"><div class="duw">${warn}<div class="lhempty"><b>Aucune rencontre</b><span>Pas de match entre ces deux équipes chez ESPN depuis ${esc(since || String(TS_MIN))}, matchs amicaux écartés.</span></div>${nx}</div></div>`;
+  const sel = has.length > 2 ? `<div class="lhseg rvsg" role="group" aria-label="Compétitions">${has.map(([c, t]) => `<button data-act="rv-cat" data-c="${c}" class="${c === cat ? 'on' : ''}" aria-pressed="${c === cat}">${t}</button>`).join('')}</div>` : '';
+  // les chiffres en miroir
+  let ga = 0, gb = 0, ca = 0, cb = 0; gs.forEach(g => { const s = fxSc(g, p.a); ga += s[0]; gb += s[1]; if (!s[1]) ca++; if (!s[0]) cb++; });
+  const R = (lab, a, b, x) => Object.assign({ k: lab, lab, a, b, fa: a, fb: b, d: 'h' }, x || {}); const run = (w, not) => rvRun(gs, g => not ? wkRes(g, p.a) !== w : wkRes(g, p.a) === w).b;
+  const home = gs.filter(g => ['lg', 'reg'].includes(rvCat(g))), at = (id, w) => home.filter(g => wkSide(g, id) === 'home' && wkRes(g, id) === w).length, hn = id => home.filter(g => wkSide(g, id) === 'home').length;
+  const wa = run('V'), wb = run('D'), ua = run('D', true), ub = run('V', true), unit = soc || LEAGUES[p.la].sport === 'hockey' ? 'Buts' : 'Points';
+  const rows = [soc || LEAGUES[p.la].sport === 'hockey' ? R('Buts marqués', ga, gb) : null, R(`${unit} par match`, ga / gs.length, gb / gs.length, { fa: duFix(ga / gs.length, soc ? 2 : 1), fb: duFix(gb / gs.length, soc ? 2 : 1), bar: false }),
+    home.length ? R(`Victoires à domicile${soc ? ' en championnat' : ''}`, at(p.a, 'V'), at(p.b, 'V'), { sa: 'sur ' + hn(p.a), sb: 'sur ' + hn(p.b) }) : null, soc ? R('Matchs sans encaisser', ca, cb) : null,
+    R('Victoires de suite, record', wa ? wa.n : 0, wb ? wb.n : 0, { sa: rvSpan(wa), sb: rvSpan(wb) }), soc ? R('Sans défaite, record', ua ? ua.n : 0, ub ? ub.n : 0, { sa: rvSpan(ua), sb: rvSpan(ub) }) : null].filter(Boolean);
+  // les records : la plus large victoire de chacun, le match le plus riche
+  const mrg = g => { const s = fxSc(g, p.a); return s[0] - s[1]; }, sum = g => { const s = fxSc(g, p.a); return s[0] + s[1]; }; const top = (a, f) => a.reduce((m, g) => !m || f(g) > f(m) || (f(g) === f(m) && (sum(g) > sum(m) || (sum(g) === sum(m) && g.date > m.date))) ? g : m, null);
+  const ra = top(gs.filter(g => wkRes(g, p.a) === 'V'), mrg), rb = top(gs.filter(g => wkRes(g, p.a) === 'D'), g => -mrg(g)), rs = top(gs, sum); const rec = (t, g) => g ? `<div class="rvrc"><b>${t}</b>${duMeet(g, rvX(g, p.a), 1)}</div>` : '';
+  const recs = bx('rvre', 'Les records', '', rec(`Plus large victoire ${esc(rvDe(A, p.la))}`, ra) + rec(`Plus large victoire ${esc(rvDe(B, p.lb))}`, rb) + rec(unit === 'Buts' ? `Le plus de buts : ${sum(rs)}` : `Le plus de points : ${sum(rs)}`, rs), 'dubx rvbx');
+  // les grands rendez-vous
+  const ti = rvTies(gs, p, d.next); const tn = p.tall ? ti : ti.slice(0, 6), wn = w => ti.filter(t => t.w === w).length;
+  const ties = ti.length ? bx('rvti', 'Les grands rendez-vous', '', `<p class="bxsub">${ti.length > 1 ? `${ti.length} confrontations en ${soc ? 'coupe' : 'playoffs'} : ${esc(A.short)} ${wn('a')}, ${esc(B.short)} ${wn('b')}` : `Une confrontation en ${soc ? 'coupe' : 'playoffs'}`}</p>` + tn.map(t => { const W = t.w === 'a' ? A : t.w === 'b' ? B : null; const cn = soc ? tsCn(t.z) : '';
+    return `<button class="rvtr" data-act="match" data-id="${esc(t.z.id)}">${W ? logo(W.lg, W.abbr) : `<span class="rvnw">${svg('duel')}</span>`}<span class="x"><b>${esc([t.r || (t.z.po ? 'Playoffs' : ''), cn].filter(Boolean).join(' · '))}</b><small>${esc([tsLab(o.c, t.z.y), W ? W.short + (soc || !t.t ? '' : ' ' + t.t) : soc ? '' : t.t, soc ? t.t : ''].filter(Boolean).join(' · '))}</small></span><span class="n">${Math.max(t.x, t.y)}-${Math.min(t.x, t.y)}</span></button>`; }).join('')
+    + (ti.length > tn.length ? `<button class="btn ghost rvmo" data-act="rv-tall">Voir les ${ti.length} confrontations</button>` : ''), 'dubx rvbx') : '';
+  // toutes les rencontres, saison par saison
+  const ys = [...new Set(gs.map(g => g.y))].reverse(), yn = p.yall ? ys : ys.slice(0, 6); const isO = y => p.op[y] != null ? p.op[y] : y === ys[0] && gs.filter(g => g.y === y).length < 8;
+  const seas = bx('rvse', 'Toutes les rencontres', '', yn.map(y => { const m = gs.filter(g => g.y === y), wa2 = m.filter(g => wkRes(g, p.a) === 'V').length, wb2 = m.filter(g => wkRes(g, p.a) === 'D').length, nn = m.length - wa2 - wb2, on = isO(y);
+    const lab = `${wa2} pour ${A.short}, ${nn ? `${nn} nul${nn > 1 ? 's' : ''}, ` : ''}${wb2} pour ${B.short}`;
+    const vis = m.length <= 7 ? m.map(g => { const r = wkRes(g, p.a); return r === 'N' ? '<i class="n">N</i>' : logo((r === 'V' ? A : B).lg, (r === 'V' ? A : B).abbr); }).join('') : `<em>${logo(A.lg, A.abbr)}${wa2} – ${wb2}${logo(B.lg, B.abbr)}</em>`;
+    return `<div class="rvy${on ? ' on' : ''}"><button data-act="rv-y" data-y="${y}" aria-expanded="${on}" aria-label="${esc(`${tsLab(o.c, y)} : ${lab}`)}"><b>${esc(tsLab(o.c, y))}</b><span class="rvyv">${vis}</span>${chevSvg()}</button>${on ? `<div class="duml">${m.slice().reverse().map(g => duMeet(g, rvX(g, p.a), 1)).join('')}</div>` : ''}</div>`; }).join('')
+    + (ys.length > yn.length ? `<button class="btn ghost rvmo" data-act="rv-yall">Voir les ${ys.length} saisons</button>` : ''), 'dubx rvbx');
+  const note = `<p class="zlnote">Calcul FanSight d’après les calendriers d’ESPN, ${soc ? 'toutes compétitions, matchs amicaux et tournois d’été écartés. Un match décidé aux tirs au but compte comme un nul. ESPN n’a pas tous les matchs de coupe nationale, surtout avant 2006-07.' : 'saison régulière et playoffs.'} Depuis ${esc(since)}.</p>`;
+  return h + `<div class="pgbody tcx" style="${tc}"><div class="duw rvg">${sel}${warn}<ul class="grp">${rvSay(gs, p, A, B).map(s => `<li>${s}</li>`).join('')}</ul><div class="rvcl"><div>${nx}${rvFrise(p, gs, A, B, o)}${bx('rvch', 'En chiffres', '', duRows(p, rows, null), 'dubx rvbx')}${recs}</div><div>${ties}${seas}</div></div>${note}</div></div>`;
 }
 /* ---------- deux joueurs ---------- */
 function duAth(s) {
@@ -18039,7 +18287,7 @@ function duAthPage(p) {
   return head + `<div class="pgbody"><div class="duw">${duQuiz(q)}${sec.join('')}</div></div>`;
 }
 const duPage = p => p.w === 'p' ? duAthPage(p) : duTeamsPage(p);
-function renderPage() { const p = pgTop(); if (!p) return; const fix = fsPatch($('#page-in'), $('#page'), p.kind === 'ath' ? paPage(p) : p.kind === 'duel' ? duPage(p) : p.kind === 'mpx' ? mpPage(p) : p.kind === 'ns' ? nsPage(p) : p.kind === 'gr' ? grPage(p) : p.kind === 'mn' ? mnPage(p) : p.kind === 'gl' ? glPage(p) : p.kind === 'sea' ? ssPage(p) : p.kind === 'gp' ? f1GpPage(p) : p.kind === 'tnev' ? tnEvPage(p) : p.kind === 'tnm' ? tnMPage(p) : p.kind === 'mmev' ? mmEvPage(p) : p.kind === 'mmb' ? mmBPage(p) : p.kind === 'team' ? (isRace(p.lk) ? f1Person(p) : isTen(p.lk) ? tnPerson(p) : isMma(p.lk) ? mmPerson(p) : teamPage(p)) : isRace(p.lk) ? f1League(p) : isTen(p.lk) ? tnLeague(p) : isMma(p.lk) ? mmLeague(p) : leaguePage(p), p); seaAfterRender(p); mlFit('#page'); fix(); tmPlace(p); if (p.kind === 'gp' || p.kind === 'tnm' || p.kind === 'mmb') shXPrep(p); }
+function renderPage() { const p = pgTop(); if (!p) return; const fix = fsPatch($('#page-in'), $('#page'), p.kind === 'ath' ? paPage(p) : p.kind === 'duel' ? duPage(p) : p.kind === 'riv' ? rvPage(p) : p.kind === 'mpx' ? mpPage(p) : p.kind === 'ns' ? nsPage(p) : p.kind === 'gr' ? grPage(p) : p.kind === 'mn' ? mnPage(p) : p.kind === 'gl' ? glPage(p) : p.kind === 'sea' ? ssPage(p) : p.kind === 'gp' ? f1GpPage(p) : p.kind === 'tnev' ? tnEvPage(p) : p.kind === 'tnm' ? tnMPage(p) : p.kind === 'mmev' ? mmEvPage(p) : p.kind === 'mmb' ? mmBPage(p) : p.kind === 'team' ? (isRace(p.lk) ? f1Person(p) : isTen(p.lk) ? tnPerson(p) : isMma(p.lk) ? mmPerson(p) : teamPage(p)) : isRace(p.lk) ? f1League(p) : isTen(p.lk) ? tnLeague(p) : isMma(p.lk) ? mmLeague(p) : leaguePage(p), p); seaAfterRender(p); mlFit('#page'); fix(); tmPlace(p); if (p.kind === 'gp' || p.kind === 'tnm' || p.kind === 'mmb') shXPrep(p); }
 
 /* =========================================================
    RANGEMENT AU DOIGT (rail, Mon espace, premiers pas)
@@ -18142,12 +18390,18 @@ document.addEventListener('click', e => {
     case 'pt-lg': { UI.ptLg = k; const el = $('#v-home .pttab'); if (el) { el.outerHTML = ptTable(); lhFit(); } break; }
     case 'page-ath': e.stopPropagation(); if (t.dataset.id) openAth(t.dataset.lk, t.dataset.id, { name: t.dataset.n || '' }); break;
     // le comparateur (demande n° 72, partie 6)
+    case 'rv-open': rvOpen(t.dataset); break;
+    case 'rv-cat': { const p = pgTop(); if (p && p.kind === 'riv') { p.cat = t.dataset.c; p.fi = -1; p.tall = p.yall = false; renderPage(); } break; }
+    case 'rv-y': { const p = pgTop(); if (p && p.kind === 'riv') { p.op[t.dataset.y] = t.getAttribute('aria-expanded') !== 'true'; renderPage(); } break; }
+    case 'rv-tall': case 'rv-yall': { const p = pgTop(); if (p && p.kind === 'riv') { p[t.dataset.act.slice(3)] = true; renderPage(); } break; }
+    case 'rv-rt': { const p = pgTop(); if (p && p.kind === 'riv') pgLoad(p).then(() => { if (pgTop() === p) renderPage(); }); break; }
+    case 'rv-rev': { const p = pgTop(), o = p && p.kind === 'riv' && RV.d[duHk(p)]; if (o) { rvData(p, o).hid.forEach(g => { UI.revealed[g.id] = 1; }); renderPage(); } break; }
     case 'du-pick': e.stopPropagation(); duPick(t.dataset.w, t.dataset.lk, t.dataset.id); break;
     case 'du-pc': { const u = UI.du; if (!u) break; const lk = t.dataset.lk, id = t.dataset.id; u.step = 'p'; u.club = { lk, id, name: ((t.querySelector('b') || {}).textContent) || '' }; duSheet();
       duRoster(lk, id).then(() => { if (UI.du === u && u.step === 'p' && $('#sheet').classList.contains('on')) duSheet(); }); break; }
     case 'du-sbk': if (UI.du) { UI.du.step = 'c'; duSheet(); } break;
     case 'du-go': duGo(t.dataset.lk, t.dataset.id); break;
-    case 'du-sw': { const p = pgTop(); if (!p || p.kind !== 'duel') break; [p.a, p.b] = [p.b, p.a]; [p.la, p.lb] = [p.lb, p.la];
+    case 'du-sw': { const p = pgTop(); if (!p || (p.kind !== 'duel' && p.kind !== 'riv')) break; [p.a, p.b] = [p.b, p.a]; [p.la, p.lb] = [p.lb, p.la];
       if (p.qz) Object.keys(p.qz.ans).forEach(k => { p.qz.ans[k] = p.qz.ans[k] === 'a' ? 'b' : 'a'; });
       renderPage(); const h = $('#page .duhd'); if (h && !matchMedia('(prefers-reduced-motion: reduce)').matches) { h.classList.remove('dusw'); void h.offsetWidth; h.classList.add('dusw'); } break; }
     case 'du-qz': case 'du-qr': { const p = pgTop(); if (p && p.kind === 'duel') { p.qz = { ans: {} }; renderPage(); } break; }

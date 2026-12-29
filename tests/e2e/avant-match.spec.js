@@ -240,6 +240,7 @@ for (const width of [320, 390]) {
       const h2h = page.locator('#match .amb', { has: page.locator('.bxh h2', { hasText: 'Face-à-face' }) });
       await expect(h2h.locator('.amtn b')).toHaveText(['2', '1', '0']);
       await expect(h2h.locator('.amh')).toHaveCount(3);
+      await expect(h2h.locator('.rvgo')).toHaveText('Toute la rivalité depuis 2005'); // n° 7 de la liste du 28 décembre 2026
       await expect(h2h.locator('.amh').first()).toContainText('Bundesliga');
       await expect(h2h.locator('.amh').first().locator('b')).toHaveText('0-5');
       // résumés : buts (avec le penalty) et carton rouge, en français, et l'affluence
