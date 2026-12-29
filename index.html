@@ -1667,12 +1667,7 @@ button.hrow.ssr{width:100%;text-align:left;color:inherit;grid-template-columns:m
 .ptrk{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .ptrk::-webkit-scrollbar{display:none}
 .ptpn{flex:0 0 100%;min-width:0;padding:0 24px;scroll-snap-align:start;scroll-snap-stop:always}
-.ptdots{display:flex;justify-content:center;gap:4px;margin-top:16px}
-.ptdots button{width:22px;height:22px;border:0;padding:0;background:transparent;display:grid;place-items:center;cursor:pointer}
-.ptdots button::after{content:'';width:6px;height:6px;border-radius:3px;background:var(--tx2);opacity:.35;transition:width .2s,opacity .2s}
-.ptdots button.on::after{width:18px;opacity:1;background:var(--fg)}
 @media (max-width:359px){.ptpn{padding:0 20px}}
-@media (prefers-reduced-motion:reduce){.ptdots button::after{transition:none}}
 .ptvh{display:block;width:100%;text-align:left}
 .ptvh+.lht2{margin-top:20px}
 .ptvh .th,.ptvr .th{position:relative;display:block;overflow:hidden;background:var(--s2)}
@@ -2233,23 +2228,13 @@ button.duv.duq:active{transform:scale(.9);background:var(--s2)}
 .cjv{margin:12px 0 0;font-size:12px;line-height:1.4;color:var(--mu)}.cjk{height:38px;margin-top:18px}
 @keyframes cjin{from{opacity:0;transform:translateY(10px)}}
 @media(prefers-reduced-motion:reduce){.cjin>*{animation:none}}
-.wkcar>.bxh,.wkcar>.bxsub{padding:0 24px}
-.wkcar>.bxsub{margin-bottom:8px}
 .wknr{margin:8px 0 0;font-size:11px;color:var(--mu)}
-@media (max-width:359px){.wkcar>.bxh,.wkcar>.bxsub{padding:0 20px}}
 @media (prefers-reduced-motion:reduce){.dusd,.dux,.dur,.dub i,.duf,.duhb i,.dumk,.duqs.end .duqp,.duhd.dusw .dusd,.duhd.dusw .dux{animation:none}.dub i,.duqp{transition:none}}
-/* Ton année FanSight (demande n° 73, partie 1) : la boîte de Pour toi et le lecteur en cartes, toujours sombre comme le splash */
-.yrbx{padding:0;overflow:hidden}
-.yrgo{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;padding:20px 24px 18px;background:#000;color:#fff;border:0;text-align:left;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .16s ease}
-.yrgo:active{transform:scale(.985)}
+/* Ton année FanSight (demande n° 73, partie 1) : le lecteur en cartes, toujours sombre comme le splash */
 .yrey{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#b8b9bc}
 .yrbig{font-family:var(--an);font-weight:400;font-size:82px;line-height:.92;letter-spacing:.01em;color:#fff}
-.yrgo .yrbig{border-bottom:5px solid #ffcc32;padding-bottom:2px}
 .yrlgs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .yrlgs .yrlg{width:32px;height:32px}
-.yrbl{font-size:13px;color:#b8b9bc}
-.yrcta{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-size:13px;font-weight:600;color:#fff}
-.yrcta .chev{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
 .yrbx2 .yrln{margin:0 0 10px;font-size:14px}
 .yrbx2 .yrfr{height:28px}.yrbx2 .yrfr i{animation:none}.yrbx2 .yrfr i.V{background:var(--tx)}.yrbx2 .yrfr i.N{background:var(--mu)}.yrbx2 .yrfr i.D{background:var(--s2)}
 #yr{position:fixed;inset:0;z-index:60;background:#000;color:#fff;display:none;flex-direction:column;overflow:hidden;
@@ -2327,7 +2312,7 @@ button.yrmo:active,.yrmo[data-act]:active{transform:scale(.98)}
 .yrc .skel{background:#1b1c1e}
 .yrc .lhempty .btn{pointer-events:auto}
 @media (max-width:359px){.yrc{padding-left:20px;padding-right:20px}.yrin0 .yrbig{font-size:120px}.yrn b{font-size:38px}}
-@media (prefers-reduced-motion:reduce){.yrc.in>*,.yrfr i,.yrbars i.cur::after{animation:none}.yrgo{transition:none}}
+@media (prefers-reduced-motion:reduce){.yrc.in>*,.yrfr i,.yrbars i.cur::after{animation:none}}
 /* ce départ face aux autres : une colonne par saison */
 .csf{display:block;height:116px;margin-top:18px}.csf .rvfx{height:100%}.csf .rvfx::before{top:auto;bottom:0}.csf .rvfx i{bottom:0;height:var(--h);background:var(--mu);opacity:.5;transform-origin:bottom}
 .csf .rvfx i.c{background:var(--fg);opacity:1}.csf .rvfx i.z{height:3px;opacity:.3}.csf.on .rvfx>.cu{opacity:1}.rvft.csx{margin-left:0}
@@ -7437,16 +7422,16 @@ function go(v) {
   if (UI.view === v) { if (v === 'me' && UI.meP) { meBack(); return; } window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   if (UI.meP) meBack();
   // demande n° 34 : chaque vue retrouve sa position quand on y revient (toucher la vue affichée remonte toujours en haut)
-  UI.vY = UI.vY || {}; UI.vY[UI.view] = window.scrollY;
+  UI.vY = UI.vY || {}; UI.vM = UI.vM || {}; UI.vY[UI.view] = window.scrollY; UI.vM[UI.view] = fsMark($('#v-' + UI.view));
   UI.view = v; $$('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
-  window.scrollTo(0, 0); renderNav(); renderView(v); if (UI.vY[v]) window.scrollTo(0, UI.vY[v]); else $('#v-' + v).style.minHeight = '';
+  window.scrollTo(0, 0); renderNav(); renderView(v); if (UI.vY[v]) window.scrollTo(0, UI.vY[v] + fsDrift($('#v-' + v), UI.vM[v])); else $('#v-' + v).style.minHeight = '';
 }
 // le bouton Accueil de la barre ramène toujours sur « Pour toi » (demande du 27 décembre 2026) ; venant d'une compétition, en haut de la page.
 // Déjà sur Pour toi, rien ne change : go() remonte en haut, ou la vue retrouve sa position (demande n° 34). Les autres appels de go() gardent la compétition.
 function goNav(v) {
   if (v !== 'home' || UI.comp === 'all') { go(v); return; }
   if (UI.view === 'home') { UI.compY.all = 0; pickComp('all'); return; }
-  UI.vY = UI.vY || {}; UI.compY[UI.comp] = UI.vY.home || 0; // la compétition quittée retrouvera sa position
+  UI.vY = UI.vY || {}; UI.compY[UI.comp] = UI.vY.home || 0; UI.compM[UI.comp] = (UI.vM || {}).home; // la compétition quittée retrouvera sa position
   UI.comp = 'all'; S.comp = 'all'; save(); UI.filter = null; UI.railEdit = false; UI.vY.home = 0; UI.compY.all = 0;
   go('home');
 }
@@ -7824,7 +7809,7 @@ function ptVids() {
   const play = `<span class="pl">${svg('<path d="M8.5 5.8v12.4L19 12z"/>', '')}</span>`;
   const meta = x => { const g = findGame(x.gid); const L = g && LEAGUES[g.lk]; return `<span class="ytc">${[lab(x), L && L.name, x.yt ? 'YouTube' : dur(x.d)].filter(Boolean).map(esc).join(' · ')}</span>`; };
   const two = x => { const g = findGame(x.gid); return g ? `<span class="fb">${logo(g.home.logo, g.home.abbr)}${logo(g.away.logo, g.away.abbr)}</span>` : ''; };
-  const h = `<div class="lhvid hx">${all.map((x, i) => `<button class="lhvc" data-act="hv-vid" data-i="${i}"><span class="th">${two(x)}${x.th ? `<img src="${esc(x.th)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}${play}</span><span class="tt">${esc(x.h)}</span>${meta(x)}</button>`).join('')}</div>`;
+  const h = `<div class="lhvid hx" role="group" aria-roledescription="carrousel" aria-label="Vidéos, ${all.length} vidéo${all.length > 1 ? 's' : ''}">${all.map((x, i) => `<button class="lhvc" data-act="hv-vid" data-i="${i}"><span class="th">${two(x)}${x.th ? `<img src="${esc(x.th)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}${play}</span><span class="tt">${esc(x.h)}</span>${meta(x)}</button>`).join('')}</div>`;
   return bx('ptw', 'Vidéos', `<span class="bxn">${all.length > 1 ? all.length + ' vidéos' : ''}</span>`, h, 'vid');
 }
 // Classement : pour chaque ligue de tes clubs (pas les coupes), tes clubs et leurs deux voisins ; un segment par ligue
@@ -12013,11 +11998,19 @@ function fsStick(sc, bar) {
 }
 // vues de la fenêtre (accueil, Actus, Matchs) : le début du contenu sous l'en-tête fixe replié
 const fsViewStart = () => { const s = document.body.style; return Math.max(0, Math.round((parseFloat(s.getPropertyValue('--fixh')) || 0) - (parseFloat(s.getPropertyValue('--fixc')) || 0))); };
+// la boîte en haut de l'écran quand on quitte une vue, et ce dont elle a bougé au retour : un résultat arrivé au-dessus d'elle ne décale pas ce qu'on lisait
+const fsAbs = e => { let y = 0; for (; e; e = e.offsetParent) y += e.offsetTop; return y; }; // sans l'animation d'entrée, qui décale de quelques px
+function fsMark(host) {
+  if (!host || !(scrollY > 0)) return null; const s = fsStuck(FS_WIN());
+  for (const e of host.querySelectorAll('.lbx[aria-labelledby]')) { const r = e.getBoundingClientRect(); if (r.height && r.bottom > s + 1) return { b: e.getAttribute('aria-labelledby'), t: fsAbs(e) }; }
+  return null;
+}
+function fsDrift(host, m) { const e = m && host.querySelector(`.lbx[aria-labelledby="${CSS.escape(m.b)}"]`); return e && e.offsetHeight ? fsAbs(e) - m.t : 0; }
 /* change le contenu d'une vue sans laisser la page sauter : à la place gardée (y), sinon à son début sous l'en-tête replié, sinon là où on est */
-function fsGo(host, render, y) {
+function fsGo(host, render, y, m) {
   const y0 = scrollY, prev = FS_TAP; FS_TAP = false;
   try { render(); } finally { FS_TAP = prev; }
-  const to = y != null ? y : Math.min(y0, fsViewStart());
+  const to = y ? y + fsDrift(host, m) : y === 0 ? 0 : Math.min(y0, fsViewStart());
   host.style.minHeight = to ? (to + innerHeight) + 'px' : ''; // un contenu court laisse cette place atteignable
   window.scrollTo(0, to);
 }
@@ -14978,7 +14971,7 @@ const lhCfg = lk => LEAGUES[lk].win ? LH_WIN : LEAGUES[lk].cup === 'nat' ? LH_CU
 const lhOff = lk => { const s = D.sea[lk]; return !!(s && !LEAGUES[lk].cup && s.slots.length && s.slots[0].t > now()); };
 // la compétition à l'ouverture : Pour toi (par défaut), la dernière visitée ou une compétition fixe (S.compOpen)
 UI.comp = S.compOpen === 'last' && LEAGUES[S.comp] ? S.comp : LEAGUES[S.compOpen] ? S.compOpen : 'all';
-UI.compY = {}; UI.lhK = {}; UI.lhConf = {}; UI.lhOpen = {}; UI.lhPl = {};
+UI.compY = {}; UI.compM = {}; UI.lhK = {}; UI.lhConf = {}; UI.lhOpen = {}; UI.lhPl = {};
 const LHD = {}; // par compétition : actus ESPN (avec leur type), vidéos, joueurs, heure du chargement
 
 /* ---------- sélecteur ---------- */
@@ -15032,8 +15025,8 @@ addEventListener('resize', closeCompMenu);
 function pickComp(k) {
   if (k !== 'all' && !LEAGUES[k]) return;
   if (UI.comp === k) { window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); return; }
-  UI.compY[UI.comp] = window.scrollY; UI.comp = k; S.comp = k; save(); UI._swap = true; UI.filter = null; UI.railEdit = false;
-  fsGo($('#v-home'), renderHome, UI.compY[k]); // demande n° 61 : une compétition pas encore vue s'ouvre sous l'en-tête replié
+  UI.compY[UI.comp] = window.scrollY; UI.compM[UI.comp] = fsMark($('#v-home')); UI.comp = k; S.comp = k; save(); UI._swap = true; UI.filter = null; UI.railEdit = false;
+  fsGo($('#v-home'), renderHome, UI.compY[k], UI.compM[k]); // demande n° 61 : une compétition pas encore vue s'ouvre sous l'en-tête replié
 }
 
 /* ---------- données d'une compétition ---------- */
@@ -17420,7 +17413,7 @@ function wkBody(lk, id, w, M, sh) {
    Les saisons passées ne changent plus : l'app lit les calendriers d'un club une seule fois (0,4 à 2 Mo compressés), garde sur l'appareil
    les trois matchs les plus marquants de chaque date (IndexedDB sifflet.jour), puis n'a plus rien à relire avant l'année suivante. Un club à la fois,
    deux au plus par ouverture, quelques secondes après l'accueil. Les matchs amicaux et les erreurs connues d'ESPN sont écartés (RV_AM, tsClean). */
-const CJ = { db: null, op: null, day: '', sig: '', rows: [], n: 0, i: 0, ok: false, on: false, busy: false, left: 2, p: null, fr: true };
+const CJ = { db: null, op: null, day: '', sig: '', rows: [], n: 0, i: 0, ok: false, busy: false, left: 2, p: null, fr: true };
 const CJ_V = 1;
 const cjClubs = () => S.clubs.filter(k => TEAMS[k] && TEAMS[k].espn && !isSoloK(k) && LEAGUES[TEAMS[k].l] && rvOk(TEAMS[k].l));
 const cjMD = t => { const d = new Date(t); return String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -17522,9 +17515,8 @@ function cjWho(x, j) { // buteurs des deux équipes en football ; ailleurs, les 
   if (g.sport === 'soccer') { const G = shGoals(g, j), row = (s, t) => { const a = G[s].filter(y => y.kind === 'goal'); return a.length ? `<p class="cjp">${logo(t.logo, t.abbr)}<span>${a.map(y => `<b>${esc(y.who)}</b> ${esc(y.m.join(', '))}`).join(' · ')}</span></p>` : ''; }; return row('h', g.home) + row('a', g.away); }
   const st = shStars(g, j).filter(y => y.t && y.n); return st.slice(0, 3).map(y => `<p class="cjp">${logo(y.t.logo, y.t.abbr)}<span><b>${esc(y.n)}</b>${esc(y.l ? `, ${y.l.charAt(0).toLowerCase() + y.l.slice(1)}${y.s ? ` : ${y.s}` : ''}` : y.s ? ' ' + y.s : '')}</span></p>`).join('');
 }
-function cjBox(raw) {
+function cjBox() {
   const x = CJ.rows[CJ.i]; if (!x || CJ.day !== cjMD(now()) || CJ.sig !== cjClubs().join(',')) return '';
-  CJ.on = true; // en bas de la page depuis l'audit du 29 décembre 2026 : elle n'arrive plus au-dessus de ce que tu lis
   const g = x.g, L = LEAGUES[g.lk], d = new Date(g.date), n = new Date(now()).getFullYear() - d.getFullYear(); const [a, b] = awayFirst(g) ? [g.away, g.home] : [g.home, g.away];
   const S0 = D.summary[g.id], j = S0 && S0.j, gi = (j && j.gameInfo) || {}; const soc = g.sport === 'soccer';
   const lose = (y, z) => g.so ? +g.so[String(y.id)] < +g.so[String(z.id)] : +y.score < +z.score;
@@ -17540,8 +17532,7 @@ function cjBox(raw) {
     + `<span class="cjr">${side(a, b)}<span class="cjs"><b>${esc(a.score)} – ${esc(b.score)}</b>${pens ? `<small>${esc(pens)}</small>` : ''}</span>${side(b, a)}</span><span class="cjc">${esc(cn)}</span></button>`
     + (say ? `<p class="cjl">${esc(say)}</p>` : '') + (S0 ? cjWho(x, j) : '<div class="skel cjk"></div>') + (ve || at ? `<p class="cjv">${esc([ve, at].filter(Boolean).join(', '))}</p>` : '')
     + `</div><p class="bxs">${CJ.n > 1 ? `Choisi par FanSight parmi ${CJ.n} matchs de tes clubs depuis ${TS_MIN}${part} : les finales d’abord, puis les victoires marquantes.` : `Le seul match de tes clubs ce jour-là depuis ${TS_MIN}${part}.`} Source : ESPN${ve ? ', qui donne aux stades leur nom actuel' : ''}.</p>`;
-  if (raw) return { y: d.getFullYear(), t: `${a.short || a.name} ${a.score}\u00a0–\u00a0${b.score} ${b.short || b.name}`, s: `Ce jour-là, ${ago.charAt(0).toLowerCase() + ago.slice(1)}`, h: `<div class="cjbx" aria-live="polite">${bd}${nxb}</div>` };
-  return bx('cjb', 'Ce jour-là', nxb, `<p class="bxsub" aria-live="polite">${ago}</p>${bd}`, 'cjbx');
+  return { y: d.getFullYear(), t: `${a.short || a.name} ${a.score}\u00a0–\u00a0${b.score} ${b.short || b.name}`, s: `Ce jour-là, ${ago.charAt(0).toLowerCase() + ago.slice(1)}`, h: `<div class="cjbx" aria-live="polite">${bd}${nxb}</div>` };
 }
 function cjNext() {
   if (CJ.rows.length < 2) return; CJ.i = (CJ.i + 1) % CJ.rows.length; CJ.fr = true; renderHome(); const i = CJ.i, g = CJ.rows[i].g, nx = CJ.rows[(i + 1) % CJ.rows.length].g;
@@ -17864,7 +17855,7 @@ function ptSports() {
 }
 /* Tes rendez-vous : ce qu'on ouvre par plaisir, une fois. « Ton année » mène à ses cartes, « Ce jour-là » se déplie sur place. */
 function ptRdv() {
-  const y = yrBox(1), c = cjBox(1), on = !!HM.op.cj, row = (n, t, s, at, x) => `<div class="srr ${x == null ? 'knr' : 'knf' + (on ? ' on' : '')}"><button class="srh" ${at}><span class="srn w">${n}</span><span class="srt"><b>${esc(t)}</b><small>${esc(s)}</small></span>${chevSvg()}</button>${x || ''}</div>`;
+  const y = yrBox(), c = cjBox(), on = !!HM.op.cj, row = (n, t, s, at, x) => `<div class="srr ${x == null ? 'knr' : 'knf' + (on ? ' on' : '')}"><button class="srh" ${at}><span class="srn w">${n}</span><span class="srt"><b>${esc(t)}</b><small>${esc(s)}</small></span>${chevSvg()}</button>${x || ''}</div>`;
   const h = (y ? row(y.y, 'Ton année', y.s, 'data-act="yr-open"') : '') + (c ? row(c.y, c.t, c.s, `data-act="pt-o" data-k="cj" aria-expanded="${on}"`, on ? c.h : '') : '');
   return h ? bx('ptrdv', 'Tes rendez-vous', '', h, 'knbx ptrd') : '';
 }
@@ -19692,15 +19683,13 @@ async function yrShare() {
   $('#sheet').classList.add('on'); $('#sheet').setAttribute('aria-hidden', 'false');
 }
 /* ---------- la boîte de Pour toi et celle de l'Aperçu du club ---------- */
-function yrBox(raw) {
+function yrBox() {
   const y = yrYear(); if (!y) return ''; const ks = yrItems(); if (!ks.length) return '';
   const os = ks.map(k => yrOne(k, y)).filter(Boolean); const ready = os.filter(o => !o.wait && !yrHid(o.k) && !o.f1 && !o.mm);
   const tot = ready.reduce((s, o) => s + (o.n || 0), 0), vic = ready.reduce((s, o) => s + (o.V || 0), 0);
   const tit = os.filter(o => !o.wait && !yrHid(o.k)).reduce((s, o) => s + ((o.ti || []).filter(t => t.w).length) + (o.champ ? 1 : 0), 0);
   const line = os.some(o => o.wait) ? '' : tot ? `${yrPl(tot, 'match', 'matchs')}, ${yrPl(vic, 'victoire', 'victoires')}${tit ? `, ${yrPl(tit, 'titre', 'titres')}` : ''}` : '';
-  if (raw) return { y, s: line || 'Tes clubs en cartes, de janvier à décembre' };
-  return `<section class="lbx yrbx" aria-labelledby="yrt"><button class="yrgo" data-act="yr-open" aria-label="Voir ton année ${y}"><span class="yrey" id="yrt">Ton année</span><b class="yrbig">${y}</b>`
-    + `<span class="yrlgs">${os.slice(0, 6).map(o => yrLogo(o.T)).join('')}</span><span class="yrbl">${line ? esc(line) : 'Tes clubs en cartes, de janvier à décembre'}</span><span class="yrcta">Voir ton année ${chevSvg()}</span></button></section>`;
+  return { y, s: line || 'Tes clubs en cartes, de janvier à décembre' };
 }
 function teamYear(p, T, info) {
   const y = yrYear(); if (!y || !p || !LEAGUES[p.lk] || ruIs(p.lk) || isSoloK(p.ck || '') || !p.id) return '';

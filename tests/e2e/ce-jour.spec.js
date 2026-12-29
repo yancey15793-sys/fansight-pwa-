@@ -16,26 +16,30 @@ async function net(page, { bad = false } = {}) {
   await page.route(/\/summary\?event=(\d+)/, r => { const j = F.sum[/event=(\d+)/.exec(decodeURIComponent(r.request().url()))[1]]; return j ? r.fulfill({ status: 200, headers: CORS, body: JSON.stringify(j) }) : r.fallback(); });
   return o;
 }
-const box = page => page.locator('#v-home section[aria-labelledby="cjb"]');
+// une ligne de « Tes rendez-vous » depuis l'audit du 29 décembre 2026 : l'année et le score, le souvenir entier d'un geste
+const line = page => page.locator('#v-home section[aria-labelledby="ptrdv"] [data-act="pt-o"][data-k="cj"]');
+const box = page => page.locator('#v-home section[aria-labelledby="ptrdv"] .knf');
+const open = async (page, t = 5000) => { await expect(line(page)).toBeVisible({ timeout: t }); if (await line(page).getAttribute('aria-expanded') === 'false') await line(page).click(); await expect(line(page)).toHaveAttribute('aria-expanded', 'true'); };
 const fill = page => page.evaluate(async () => { clearTimeout(CJ.t); CJ.t = 1; cjFill(); while (CJ.busy) await new Promise(r => setTimeout(r, 50)); });
 
 test('la première fois, les saisons sont lues ; ensuite la boîte est là dès l’ouverture, sans rien relire', async ({ page }) => {
   const o = await net(page); await boot(page, { store: { onboarded: true, fav: FAV } }); await homeReady(page);
-  await expect(box(page)).toBeVisible({ timeout: 25000 }); // d'elle-même, quelques secondes après l'accueil
+  await expect(line(page)).toBeVisible({ timeout: 25000 }); // d'elle-même, quelques secondes après l'accueil
   await page.waitForFunction(() => !CJ.busy && CJ.rd === 2); expect(o.idx).toBe(21 + 21 * 2 + 7); // Liverpool, puis les Knicks (saison, playoffs, play-in depuis 2020)
   const b = box(page);
-  await expect(b.locator('.cjy')).toHaveText('17 décembre2014'); await expect(b.locator('.bxsub')).toHaveText('Il y a 12 ans');
+  await expect(line(page)).toHaveText('2014Bournemouth 1\u00a0–\u00a03 LiverpoolCe jour-là, il y a 12 ans'); await expect(b.locator('.cjgo')).toHaveCount(0); // l'essentiel sans rien ouvrir
+  await open(page); await expect(line(page)).toBeFocused(); await expect(b.locator('.cjy')).toHaveText('17 décembre2014');
   await expect(b.locator('.cjt b')).toHaveText(['Bournemouth', 'Liverpool']); await expect(b.locator('.cjs b')).toHaveText('1 – 3'); await expect(b.locator('.cjt').first()).toHaveClass(/lose/);
   await expect(b.locator('.cjc')).toHaveText('Coupe de la Ligue anglaise · Quart de finale');
   await expect(b.locator('.cjp')).toHaveText(["Dan Gosling 57'", "Raheem Sterling 20', 51' · Lazar Markovic 27'"]); // « penalty area » n'est pas un penalty
   await expect(b.locator('.cjv')).toHaveText(/^Vitality Stadium, 11\s347 spectateurs$/);
   await expect(b.locator('.bxs')).toHaveText('Choisi par FanSight parmi 12 matchs de tes clubs depuis 2005 : les finales d’abord, puis les victoires marquantes. Source : ESPN, qui donne aux stades leur nom actuel.');
-  await page.reload(); await skipSplash(page); await homeReady(page); await expect(b.locator('.cjs b')).toHaveText('1 – 3');
+  await page.reload(); await skipSplash(page); await homeReady(page); await expect(line(page)).toContainText('Bournemouth 1'); await expect(line(page)).toHaveAttribute('aria-expanded', 'false');
   await page.evaluate(() => cjFill()); await page.waitForFunction(() => !CJ.busy); expect(o.idx).toBe(70);
 });
 
 test('« Un autre » : le meilleur souvenir de chaque club, puis les suivants ; la carte ouvre le match', async ({ page }) => {
-  await net(page); await boot(page, { store: { onboarded: true, fav: FAV, spoiler: { all: true }, spo0: 1 } }); await homeReady(page); await fill(page);
+  await net(page); await boot(page, { store: { onboarded: true, fav: FAV, spoiler: { all: true }, spo0: 1 } }); await homeReady(page); await fill(page); await open(page);
   const b = box(page), nx = b.getByRole('button', { name: 'Un autre souvenir' }); await expect(b.locator('.cjy b')).toHaveText('2014');
   await nx.click(); await expect(b.locator('.cjy b')).toHaveText('2019'); await expect(b.locator('.cjs b')).toHaveText('120 – 143'); await expect(b.locator('.cjp')).toHaveText(['T. Young 42 pts, 4 reb, 8 pd', 'R. Barrett 27 pts, 6 reb, 1 pd']);
   await nx.click(); await expect(b.locator('.cjy b')).toHaveText('2017'); await expect(b.locator('.cjs b')).toHaveText('0 – 4'); // une saison passée n'est jamais masquée
@@ -44,7 +48,7 @@ test('« Un autre » : le meilleur souvenir de chaque club, puis les suivants ; 
 });
 
 test('les clubs pas encore lus sont dits ; un club retiré s’en va, de l’accueil et du stockage', async ({ page }) => {
-  await net(page); await boot(page, { store: { onboarded: true, fav: ['C:liv', 'C:nyk', 'C:rma', 'L:pl'] } }); await homeReady(page); await fill(page);
+  await net(page); await boot(page, { store: { onboarded: true, fav: ['C:liv', 'C:nyk', 'C:rma', 'L:pl'] } }); await homeReady(page); await fill(page); await open(page);
   await expect(box(page).locator('.bxs')).toContainText('depuis 2005 (2 de tes 3 clubs lus pour l’instant)');
   await page.evaluate(async () => { setFav(['C:nyk', 'L:pl']); renderHome(); await cjLoad(); });
   await expect(box(page).locator('.cjy b')).toHaveText('2019'); await expect(box(page).locator('.bxs')).toContainText('parmi 8 matchs');
@@ -54,9 +58,9 @@ test('les clubs pas encore lus sont dits ; un club retiré s’en va, de l’acc
 
 test('rien à montrer, pas de boîte : une date sans match, ESPN muet, une sélection ou un pilote', async ({ page }) => {
   const o = await net(page, { bad: true }); await boot(page, { store: { onboarded: true, fav: FAV } }); await homeReady(page); await fill(page);
-  await expect(box(page)).toHaveCount(0); expect(await page.evaluate(() => cjGet(['liv|~', 'nyk|~']))).toEqual([null, null]); // rien n'est gardé : l'app réessaiera
+  await expect(line(page)).toHaveCount(0); expect(await page.evaluate(() => cjGet(['liv|~', 'nyk|~']))).toEqual([null, null]); // rien n'est gardé : l'app réessaiera
   o.bad = false; await page.clock.setFixedTime(new Date('2027-07-14T18:00:00Z')); await page.evaluate(() => { CJ.left = 2; }); await fill(page);
-  await page.evaluate(async () => { CJ.day = ''; await cjLoad(); renderHome(); }); await expect(box(page)).toHaveCount(0); expect(await page.evaluate(() => CJ.rd)).toBe(2);
+  await page.evaluate(async () => { CJ.day = ''; await cjLoad(); renderHome(); }); await expect(line(page)).toHaveCount(0); expect(await page.evaluate(() => CJ.rd)).toBe(2);
   expect(await page.evaluate(() => { const k = S.clubs; S.clubs = ['fr', 'f1:ver'].filter(x => TEAMS[x]).concat(Object.keys(TEAMS).filter(x => LEAGUES[TEAMS[x].l] && LEAGUES[TEAMS[x].l].nat).slice(0, 2)); const r = cjClubs(); S.clubs = k; return r; })).toEqual([]);
 });
 
@@ -89,6 +93,6 @@ test('l’en-tête d’un match américain dit sa vraie phase, d’après ESPN',
 });
 
 for (const [w, h] of [[320, 640], [1180, 820]]) test(`${w} px : rien ne déborde`, async ({ page }) => {
-  await page.setViewportSize({ width: w, height: h }); await net(page); await boot(page, { store: { onboarded: true, fav: FAV } }); await homeReady(page); await fill(page); await expect(box(page)).toBeVisible();
+  await page.setViewportSize({ width: w, height: h }); await net(page); await boot(page, { store: { onboarded: true, fav: FAV } }); await homeReady(page); await fill(page); await open(page); await expect(box(page).locator('.cjgo')).toBeVisible();
   expect(await page.evaluate(() => { const b = document.querySelector('.cjbx'), r = b.getBoundingClientRect(); return [document.documentElement.scrollWidth - innerWidth, [...b.querySelectorAll('*')].filter(e => { const q = e.getBoundingClientRect(); return q.width && (q.right > r.right + 1 || q.left < r.left - 1); }).length]; })).toEqual([0, 0]);
 });
