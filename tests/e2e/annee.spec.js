@@ -97,7 +97,8 @@ test('l’Aperçu du club : Son année après Sa semaine, ses seules cartes', as
   await expect(b.locator('.yrln')).toHaveText('95 matchs · 61 V · 34 D · Champion NBA', { timeout: 15000 });
   await expect(b.locator('.yrfr i')).toHaveCount(95);
   const titles = await page.locator('#page .lbx h2').allTextContents();
-  expect(titles[titles.indexOf('Son année 2026') - 1]).toBe('Sa semaine');
+  // « Le calendrier qui l'attend » (idée D de la liste du 29 décembre 2026) s'est glissé entre les deux
+  expect(titles.slice(titles.indexOf('Son année 2026') - 2, titles.indexOf('Son année 2026'))).toEqual(['Sa semaine', 'Le calendrier qui l’attend']);
   await b.locator('[data-act="yr-open"]').click();
   await expect(page.locator('#yr .yrbars i')).toHaveCount(4); // trois cartes et le bilan, sans ouverture
   await expect(card(page).locator('h2')).toHaveText('New York Knicks');

@@ -1022,6 +1022,13 @@ body.cmp .gmain>.days{top:var(--fixc,var(--fixh,0px))}
 .stc{grid-column:1/-1;display:flex;gap:8px}.stc>span{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 2px;border-radius:12px;background:var(--s1)}
 .sts{grid-column:1/-1;margin-top:-4px;font-size:12.5px;line-height:1.4;color:var(--tx2);text-align:center}
 .stc b{font-size:24px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}.stc small{font-size:11px;color:var(--mu);text-align:center}
+/* « Le calendrier qui l'attend » : la phrase, trois chiffres, puis un match par ligne */
+.avs{margin:10px 0 0;font-size:14px;line-height:1.45;color:var(--tx2)}.avs b{color:var(--tx);font-weight:600}
+.avc{display:flex;gap:8px;margin-top:14px}.avc>span{flex:1 1 0;min-width:0;padding:10px;border-radius:12px;background:var(--s1)}.avc b{display:block;font-size:22px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}.avc small{display:block;margin-top:3px;font-size:11px;line-height:1.35;color:var(--mu)}
+.avl{margin-top:8px}.avr{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:72px;padding:12px 0;text-align:left;border-bottom:1px solid var(--line2)}.avr:last-child{border-bottom:0}
+.avr .svtl{display:grid;place-items:center;width:44px;height:44px;border-radius:12px}.avr .svtl .lg.rt{width:44px;height:44px;border-radius:12px;font-size:10px}
+.avr .tx b{display:block;font-size:15px;font-weight:600;line-height:1.3}.avr small{display:block;font-size:12px;line-height:1.45;color:var(--mu)}.avr .r{text-align:right}.avr .r b{display:block;font-size:17px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}.avr .r .bb{color:var(--tx);font-weight:600}
+@media (max-width:359px){.avc{flex-wrap:wrap}.avc>span{flex-basis:40%}.avr{grid-template-columns:40px minmax(0,1fr) auto;gap:10px}}
 .stnl{margin-top:12px}.stnl .plr{grid-template-columns:18px 52px minmax(0,1fr);cursor:pointer}.stnl .plr:first-child .p{color:var(--mu)}
 .stnl .nm .stf{font-size:12.5px;line-height:1.4;color:var(--tx2)}
 .stnh{margin:20px 0 12px;font-size:13px;font-weight:600;color:var(--tx)}
@@ -6743,11 +6750,13 @@ function normGame(ev, lk) {
     id: safe.id(ev.id), lk, sport: L.sport, date: Date.parse(ev.date || comp.date) || now(),
     state: ty.state || 'pre', stName: ty.name || '', short: ty.shortDetail || ty.detail || '',
     clock: st.displayClock || '', period: st.period || 0,
-    home, away, venue: (comp.venue && comp.venue.fullName) || '', details, lp: normLast(comp), ld: normLead(comp),
+    home, away, venue: (comp.venue && comp.venue.fullName) || '', vc: normCity(comp.venue), details, lp: normLast(comp), ld: normLead(comp),
     tv: ((comp.broadcasts || [])[0] || {}).names ? comp.broadcasts[0].names.join(', ') : '',
     tba: comp.timeValid === false, cup: L.cup ? cupInfo(comp, ev) : null, rd: L.po || L.sport === 'rugby' ? safe.id((ev.season && ev.season.slug) || '') : ''
   };
 }
+// la ville du stade : [ville, État ou province, pays], pour les distances (« Le calendrier qui l'attend »)
+const normCity = v => { const a = (v && v.address) || {}; return a.city ? [a.city, a.state, a.country].map(x => String(x || '').slice(0, 60)) : null; };
 // demande n° 77 : la dernière action du tableau des scores (son type, les points qu'elle rapporte, l'équipe, les joueurs nommés)
 function normLast(comp) {
   const p = comp && comp.situation && comp.situation.lastPlay; if (!p || !p.id) return null;
@@ -9005,7 +9014,7 @@ const AM_POS = {
 const AM_BODY = { Toe: ['Orteil', 'm'], Knee: ['Genou', 'm'], Ankle: ['Cheville', 'f'], Hip: ['Hanche', 'f'], Foot: ['Pied', 'm'], Oblique: ['Oblique', 'm'], Hamstring: ['Ischio-jambiers', 'm'], Back: ['Dos', 'm'], 'Lower Back': ['Bas du dos', 'm'], Shoulder: ['Épaule', 'f'], Groin: ['Aine', 'f'], Calf: ['Mollet', 'm'], Wrist: ['Poignet', 'm'], Hand: ['Main', 'f'], Finger: ['Doigt', 'm'], Thumb: ['Pouce', 'm'], Elbow: ['Coude', 'm'], Achilles: ['Tendon d’Achille', 'm'], Concussion: ['Commotion cérébrale', 'f'], Illness: ['Maladie', 'f'], Rest: ['Repos', 'm'], Neck: ['Cou', 'm'], Quadriceps: ['Quadriceps', 'm'], Thigh: ['Cuisse', 'f'], Leg: ['Jambe', 'f'], Head: ['Tête', 'f'], Face: ['Visage', 'm'], Eye: ['Œil', 'm'], Ribs: ['Côtes', 'f'], Rib: ['Côte', 'f'], Chest: ['Poitrine', 'f'], Abdomen: ['Abdomen', 'm'], Shin: ['Tibia', 'm'], Heel: ['Talon', 'm'], Arm: ['Bras', 'm'], Forearm: ['Avant-bras', 'm'], Jaw: ['Mâchoire', 'f'], Nose: ['Nez', 'm'], Pectoral: ['Pectoral', 'm'], Biceps: ['Biceps', 'm'], Triceps: ['Triceps', 'm'], Lung: ['Poumon', 'm'], Personal: ['Raisons personnelles', 'f'], 'Not Injury Related': ['Hors blessure', 'f'], 'Upper Body': ['Haut du corps', 'm'], 'Lower Body': ['Bas du corps', 'm'], Undisclosed: ['Non communiquée', 'f'], Suspension: ['Suspension', 'f'] };
 const AM_ST = { Out: 'OUT', 'Day-To-Day': 'GTD', Questionable: 'GTD', Doubtful: 'GTD', Probable: 'GTD', Suspension: 'OUT', 'Injured Reserve': 'OUT', '7-Day IL': 'OUT', '10-Day IL': 'OUT', '15-Day IL': 'OUT', '60-Day IL': 'OUT' };
 const AM_COMP = { 'English Premier League': 'Premier League', 'LaLiga': 'Liga', 'Spanish LALIGA': 'Liga', 'French Ligue 1': 'Ligue 1', 'Italian Serie A': 'Serie A', 'German Bundesliga': 'Bundesliga', 'UEFA Champions League': 'Ligue des champions', 'UEFA Europa League': 'Ligue Europa', 'UEFA Conference League': 'Ligue Conférence', 'English FA Cup': 'FA Cup', 'English Carabao Cup': 'Coupe de la Ligue anglaise', 'English League Championship': 'Championship', 'Club Friendly': 'Match amical', 'Coupe de France': 'Coupe de France', 'Spanish Copa del Rey': 'Copa del Rey', 'German DFB Pokal': 'Coupe d’Allemagne', 'Italian Coppa Italia': 'Coupe d’Italie' };
-const AM_CC = { England: 'GB', Scotland: 'GB', Wales: 'GB', 'Northern Ireland': 'GB', Ireland: 'IE', 'Republic of Ireland': 'IE', Spain: 'ES', France: 'FR', Italy: 'IT', Germany: 'DE', Portugal: 'PT', Netherlands: 'NL', Belgium: 'BE', Switzerland: 'CH', Austria: 'AT', Turkey: 'TR', Greece: 'GR', Denmark: 'DK', Sweden: 'SE', Norway: 'NO', Croatia: 'HR', Serbia: 'RS', Czechia: 'CZ', 'Czech Republic': 'CZ', Poland: 'PL', Ukraine: 'UA', Russia: 'RU', Monaco: 'MC', USA: 'US', 'United States': 'US', Canada: 'CA', Mexico: 'MX', Brazil: 'BR', Argentina: 'AR', 'Saudi Arabia': 'SA', Cyprus: 'CY', Hungary: 'HU', Romania: 'RO', Bulgaria: 'BG', Slovakia: 'SK', Slovenia: 'SI', Kazakhstan: 'KZ', Azerbaijan: 'AZ', Israel: 'IL', Moldova: 'MD', Finland: 'FI', Iceland: 'IS', Luxembourg: 'LU', Bosnia: 'BA', Albania: 'AL', Armenia: 'AM', Georgia: 'GE', Belarus: 'BY', Lithuania: 'LT', Latvia: 'LV', Estonia: 'EE', Kosovo: 'XK', Gibraltar: 'GI', Andorra: 'AD', 'Faroe Islands': 'FO', Malta: 'MT', Montenegro: 'ME', 'North Macedonia': 'MK' };
+const AM_CC = { England: 'GB', Scotland: 'GB', Wales: 'GB', 'Northern Ireland': 'GB', Ireland: 'IE', 'Republic of Ireland': 'IE', Spain: 'ES', France: 'FR', Italy: 'IT', Germany: 'DE', Portugal: 'PT', Netherlands: 'NL', Belgium: 'BE', Switzerland: 'CH', Austria: 'AT', Turkey: 'TR', 'Türkiye': 'TR', Greece: 'GR', Denmark: 'DK', Sweden: 'SE', Norway: 'NO', Croatia: 'HR', Serbia: 'RS', Czechia: 'CZ', 'Czech Republic': 'CZ', Poland: 'PL', Ukraine: 'UA', Russia: 'RU', Monaco: 'MC', USA: 'US', 'United States': 'US', Canada: 'CA', Mexico: 'MX', Brazil: 'BR', Argentina: 'AR', 'Saudi Arabia': 'SA', Cyprus: 'CY', Hungary: 'HU', Romania: 'RO', Bulgaria: 'BG', Slovakia: 'SK', Slovenia: 'SI', Kazakhstan: 'KZ', Azerbaijan: 'AZ', Israel: 'IL', Moldova: 'MD', Finland: 'FI', Iceland: 'IS', Luxembourg: 'LU', Bosnia: 'BA', Albania: 'AL', Armenia: 'AM', Georgia: 'GE', Belarus: 'BY', Lithuania: 'LT', Latvia: 'LV', Estonia: 'EE', Kosovo: 'XK', Gibraltar: 'GI', Andorra: 'AD', 'Faroe Islands': 'FO', Malta: 'MT', Montenegro: 'ME', 'North Macedonia': 'MK' };
 const AM_CA = ['ON', 'QC', 'BC', 'AB', 'MB', 'SK', 'NS', 'NB', 'NL', 'PE'];
 const amN = s => { const n = parseFloat(String(s == null ? '' : s).replace(',', '.')); return isFinite(n) ? n : null; };
 const amF = (n, d = 1) => n.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -13998,7 +14007,7 @@ function teamOverview(p, d, T, info) {
   const se = nt ? NI && NI.gp ? NI.e : null : ruIs(p.lk) && !+stv(standEntry(p.lk, p.id) || {}, ['gamesPlayed']) ? null : standEntry(p.lk, p.id); const cs = nt ? NI ? NI.st : null : D.stand[p.lk], clk = (NC && NC.lk) || p.lk;
   const soc = euSp(L.sport), ru = ruIs(p.lk), pts = soc || L.sport === 'hockey';
   if (L.nat) tcupLoad(p); // prochain match et forme sur toutes ses compétitions
-  const gs = LEAGUES[p.lk].nat ? tmGames(p, d) : d.games; let b = duBtn('t', p) + teamNext(p, gs) + ntBox(p, nt) + teamWeek(p) + teamYear(p, T, info) + teamRhythm(p, info) + teamRace(p) + teamSoon(p) + teamForm(p, gs) + teamStreaks(p) + teamGoals(p, info);
+  const gs = LEAGUES[p.lk].nat ? tmGames(p, d) : d.games; let b = duBtn('t', p) + teamNext(p, gs) + ntBox(p, nt) + teamWeek(p) + teamAhead(p) + teamYear(p, T, info) + teamRhythm(p, info) + teamRace(p) + teamSoon(p) + teamForm(p, gs) + teamStreaks(p) + teamGoals(p, info);
   b += teamYt(p, tmGames(p, d)); // résumés vidéo officiels des derniers matchs
   // demande n° 34 : les joueurs clés de la saison, puis la dernière composition (avec les matchs de coupe déjà chargés)
   const ag = tmGames(p, d); if (!ru) b += teamKeys(p, ag) + teamCaps(p, d) + teamXI(p, ag, d);
@@ -17520,6 +17529,81 @@ function teamWeek(p) {
   if (w.wait) return bx('wkb', 'Sa semaine', '', '<div class="skel"></div><div class="skel"></div>', 'wkbx');
   if (w.fail && !w.all.length) return '';
   return bx('wkb', 'Sa semaine', '', `<p class="bxsub">${esc(wkLab(w.a, w.b))}</p>${wkBody(k2, p.id, w, wkMove(k2, p.id, w))}`, 'wkbx');
+}
+
+/* ---------- « Le calendrier qui l'attend » (idée D de la liste du 29 décembre 2026) ----------
+   Les prochains matchs d'un club, toutes compétitions : le rang du jour de l'adversaire, les jours de repos depuis le match d'avant,
+   les déplacements et leur distance. Que des faits et des additions : ni note de difficulté, ni pronostic. */
+const AV = { g: null, p: {} }; const AV_N = 6, AV_DAYS = 45, AV_KEY = 'sifflet.geo';
+const AV_ST = 'AL:Alabama|AK:Alaska|AZ:Arizona|AR:Arkansas|CA:California|CO:Colorado|CT:Connecticut|DE:Delaware|DC:District of Columbia|FL:Florida|GA:Georgia|HI:Hawaii|ID:Idaho|IL:Illinois|IN:Indiana|IA:Iowa|KS:Kansas|KY:Kentucky|LA:Louisiana|ME:Maine|MD:Maryland|MA:Massachusetts|MI:Michigan|MN:Minnesota|MS:Mississippi|MO:Missouri|MT:Montana|NE:Nebraska|NV:Nevada|NH:New Hampshire|NJ:New Jersey|NM:New Mexico|NY:New York|NC:North Carolina|ND:North Dakota|OH:Ohio|OK:Oklahoma|OR:Oregon|PA:Pennsylvania|RI:Rhode Island|SC:South Carolina|SD:South Dakota|TN:Tennessee|TX:Texas|UT:Utah|VT:Vermont|VA:Virginia|WA:Washington|WV:West Virginia|WI:Wisconsin|WY:Wyoming|ON:Ontario|QC:Quebec|BC:British Columbia|AB:Alberta|MB:Manitoba|SK:Saskatchewan|NS:Nova Scotia|NB:New Brunswick'.split('|').reduce((o, x) => { const [a, b] = x.split(':'); o[a] = b; return o; }, {});
+// les villes situées une fois pour toutes sur l'appareil : { 'liverpool|GB|': [latitude, longitude] }, relues sans confiance
+function avStore() {
+  if (AV.g) return AV.g; AV.g = {}; let o = null; try { o = JSON.parse(localStorage.getItem(AV_KEY) || 'null'); } catch (e) { }
+  if (o && typeof o === 'object' && !Array.isArray(o)) Object.entries(o).slice(-400).forEach(([k, v]) => { if (k.length < 130 && Array.isArray(v) && v.length === 2 && v.every(Number.isFinite) && Math.abs(v[0]) <= 90 && Math.abs(v[1]) <= 180) AV.g[k] = v; });
+  return AV.g;
+}
+// ESPN écrit « UT », « Florida » (MLB) ou « Austin, Texas » (MLS), et le pays à la place de l'État en rugby : le code de l'État ou de la province, sinon le pays
+const avStC = x => AV_ST[x] ? x : (Object.entries(AV_ST).find(([k, n]) => n === x) || [''])[0];
+const avPl = vc => { let [c, st, ct] = vc; const m = !st && /^(.+), ([A-Z][A-Za-z. ]+)$/.exec(c); if (m && (avStC(m[2]) || /^D\.?C\.?$/.test(m[2]))) { c = m[1]; st = avStC(m[2]) || 'DC'; } if (!ct && !avStC(st) && AM_CC[st]) { ct = st; st = ''; } const code = avStC(st), cc = AM_CC[ct] || '';
+  return code && (!cc || /^(US|CA)$/.test(cc)) ? { c, cc: AM_CA.includes(code) ? 'CA' : 'US', st: code } : { c, cc, st: '' }; };
+const avKey = vc => { if (!vc) return ''; const x = avPl(vc); return `${norm(x.c).trim()}|${x.cc}|${x.st}`; };
+// les villes que le géocodage ne connaît pas sous le nom d'ESPN, ou trop petites : relevées une à une (29 décembre 2026)
+const AV_FIX = Object.fromEntries('villarreal|ES| 39.94 -0.1;falmer|GB| 50.87 -0.08;brentford|GB| 51.49 -0.31;monaco|FR| 43.73 7.42;spiesen elversberg|DE| 49.32 7.13;velsen zuid|NL| 52.46 4.65;hamburg norderstedt|DE| 53.55 9.99;frankfurt|DE| 50.12 8.68;alverca do ribatejo|PT| 38.9 -9.04;rio maior|PT| 39.34 -8.94;moreira de conegos|PT| 41.39 -8.34;saint ouen paris|FR| 48.91 2.33;clermont|FR| 45.78 3.09;leganes madrid|ES| 40.33 -3.76;encamp|AD| 42.53 1.58;den bosch|NL| 51.7 5.3;al rass|SA| 25.87 43.5;king fahd international stadium|SA| 24.69 46.72;foxborough|US|MA 42.07 -71.25;toyota stadium|US| 33.15 -96.82;sandy|US|UT 40.59 -111.88;washington|US|DC 38.9 -77.04;queens|US|NY 40.68 -73.84;bronx|US|NY 40.85 -73.87;east rutherford|US|NJ 40.83 -74.1'.split(';').map(x => { const m = /^(.*) (\S+) (\S+)$/.exec(x); return [m[1], [+m[2], +m[3]]]; }));
+const AV_LG = { IT: 'it', ES: 'es', DE: 'de', AT: 'de', CH: 'de', FR: 'fr', BE: 'fr', PT: 'pt', BR: 'pt', NL: 'nl', TR: 'tr', PL: 'pl', MX: 'es', AR: 'es' };
+/* le géocodage d'Open-Meteo, déjà utilisé pour la météo : la ville la plus peuplée qui porte EXACTEMENT ce nom, dans le bon pays et le bon État,
+   cherchée en anglais et dans la langue du pays. Il devine les noms proches et connaît des hameaux homonymes (une « Roma » près de Ferrare) :
+   sans nom exact, ou sous 15 000 habitants là où aucun État ne lève le doute, pas de distance. */
+function avGeo(vcs) {
+  const G = avStore(), need = new Map(); vcs.forEach(vc => { const k = avKey(vc); if (!k || G[k]) return; if (AV_FIX[k]) { G[k] = AV_FIX[k]; return; } if (avPl(vc).cc && !(AV.p[k] && now() - AV.p[k] < 10 * MIN)) need.set(k, avPl(vc)); }); if (!need.size) return;
+  const ks = [...need.keys()]; ks.forEach(k => { AV.p[k] = now(); });
+  Promise.all(ks.map(async k => { const x = need.get(k), nm = norm(x.c).trim(), st = norm(AV_ST[x.st] || '').trim();
+    const rs = await Promise.all(['en', AV_LG[x.cc]].filter(Boolean).map(lg => fetchT(`https://geocoding-api.open-meteo.com/v1/search?count=20&language=${lg}&format=json&name=${encodeURIComponent(x.c)}`, 8000).then(t => JSON.parse(t).results || []).catch(() => [])));
+    const r = rs.flat().filter(y => y.country_code === x.cc && norm(y.name || '').trim() === nm && (st ? norm(y.admin1 || '').trim() === st : y.population >= 15000)).sort((p, q) => (q.population || 0) - (p.population || 0))[0]; if (r) G[k] = [+r.latitude.toFixed(3), +r.longitude.toFixed(3)]; }))
+    .then(() => { const e = Object.entries(G); if (e.length > 400) AV.g = Object.fromEntries(e.slice(-400)); try { localStorage.setItem(AV_KEY, JSON.stringify(AV.g)); } catch (er) { } if (pgTop() && pgTop().kind === 'team') renderPage(); });
+}
+// à vol d'oiseau, en kilomètres
+function avKm(a, b) { const G = avStore(), x = G[avKey(a)], y = G[avKey(b)]; if (!x || !y) return null; const r = Math.PI / 180, p = Math.sin((y[0] - x[0]) * r / 2) ** 2 + Math.cos(x[0] * r) * Math.cos(y[0] * r) * Math.sin((y[1] - x[1]) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(p)); }
+const avKmTxt = n => (n < 1000 ? Math.round(n / 10) * 10 : Math.round(n / 50) * 50).toLocaleString('fr-FR') + '\u00a0km';
+// en basket, en hockey et en baseball, l'équipe va d'une ville à la suivante ; ailleurs, elle rentre chez elle entre deux matchs
+const avTour = lk => ['basketball', 'hockey', 'baseball'].includes(LEAGUES[lk].sport);
+// un match sans heure fixée est daté de minuit à New York : compté l'après-midi pour les jours de repos
+const avT = g => g.tba && [4, 5].includes(new Date(g.date).getUTCHours()) ? g.date + 15 * HOUR : g.date;
+const avDead = g => /postponed|cancel|suspended|abandoned/i.test(g.stName || '');
+function avList(p) {
+  const c = wkSched(p.lk, p.id); if (!c.at) return c.p ? { wait: 1 } : null; const id = String(p.id), t = now();
+  const all = c.gs.filter(g => !avDead(g)), nx = all.filter(g => g.state === 'pre' && g.date > t - 3 * HOUR && g.date < t + AV_DAYS * DAY).slice(0, AV_N); if (nx.length < 2) return null;
+  const hm = {}; all.forEach(g => { if (String(g.home.id) === id && g.vc) { const k = avKey(g.vc); (hm[k] = hm[k] || { n: 0, vc: g.vc }).n++; } }); const home = (Object.values(hm).sort((a, b) => b.n - a.n)[0] || {}).vc || null;
+  let prev = all.filter(g => g.state !== 'pre' && g.date < nx[0].date).pop() || null; const hid = !!(S.spoiler[p.lk] || svHid(p.lk) || rgL(p.lk));
+  const first = prev; const X = nx.map(g => { const dom = String(g.home.id) === id, op = dom ? g.away : g.home; const rest = prev ? Math.max(0, Math.round((avT(g) - avT(prev)) / DAY) - 1) : null; prev = g; return { g, dom, op, rest, rk: hid ? null : wkRank(p.lk, op.id) }; });
+  // les villes dans l'ordre : le trajet
+  let km = 0, ok = !!home; const vs = X.map(x => x.g.vc || (x.dom ? home : null)); if (ok && vs.every(Boolean)) { avGeo([home, ...vs, avTour(p.lk) && first && first.vc].filter(Boolean)); let at = avTour(p.lk) && first && first.vc || home;
+    vs.forEach(v => { const d = avTour(p.lk) ? avKm(at, v) : avKm(home, v); if (d == null) ok = false; else km += avTour(p.lk) ? d : d * 2; at = v; }); } else ok = false;
+  return { X, hid, home, km: ok && km > 15 ? km : 0, first };
+}
+// ce qu'il faut retenir : deux phrases au plus, la plus marquante d'abord
+function avSay(p, A) {
+  const X = A.X, L = LEAGUES[p.lk], soc = euSp(L.sport), out = []; const run = (f, m) => { let b = 0, bi = 0, c = 0; X.forEach((x, i) => { c = f(x) ? c + 1 : 0; if (c > b) { b = c; bi = i - c + 1; } }); return b >= m ? { n: b, i: bi } : null; };
+  const aw = run(x => !x.dom, 3), ho = run(x => x.dom, 3), b2 = X.filter(x => x.rest === 0).length;
+  if (aw) out.push(aw.n === X.length ? `Ses ${aw.n} prochains matchs sont tous à l’extérieur` : `${aw.n} matchs de suite à l’extérieur${aw.i ? '' : ', dès le prochain'}`);
+  if (b2) out.push(b2 > 1 ? `${b2} fois 2 matchs en 2 jours` : 'Une fois 2 matchs en 2 jours');
+  if (soc) { const i = X.findIndex((x, k) => X[k + 2] && X[k + 2].g.date - x.g.date <= 7.2 * DAY); if (i >= 0) out.push('3 matchs en une semaine'); }
+  const n = (D.stand[p.lk] ? Math.max(0, ...X.map(x => x.rk ? x.rk.en.length : 0)) : 0), T = afOk(p.lk) && n ? afTop(p.lk, n) : 0; const top = T ? X.filter(x => x.rk && x.rk.rk <= T).length : 0, low = T && !X.some(x => x.rk && x.rk.grp) ? X.filter(x => x.rk && x.rk.rk > n - T).length : 0;
+  if (top >= 2) out.push(`${top} matchs contre une équipe des ${T} premières places${X.some(x => x.rk && x.rk.grp) ? (L.sport === 'baseball' ? ' de sa ligue' : ' de sa conférence') : ''}`); else if (low >= 3) out.push(`${low} matchs contre une équipe des ${T} dernières places`);
+  if (ho) out.push(ho.n === X.length ? `Ses ${ho.n} prochains matchs sont tous à domicile` : `${ho.n} matchs de suite à domicile`);
+  return out.slice(0, 2);
+}
+const avRest = n => n == null ? '' : n === 0 ? 'Le lendemain' : mxPl(n, 'jour de repos', 'jours de repos');
+function teamAhead(p) {
+  if (!p || !p.id || !LEAGUES[p.lk] || isSoloK(p.ck || '') || LEAGUES[p.lk].nat || LEAGUES[p.lk].rnat) return ''; // une sélection joue par fenêtres
+  const A = avList(p); if (!A) return ''; if (A.wait) return bx('avb', 'Le calendrier qui l’attend', '', '<div class="skel"></div><div class="skel"></div>', 'avbx');
+  const X = A.X, f = X[0].g, l = X[X.length - 1].g, soc = euSp(LEAGUES[p.lk].sport), dm = t => { const d = new Date(t); return (d.getDate() === 1 ? '1er' : d.getDate()) + ' ' + frDay(t, { month: 'long' }); }; const say = avSay(p, A); const aw = X.filter(x => !x.dom).length;
+  const rk = X.filter(x => x.rk), un = rk.length && !rk.some(x => x.rk.grp); let op = '';
+  if (rk.length >= 2) { if (soc && un) op = `<span><b>${ordFr(Math.round(rk.reduce((n, x) => n + x.rk.rk, 0) / rk.length))}</b><small>rang moyen des adversaires</small></span>`;
+    else if (!soc) { const W = rk.reduce((n, x) => n + (+stv(x.rk.e, ['wins', 'W']) || 0), 0), Q = rk.reduce((n, x) => n + (+stv(x.rk.e, ['losses', 'L']) || 0) + (+stv(x.rk.e, ['otLosses', 'OTL']) || 0) + (+stv(x.rk.e, ['ties', 'T']) || 0), 0); if (W + Q >= 20) op = `<span><b>${Math.round(W / (W + Q) * 100)}\u00a0%</b><small>de victoires chez les adversaires</small></span>`; } }
+  const cells = [`<span><b>${Math.max(1, Math.round((l.date - f.date) / DAY) + 1)}</b><small>jours pour ${X.length} matchs</small></span>`, `<span><b>${aw}</b><small>${aw > 1 ? 'déplacements' : 'déplacement'}${A.km ? `, environ ${avKmTxt(A.km)}` : ''}</small></span>`, op].filter(Boolean);
+  const rows = X.map(x => { const g = x.g, C = LEAGUES[g.lk], cup = g.lk !== p.lk && C ? C.name : ''; return `<button class="avr" data-act="match" data-id="${esc(g.id)}">${svTile(p.lk, { id: x.op.id, abbreviation: x.op.abbr, logos: [{ href: x.op.logo }] })}<span class="tx"><b>${esc(x.op.short || x.op.name)}</b><small>${esc([x.dom ? 'À domicile' : 'À l’extérieur', cup].filter(Boolean).join(' · '))}</small><small>${esc(`${cap1(relDay(g.date) || frDay(g.date, { weekday: 'short', day: 'numeric', month: 'short' }))}, ${g.tba ? 'heure à fixer' : gT(g)}`)}</small></span><span class="r">${x.rk ? `<b>${ordFr(x.rk.rk)}</b>${x.rk.grp ? `<small>${esc(x.rk.grp)}</small>` : ''}` : ''}<small${x.rest === 0 ? ' class="bb"' : ''}>${esc(avRest(x.rest))}</small></span></button>`; }).join('');
+  const note = `${A.hid ? 'Rangs masqués par le mode sans spoiler. ' : rk.length ? `Rangs du jour${ruIs(p.lk) ? '' : ' d’après ESPN'}. ` : ''}Repos : les jours pleins entre deux matchs.${A.km ? ` Distance à vol d’oiseau entre les villes (Open-Meteo), ${avTour(p.lk) ? 'd’une salle à la suivante'.replace('salle', LEAGUES[p.lk].sport === 'baseball' ? 'ville' : 'salle') : 'aller et retour'}.` : ''} Calcul FanSight.`;
+  return bx('avb', 'Le calendrier qui l’attend', '', `<p class="bxsub">${esc(`Ses ${X.length} prochains matchs, du ${dm(f.date)} au ${dm(l.date)}`)}</p>${say.length ? `<p class="avs"><b>${esc(say[0])}.</b>${say[1] ? ` ${esc(say[1])}.` : ''}</p>` : ''}<div class="avc">${cells.join('')}</div><div class="avl">${rows}</div><p class="bxs">${esc(note)}</p>`, 'avbx');
 }
 
 /* ---------- le multiplex (demande n° 73, partie 6) ----------
