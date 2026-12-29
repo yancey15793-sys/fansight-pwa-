@@ -17,8 +17,8 @@ const live = async (page, store) => {
   await boot(page, store ? { store } : undefined); await homeReady(page);
   return cur;
 };
-const games = async page => { await page.evaluate(() => go('games')); await expect(page.locator('#v-games .mpbt')).toBeVisible({ timeout: 20000 }); };
-const open = async page => { await page.locator('#v-games .mpbt').click(); await expect(page.locator('#page .mpt')).toHaveCount(4, { timeout: 20000 }); };
+const games = async page => { await page.evaluate(() => go('games')); await expect(page.locator('#v-games [data-act="mp-open"]')).toBeVisible({ timeout: 20000 }); };
+const open = async page => { await page.locator('#v-games [data-act="mp-open"]').click(); await expect(page.locator('#page .mpt')).toHaveCount(4, { timeout: 20000 }); };
 const tiles = page => page.locator('#page .mpt');
 const names = async page => (await tiles(page).evaluateAll(ts => ts.map(t => [...t.querySelectorAll('.mpn')].map(n => n.textContent).join(' – '))));
 const reread = (page, cur, s) => { cur.s = s; return page.evaluate(() => loadDay(TODAY(), true).then(() => renderPage())); };
@@ -26,10 +26,10 @@ const reread = (page, cur, s) => { cur.s = s; return page.evaluate(() => loadDay
 test('le bouton de l’onglet Matchs, les tuiles et le fil, puis un but qui fait remonter sa tuile', async ({ page }) => {
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   const cur = await live(page); await games(page);
-  await expect(page.locator('#v-games .mpbt')).toContainText('Multiplex');
-  await expect(page.locator('#v-games .mpbt small')).toHaveText('4 matchs de tes suivis en direct');
+  await expect(page.locator('#v-games [data-act="mp-open"]')).toContainText('Multiplex');
+  await expect(page.locator('#v-games [data-act="mp-open"] small')).toHaveText('4 matchs de tes suivis en direct');
   // sous les jours, avant « Tes favoris »
-  expect(await page.evaluate(() => !!($('#v-games .mpbt').compareDocumentPosition($('#v-games .gbx')) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+  expect(await page.evaluate(() => !!($('#v-games [data-act="mp-open"]').compareDocumentPosition($('#v-games .gbx')) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
   await open(page);
   await expect(page.locator('#page .mphd h1')).toHaveText('Multiplex');
   await expect(page.locator('#page .mphd p').last()).toHaveText('4 matchs de tes suivis');
@@ -76,7 +76,7 @@ test('retirer une tuile puis la remettre depuis « Autres matchs en direct »', 
   for (let i = 0; i < 3; i++) await tiles(page).nth(0).locator('.mpo').click();
   await expect(tiles(page)).toHaveCount(1);
   await page.evaluate(() => pgBack()); await page.evaluate(() => renderGames());
-  await expect(page.locator('#v-games .mpbt')).toHaveCount(0);
+  await expect(page.locator('#v-games [data-act="mp-open"]')).toHaveCount(0);
 });
 
 test('sans spoiler : les tuiles restent sans score et rien ne va dans le fil', async ({ page }) => {
@@ -91,13 +91,13 @@ test('sans spoiler : les tuiles restent sans score et rien ne va dans le fil', a
 test('pas de bouton sans deux matchs suivis en direct', async ({ page }) => {
   await boot(page); await homeReady(page); await page.evaluate(() => go('games'));
   await expect(page.locator('#v-games .gmain')).toBeVisible({ timeout: 20000 });
-  await expect(page.locator('#v-games .mpbt')).toHaveCount(0);
+  await expect(page.locator('#v-games [data-act="mp-open"]')).toHaveCount(0);
 });
 
 test('un autre jour que aujourd’hui : pas de bouton', async ({ page }) => {
   await live(page); await games(page);
   await page.evaluate(() => { UI.day = 1; renderGames(); });
-  await expect(page.locator('#v-games .mpbt')).toHaveCount(0);
+  await expect(page.locator('#v-games [data-act="mp-open"]')).toHaveCount(0);
 });
 
 test('hors football : le fait déduit de l’écart de score entre deux lectures', async ({ page }) => {

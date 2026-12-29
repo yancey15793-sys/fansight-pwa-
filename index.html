@@ -1526,6 +1526,34 @@ button.hrow.ssr{width:100%;text-align:left;color:inherit;grid-template-columns:m
 .nsk i{height:6px;border-radius:3px;background:var(--s1);overflow:hidden}.nsk i b{display:block;height:100%;border-radius:3px;background:var(--fg)}
 .nsk em{font-style:normal;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}.nsk small{font-size:11px;font-weight:400;color:var(--mu)}
 .nshd h1{line-height:1.08}.nshd .eyebrow{color:var(--mu)}
+/* La grille de ta soirée : le nom au-dessus de sa barre ; sur grand écran, les noms à gauche et la ligne du temps à droite (--gl) */
+.grb{--gl:0px;position:relative;padding:0 14px 10px;margin:14px 0 0}
+.grx{position:absolute;left:var(--gl);right:0;top:0;bottom:0}
+.gra{position:sticky;top:calc(56px + var(--safe-t,0px));z-index:2;height:34px;margin:0 -14px;padding:0 14px}
+.gra::before,.gra::after{content:'';position:absolute;inset:0;z-index:-1}.gra::before{bottom:8px;background:var(--bg)}.gra::after{background:var(--box);border-radius:24px 24px 0 0;box-shadow:inset 0 0 0 1px var(--boxl)}
+.gra .grx{left:calc(14px + var(--gl));right:14px}.gra span{position:absolute;top:10px;font-size:11px;font-weight:600;color:var(--mu);white-space:nowrap;font-variant-numeric:tabular-nums}
+.grl{position:absolute;inset:34px 14px 10px;pointer-events:none}.grl i{position:absolute;top:0;bottom:0;width:1px;background:var(--line2)}
+.grl i.nw{display:none;width:2px;margin-left:-1px;background:var(--red)}.gra i{position:absolute;bottom:0;width:6px;height:6px;margin:0 0 3px -3px;border-radius:50%;background:var(--red)}
+.grb.on .tk::after{content:'';position:absolute;left:var(--nw);top:-3px;bottom:-3px;width:2px;margin-left:-1px;border-radius:1px;background:var(--red)}
+.grs{position:relative;height:42px;margin-top:8px}.grs small{position:relative;font-size:11px;color:var(--mu)}
+.grs .grx{top:18px}.grs i{position:absolute;font-style:normal;top:0;height:20px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--fg) calc(var(--n)*100%),transparent);font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--tx)}
+.grs i:first-child{border-radius:6px 0 0 6px}.grs i:last-child{border-radius:0 6px 6px 0}
+.grh{position:relative;margin:20px 0 4px;font-size:15px;font-weight:600}.grh small{display:block;margin-top:1px;font-size:11px;font-weight:400;color:var(--mu)}
+.grr{position:relative;display:block;width:100%;padding:7px 0 9px;text-align:left;color:var(--tx)}
+.grr .i{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
+.grr .lgs{display:flex}.grr .lg{width:26px;height:26px}.grr .lg+.lg{margin-left:-6px;box-shadow:0 0 0 2px var(--box)}
+.grr .x b{display:block;font-size:14px;font-weight:600;overflow-wrap:anywhere}.grr .x small,.grr .h small{display:block;font-size:11px;color:var(--mu)}
+.grr .h{text-align:right;font-variant-numeric:tabular-nums}.grr .h b{font-size:14px;font-weight:600}.grr .h .lv{display:flex;align-items:center;justify-content:flex-end;gap:5px;color:var(--red)}.grr .h .dot{width:6px;height:6px}
+.grr .tk{position:relative;display:block;height:8px;margin-top:6px}
+.grr .tk i{position:absolute;top:0;height:8px;border-radius:4px;background:var(--mu);-webkit-mask:linear-gradient(90deg,#000 82%,rgba(0,0,0,.35));mask:linear-gradient(90deg,#000 82%,rgba(0,0,0,.35))}
+.grr{--tl:var(--tld);--tr:var(--trd)}.grr .tk .l{background:var(--tl)}.grr .tk .r{background:var(--tr)}.grr .tk .lr{background:linear-gradient(90deg,var(--tl) 50%,var(--tr) 50%)}.grr .tk .m{background:var(--fg)}
+.grr.dn .i,.grr.dn .tk{opacity:.5}
+.grp{list-style:none;margin:0 0 4px;padding:0;color:var(--tx2);font-size:14px;line-height:1.45}.grp li+li{margin-top:6px}.grp b{color:var(--tx);font-weight:600}
+.grm{margin:12px 0 4px}
+.ptday .mpbt{width:100%;margin:16px 0 0;background:var(--s1);box-shadow:none}
+@media (min-width:768px) and (min-height:500px){.grb{--gl:356px}.grr{display:grid;grid-template-columns:332px minmax(0,1fr);gap:24px;align-items:center;min-height:48px}.grr .tk{height:14px;margin:0}.grr .tk i{height:14px;border-radius:7px}
+.grl i.nw{display:block}.grb.on .tk::after{display:none}
+.grs{height:26px;margin-top:14px}.grs small{line-height:20px}.grs .grx{top:0}}
 /* « Le match en une minute » : le score en grand, la courbe, les moments (le dernier en tête), les commandes en bas */
 .mnbt{width:100%;margin:8px 0 12px}
 .mnb .pgt{opacity:1;transform:none}
@@ -5866,6 +5894,7 @@ const I = {
   info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>',
   list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
   grip: '<path d="M5 8h14M5 12h14M5 16h14"/>',
+  gril: '<path d="M4 6.5h9M9 12h11M6.5 17.5H15"/>',
   grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>',
   share: '<path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M8.5 10.5H6.5a1 1 0 0 0-1 1v7.5a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-7.5a1 1 0 0 0-1-1h-2"/>',
   bell: '<path d="M6 9a6 6 0 1 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9Z"/><path d="M10 19a2 2 0 0 0 4 0"/>',
@@ -6271,7 +6300,7 @@ function normGame(ev, lk) {
     clock: st.displayClock || '', period: st.period || 0,
     home, away, venue: (comp.venue && comp.venue.fullName) || '', details, lp: normLast(comp), ld: normLead(comp),
     tv: ((comp.broadcasts || [])[0] || {}).names ? comp.broadcasts[0].names.join(', ') : '',
-    cup: L.cup ? cupInfo(comp, ev) : null, rd: L.po ? safe.id((ev.season && ev.season.slug) || '') : ''
+    tba: comp.timeValid === false, cup: L.cup ? cupInfo(comp, ev) : null, rd: L.po ? safe.id((ev.season && ev.season.slug) || '') : ''
   };
 }
 // demande n° 77 : la dernière action du tableau des scores (son type, les points qu'elle rapporte, l'équipe, les joueurs nommés)
@@ -7077,7 +7106,7 @@ function ptToday(mine, skip) {
   if (!all.length) return mine.length ? '' : ptNext();
   const live = all.filter(g => g.state === 'in').length, n = mine.length;
   const sub = `<p class="bxsub">${live ? `<span class="tag lv"><span class="dot"></span>${live} en direct</span> · ` : ''}${n} match${n > 1 ? 's' : ''} de tes suivis</p>`;
-  return bx('ptd', 'Aujourd’hui', ptGo('games', 'Tous les matchs'), sub + ptLines(all.slice(0, 5)), 'ptday');
+  return bx('ptd', 'Aujourd’hui', ptGo('games', 'Tous les matchs'), sub + ptLines(all.slice(0, 5)) + grBtn(0), 'ptday');
 }
 // Prochainement : sans match aujourd'hui, le prochain match de chaque club suivi (14 jours au plus)
 function ptNext() {
@@ -7229,7 +7258,7 @@ function renderGames() {
   const sbM = sb.filter(x => x[1]).map(x => x[0]).join(''), sbR = sb.filter(x => !x[1]).map(x => x[0]).join('');
   const box = k => { const L = LEAGUES[k]; const gs = byLg[k].slice().sort(byT); const lv = gs.filter(g => g.state === 'in').length;
     return `<section class="gbx" aria-labelledby="gl-${k}"><button class="gbh" data-act="g-league" data-k="${k}">${logo(L.logo, L.abbr, 'cpl')}<span><b id="gl-${k}">${esc(L.name)}</b><small>${lv ? `<span class="dot"></span>${lv} en direct · ` : ''}${gs.length} match${gs.length > 1 ? 's' : ''}</small></span><svg class="chev" viewBox="0 0 24 24">${I.chev}</svg></button><div class="gbl">${gs.map(g => mrow(g, { meta: '' })).join('')}</div></section>`; };
-  let h = `<div class="vfix"><div class="vin"><header class="top"><div class="brand"><h1>Matchs</h1>${day && day.demo ? '<span class="pill">Démo</span>' : ''}</div></header></div></div><div class="vspace"></div><div class="gmain">` + daysStrip() + mpBtn() + nsBtn();
+  let h = `<div class="vfix"><div class="vin"><header class="top"><div class="brand"><h1>Matchs</h1>${day && day.demo ? '<span class="pill">Démo</span>' : ''}</div></header></div></div><div class="vspace"></div><div class="gmain">` + daysStrip() + mpBtn() + grBtn(UI.day) + nsBtn();
   if (day && !day.demo && !day.off && day.ko && day.ko.length) h += staleLine(day);
   if (!day) h += `<div class="sec">${'<div class="skel"></div>'.repeat(6)}</div>`;
   else if (day.off) h += offEmpty(false);
@@ -11879,6 +11908,7 @@ async function pgLoad(p) {
   if (p.kind === 'duel') return duLoad(p); // le comparateur (demande n° 72, partie 6)
   if (p.kind === 'mpx') return loadDay(TODAY(), true);
   if (p.kind === 'ns') return nsPgLoad(p); // « Quel match regarder ? »
+  if (p.kind === 'gr') return grLoad(p); // « La grille de ta soirée »
   if (p.kind === 'mn') return Promise.resolve(); // « Le match en une minute » : le résumé est déjà là
   if (p.kind === 'sea') return Promise.all([tsLoad(p, p.y), ssStand(p, p.y).p]); // une saison d'un club (demande n° 74, partie 3) // le multiplex (demande n° 73, partie 6)
   if (isMma(p.lk)) return Promise.all([mmLoad(), lhLoad(p.lk)]); // UFC : les galas et les actus ESPN
@@ -16880,6 +16910,103 @@ function nsPage(p) {
   return head + `<div class="mpw">${body}</div>`;
 }
 
+/* ---------- « La grille de ta soirée » (n° 4 de la liste du 28 décembre 2026) ----------
+   Les matchs de tes suivis sur une ligne du temps, à ton heure, avec le diffuseur habituel en France quand il est connu : ce qui se
+   chevauche se voit d'un coup d'œil. Une soirée va de 5 h à 5 h, pour garder ensemble un match de 20 h et un match NBA de 1 h du matin.
+   ESPN ne donne pas l'heure de fin : la durée est celle mesurée sur de vrais matchs (du coup d'envoi prévu à la dernière action, médiane
+   de 30 matchs par sport en 2026, arrondie à 5 min). Aucun score sur cette page. */
+const GR_DUR = { soccer: 115, wnba: 130, ncaa: 130, basketball: 150, football: 185, hockey: 160, baseball: 165 };
+const GR_SES = { Race: 120, SR: 60, SS: 45, Qual: 60, FP1: 60, FP2: 60, FP3: 60 }; // la Formule 1 : le format officiel, deux heures au plus pour une course
+const GR_CUT = 5, GR_MAX = 24;
+const grDur = g => (GR_DUR[g.lk] || GR_DUR[g.sport] || 120) * MIN;
+const grOff = () => new Date(now()).getHours() < GR_CUT ? -1 : 0; // à 1 h du matin, la soirée en cours est celle de la veille
+const grBounds = d => { const a = dayOf(d); a.setHours(GR_CUT, 0, 0, 0); const b = new Date(a); b.setDate(b.getDate() + 1); return [+a, +b]; };
+const grLab = d => d === grOff() ? (d < 0 ? 'Cette nuit' : 'Aujourd’hui') : d === 0 ? 'Aujourd’hui' : d === 1 ? 'Demain' : cap1(dayOf(d).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric' }));
+const grHr = t => S.h12 ? new Date(t).toLocaleTimeString('fr-FR', { hour: 'numeric', hour12: true }) : new Date(t).getHours() + '\u00a0h';
+// les matchs de tes suivis entre 5 h et 5 h : les journées déjà lues (celles d'ESPN suivent l'heure de New York, d'où la veille et le lendemain), puis le calendrier de tes clubs
+function grItems(d) {
+  const [a, b] = grBounds(d), m = new Map(), favAt = id => { const i = S.fav.indexOf(id); return i < 0 ? 1e3 : i; };
+  const put = g => { if (!g || g.demo || g.past || m.has(g.id) || g.tba || !(g.date >= a && g.date < b) || !mpFollowed(g) || /POSTPONED|CANCEL/.test(g.stName)) return; m.set(g.id, g); };
+  [d - 1, d, d + 1].forEach(o => { const D0 = D.days[ymd(dayOf(o))]; if (D0) D0.games.forEach(put); });
+  S.clubs.filter(k => !isSoloK(k)).forEach(k => clubGames(k).forEach(put));
+  const t = now(), out = [...m.values()].map(g => { const cs = gameClubs(g), [L, R] = amSides(g), lv = g.state === 'in', done = g.state === 'post';
+    return { id: g.id, g, lk: g.lk, a: g.date, b: Math.max(g.date + grDur(g), lv ? t + 10 * MIN : 0), lv, done, mine: cs.length > 0, rk: Math.min(...cs.map(k => favAt('C:' + k)), 100 + favAt('L:' + g.lk)),
+      L, R, l: cs.includes(clubOf(L, g.lk)), r: cs.includes(clubOf(R, g.lk)), n: `${L.short || L.name} – ${R.short || R.name}` }; });
+  if (f1Followed()) { const my = f1My(), mt = f1MyT(); F1.gp.forEach(g => g.ses.forEach(s => { if (s.cx || !(s.date >= a && s.date < b)) return;
+    out.push({ id: 'f1' + g.id + s.t, f1: g.id, t: s.t, lk: 'f1', a: s.date, b: Math.max(s.date + (GR_SES[s.t] || 60) * MIN, s.state === 'in' ? t + 10 * MIN : 0), lv: s.state === 'in', done: s.state === 'post', mine: my.size + mt.size > 0, rk: 50, n: g.name, sub: s.lab }); })); }
+  return out.sort((x, y) => x.a - y.a || x.rk - y.rk || x.b - y.b);
+}
+// combien de matchs en même temps : la ligne du temps coupée à chaque début et à chaque fin
+function grSegs(its) {
+  const ts = [...new Set(its.flatMap(x => [x.a, x.b]))].sort((a, b) => a - b), out = [];
+  for (let i = 1; i < ts.length; i++) { const n = its.filter(x => x.a < ts[i] && x.b > ts[i - 1]).length, p = out[out.length - 1]; if (p && p.n === n) p.b = ts[i]; else out.push({ a: ts[i - 1], b: ts[i], n }); }
+  return out.filter(s => s.n);
+}
+const grMin = ms => { const m = Math.round(ms / MIN), h = Math.floor(m / 60); return h ? `${h}\u00a0h${m % 60 ? '\u00a0' + pad(m % 60) : ''}` : `${m}\u00a0min`; };
+const grShort = x => x.l && x.r || (!x.l && !x.r) ? x.n : (x.l ? x.L.short || x.L.name : x.R.short || x.R.name);
+// les phrases du haut : tes équipes d'abord (celles qui se chevauchent vraiment), sinon le moment le plus chargé
+function grSay(its) {
+  const my = its.filter(x => x.mine), out = [];
+  my.forEach((x, i) => my.slice(i + 1).forEach(y => { const o = Math.min(x.b, y.b) - Math.max(x.a, y.a); if (o >= 5 * MIN) out.push({ o, h: `<b>${esc(grShort(x))}</b> et <b>${esc(grShort(y))}</b> se chevauchent pendant environ ${grMin(o)}, à partir de ${esc(fmtT(Math.max(x.a, y.a)))}.` }); }));
+  const top = out.sort((a, b) => b.o - a.o).slice(0, 3).map(x => x.h);
+  if (!out.length && my.length > 1) top.push('Tes équipes jouent l’une après l’autre : aucun de leurs matchs ne se chevauche.');
+  const sg = grSegs(its), mx = Math.max(0, ...sg.map(s => s.n)); const s = sg.find(x => x.n === mx);
+  if (mx > 1 && !(mx === 2 && out.length)) top.push(`Le moment le plus chargé : <b>${mx} matchs en même temps</b> vers ${esc(fmtT(s.a))}.`);
+  return top;
+}
+// l'échelle : de l'heure pleine d'avant le premier match à l'heure pleine d'après le dernier, sept repères au plus
+function grScale(its) {
+  const f = t => { const d = new Date(t); d.setMinutes(0, 0, 0); return +d; }; const a = f(Math.min(...its.map(x => x.a))), e = Math.max(...its.map(x => x.b)), b = f(e) + (f(e) < e ? HOUR : 0);
+  const n = Math.round((b - a) / HOUR), st = [1, 2, 3, 4, 6].find(s => n / s <= 6) || 6; const tk = []; for (let i = 0; i < n; i += st) tk.push(a + i * HOUR);
+  return { a, b, tk, x: t => Math.max(0, Math.min(100, (t - a) / (b - a) * 100)).toFixed(2) };
+}
+// solo : la ligne dit aussi sa compétition et son diffuseur ; sinon le titre du groupe les donne une fois pour toutes
+function grRow(x, sc, solo) {
+  const T = TV_FR[x.lk], L = LEAGUES[x.lk], sub = (solo ? [L.name, x.sub, T] : [x.sub]).filter(Boolean).join(' · ');
+  const st = x.lv ? '<small class="lv"><span class="dot"></span>En direct</small>' : x.done ? '<small>Terminé</small>' : '';
+  const lg = x.g ? logo(x.L.logo, x.L.abbr) + logo(x.R.logo, x.R.abbr) : logo(L.logo, L.abbr);
+  const act = x.g ? `data-act="match" data-id="${x.id}"` : `data-act="f1-gp" data-id="${x.f1}" data-t="${esc(x.t)}"`;
+  return `<button class="grr${x.done ? ' dn' : ''}" ${act}${x.g && x.mine ? ` style="${tcVars(x.L, x.R)}"` : ''}><span class="i"><span class="lgs">${lg}</span><span class="x"><b>${esc(x.n)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span><span class="h"><b>${esc(fmtT(x.a))}</b>${st}</span></span><span class="tk" aria-hidden="true"><i class="${x.l && x.r ? 'lr' : x.l ? 'l' : x.r ? 'r' : x.mine ? 'm' : ''}" style="left:${sc.x(x.a)}%;width:${(sc.x(x.b) - sc.x(x.a)).toFixed(2)}%"></i></span></button>`;
+}
+function grGrid(p, its) {
+  const sc = grScale(its), t = now(), on = t > sc.a && t < sc.b, my = its.filter(x => x.mine), ot = its.filter(x => !x.mine);
+  const cut = !p.all && ot.length > GR_MAX, os = cut ? ot.slice().sort((x, y) => y.lv - x.lv || x.rk - y.rk || x.a - y.a).slice(0, GR_MAX).sort((x, y) => x.a - y.a) : ot;
+  const seg = grSegs(its), mx = Math.max(...seg.map(s => s.n));
+  // les compétitions dans l'ordre de tes favoris, chacune avec son diffuseur ; ses matchs par heure
+  const lks = [...new Set(os.slice().sort((x, y) => x.rk - y.rk).map(x => x.lk))];
+  return `<section class="gbx grb${on ? ' on' : ''}" style="--nw:${sc.x(t)}%" aria-label="Ligne du temps"><div class="gra" aria-hidden="true"><div class="grx">${sc.tk.map(k => `<span style="left:${sc.x(k)}%">${esc(grHr(k))}</span>`).join('')}${on ? `<i style="left:${sc.x(t)}%"></i>` : ''}</div></div>
+  <div class="grl" aria-hidden="true"><div class="grx">${sc.tk.map(k => `<i style="left:${sc.x(k)}%"></i>`).join('')}${on ? `<i class="nw" style="left:${sc.x(t)}%"></i>` : ''}</div></div>
+  ${mx > 1 ? `<div class="grs" aria-hidden="true"><small>En même temps</small><div class="grx">${seg.map(s => `<i style="left:${sc.x(s.a)}%;width:${(sc.x(s.b) - sc.x(s.a)).toFixed(2)}%;--n:${(.1 + .5 * (s.n - 1) / Math.max(1, mx - 1)).toFixed(2)}">${s.n > 1 && (s.n === mx || (s.b - s.a) / (sc.b - sc.a) > .05) ? s.n : ''}</i>`).join('')}</div></div>` : ''}
+  ${my.length ? `<h2 class="grh">Tes favoris</h2>${my.map(x => grRow(x, sc, true)).join('')}` : ''}${lks.map(lk => `<h2 class="grh">${esc(LEAGUES[lk].name)}${TV_FR[lk] ? `<small>${esc(TV_FR[lk])}</small>` : ''}</h2>${os.filter(x => x.lk === lk).map(x => grRow(x, sc)).join('')}`).join('')}${cut ? `<button class="btn s grm" data-act="gr-all">Voir les ${ot.length - os.length} autres matchs</button>` : ''}</section>`;
+}
+const grName = its => its.length && new Date(its[0].a).getHours() >= GR_CUT && new Date(its[0].a).getHours() < 17 ? 'La grille de ta journée' : 'La grille de ta soirée';
+const grSpan = its => { const f = fmtT(its[0].a), z = its[its.length - 1].a; return `${its.length} match${its.length > 1 ? 's' : ''} de tes suivis, ${z > its[0].a ? `de ${f} à\u00a0${fmtT(z)}` : `à\u00a0${f}`}`; };
+function grPage(p) {
+  const all = grItems(p.d), left = all.filter(x => !x.done), its = p.dn || !left.length ? all : left, nm = grName(its), rdy = p.rdy === p.d || its.length > 0;
+  const ds = [0, 1, 2, 3].map(i => grOff() + i); if (!ds.includes(p.d)) ds.push(p.d);
+  let body = `<div class="lhseg nsd" role="group" aria-label="Jour">${ds.map(d => `<button data-act="gr-day" data-d="${d}" class="${d === p.d ? 'on' : ''}" aria-pressed="${d === p.d}">${esc(grLab(d))}</button>`).join('')}</div>`;
+  if (!rdy) body += '<div class="nsg">' + '<div class="skel"></div>'.repeat(4) + '</div>';
+  else if (!its.length) body += '<div class="lhempty"><b>Aucun match</b><span>Tes équipes et tes compétitions ne jouent pas entre 5 h et 5 h ce jour-là.</span></div>';
+  else { const say = grSay(left.length ? left : all);
+    body += (say.length ? `<ul class="grp">${say.map(s => `<li>${s}</li>`).join('')}</ul>` : '') + grGrid(p, its);
+    if (left.length && left.length < all.length) { const n = all.length - left.length; body += `<button class="btn s grm" data-act="gr-dn" aria-pressed="${!!p.dn}">${p.dn ? 'Masquer' : 'Voir'} ${n > 1 ? `les ${n} matchs terminés` : 'le match terminé'}</button>`; }
+    body += `<p class="bxs">Heures de ton téléphone. La fin est une estimation FanSight : la durée habituelle d’un match de ce sport, mesurée sur de vrais matchs, sans prolongation.${its.some(x => TV_FR[x.lk]) ? ' Diffuseurs : ceux qui montrent d’habitude la compétition en France.' : ''}</p>`; }
+  return `<div class="pgbar" style="background:var(--bg);color:var(--tx)"><button class="gb" data-act="pg-back" aria-label="Retour">${svg('back')}</button><b class="pgt" aria-hidden="true">${nm}</b><span style="width:44px"></span></div>
+  <header class="mphd nshd"><p class="eyebrow">${esc(dayOf(p.d).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }))}</p><h1>${nm}</h1><p>${its.length ? esc(grSpan(its)) : 'Les matchs de tes suivis, à ton heure'}</p></header><div class="mpw">${body}</div>`;
+}
+async function grLoad(p) {
+  const d = p.d; if (f1Followed()) f1Load();
+  await Promise.race([Promise.allSettled([d - 1, d, d + 1].map(o => loadDay(ymd(dayOf(o))))), new Promise(r => setTimeout(r, 15000))]); if (p.d === d) p.rdy = d;
+}
+const grOpen = d => { if (pgTop() && pgTop().kind === 'gr') return; pgPush({ kind: 'gr', tab: 'res', d: +d || grOff(), all: false, dn: false }); };
+const grGo = (p, f) => { f(); grLoad(p).then(() => { if (pgTop() === p) renderPage(); }); renderPage(); };
+setInterval(() => { if (document.hidden) return; const p = pgTop(); if (p && p.kind === 'gr') grLoad(p).then(() => { if (pgTop() === p) renderPage(); }); }, 60000);
+// l'entrée : dans l'onglet Matchs (aujourd'hui et les jours à venir) et dans « Aujourd'hui » de Pour toi, dès que deux matchs restent à jouer
+function grBtn(d) {
+  if (d < 0) return ''; d = d || grOff(); const its = grItems(d).filter(x => !x.done); if (its.length < 2) return '';
+  return `<button class="mpbt" data-act="gr-open" data-d="${d}"><span class="mpbi">${svg('gril')}</span><span><b>${grName(its)}</b><small>${esc(grSpan(its))}</small></span>${chevSvg()}</button>`;
+}
+
 /* ---------- « Le match en une minute » (n° 2 de la liste du 28 décembre 2026) ----------
    Un match terminé rejoué en une minute au plus : le score monte, la courbe de l'écart se dessine, les moments clés arrivent un par un.
    Tout vient du résumé d'ESPN (nsTrack vérifie que le déroulé retrouve le score final ; sinon, pas de film). En mode sans spoiler, le
@@ -17844,7 +17971,7 @@ function duAthPage(p) {
   return head + `<div class="pgbody"><div class="duw">${duQuiz(q)}${sec.join('')}</div></div>`;
 }
 const duPage = p => p.w === 'p' ? duAthPage(p) : duTeamsPage(p);
-function renderPage() { const p = pgTop(); if (!p) return; const fix = fsPatch($('#page-in'), $('#page'), p.kind === 'ath' ? paPage(p) : p.kind === 'duel' ? duPage(p) : p.kind === 'mpx' ? mpPage(p) : p.kind === 'ns' ? nsPage(p) : p.kind === 'mn' ? mnPage(p) : p.kind === 'gl' ? glPage(p) : p.kind === 'sea' ? ssPage(p) : p.kind === 'gp' ? f1GpPage(p) : p.kind === 'tnev' ? tnEvPage(p) : p.kind === 'tnm' ? tnMPage(p) : p.kind === 'mmev' ? mmEvPage(p) : p.kind === 'mmb' ? mmBPage(p) : p.kind === 'team' ? (isRace(p.lk) ? f1Person(p) : isTen(p.lk) ? tnPerson(p) : isMma(p.lk) ? mmPerson(p) : teamPage(p)) : isRace(p.lk) ? f1League(p) : isTen(p.lk) ? tnLeague(p) : isMma(p.lk) ? mmLeague(p) : leaguePage(p), p); seaAfterRender(p); mlFit('#page'); fix(); tmPlace(p); if (p.kind === 'gp' || p.kind === 'tnm' || p.kind === 'mmb') shXPrep(p); }
+function renderPage() { const p = pgTop(); if (!p) return; const fix = fsPatch($('#page-in'), $('#page'), p.kind === 'ath' ? paPage(p) : p.kind === 'duel' ? duPage(p) : p.kind === 'mpx' ? mpPage(p) : p.kind === 'ns' ? nsPage(p) : p.kind === 'gr' ? grPage(p) : p.kind === 'mn' ? mnPage(p) : p.kind === 'gl' ? glPage(p) : p.kind === 'sea' ? ssPage(p) : p.kind === 'gp' ? f1GpPage(p) : p.kind === 'tnev' ? tnEvPage(p) : p.kind === 'tnm' ? tnMPage(p) : p.kind === 'mmev' ? mmEvPage(p) : p.kind === 'mmb' ? mmBPage(p) : p.kind === 'team' ? (isRace(p.lk) ? f1Person(p) : isTen(p.lk) ? tnPerson(p) : isMma(p.lk) ? mmPerson(p) : teamPage(p)) : isRace(p.lk) ? f1League(p) : isTen(p.lk) ? tnLeague(p) : isMma(p.lk) ? mmLeague(p) : leaguePage(p), p); seaAfterRender(p); mlFit('#page'); fix(); tmPlace(p); if (p.kind === 'gp' || p.kind === 'tnm' || p.kind === 'mmb') shXPrep(p); }
 
 /* =========================================================
    RANGEMENT AU DOIGT (rail, Mon espace, premiers pas)
@@ -17921,6 +18048,10 @@ document.addEventListener('click', e => {
     case 'mn-pl': mnPlay(!MN.on); break;
     case 'mn-re': mnSeek(0); mnPlay(true); break;
     case 'mn-nx': mnSeek(0, true); break;
+    case 'gr-open': grOpen(t.dataset.d); break;
+    case 'gr-day': { const p = pgTop(); if (!p || p.kind !== 'gr' || p.d === +t.dataset.d) break; grGo(p, () => { p.d = +t.dataset.d; p.all = p.dn = false; }); break; }
+    case 'gr-all': { const p = pgTop(); if (p && p.kind === 'gr') { p.all = true; renderPage(); } break; }
+    case 'gr-dn': { const p = pgTop(); if (p && p.kind === 'gr') { p.dn = !p.dn; renderPage(); } break; }
     case 'ns-open': nsOpen(t.dataset.d); break;
     case 'ns-day': { const p = pgTop(); if (!p || p.kind !== 'ns' || p.d === +t.dataset.d) break; p.d = +t.dataset.d; p.all = false; nsPgLoad(p).then(() => { if (pgTop() === p) renderPage(); }); renderPage(); break; }
     case 'ns-all': { const p = pgTop(); if (!p || p.kind !== 'ns') break; p.all = true; nsPgLoad(p).then(() => { if (pgTop() === p) renderPage(); }); renderPage(); break; }
