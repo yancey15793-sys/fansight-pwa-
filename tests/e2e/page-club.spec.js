@@ -31,6 +31,13 @@ test('Knicks : l’Aperçu dans l’ordre, sept lignes au plus, chacune avec sa 
   await page.locator('#page section[aria-labelledby="tcl"]').getByRole('button', { name: 'Tout voir' }).click(); await expect(page.locator('#page nav.tabs [data-k="table"]')).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('« Son rythme » attend la saison dernière : la ligne ne change pas de conclusion sous les yeux', async ({ page }) => {
+  let ouvre; const porte = new Promise(r => { ouvre = r; }); await boot(page); await homeReady(page); await page.route(/\/teams\/18\/schedule\?season=2026/, async r => { await porte; await r.fallback(); });
+  await page.evaluate(() => openTeam('nba', '18')); await expect.poll(() => page.evaluate(() => { const st = ryState(pgTop()); return !!(st && st.pwait); }), { timeout: 20000 }).toBe(true); await page.evaluate(() => renderPage()); // sa saison est là, la dernière pas encore
+  await expect(line(page, 'csb')).toBeVisible({ timeout: 20000 }); await expect(line(page, 'ryb')).toHaveCount(0); await expect(kn(page).locator('.knw')).not.toHaveCount(0);
+  ouvre(); await expect(line(page, 'ryb').locator('.srt b')).toHaveText(/^victoires de moins qu’il y a un an$/, { timeout: 15000 }); await expect(kn(page).locator('.knw')).toHaveCount(0);
+});
+
 test('chaque ligne ouvre sa boîte sous la barre d’onglets ; le bouton, le geste arrière et l’onglet Aperçu ramènent à la ligne', async ({ page }) => {
   await boot(page); await homeReady(page); await page.evaluate(() => { history.replaceState({ t: 'base' }, ''); $('#page').style.overflowAnchor = 'none'; }); await club(page, 'nba', '18', 7); // comme Safari, qui ne recale pas le défilement
   expect(await kn(page).locator('.srh').evaluateAll(l => l.map(b => [b.dataset.v, b.dataset.k]))).toEqual(LINES);
