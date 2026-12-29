@@ -2375,6 +2375,17 @@ button.koc:active{transform:scale(.97)}
 @container (max-width:289px){.csq2{gap:0 8px}.cst{gap:5px;font-size:12px}.cst i{width:12px;font-size:10px}.csbx .cst .svtl,.csbx .cst .svtl .lg.rt{width:22px;height:22px;border-radius:6px}}
 @container (max-width:239px){.csq2{grid-template-columns:1fr;padding:4px 0}.csq2+.csq2{border-top:1px solid var(--line)}.csq:has(.wc) .csq2 .cst>i{width:26px}.cst{min-height:40px;font-size:13px;gap:8px}.cst i{width:16px;font-size:11px}}
 @media (prefers-reduced-motion:reduce){.cst,.csr{transition:none}}
+/* L'enjeu du match : la place de chaque équipe après une victoire, un nul ou une défaite */
+.ejr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.ejt{display:flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;transition:opacity .16s ease;-webkit-tap-highlight-color:transparent}.ejt:active{opacity:.6}
+.ejt>span:last-child{min-width:0}.ejt b{display:block;font-size:14px;font-weight:600;line-height:1.2;overflow-wrap:break-word}.ejt.me b{color:var(--acx)}.ejt small{display:block;margin-top:2px;font-size:11px;color:var(--mu);font-variant-numeric:tabular-nums}
+.ejbx .svtl{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px}.ejbx .svtl .lg.rt{width:28px;height:28px;border-radius:8px;font-size:8px}
+.ejo{margin-top:10px;padding-top:10px;border-top:1px solid var(--line2)}.ejo>small{display:block;margin-bottom:6px;font-size:12px;color:var(--mu)}
+.ejp{position:relative;min-height:34px;padding-left:12px}.ejp::before{content:"";position:absolute;left:0;top:3px;bottom:3px;width:3px;border-radius:2px;background:var(--zc,var(--line))}
+.ejp b{font-family:var(--an);font-size:26px;font-weight:400;line-height:1.2;white-space:nowrap}.ejp sup{font-size:.5em;vertical-align:.62em;line-height:0;margin-left:1px}.ejp.eq b{color:var(--mu)}
+.ejp>span{margin-left:8px;font-size:12px;font-weight:600;color:var(--tx2);font-variant-numeric:tabular-nums;white-space:nowrap}.ejp small{display:block;margin-top:1px;font-size:11px;line-height:1.35;color:var(--mu)}
+.ejbx .lhleg{margin-top:14px}.ejs{margin-top:14px;padding-top:14px;border-top:1px solid var(--line2)}.ejs p{margin:0;font-size:14px;line-height:1.45}.ejs p+p{margin-top:6px}.ejx{margin:12px 0 0;font-size:13px;line-height:1.45;color:var(--tx2)}
+@media (prefers-reduced-motion:reduce){.ejt{transition:none}}
 .korv{display:inline-flex;align-items:center;gap:6px;margin-top:12px}.korv svg{width:16px;height:16px}
 .kogm{margin-bottom:14px}.kogm .eyebrow{display:block;margin-bottom:6px}
 @media (min-width:768px) and (min-height:500px){.kot{margin:6px 0 0;padding:0 0 2px;scroll-snap-type:none}.kocol{flex:1 0 200px}.kors{display:none}}
@@ -8963,7 +8974,7 @@ function amRecaps(g, j) {
   return cards ? bx('am-s', 'Résumés des dernières rencontres', '', cards, 'amb') : '';
 }
 function amSoccer(g, j) {
-  return amKick(g, j) + amVenue(g, j, 'Le stade') + amRefs(g, j) + amForm(g, j) + amStreaks(g) + amKeySoc(g, j) + amInj(g, j) + amH2H(g, j) + amRecaps(g, j);
+  return amKick(g, j) + ejBox(g, j) + amVenue(g, j, 'Le stade') + amRefs(g, j) + amForm(g, j) + amStreaks(g) + amKeySoc(g, j) + amInj(g, j) + amH2H(g, j) + amRecaps(g, j);
 }
 
 /* ---------- basket (NBA, WNBA) ---------- */
@@ -8999,7 +9010,7 @@ function amKeyNba(g, j) {
   return bx('am-p', 'Joueurs clés', seg, (rows || `<div class="lhempty"><span>Pas encore de joueurs clés pour cette équipe.</span></div>`) + `<p class="bxs">Moyennes par match en saison régulière : points, rebonds, passes, interceptions, contres</p>`, 'amb');
 }
 function amBasket(g, j) {
-  return amKick(g, j) + amRec(g, j) + amStreaks(g) + amAdv(g) + amKeyNba(g, j) + amInj(g, j) + amVenue(g, j, 'L’aréna') + amLast(g, j);
+  return amKick(g, j) + ejBox(g, j) + amRec(g, j) + amStreaks(g) + amAdv(g) + amKeyNba(g, j) + amInj(g, j) + amVenue(g, j, 'L’aréna') + amLast(g, j);
 }
 
 /* ---------- autres sports (NFL, MLB, NHL, et ce qui viendra) ---------- */
@@ -9013,7 +9024,7 @@ function amKeyGen(g, j) {
   return rows ? bx('am-p', 'Joueurs clés', '', rows + `<p class="bxs">Saison en cours, statistiques d’ESPN</p>`, 'amb') : '';
 }
 function amOther(g, j) {
-  return amKick(g, j) + amRec(g, j) + amForm(g, j) + amStreaks(g) + amKeyGen(g, j) + amInj(g, j) + amVenue(g, j, g.sport === 'hockey' ? 'La patinoire' : 'Le stade') + amLast(g, j);
+  return amKick(g, j) + ejBox(g, j) + amRec(g, j) + amForm(g, j) + amStreaks(g) + amKeyGen(g, j) + amInj(g, j) + amVenue(g, j, g.sport === 'hockey' ? 'La patinoire' : 'Le stade') + amLast(g, j);
 }
 function preHTML(g, j) {
   if (!j) return '';
@@ -16595,6 +16606,104 @@ function teamSoon(p) {
   }
   return bx('csb', csTit(X), '', `${sub}<p class="cqln">${ln}</p><p class="cqq">${q}</p>${card}<p class="bxs">${esc(csNote(X))}</p>`, 'csbx');
 }
+/* ---------- l'enjeu du match (n° 2 de la liste du 29 décembre 2026) ----------
+   Dans l'avant-match : la place de chaque équipe après une victoire, un nul ou une défaite, d'après le classement du jour et ce seul match.
+   Football : l'ordre d'ESPN (points, différence de buts, buts marqués ; au Brésil et en MLS, les victoires avant la différence), pour un but
+   d'écart, et ce que changeraient deux à quatre buts. NBA : la place de la conférence ; NFL et MLB : le rang de la conférence, les premiers de
+   division d'abord ; NHL : la place de la division, le perdant en prolongation gardant un point. Une égalité que la règle ne tranche pas donne
+   deux places (« 6e ou 7e »). Seulement le prochain match des deux équipes, avant qu'un autre ne change tout. Aucune projection. */
+const EJ = { p: {}, min: { nba: 10, nhl: 10, nfl: 3, mlb: 20 }, tot: { nba: 82, nhl: 84, nfl: 17, mlb: 162, mls: 34 }, wf: ['bsa', 'mls'], dv: ['nfl', 'nhl', 'mlb'] };
+const ejOk = lk => lk !== 'wnba' && (crOk(lk) || lk === 'mls' || (!!CS[lk] && csEu(lk)));
+const ejN = (x, lk) => csThe(x, lk);
+const ejA = n => n.replace(/^[Ll]es /, 'aux ').replace(/^[Ll]e /, 'au ').replace(/^(?!aux |au )/, 'à ');
+const ejDe = n => /^[Ll]es /.test(n) ? n.replace(/^[Ll]es /, 'des ') : /^[Ll]e /.test(n) ? n.replace(/^[Ll]e /, 'du ') : /^[AEIOUÉ]/.test(n) ? 'd’' + n : 'de ' + n;
+const ejRow = e => { const n = k => +stv(e, [k]) || 0; return Object.assign(csRow(e), { T: n('ties'), gd: n('pointDifferential'), gf: n('pointsFor') }); };
+// les suites de places d'une même zone, de haut en bas ; une zone isolée au milieu (l'Europe d'un vainqueur de coupe) n'est pas une place à prendre
+function ejSegs(lk, en, soc) {
+  const n = en.length; let z = [];
+  if (soc) { const a = en.map(e => zoneOf(lk, e)); const rel = x => x && /zc-(rel|rp)$/.test(x.z); z = Array(n).fill(null); for (let i = 0; i < n && a[i] && !rel(a[i]); i++) z[i] = a[i]; for (let i = n - 1; i >= 0 && rel(a[i]); i--) z[i] = a[i]; }
+  else z = en.map((_, i) => { const r = (US_Z[lk] || []).find(x => i < x[0]); return r ? { z: 'zc-' + r[1], l: r[2] } : null; });
+  let k = -1; return z.map((x, i) => { if (!i || (x && x.l) !== (z[i - 1] && z[i - 1].l)) k++; return x ? { k, z: x.z, l: x.l } : { k, z: '', l: '' }; });
+}
+// l'état du jour des deux équipes, ou null
+function ejRead(g, j) {
+  const lk = g.lk, L = LEAGUES[lk]; if (!L || !ejOk(lk) || g.demo || g.state !== 'pre' || /POSTPONED|CANCEL/.test(g.stName || '') || (g.rd && mlsRd(g.rd))) return null; const soc = L.sport === 'soccer', eu = !!CS[lk] && soc;
+  if (eu && !(g.cup && g.cup.slug === 'league-phase')) return null; const hd = (j && j.header) || {}; if (!soc && hd.season && +hd.season.type !== 2) return null;
+  if (((((hd.competitions || [])[0] || {}).notes || [])[0] || {}).headline && lk === 'nba' && /championship/i.test(hd.competitions[0].notes[0].headline)) return null; // la finale de la NBA Cup ne compte pas au classement
+  if (g.date - now() > (eu ? 6 : AF_DAYS) * DAY) return null;
+  const st = D.stand[lk]; const ask = (k, f) => { if (!EJ.p[k]) EJ.p[k] = Promise.resolve(f()).catch(() => { }).then(() => { EJ.p[k] = null; amReady(g); }); };
+  if (!st || now() - st.at > (st.groups.length ? 10 * MIN : 30000)) ask(lk, () => pgStand(lk)); if (!st || !st.groups.length) return null;
+  const dv = {}; if (EJ.dv.includes(lk)) { const c = D.standL[lk + ':d']; if (!c || (!c.p && now() - c.at > (c.groups.length ? 10 * MIN : 30000))) ask(lk + ':d', () => pgStandLv(lk, 'd')); if (!c || !c.groups.length) return null; c.groups.forEach(x => x.entries.forEach(e => { if (e.team) dv[String(e.team.id)] = x.name; })); }
+  // les autres matchs de la ligue d'ici la fin du jour du match ; un match des deux équipes d'ici là changerait tout : pas de boîte
+  let oth = null; const ids = [g.home.id, g.away.id].map(String);
+  if (!eu) { const c = AF.g[lk]; afLoad(lk, () => amReady(g)); if (!c || !c.gs.some(x => x.id === g.id) || (c.miss || []).some(k => k <= ymd(new Date(g.date)))) return null; const e = new Date(g.date); e.setHours(24, 0, 0, 0);
+    const l = c.gs.filter(x => x.id !== g.id && x.state !== 'post' && x.date < +e && !/POSTPONED|CANCEL/.test(x.stName || '')); if (l.some(x => x.date < g.date && [x.home.id, x.away.id].some(i => ids.includes(String(i))))) return null; oth = l.length; }
+  const X = { lk, soc, eu, oth, dv, s: [] };
+  for (const id of ids) { const gr = st.groups.find(x => x.entries.some(e => e.team && String(e.team.id) === id)); if (!gr) return null;
+    const en = gr.entries.filter(e => e.team && e.team.id).map(e => ({ e, x: ejRow(e) })); if (en.length < 4 || en.some(o => !o.x.rk)) return null; en.sort((a, b) => a.x.rk - b.x.rk);
+    const r = en.map(o => o.x), T = r.find(x => x.id === id), tot = eu ? CS[lk].tot : EJ.tot[lk] || 2 * (r.length - 1); if (T.gp < (EJ.min[lk] || 3) || T.gp + 1 > tot || (EJ.dv.includes(lk) && r.some(x => !dv[x.id]))) return null;
+    X.s.push({ T, r, gr, seg: ejSegs(lk, en.map(o => o.e), soc) }); }
+  if (awayFirst(g)) X.s.reverse(); X.same = X.s[0].gr === X.s[1].gr; X.s.forEach(s => { s.now = ejPut(X, s, s.r, null); if (X.lk === 'nhl') s.dn = divFr(dv[s.T.id].replace(/ Division$/, '')).replace(/^Division /, ''); }); return X;
+}
+// la place et la zone d'une équipe dans une liste ; fst : elle passe (ou non) devant celles que la règle laisse à égalité ; null : l'ordre d'ESPN
+function ejPut(X, s, rows, fst) {
+  const id = s.T.id, lk = X.lk;
+  const cmp = X.soc ? (a, b) => b.pts - a.pts || (EJ.wf.includes(lk) ? b.W - a.W : 0) || b.gd - a.gd || b.gf - a.gf : lk === 'nhl' ? (a, b) => b.pts - a.pts || a.gp - b.gp : (a, b) => (2 * b.W + b.T) * a.gp - (2 * a.W + a.T) * b.gp;
+  const o = fst === null ? rows : rows.slice().sort((a, b) => cmp(a, b) || (a.id === id ? (fst ? -1 : 1) : b.id === id ? (fst ? 1 : -1) : a.rk - b.rk)); const me = o.find(x => x.id === id); const eq = o.filter(x => x.id !== id && !cmp(x, me));
+  if (lk === 'nhl') { const top = o.filter(x => o.filter(y => X.dv[y.id] === X.dv[x.id]).indexOf(x) < 3), inn = top.includes(me) || o.filter(x => !top.includes(x)).indexOf(me) < 2; const d = o.filter(x => X.dv[x.id] === X.dv[id]);
+    return { p: d.indexOf(me) + 1, z: inn ? { k: 0, z: 'zc-cl', l: 'Playoffs' } : { k: 1, z: '', l: '' }, eq: eq.filter(x => d.includes(x)), o }; }
+  if (fst !== null && EJ.dv.includes(lk)) { const w = o.filter(x => o.find(y => X.dv[y.id] === X.dv[x.id]) === x); const q = w.concat(o.filter(x => !w.includes(x))); const i = q.indexOf(me); return { p: i + 1, z: s.seg[i], eq, o: q }; }
+  const i = o.indexOf(me); return { p: i + 1, z: s.seg[i], eq, o };
+}
+// le classement après ce match : res[id] = 'V', 'N' ou 'D' ; m : l'écart de buts ; hi : beaucoup de buts marqués ; ot : défaite en prolongation
+const ejAft = (X, rows, res, m, hi, ot) => rows.map(x => { const r = res[x.id]; if (!r) return x; const y = Object.assign({}, x, { gp: x.gp + 1 }), k = hi ? 20 : 0;
+  if (X.soc) { y.pts += r === 'V' ? 3 : r === 'N' ? 1 : 0; y.gd += r === 'V' ? m : r === 'D' ? -m : 0; y.gf += k + (r === 'V' ? m : 0); } else if (X.lk === 'nhl') y.pts += r === 'V' ? 2 : ot ? 1 : 0; if (r === 'V') y.W++; if (r === 'D') y.L++; return y; });
+function ejCell(X, s, res) {
+  const r = res[s.T.id]; const at = (m, ot) => { const a = ejPut(X, s, ejAft(X, s.r, res, m, true, ot), true), b = ejPut(X, s, ejAft(X, s.r, res, m, false, ot), false); return { r, lo: a.p, hi: b.p, za: a.z, zb: b.z, eq: b.eq, oa: a.o, ob: b.o }; };
+  const c = at(1); if (X.soc && r !== 'N') for (let m = 2; m <= 4 && !c.st; m++) { const q = at(m); if (r === 'V' ? q.hi < c.hi : q.lo > c.lo) c.st = Object.assign(q, { m }); }
+  if (X.lk === 'nhl' && r === 'D') { const q = at(1, 1); if (q.lo !== c.lo || q.hi !== c.hi) c.ot = q; } return c;
+}
+// ce qui se joue, en trois phrases au plus : ce qui serait décidé pour de bon, la 1re place, une zone du classement, l'équipe d'en face
+const EJ_WHO = { V: 'Une victoire', VN: 'Une victoire ou un nul', N: 'Un nul', ND: 'Un nul ou une défaite', D: 'Une défaite' };
+function ejSay(X, mine) {
+  const L = []; const add = (w, r, t) => { const o = L.find(x => x.t === t); if (o) o.r += r; else L.push({ w, r, t }); }; const us = !X.soc;
+  X.s.forEach((s, i) => { const o = X.s[1 - i], n = ejN(s.T, X.lk), w0 = mine.has(s.T.id) ? 5 : 0, z0 = s.now.z; const G = crOk(X.lk) && !EJ.dv.includes(X.lk) ? crGroup(X.lk, s.gr) : null;
+    ['V', 'N', 'D'].forEach(r => { const c = s.c[r]; if (!c) return;
+      if (G && !G.mk) { const b = G.rows.find(x => x.id === s.T.id); const a = crCalc(G.rows.map(x => { const q = c.res[x.id]; return !q ? Object.assign({}, x) : Object.assign({}, x, { gp: x.gp + 1, pts: x.pts + (X.soc ? (q === 'V' ? 3 : q === 'N' ? 1 : 0) : q === 'V' ? 1 : 0) }); }), G.tot, G.w).find(x => x.id === s.T.id);
+        G.lanes.forEach(l => { const y = l.st(a); if (l.st(b) === y || y === 'o') return; if (l.k === 'tit') { if (y === 'y') add(100 + w0, r, X.soc ? `sacrerait ${n} champion` : `assurerait la 1re place de la conférence ${ejA(n)}`); else if (s.T.rk < 6) add(80 + w0, r, X.soc ? `priverait ${n} de ses dernières chances de titre` : `priverait ${n} de la 1re place de la conférence`); }
+          else if (l.R) add(95 + w0, r, y === 'y' ? `assurerait le maintien ${ejDe(n)}` : `reléguerait ${n}`); else if (y === 'y') add(90 + w0, r, `assurerait ${ejA(n)} une place dans les ${l.K} premiers`); else add(75 + w0, r, `écarterait ${n} des ${l.K} premiers pour de bon`); }); }
+      const zn = (q, pre) => { if (q.za.k !== q.zb.k || q.za.k === z0.k) return false; const z = q.za, up = z.k < z0.k; const rel = x => /zc-(rel|rp)$/.test(x.z);
+        add((rel(z) || rel(z0) ? 65 : 60) + w0 - (pre ? 10 : 0), r, pre + (up ? (z.l ? `ferait ${z0.l && !rel(z0) ? 'monter' : 'entrer'} ${n} dans la zone « ${z.l} »` : `sortirait ${n} de la zone « ${z0.l} »`) : z.l ? `ferait ${rel(z) ? 'tomber' : 'descendre'} ${n} dans la zone « ${z.l} »` : `ferait sortir ${n} de la zone « ${z0.l} »`)); return true; };
+      const hit = zn(c, ''); if (!hit && c.st) zn(c.st, `par au moins ${c.st.m} buts d’écart `);
+      const pl = X.lk === 'nhl' ? ' de la division' : us || X.lk === 'mls' ? ' de la conférence' : ''; if (s.now.p > 1 && c.hi === 1) add(70 + w0, r, `mettrait ${n} en tête${pl}`); if (s.now.p === 1 && c.lo > 1) add(70 + w0, r, `coûterait la 1re place${pl} ${ejA(n)}`);
+      if (r === 'V' && X.same && (X.lk !== 'nhl' || X.dv[s.T.id] === X.dv[o.T.id]) && s.now.p > o.now.p) { const f = l => l.findIndex(x => x.id === s.T.id) < l.findIndex(x => x.id === o.T.id); if (f(c.oa) && f(c.ob)) add(40 + w0, r, `ferait passer ${n} devant ${ejN(o.T, X.lk)}`); } }); });
+  const say = L.sort((a, b) => b.w - a.w).filter(x => EJ_WHO[x.r]).slice(0, 3).map(x => `${EJ_WHO[x.r]} ${x.t}.`.replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»'));
+  if (!say.length && X.s.every(s => Object.values(s.c).every(c => c.lo === s.now.p && c.hi === s.now.p && !c.st && !c.ot))) return ['Quel que soit le résultat, les deux équipes garderaient leur place.']; return say;
+}
+const ejRg = c => c.lo === c.hi ? ordFrF(c.lo) : c.hi - c.lo === 1 ? `${ordFrF(c.lo)} ou ${ordFrF(c.hi)}` : `${ordFrF(c.lo)} à ${ordFrF(c.hi)}`;
+function ejTd(X, s, r) {
+  const c = s.c[r], p0 = s.now.p; const mv = c.lo === c.hi ? p0 - c.lo : 0, same = c.lo === p0 && c.hi === p0; const z = c.za.k === c.zb.k ? c.za : c.zb; const eq = c.lo !== c.hi ? c.eq : [];
+  const sub = c.st ? `${ejRg(c.st)} dès ${c.st.m} buts d’écart` : c.ot ? `${ejRg(c.ot)} si défaite en prolongation` : c.lo !== c.hi ? (X.soc ? 'Selon les buts marqués' : eq.length === 1 ? `À égalité avec ${ejN(eq[0], X.lk)}` : `À égalité avec ${eq.length} équipes`) : '';
+  return `<div class="ejp${same ? ' eq' : ''}${z.z ? ' ' + z.z : ''}"><b>${ejRg(c).replace(/(\d+)(re|e)/g, '$1<sup>$2</sup>')}</b>${mv ? `<span aria-label="${esc((mv > 0 ? 'gagne ' : 'perd ') + crPl(Math.abs(mv), 'place', 'places'))}">${mv > 0 ? '▲' : '▼'} ${Math.abs(mv)}</span>` : ''}${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
+}
+const ejNote = X => `Calcul FanSight d’après le classement d’ESPN aujourd’hui et ce seul match : ${X.soc ? `3 points la victoire, 1 le nul ; à égalité, ${EJ.wf.includes(X.lk) ? 'les victoires, ' : ''}la différence de buts puis les buts marqués. Places données pour un but d’écart.`
+  : X.lk === 'nhl' ? 'la place dans la division, 2 points la victoire. Les règles de départage de la ligue ne sont pas appliquées.' : `${X.lk === 'nba' ? 'la place dans la conférence, au pourcentage de victoires' : 'le rang dans la conférence, les premiers de division d’abord'}. Les règles de départage de la ligue ne sont pas appliquées.`} Aucune projection.`;
+function ejBox(g, j) {
+  const X = ejRead(g, j); if (!X) return ''; const key = 'ej:' + g.id;
+  if ((S.spoiler[g.lk] || gameClubs(g).some(k => S.spoiler[k])) && !CR.rev[key]) return bx('am-ej', 'L’enjeu du match', '', `<div class="lhempty"><b>Classement masqué</b><span>Mode sans spoiler : les places du jour restent cachées.</span><button class="btn s" data-act="ej-rev" data-k="${esc(key)}">${svg('eye')}Révéler</button></div>`, 'amb ejbx');
+  if (!D.lteams[g.lk]) csCols2(g); const mine = crMine(g.lk), [a, b] = X.s; const outs = [['V', 'D', `Victoire ${ejDe(ejN(a.T, X.lk))}`], ['N', 'N', 'Match nul'], ['D', 'V', `Victoire ${ejDe(ejN(b.T, X.lk))}`]].filter(o => X.soc || o[0] !== 'N');
+  a.c = {}; b.c = {}; outs.forEach(([p, q]) => { const res = { [a.T.id]: p, [b.T.id]: q }; a.c[p] = Object.assign(ejCell(X, a, res), { res }); b.c[q] = Object.assign(ejCell(X, b, res), { res }); });
+  const say = ejSay(X, mine), zs = new Map(); X.s.forEach(s => [s.now.z].concat(Object.values(s.c).map(c => c.za.k === c.zb.k ? c.za : c.zb)).forEach(z => { if (z.z) zs.set(z.z, z); }));
+  const cf = s => X.lk === 'nhl' ? s.dn : X.soc && X.lk !== 'mls' ? '' : (GROUP_FR[s.gr.name] || s.gr.name).replace(/^Conférence /, '');
+  const hd = s => `<button class="ejt${mine.has(s.T.id) ? ' me' : ''}" ${csTap(X.lk, s.T)}>${csTile(X.lk, s.T)}<span><b>${esc(s.T.name)}</b><small>${ordFrF(s.now.p)}${cf(s) ? ' · ' + esc(cf(s)) : ` · ${crPl(s.T.pts, 'pt', 'pts')}`}</small></span></button>`;
+  const L = LEAGUES[X.lk]; const day = frDay(g.date, { weekday: 'long', day: 'numeric', month: 'long' }).replace(/ 1 /, ' 1er ');
+  const oth = X.eu ? 'Les autres matchs de cette journée peuvent encore changer ces places.' : X.oth ? `${X.oth === 1 ? 'Un autre match' : X.oth + ' autres matchs'} ${X.lk === 'bsa' ? 'du' : 'de'} ${L.name} d’ici la fin du ${day} ${X.oth === 1 ? 'peut' : 'peuvent'} encore changer ces places.` : '';
+  return bx('am-ej', 'L’enjeu du match', '', `<div class="ejr ejh">${hd(a)}${hd(b)}</div>` + outs.map(([p, q, l]) => `<div class="ejo"><small>${esc(l)}</small><div class="ejr">${ejTd(X, a, p)}${ejTd(X, b, q)}</div></div>`).join('')
+    + (zs.size ? `<div class="lhleg">${[...zs.values()].sort((x, y) => x.k - y.k).map(z => `<span><i class="z ${z.z}"></i>${esc(z.l)}</span>`).join('')}</div>` : '') + (say.length ? `<div class="ejs">${say.map(t => `<p>${esc(t)}</p>`).join('')}</div>` : '') + (oth ? `<p class="ejx">${esc(oth)}</p>` : '') + `<p class="bxs">${esc(ejNote(X))}</p>`, 'amb ejbx');
+}
+// la couleur des clubs hors catalogue, pour les tuiles : la liste des clubs de la ligue, lue une fois
+const csCols2 = g => { const k = 'c:' + g.lk; if (EJ.p[k] || D.lteams[g.lk] || D.lteamsR[g.lk] || (D.lteamsErr[g.lk] && now() - D.lteamsErr[g.lk] < 10 * MIN)) return; EJ.p[k] = loadLeagueTeams(g.lk).catch(() => { }).then(() => { EJ.p[k] = null; amReady(g); }); };
+
 /* Pour toi, le lundi et le mardi : « Ta semaine », un panneau par club suivi (ceux qui ont joué d'abord) */
 function wkBox() {
   if (!wkShow()) return ''; const cs = wkClubs(); if (!cs.length) return '';
@@ -16778,7 +16887,7 @@ function afLoad(lk, done) {
   const L = LEAGUES[lk]; const keys = Array.from({ length: AF_DAYS + 1 }, (_, i) => ymd(dayOf(i)));
   AF.p[lk] = Promise.all(keys.map(k => getJSON(`${espnBase(L)}/scoreboard?dates=${k}&limit=100`, { timeout: 8000 }).then(j => (j.events || []).map(ev => { try { return normGame(ev, lk); } catch (e) { return null; } }).filter(Boolean)).catch(() => null)))
     .then(rs => { const seen = new Set(); const gs = [].concat(...rs.filter(Boolean)).filter(g => !seen.has(g.id) && seen.add(g.id));
-      AF.g[lk] = { at: rs.some(r => !r) ? now() - 25 * MIN : now(), gs }; })
+      AF.g[lk] = { at: rs.some(r => !r) ? now() - 25 * MIN : now(), miss: keys.filter((_, i) => !rs[i]), gs }; })
     .finally(() => { AF.p[lk] = null; if (done) done(); });
 }
 // le classement du jour : pour chaque équipe, son groupe, son rang, ses points (ou victoires et défaites) et sa zone
@@ -18669,6 +18778,7 @@ document.addEventListener('click', e => {
     case 'mp-pin': if (t.dataset.id) { MP.pin.add(t.dataset.id); MP.off.delete(t.dataset.id); MP.up[t.dataset.id] = now() + MP_UP; } renderPage(); break;
     case 'af-rev': if (k) AF.rev[k] = true; renderHome(); break;
     case 'cs-c': UI.csC[k] = +t.dataset.i; renderHome(); break;
+    case 'ej-rev': if (k) CR.rev[k] = true; renderMatch(); break;
     case 'cr-rev': if (k) CR.rev[k] = true; if (UI.view === 'home' && t.closest('#v-home')) renderHome(); else renderPage(); break;
     case 'sr-o': if (k) SR.op[k] = !SR.op[k]; if (t.closest('#match-in')) renderMatch(); else renderPage(); break;
     case 'sr-rev': if (k) SR.rev[k] = true; if (t.closest('#match-in')) renderMatch(); else renderPage(); break;

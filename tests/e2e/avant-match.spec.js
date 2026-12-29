@@ -125,7 +125,8 @@ for (const width of [320, 390]) {
       const tabs = page.locator('#match [data-act="mtab"]');
       await expect(tabs).toHaveText(['Avant-match', 'Classement']);
       await expect(tabs.first()).toHaveClass(/\bon\b/);
-      expect(await boxes(page)).toEqual(['compte', 'Bilans', 'Indices avancés', 'Joueurs clés', 'Blessures', 'L’aréna', 'Dernière confrontation']);
+      await expect(page.locator('#match .ejbx')).toBeVisible({ timeout: 20000 }); // « L'enjeu du match » attend le classement et les matchs de la semaine
+      expect(await boxes(page)).toEqual(['compte', 'L’enjeu du match', 'Bilans', 'Indices avancés', 'Joueurs clés', 'Blessures', 'L’aréna', 'Dernière confrontation']);
       // compte à rebours en Anton, compétition, phase, début, diffuseur habituel
       const k = page.locator('#match .amk');
       await expect(k.locator('.n')).toHaveText('Demain');
@@ -260,7 +261,8 @@ for (const width of [320, 390]) {
     test('Autres sports (NHL) : bilans à trois chiffres, forme avec prolongation et tirs au but, patinoire sans météo', async ({ page }) => {
       const { calls } = await setup(page);
       await openPre(page, NHL);
-      expect(await boxes(page)).toEqual(['compte', 'Bilans', 'Forme', 'Joueurs clés', 'La patinoire']);
+      await expect(page.locator('#match .ejbx')).toBeVisible({ timeout: 20000 }); // « L'enjeu du match » attend le classement et les matchs de la semaine
+      expect(await boxes(page)).toEqual(['compte', 'L’enjeu du match', 'Bilans', 'Forme', 'Joueurs clés', 'La patinoire']);
       await expect(page.locator('#match .amk .n')).toHaveText('1 h 42');
       await expect(page.locator('#match .amk')).toContainText('avant le début du match');
       // diffuseur habituel donné par Yancey le 22 décembre 2026
