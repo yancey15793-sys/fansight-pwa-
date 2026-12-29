@@ -1022,6 +1022,12 @@ body.cmp .gmain>.days{top:var(--fixc,var(--fixh,0px))}
 .stc{grid-column:1/-1;display:flex;gap:8px}.stc>span{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 2px;border-radius:12px;background:var(--s1)}
 .sts{grid-column:1/-1;margin-top:-4px;font-size:12.5px;line-height:1.4;color:var(--tx2);text-align:center}
 .stc b{font-size:24px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}.stc small{font-size:11px;color:var(--mu);text-align:center}
+/* « Avec ou sans lui » : deux colonnes, trois lignes comparées, les matchs manqués */
+.slc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.slc>div{min-width:0;padding:12px 14px 14px;border-radius:12px;background:var(--s1)}.slc small{display:block;font-size:13px;font-weight:600;color:var(--tx)}.slc b{display:block;margin-top:8px;font-size:28px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}.slc span,.slc em{display:block;font-size:12px;line-height:1.4;font-style:normal;color:var(--mu)}
+.slc i{display:block;height:4px;margin:10px 0 8px;border-radius:2px;background:linear-gradient(var(--tx),var(--tx)) 0 0/var(--p) 100% no-repeat,var(--line)}
+.slt{width:100%;margin-top:12px;table-layout:fixed;border-collapse:collapse;font-size:13px}.slt th,.slt td{padding:11px 0;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}.slt th{font-weight:400;color:var(--mu)}.slt tbody th{text-align:left;padding-right:12px}.slt thead th,.slt thead td{padding:4px 0;font-size:12px}.slt td{font-weight:600;white-space:nowrap}.slt thead th{width:66px}
+.slbx .srr .srt b{font-size:14px}.slgo{margin-top:12px}.slw{margin-bottom:10px}
+@media (max-width:359px){.slbx .srfg{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* « Le calendrier qui l'attend » : la phrase, trois chiffres, puis un match par ligne */
 .avs{margin:10px 0 0;font-size:14px;line-height:1.45;color:var(--tx2)}.avs b{color:var(--tx);font-weight:600}
 .avc{display:flex;gap:8px;margin-top:14px}.avc>span{flex:1 1 0;min-width:0;padding:10px;border-radius:12px;background:var(--s1)}.avc b{display:block;font-size:22px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}.avc small{display:block;margin-top:3px;font-size:11px;line-height:1.35;color:var(--mu)}
@@ -16904,7 +16910,7 @@ function paPage(p) {
   else if (p.tab === 'games') b = paGames(p, sp);
   else if (c.a) {
     const rg = rgAth(p); // un match de son club est gardé pour plus tard
-    b = rg ? duBtn('p', p) + paNext(p, c.ov) + rgGate(rg) + paFiche(a, sp) : duBtn('p', p) + paNext(p, c.ov) + paSum(a, sp) + paCaps(p, a) + paLast(p, c.ov, sp) + paSplits(c.ov) + paAwards(c.ov) + paFiche(a, sp);
+    b = rg ? duBtn('p', p) + paNext(p, c.ov) + rgGate(rg) + paFiche(a, sp) : duBtn('p', p) + paNext(p, c.ov) + paSum(a, sp) + slBox(p, a) + paCaps(p, a) + paLast(p, c.ov, sp) + paSplits(c.ov) + paAwards(c.ov) + paFiche(a, sp);
     const ns = teamNews(p, { info: { name } }).concat(rgNews(paNews(p))).sort((x, y) => (y.date || 0) - (x.date || 0)).filter((n, i, l) => (!rg || UI.rgNw || (n.date || 0) <= rg.d) && l.findIndex(m => norm(m.title) === norm(n.title)) === i).slice(0, 3);
     if (ns.length) b += bx('paan', 'Dernières actus', `<button class="bxp" data-act="pg-tab" data-k="news"><span>Tout voir</span>${chevSvg()}</button>`, `<div class="lht2">${ns.map(lhRow).join('')}</div>`, 'news');
   }
@@ -18720,6 +18726,65 @@ function paCaps(p, a) {
   return bx('pacb', 'Ses prochains caps', '', `<p class="bxsub">En carrière, saison régulière</p>` + c.l.slice(0, 3).map(x => caRow(null, x)).join('') + `<p class="bxs">${CA_NOTE} Les plus proches d’abord, d’après sa moyenne en carrière. Aucune projection.</p>`, 'cabx');
 }
 
+/* ---------- « Avec ou sans lui » (idée E de la liste du 29 décembre 2026) ----------
+   Le bilan du club selon que le joueur a joué ou non, cette saison. ESPN donne les matchs de chaque joueur (gamelog), sauf en football où
+   sa liste compte aussi les remplaçants restés sur le banc : l'app lit alors la composition de chaque match, une seule fois, et la garde
+   sur l'appareil (sifflet.compo : { 'soccer:364': { '401878733': 'ceux qui ont joué|ceux du banc' } }, douze clubs au plus). */
+const SL = { c: null, p: {}, bad: {}, go: {} }; const SL_KEY = 'sifflet.compo', SL_MIN = 3, SL_KO = 40;
+function slStore() {
+  if (SL.c) return SL.c; SL.c = {}; let o = null; try { o = JSON.parse(localStorage.getItem(SL_KEY) || 'null'); } catch (e) { }
+  if (o && typeof o === 'object' && !Array.isArray(o)) Object.entries(o).slice(-12).forEach(([k, m]) => { if (!/^soccer:\d{1,12}$/.test(k) || !m || typeof m !== 'object' || Array.isArray(m)) return;
+    const v = Object.fromEntries(Object.entries(m).slice(-90).filter(([g, x]) => /^\d{1,12}$/.test(g) && typeof x === 'string' && x.length < 600 && /^[\d,]+\|[\d,]*$/.test(x))); if (Object.keys(v).length) SL.c[k] = v; });
+  return SL.c;
+}
+const slOf = (j, tid) => { const r = ((j && j.rosters) || []).find(x => x && x.team && String(x.team.id) === tid); const l = ((r && r.roster) || []).filter(x => x && x.athlete && /^\d{1,12}$/.test(String(x.athlete.id || ''))); const id = x => String(x.athlete.id);
+  const on = l.filter(x => x.starter || x.subbedIn === true); return on.length >= 11 ? on.map(id).join(',') + '|' + l.filter(x => !on.includes(x)).map(id).join(',') : ''; };
+// les compositions qui manquent, trois à la fois, ESPN seulement ; un match sans composition est noté pour cette visite
+function slRead(tid, gs) {
+  const k = 'soccer:' + tid; if (SL.p[k]) return; const C = slStore(), bad = SL.bad[k] = SL.bad[k] || new Set(), q = gs.filter(g => !(C[k] || {})[g.id] && !bad.has(g.id)); if (!q.length) return;
+  SL.p[k] = { n: q.length, i: 0 }; const old = C[k] || {}; delete C[k]; C[k] = old; // le club lu en dernier est gardé le plus longtemps
+  const one = async () => { while (q.length) { const g = q.shift(); let v = ''; try { v = slOf((D.summary[g.id] || {}).j || JSON.parse(await fetchT(`${espnBase(LEAGUES[g.lk])}/summary?event=${encodeURIComponent(g.id)}&fs-idx=1`, 12000)), tid); } catch (e) { } if (v) C[k][g.id] = v; else bad.add(g.id); SL.p[k].i++; srRedraw(); } };
+  Promise.all([one(), one(), one()]).then(() => { const keep = new Set(gs.map(g => g.id)); Object.keys(C[k]).forEach(x => { if (!keep.has(x)) delete C[k][x]; }); const ks = Object.keys(C); ks.slice(0, Math.max(0, ks.length - 12)).forEach(x => delete C[x]);
+    delete SL.p[k]; if (!Object.keys(C[k]).length) delete C[k]; try { localStorage.setItem(SL_KEY, JSON.stringify(C)); } catch (e) { } srRedraw(); });
+}
+/* les matchs du club avec et sans lui, depuis son premier match : dès le début de la saison quand ESPN ne lui connaît qu'un club,
+   sinon (échangé en cours de saison) depuis son arrivée ; en football, depuis la première fois où il est dans le groupe */
+function slSplit(p, a) {
+  const tid = String(((a || {}).team || {}).id || ''), L = LEAGUES[p.lk]; if (!tid || !L || L.nat || L.rnat || ruIs(p.lk)) return null; if (L.sport === 'baseball' && /^(P|SP|RP|CP)$/.test((a.position || {}).abbreviation || '')) return null; // un lanceur partant ne joue qu'un match sur cinq
+  const r = srGames(p.lk, tid); if (r.wait) { if (r.c.p && !r.c.sl) { r.c.sl = 1; r.c.p.then(srRedraw); } return { wait: 1 }; } const all = r.gs.slice().reverse(); if (all.length < 2 * SL_MIN) return null;
+  const off = now() - all[all.length - 1].date > 30 * DAY && !r.c.gs.some(g => g.state !== 'post' && g.date > now()); // intersaison
+  if (L.sport !== 'soccer') { const c = PA[paK(p.lk, p.id)] || {}; if (!c.gl) { if (!c.glErr) paGl(p.lk, p.id); return c.glErr ? null : { wait: 1 }; }
+    // un match joué contre son futur club, avant un échange, ne compte pas
+    const E = c.gl.events || {}, on = g => !!E[g.id] && String((E[g.id].team || {}).id || tid) === tid, i = all.findIndex(on); if (i < 0) return null; let gs = all;
+    // une autre équipe avant son premier match au club : il a été échangé (après, c'est le match des étoiles)
+    if (Object.values(E).some(e => { const d = e && e.team && e.team.id && String(e.team.id) !== tid && Date.parse(e.gameDate); return d && d > all[0].date - DAY && d < all[i].date; })) gs = all.slice(i);
+    return { tid, w: gs.filter(on), o: gs.filter(g => !on(g)), moved: gs !== all, off }; }
+  const k = 'soccer:' + tid, C = slStore()[k] || {}, bad = SL.bad[k] || new Set(), miss = all.filter(g => !C[g.id] && !bad.has(g.id)), run = SL.p[k]; if (run) return { wait: 1, n: run.n, i: run.i };
+  if (miss.length) { const mine = S.clubs.some(x => TEAMS[x] && (TEAMS[x].espn === tid && famOf(TEAMS[x].l) === 'soccer' || x === p.ck)), eco = navigator.connection && navigator.connection.saveData; if (miss.length <= 3 || SL.go[k] || mine && !eco) { slRead(tid, all); return { wait: 1, n: miss.length, i: 0 }; } return { ask: miss.length, tid }; }
+  const has = (g, i) => (C[g.id] || '|').split('|')[i].split(',').includes(String(p.id)); const kn = all.filter(g => C[g.id]), i = kn.findIndex(g => has(g, 0) || has(g, 1)); if (i < 0) return null; const gs = kn.slice(i);
+  return { tid, w: gs.filter(g => has(g, 0)), o: gs.filter(g => !has(g, 0)), bad: all.length - kn.length, soc: 1, late: i > 0, off };
+}
+// le bilan d'une liste de matchs, vu du club
+function slSum(gs, tid) {
+  const r = { n: gs.length, V: 0, N: 0, D: 0, f: 0, a: 0 }; gs.forEach(g => { r[wkRes(g, tid)]++; const s = wkSide(g, tid); r.f += +g[s].score || 0; r.a += +g[s === 'home' ? 'away' : 'home'].score || 0; }); return r;
+}
+function slBox(p, a) {
+  const x = slSplit(p, a); if (!x) return ''; const el = p.lk === 'wnba', T = `Avec ou sans ${el ? 'elle' : 'lui'}`;
+  if (x.wait) return bx('slb', T, '', x.n ? `<p class="bxs slw" aria-live="polite">Lecture des compositions : ${x.i} sur ${x.n}</p><div class="skel"></div>` : '<div class="skel"></div>', 'slbx');
+  const tn = (a.team || {}).displayName || ''; if (x.ask) return bx('slb', T, '', `<p class="bxs">Pour comparer, FanSight doit lire ${x.ask} compositions d’équipe (environ ${(x.ask * SL_KO / 1000).toFixed(1).replace('.', ',')} Mo), une seule fois pour tout l’effectif.</p><button class="btn s slgo" data-act="sl-go" data-k="soccer:${esc(x.tid)}">Comparer</button>`, 'slbx');
+  if (x.w.length < SL_MIN || x.o.length < SL_MIN) return '';
+  if (caHid(p.lk, x.tid) || x.w.concat(x.o).some(masked) && !SR.rev['c:' + p.lk + ':' + x.tid]) return bx('slb', T, '', `<div class="lhempty"><b>Bilan masqué</b><span>Mode sans spoiler : les victoires et les défaites restent cachées.</span><button class="btn s" data-act="sr-rev" data-k="${esc('c:' + p.lk + ':' + x.tid)}">${svg('eye')}Révéler</button></div>`, 'slbx');
+  const L = LEAGUES[p.lk], soc = !!x.soc, W = slSum(x.w, x.tid), O = slSum(x.o, x.tid), nul = soc || W.N + O.N > 0, dec = v => v.toFixed(1).replace('.', ','); const pct = r => Math.round(r.V / r.n * 100);
+  const col = (lab, r) => `<div><small>${lab}</small><b>${pct(r)}\u00a0%</b><span>de victoires</span><i style="--p:${pct(r)}%"></i><em>${r.n} matchs</em></div>`;
+  const [u, v] = soc || L.sport === 'hockey' ? ['Buts marqués par match', 'Buts encaissés par match'] : ['Points marqués par match', 'Points encaissés par match']; const row = (l, f) => `<tr><th scope="row">${l}</th><td>${f(W)}</td><td>${f(O)}</td></tr>`;
+  const key = 'sl:' + p.lk + ':' + p.id, open = !!SR.op[key]; const o = x.o.slice().reverse(), q = { lk: p.lk, id: x.tid };
+  const list = `<div class="srr${open ? ' on' : ''}"><button class="srh" data-act="sr-o" data-k="${esc(key)}" aria-expanded="${open}"><span class="srt"><b>Les ${o.length} matchs sans ${el ? 'elle' : 'lui'}</b></span>${chevSvg()}</button>${open ? `<div class="fg srfg">${o.map(g => srCell(q, g, soc)).join('')}</div>` : ''}</div>`;
+  const since = x.moved ? `depuis son arrivée au club` : soc && x.late ? `depuis sa première présence dans le groupe` : x.off ? 'saison terminée' : 'cette saison';
+  return bx('slb', T, '', `<p class="bxsub">${esc(`${tn}, ${since}${soc ? ', toutes compétitions' : ''}`)}</p><div class="slc">${col(`Avec ${el ? 'elle' : 'lui'}`, W)}${col(`Sans ${el ? 'elle' : 'lui'}`, O)}</div>
+    <table class="slt"><thead><tr><td></td><th scope="col">Avec</th><th scope="col">Sans</th></tr></thead><tbody>${row(nul ? 'Bilan (V‑N‑D)' : 'Bilan (V‑D)', r => nul ? `${r.V}-${r.N}-${r.D}` : `${r.V}-${r.D}`)}${row(u, r => dec(r.f / r.n))}${row(v, r => dec(r.a / r.n))}</tbody></table>${list}
+    <p class="bxs">Calcul FanSight d’après ESPN. Un match compte « avec ${el ? 'elle' : 'lui'} » dès qu’${el ? 'elle' : 'il'} entre en jeu, même peu de temps.${soc ? ' Matchs amicaux écartés.' : ` Playoffs compris.${L.sport === 'hockey' ? ' Une défaite en prolongation compte comme une défaite.' : ''}`}${x.bad ? ` ${mxPl(x.bad, 'match sans composition lisible n’est pas compté', 'matchs sans composition lisible ne sont pas comptés')}.` : ''} L’écart ne vient pas que de ${el ? 'elle' : 'lui'} : les adversaires et les lieux changent.</p>`, 'slbx');
+}
+
 /* ---------- le rythme de la saison (demande n° 73, partie 2) ----------
    La courbe de la saison d'un club en championnat, match après match, comparée à la saison dernière au même moment
    (le même nombre de matchs joués), au premier du classement ou au dernier club comparé. Tout vient des calendriers d'ESPN.
@@ -19715,6 +19780,7 @@ document.addEventListener('click', e => {
     case 'ej-rev': if (k) CR.rev[k] = true; renderMatch(); break;
     case 'bu-q': if (k) BU.q[k] = +t.dataset.q || 0; renderPage(); break;
     case 'cr-rev': if (k) CR.rev[k] = true; if (UI.view === 'home' && t.closest('#v-home')) renderHome(); else renderPage(); break;
+    case 'sl-go': SL.go[k] = 1; renderPage(); break; // « Avec ou sans lui » : lire les compositions du club
     case 'sr-o': if (k) SR.op[k] = !SR.op[k]; if (t.closest('#match-in')) renderMatch(); else renderPage(); break;
     case 'sr-rev': if (k) SR.rev[k] = true; if (t.closest('#match-in')) renderMatch(); else renderPage(); break;
     case 'ry-m': { const id = t.dataset.id; if (id && findGame(id)) openMatch(id); break; }
