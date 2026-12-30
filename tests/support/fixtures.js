@@ -8,14 +8,20 @@ export const FAVS = ['C:liv', 'C:nyk', 'L:pl', 'L:nba', 'L:nfl', 'L:nhl', 'C:rma
 
 export const test = base.extend({
   offline: [false, { option: true }],
+  // vrai seulement dans les tests qui provoquent eux-mêmes un refus de la politique de sécurité (securite.spec.js)
+  refus: [false, { option: true }],
   context: async ({ context, offline }, use) => { await setupNet(context, { offline }); await use(context); },
-  errors: [async ({ page }, use, info) => {
+  errors: [async ({ page, refus }, use, info) => {
     const errs = []; resetMissing();
     page.on('pageerror', e => errs.push(e.message));
+    // tout ce que la politique de sécurité (CSP) refuse : une adresse oubliée ou un script sans empreinte fait échouer le test
+    const csp = [];
+    page.on('console', m => { if (m.type() === 'error' && /Content Security Policy/.test(m.text())) csp.push(m.text().slice(0, 300)); });
     await use(errs);
     const miss = missingUrls();
     if (miss.length) info.annotations.push({ type: 'réponses absentes des données figées', description: miss.slice(0, 20).join('\n') });
     expect(errs, 'erreurs JavaScript dans l\'app').toEqual([]);
+    if (!refus) expect([...new Set(csp)], 'refus de la politique de sécurité').toEqual([]);
   }, { auto: true }]
 });
 
@@ -23,6 +29,7 @@ export const test = base.extend({
    ls : d'autres clés de localStorage à poser avant le démarrage (par exemple sifflet.news). */
 export async function boot(page, { store = { onboarded: true, fav: FAVS }, path = '/', ls = {} } = {}) {
   await page.addInitScript(([k, v, ls]) => {
+    if (window !== window.top) return; // un cadre (YouTube) n'est pas l'app
     if (sessionStorage.getItem('fs-test-init')) return; // une seule fois : les rechargements gardent l'état
     sessionStorage.setItem('fs-test-init', '1');
     localStorage.clear();

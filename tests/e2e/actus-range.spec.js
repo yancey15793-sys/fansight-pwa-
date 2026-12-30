@@ -17,7 +17,8 @@ const ITEMS = [
   it('d1', 'Nantes inaugure sa nouvelle pelouse hybride', 'L’Équipe', 7), it('d2', 'Nantes inaugure enfin sa nouvelle pelouse hybride', 'L’Équipe', 7.5),
   ...['Les Chiefs attendent Buffalo dimanche', 'Un trophée géant exposé à Lens', 'Le vélodrome de Roubaix rénové', 'Une statue pour Tony Parker', 'Le ski alpin lance son application', 'Un livre raconte les Jeux de Grenoble', 'La voile française reçue au Sénat'].map((t, i) => it('g' + (i + 1), t, 'L’Équipe', 1.1 + i / 10, { sport: '' }))];
 const start = async (page, { fav = FAVS, items = ITEMS, casse = '', ...x } = {}) => { await page.route(u => /[?&]url=|\/news(\?|$)|\.rss|\/feed|\/rss/.test(u.href), r => r.abort()); if (casse) await page.route(u => u.href.includes(casse), r => r.abort());
-  await boot(page, { store: { onboarded: true, spo0: 1, fav, ...x }, ls: { 'sifflet.news': { at: T0 - 600e3, src: {}, items } } }); await page.locator('#nav [data-v="news"]').click(); await expect(page.locator(`${V} .ned`)).toBeVisible(); };
+  await boot(page, { store: { onboarded: true, spo0: 1, fav, ...x }, ls: { 'sifflet.news': { at: T0 - 600e3, src: {}, items } } }); await page.locator('#nav [data-v="news"]').click(); await expect(page.locator(`${V} .ned`)).toBeVisible();
+  await page.waitForFunction(() => !document.getAnimations().some(a => a.animationName === 'viewin' && a.playState === 'running')); }; // la page glisse de 6 px en s'ouvrant : une mesure prise pendant ce temps serait fausse
 const fil = async page => { await page.locator(`${V} .tabs [data-k="rc"]`).click(); await expect(page.locator(`${V} .intro`)).toBeVisible(); };
 const chip = (page, k) => page.locator(`${V} .edc .ptlk [data-k="${k}"]`), pane = page => page.locator(`${V} .edpn.on`);
 const seen = (page, sel) => page.locator(`${V} ${sel}`).evaluateAll(l => l.map(e => e.dataset.id));
