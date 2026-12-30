@@ -154,8 +154,9 @@ img{display:block}
 /* match rows */
 .glabel{padding:20px 0 4px;border-bottom:1px solid var(--line)}
 .mrow{display:grid;grid-template-columns:minmax(0,1fr) 88px 16px;gap:12px;padding:18px 0;border-bottom:1px solid var(--line);align-items:center;width:100%;text-align:left}
-.mrow .meta{display:flex;align-items:center;gap:8px;color:var(--mu);font-size:11px;font-weight:500;margin-bottom:12px;min-width:0}
-.mrow .meta .lv{display:flex;align-items:center;gap:6px;color:var(--red);font-weight:700}
+.mrow{row-gap:0;padding:16px 0}
+.mrow .meta{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;color:var(--mu);font-size:11px;font-weight:500;margin-bottom:12px;min-width:0}
+.mrow .meta .lk{display:flex;align-items:center;gap:6px;color:var(--tx2);font-weight:600}
 .mrow .teams{display:grid;gap:10px}
 .tline{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:12px;font-size:14px;font-weight:600}
 .tline .nm{line-height:1.3;overflow-wrap:normal}
@@ -163,9 +164,9 @@ img{display:block}
 .tline .rc{font-size:12px;font-weight:500;color:var(--mu)}
 .tline.lose{color:var(--mu)}
 .mrow .st{border-left:1px solid var(--line);padding-left:12px;min-height:60px;display:flex;flex-direction:column;justify-content:center;gap:4px}
-.mrow .st b{font-size:13px;font-weight:600}.mrow .st b.lv{color:var(--red)}
+.mrow .st b{font-size:13px;font-weight:600}.mrow .st b.lv{color:var(--red)}.mrow .st .dot{display:inline-block;width:6px;height:6px;margin-right:6px;vertical-align:2px}
 .mrow .st small{font-size:11px;color:var(--mu)}
-.mrow .enj{margin:12px 0 0;font-size:11px;line-height:1.4;color:var(--tx2)}
+.mrow .enj{grid-column:1/-1;display:block;margin:10px 0 0;font-size:11px;line-height:1.4;color:var(--tx2)}
 /* moins de 360 px : la colonne des équipes ne faisait que 152 px et un nom long (« Timberwolves », « Hurricanes »)
    passait sur le bilan ou le score. Le chevron (décoratif, toute la ligne se touche) laisse sa place, logo et écarts se resserrent,
    et si le nom ne tient toujours pas, le bilan ou le score passe dessous, à droite. */
@@ -867,10 +868,21 @@ body.cmp .gmain>.days{top:var(--fixc,var(--fixh,0px))}
 .gbh small .dot{width:6px;height:6px;color:var(--red)}
 .gbh .chev{width:16px;height:16px;color:var(--mu)}
 .gbl .mrow:last-child{border-bottom:0}
-.gbl .mrow{grid-template-columns:minmax(0,1fr) 78px 16px;gap:8px}
+.gbl .mrow{grid-template-columns:minmax(0,1fr) 78px 16px;gap:0 8px}
 @media (max-width:359px){.gbl .mrow{grid-template-columns:minmax(0,1fr) 78px}}
 .gbl .mrow .st small{overflow-wrap:anywhere}
-.gbl .mrow .meta:not(:has(.lv)):not(:has(svg)){display:none}
+.gbh{padding:10px 0}.gbh small{display:block;line-height:1.35}.gbh small .dot{display:inline-block;margin-right:6px;vertical-align:1px}
+/* les autres compétitions : une boîte, une ligne chacune ; le prochain match de tes clubs ; la rangée des raccourcis */
+.gmrs{padding-bottom:6px}.gmr+.gmr{border-top:1px solid var(--line)}.gmr>.gbh{border-bottom:0}.gmr .gbh .chev{transform:rotate(90deg);transition:transform .2s}.gmr.on .gbh .chev{transform:rotate(-90deg)}
+.gmr .gbl{border-top:1px solid var(--line)}
+.gmlk{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin-bottom:6px;border-top:1px solid var(--line);font-size:13px;font-weight:600;color:var(--tx2)}
+.gmnx{display:grid;grid-template-columns:40px minmax(0,1fr) 16px;gap:12px;align-items:center;width:100%;margin-top:12px;padding:14px 0;min-height:86px;border:solid var(--line);border-width:1px 0;text-align:left}
+.gmnx .lg{width:40px;height:40px}.gmnx b{display:block;margin:3px 0;font-size:14px;font-weight:600;line-height:1.3}.gmnx small{display:block;font-size:11px;line-height:1.35;color:var(--mu)}.gmnx>.skel{grid-column:1/-1;margin:0}
+.empty+.gmnx{width:calc(100% - 40px);margin:28px 20px 0}
+.gmgo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 20px 0}.gmgo.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gmgo .mpbt{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;gap:10px;align-items:start;width:auto;margin:0;padding:12px;border-radius:20px}
+.gmgo .mpbt .mpbi{width:32px;height:32px;border-radius:10px}.gmgo .mpbt .mpbi svg{width:17px;height:17px}.gmgo .mpbt b{font-size:13px;line-height:1.25}.gmgo .mpbt small{align-items:baseline;line-height:1.3}.gmgo .mpbt .chev{display:none}
+@media (max-width:359px){.gmgo .mpbt{padding:10px 8px}}
 /* « Pour toi » : tes clubs, puis la barre des jours, collée sous l'en-tête */
 .hclubs{padding:20px 0 0}
 .hclubs .sechead{padding:0 20px}
@@ -2630,12 +2642,13 @@ html.lgx-drag nav.main button[data-hv]{color:var(--tx);font-weight:600}html.lgx-
   .sql{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px 24px}
   .cgr{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
 }
+@media (min-width:1000px) and (max-width:1599px) and (min-height:500px){.gmain .gbl .mrow:nth-child(2n+1):nth-last-child(-n+2),.gmain .gbl .mrow:nth-child(2n+1):nth-last-child(-n+2)~.mrow{border-bottom:0}}
+@media (min-width:1600px) and (min-height:500px){.gmain .gbl .mrow:nth-child(3n+1):nth-last-child(-n+3),.gmain .gbl .mrow:nth-child(3n+1):nth-last-child(-n+3)~.mrow{border-bottom:0}}
 @media (min-width:1000px) and (min-height:500px){
-  /* Matchs : les boîtes des compétitions côte à côte, les titres et la barre des jours sur toute la largeur */
-  .gmain{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
-  .gmain>*{grid-column:1/-1}
-  .gmain>.gbx{grid-column:auto}
-  .gmain .tmlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}
+  /* Matchs : chaque boîte prend toute la largeur et range ses matchs en colonnes */
+  .gmain{display:grid;grid-template-columns:minmax(0,1fr);align-items:start}
+  .gmain .gbl:not(.f1prog),.gmain .tmlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px;align-items:start}
+  .gmgo .mpbt{grid-template-columns:40px minmax(0,1fr) 16px;grid-template-rows:none;gap:12px;align-items:center;padding:12px 16px;border-radius:24px}.gmgo .mpbt .chev{display:block}
   /* Actus : L'édition en deux colonnes de boîtes (la une, les carrousels et le mercato sur toute la largeur), Le fil en grille */
   .ned{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
   .ned>*{grid-column:1/-1}
@@ -2670,7 +2683,7 @@ html.lgx-drag nav.main button[data-hv]{color:var(--tx);font-weight:600}html.lgx-
   #match .mtabs+div:has(>div>.ptable){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;align-items:start}
 }
 @media (min-width:1600px) and (min-height:500px){
-  .gmain,.mdbody:has(>.mdday+.mdday){grid-template-columns:repeat(3,minmax(0,1fr))}
+  .gmain .gbl:not(.f1prog),.gmain .tmlist,.mdbody:has(>.mdday+.mdday){grid-template-columns:repeat(3,minmax(0,1fr))}
   #v-news .tbucket+div,.ncs2{grid-template-columns:repeat(3,minmax(0,1fr))}
   #v-me.on{column-count:3}
 }
@@ -7524,7 +7537,7 @@ function gStatus(g) {
 }
 function enjeu(g) {
   if (masked(g)) return '';
-  if (g.state === 'pre') return [g.venue, (rgRec(g.home, g.lk) && rgRec(g.away, g.lk)) ? `Bilans ${g.home.rec} et ${g.away.rec}` : ''].filter(Boolean).join(' · ');
+  if (g.state === 'pre') return ''; // les bilans sont au bout de chaque nom, le stade sous l'heure
   if (g.sport === 'soccer') {
     const goals = g.details.filter(d => d.kind === 'goal');
     if (!goals.length) return '';
@@ -7534,7 +7547,7 @@ function enjeu(g) {
     const l = by[0].concat(by[1]); return l.length ? 'Essais : ' + (l.length > 6 ? l.slice(0, 5).join(', ') + ' et ' + (l.length - 5) + ' autres' : l.join(', ')) : ''; }
   if (g.sport !== 'basketball') return '';
   const ls = [g.home, g.away].map(t => t.lead.points ? `${t.lead.points.n} ${t.lead.points.v} pts` : '').filter(Boolean);
-  return ls.length ? 'Meilleurs marqueurs : ' + ls.join(' · ') : '';
+  return ls.join(' · '); // les meilleurs marqueurs : « N. Reid 20 pts » se lit tout seul
 }
 function tline(t, g, hide) {
   const played = g.state !== 'pre' && t.score !== '';
@@ -7542,17 +7555,16 @@ function tline(t, g, hide) {
   const lose = played && !hide && g.state === 'post' && (other.winner || (+other.score > +t.score));
   return `<div class="tline ${lose ? 'lose' : ''}">${logo(t.logo, t.abbr)}<span class="nm">${t.rk ? `<i class="rk">${t.rk}</i>` : ''}${esc(t.short || t.name)}</span>${hide ? '' : played ? `<span class="sc">${esc(t.score)}</span>` : `<span class="rc">${esc(rgRec(t, g.lk))}</span>`}</div>`;
 }
+// `o.box` : dans la boîte de sa compétition, dont l'en-tête dit déjà le nom et le diffuseur
 function mrow(g, o = {}) {
-  const hide = masked(g); const s = gStatus(g); const L = LEAGUES[g.lk]; const e = enjeu(g);
-  const lgn = o.meta != null ? o.meta : L.name;
-  const meta = g.state === 'in' ? `<span class="lv"><span class="dot"></span>EN DIRECT</span><span>${esc(lgn)}</span>`
-    : hide ? `<span style="display:flex;align-items:center;gap:6px;color:var(--tx2);font-weight:600">${svg('eye')}${S.later[g.id] ? 'À REGARDER PLUS TARD' : 'SANS SPOILER'}</span><span>${esc(lgn)}</span>`
-      : `<span>${esc(lgn)}</span>`;
-  const st = hide ? `<div class="st"><small>Score masqué</small>${S.later[g.id] ? '' : `<span class="btn s ghost" data-act="reveal" data-id="${g.id}" role="button">Révéler</span>`}</div>`
-    : `<div class="st"><b class="${s.cls}">${esc(s.top)}</b><small>${esc(s.sub)}</small></div>`;
-  const away = awayFirst(g);
-  const [a, b] = away ? [g.away, g.home] : [g.home, g.away];
-  return `<button class="mrow" data-act="match" data-id="${g.id}"><div style="min-width:0"><div class="meta">${meta}</div><div class="teams">${tline(a, g, hide)}${tline(b, g, hide)}</div>${e ? `<p class="enj">${esc(e)}</p>` : ''}</div>${st}<svg class="chev" viewBox="0 0 24 24">${I.chev}</svg></button>`;
+  const hide = masked(g), s = gStatus(g), lv = g.state === 'in', pre = g.state === 'pre', e = enjeu(g), late = S.later[g.id], tv = TV_FR[g.lk];
+  const eye = hide && !lv ? `<span class="lk">${svg('eye')}${late ? 'À REGARDER PLUS TARD' : 'SANS SPOILER'}</span>` : '', nm = o.box ? '' : `<span>${esc(LEAGUES[g.lk].name + (pre && tv ? ' · ' + tv : ''))}</span>`;
+  // sous l'heure : « Dans 2 h » quand ça approche, le diffuseur s'il n'est pas dit plus haut, le stade. Un match fini : « Fin » suffit, le jour est dans la barre
+  const sub = pre ? [s.sub === g.tv ? (tv ? '' : g.tv) : s.sub === 'À venir' ? '' : s.sub, g.venue].filter(Boolean) : lv ? [s.sub].filter(Boolean) : [];
+  const st = hide ? `<div class="st">${lv ? '<b class="lv"><span class="dot"></span><span class="sr">En </span>Direct</b>' : ''}<small>Score masqué</small>${late ? '' : `<span class="btn s ghost" data-act="reveal" data-id="${g.id}" role="button">Révéler</span>`}</div>`
+    : `<div class="st"><b class="${s.cls}">${lv ? '<span class="dot"></span><span class="sr">En direct, </span>' : ''}${esc(s.top)}</b>${sub.map(x => `<small>${esc(x)}</small>`).join('')}</div>`;
+  const [a, b] = awayFirst(g) ? [g.away, g.home] : [g.home, g.away];
+  return `<button class="mrow" data-act="match" data-id="${g.id}">${eye || nm ? `<span class="meta">${eye}${nm}</span>` : ''}<div class="teams">${tline(a, g, hide)}${tline(b, g, hide)}</div>${st}<svg class="chev" viewBox="0 0 24 24">${I.chev}</svg>${e ? `<span class="enj">${esc(e)}</span>` : ''}</button>`;
 }
 function crow(g, last) {
   const hide = masked(g); const s = gStatus(g); const played = g.state !== 'pre' && g.home.score !== '';
@@ -7881,6 +7893,41 @@ function ptTable() {
   return bx('ptt', 'Classement', rgL(lk) ? '' : bxPill('lh-table', lk, 'Tout voir', `aria-label="Tout le classement : ${esc(L.name)}"`), rgL(lk) ? seg + rgStd(rgL(lk), lk) : `${seg}<div class="lhtab ${tbl}" data-k="${lk}">${head}${rows}</div>${zoneLeg(pzs)}${ruNote(lk)}`, 'tab pttab');
 }
 /* ---------- onglet Matchs : tes favoris, puis chaque compétition dans sa boîte ---------- */
+/* ---------- la page Matchs, rangée (audit du 29 décembre 2026) ----------
+   L'ordre d'avant : tes favoris, tes compétitions, puis les autres. Les autres tiennent en une ligne chacune (« NHL, 4 en direct · 11 matchs »),
+   dépliée sur place ; ce qu'on ouvre le reste d'un jour à l'autre. Sans match de tes clubs, la page dit quand est le prochain.
+   Multiplex, La grille et Quel match regarder ? partagent une seule rangée. */
+const GM = { op: {}, auto: '' }; // auto : la compétition ouverte d'office un jour où rien n'est à toi
+const gmOn = k => k in GM.op ? GM.op[k] : k === GM.auto;
+const gmN = n => `${n} match${n > 1 ? 's' : ''}`;
+const gmTv = (k, gs) => TV_FR[k] && gs.some(g => g.state !== 'post') ? ' · ' + TV_FR[k] : '';
+// « 11 matchs », « 5 matchs, dès 17:00 », « 7 matchs terminés »
+function gmSum(gs) {
+  const n = gs.length, off = g => /POSTPONED|CANCEL/.test(g.stName || ''), pre = gs.filter(g => g.state === 'pre' && !off(g) && !g.tba);
+  if (pre.length === n) { const t = fmtT(Math.min(...pre.map(g => g.date))); return n > 1 ? `${n} matchs, dès ${t}` : `1 match, à ${t}`; }
+  return gmN(n) + (gs.every(g => g.state === 'post' && !off(g)) ? ` terminé${n > 1 ? 's' : ''}` : '');
+}
+// la boîte d'une compétition suivie, ou sa ligne quand on ne la suit pas (`fold`)
+function gmBox(k, lv, sm, rows, cls = '', fold) {
+  const L = LEAGUES[k], on = !!fold && gmOn(k), hd = `${logo(L.logo, L.abbr, 'cpl')}<span><b id="gl-${k}">${esc(L.name)}</b><small>${lv ? `<span class="dot"></span>${lv} en direct · ` : ''}${esc(sm)}</small></span>${chevSvg()}`;
+  if (!fold) return `<section class="gbx" aria-labelledby="gl-${k}"><button class="gbh" data-act="g-league" data-k="${k}">${hd}</button><div class="gbl${cls}">${rows}</div></section>`;
+  return `<div class="gmr${on ? ' on' : ''}"><button class="gbh" data-act="gm-o" data-k="${k}" aria-expanded="${on}">${hd}</button>${on ? `<div class="gbl${cls}">${rows}</div><button class="gmlk" data-act="g-league" data-k="${k}"><span>Voir la page ${esc(L.name)}</span>${chevSvg()}</button>` : ''}</div>`;
+}
+const gmRest = (rows, seul) => rows ? `<div class="gsec"><span class="eyebrow">${seul ? 'Toutes les compétitions' : 'Les autres compétitions'}</span></div><section class="gbx gmrs" aria-label="${seul ? 'Toutes les compétitions' : 'Les autres compétitions'}">${rows}</section>` : '';
+// le prochain match de tes clubs, quand le jour choisi n'en a pas ; le calendrier de chaque club est celui de Pour toi (loadNext)
+function gmNext() {
+  const ks = S.clubs.filter(k => TEAMS[k] && TEAMS[k].espn && !isSoloK(k)); if (!ks.length) return '';
+  if (!D.nxP && ks.some(k => !D.nx[k] || now() - D.nx[k].at > 15 * MIN)) D.nxP = loadNext().finally(() => { D.nxP = null; if (UI.view === 'games') renderGames(); });
+  const g = ks.flatMap(clubGames).filter(g => g.state === 'pre' && g.date > now() && !/POSTPONED|CANCEL/.test(g.stName || '')).sort((a, b) => a.date - b.date)[0];
+  if (!g) return ks.some(k => !D.nx[k]) ? '<div class="gmnx"><div class="skel"></div></div>' : '';
+  const T = TEAMS[ks.find(k => gameClubs(g).includes(k))], [a, b] = awayFirst(g) ? [g.away, g.home] : [g.home, g.away];
+  const o = Math.round((new Date(g.date).setHours(0, 0, 0, 0) - dayOf(0).setHours(0, 0, 0, 0)) / 864e5), w = frDay(g.date, { weekday: 'long', day: 'numeric', month: 'long' }), d = o === 0 ? 'Aujourd’hui' : o === 1 ? 'Demain' : w[0].toUpperCase() + w.slice(1);
+  return `<button class="gmnx" data-act="match" data-id="${esc(g.id)}">${logo(T.logo, T.abbr)}<span><small>Leur prochain match</small><b>${esc(a.short || a.name)} – ${esc(b.short || b.name)}</b><small>${esc(d)}${g.tba ? '' : ', ' + fmtT(g.date)} · ${esc(LEAGUES[g.lk].name)}</small></span>${chevSvg()}</button>`;
+}
+// deux ou trois raccourcis : une rangée ; un seul garde sa grande ligne
+function gmGo() {
+  const l = [mpBtn(1), grBtn(UI.day, 1), nsBtn(1)].filter(Boolean); return l.length > 1 ? `<div class="gmgo n${l.length}">${l.join('')}</div>` : [mpBtn(), grBtn(UI.day), nsBtn()].join('');
+}
 function renderGames() {
   const key = ymd(dayOf(UI.day)); const day = D.days[key]; const games = day ? day.games : [];
   const lab = UI.day === 0 ? 'Aujourd’hui' : dayOf(UI.day).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -7891,23 +7938,26 @@ function renderGames() {
   const mineL = S.leagues.filter(k => byLg[k]);
   const rest = LEAGUE_ORDER.filter(k => byLg[k] && !mineL.includes(k)).sort((x, y) => SPORT_ORDER.indexOf(LEAGUES[x].sport) - SPORT_ORDER.indexOf(LEAGUES[y].sport));
   // Formule 1 : les séances du jour (chargées quand on la suit, ou déjà là)
-  if (f1Followed()) f1Load(); const f1b = f1GamesBox(key);
+  if (f1Followed()) f1Load();
   // les sports sans journées (Formule 1, tennis) : leurs boîtes du jour, avec tes compétitions si tu les suis
   if (mmFollowed()) mmLoad();
-  const sb = [[f1b, f1Followed()]].concat(['atp', 'wta'].map(lk => { if (tnFollowed(lk)) tnLoad(lk); return [tnGamesBox(lk, key), tnFollowed(lk)]; }), [[mmGamesBox(key), mmFollowed()]]).filter(x => x[0]);
-  const sbM = sb.filter(x => x[1]).map(x => x[0]).join(''), sbR = sb.filter(x => !x[1]).map(x => x[0]).join('');
-  const box = k => { const L = LEAGUES[k]; const gs = byLg[k].slice().sort(byT); const lv = gs.filter(g => g.state === 'in').length;
-    return `<section class="gbx" aria-labelledby="gl-${k}"><button class="gbh" data-act="g-league" data-k="${k}">${logo(L.logo, L.abbr, 'cpl')}<span><b id="gl-${k}">${esc(L.name)}</b><small>${lv ? `<span class="dot"></span>${lv} en direct · ` : ''}${gs.length} match${gs.length > 1 ? 's' : ''}</small></span><svg class="chev" viewBox="0 0 24 24">${I.chev}</svg></button><div class="gbl">${gs.map(g => mrow(g, { meta: '' })).join('')}</div></section>`; };
-  let h = `<div class="vfix"><div class="vin"><header class="top"><div class="brand"><h1>Matchs</h1>${day && day.demo ? '<span class="pill">Démo</span>' : ''}</div></header></div></div><div class="vspace"></div><div class="gmain">` + daysStrip() + mpBtn() + grBtn(UI.day) + nsBtn();
+  ['atp', 'wta'].forEach(lk => { if (tnFollowed(lk)) tnLoad(lk); });
+  const solo = [['f1', f1Followed(), f => f1GamesBox(key, f)], ['atp', tnFollowed('atp'), f => tnGamesBox('atp', key, f)], ['wta', tnFollowed('wta'), f => tnGamesBox('wta', key, f)], ['ufc', mmFollowed(), f => mmGamesBox(key, f)]].filter(x => x[2](!x[1]));
+  const sbM = solo.filter(x => x[1]).map(x => x[2]()).join(''), soloR = solo.filter(x => !x[1]);
+  // rien à toi ce jour-là : la première des autres s'ouvre seule, la page montre toujours un match
+  GM.auto = !fav.length && !mineL.length && !sbM ? rest[0] || (soloR[0] || [''])[0] : '';
+  const sbR = soloR.map(x => x[2](true)).join(''), nx = fav.length ? '' : gmNext();
+  const box = (k, fold) => { const gs = byLg[k].slice().sort(byT); return gmBox(k, gs.filter(g => g.state === 'in').length, fold ? gmSum(gs) : gmN(gs.length) + gmTv(k, gs), gs.map(g => mrow(g, { box: 1 })).join(''), '', fold); };
+  let h = `<div class="vfix"><div class="vin"><header class="top"><div class="brand"><h1>Matchs</h1>${day && day.demo ? '<span class="pill">Démo</span>' : ''}</div></header></div></div><div class="vspace"></div><div class="gmain">` + daysStrip() + gmGo();
   if (day && !day.demo && !day.off && day.ko && day.ko.length) h += staleLine(day);
   if (!day) h += `<div class="sec">${'<div class="skel"></div>'.repeat(6)}</div>`;
   else if (day.off) h += offEmpty(false);
-  else if (!games.length && !sb.length) h += `<div class="empty"><b>Aucun match ce jour-là</b><span>Choisis un autre jour dans la barre au-dessus.</span></div>`;
-  else if (!games.length) h += `<div class="gsec"><span class="eyebrow">${esc(lab)}</span></div>${sbM + sbR}`;
+  else if (!games.length && !solo.length) h += `<div class="empty"><b>Aucun match ce jour-là</b><span>Choisis un autre jour dans la barre au-dessus.</span></div>${nx}`;
+  else if (!games.length && !nx) h += `<div class="gsec"><span class="eyebrow">${esc(lab)}</span></div>${sbM}${gmRest(sbR, !sbM)}`;
   else {
-    h += `<section class="sec" aria-labelledby="gf"><div class="sechead"><div><span class="eyebrow">${esc(lab)}</span><h2 class="h2" id="gf">Tes favoris</h2></div><span class="count">${fav.length} match${fav.length > 1 ? 's' : ''}</span></div>${fav.length ? `<div class="tmlist">${fav.map(g => mrow(g)).join('')}</div>` : (S.fav.length ? '<p class="gnone">Aucun match de tes clubs ce jour-là.</p>' : '<p class="gnone">Tu ne suis encore aucun club ni aucune ligue.</p>')}</section>`;
-    if (mineL.length || sbM) h += `<div class="gsec"><span class="eyebrow">Tes compétitions</span></div>${mineL.map(box).join('')}${sbM}`;
-    if (rest.length || sbR) h += `<div class="gsec"><span class="eyebrow">Toutes les compétitions</span></div>${rest.map(box).join('')}${sbR}`;
+    h += `<section class="sec" aria-labelledby="gf"><div class="sechead"><div><span class="eyebrow">${esc(lab)}</span><h2 class="h2" id="gf">Tes favoris</h2></div><span class="count">${fav.length ? gmN(fav.length) : nx ? 'Aucun match' : ''}</span></div>${fav.length ? `<div class="tmlist">${fav.map(g => mrow(g)).join('')}</div>` : nx || (S.fav.length ? '<p class="gnone">Aucun match de tes clubs ce jour-là.</p>' : '<p class="gnone">Tu ne suis encore aucun club ni aucune ligue.</p>')}</section>`;
+    if (mineL.length || sbM) h += `<div class="gsec"><span class="eyebrow">Tes compétitions</span></div>${mineL.map(k => box(k)).join('')}${sbM}`;
+    h += gmRest(rest.map(k => box(k, true)).join('') + sbR, !mineL.length && !sbM);
   }
   h += `<div style="height:28px"></div></div>`;
   const fix = fsPatch($('#v-games'), FS_WIN(), h, 'games'); fixLayout($('#v-games')); fix(); // demande n° 61
@@ -16172,10 +16222,9 @@ function f1Night() {
   return out;
 }
 // onglet Matchs : les séances du jour
-function f1GamesBox(key) {
+function f1GamesBox(key, fold) {
   if (!F1.ok) return ''; const ses = []; F1.gp.forEach(g => g.ses.forEach(s => { if (!s.cx && ymd(new Date(s.date)) === key) ses.push([g, s]); })); if (!ses.length) return '';
-  const L = LEAGUES.f1; const lv = ses.filter(([, s]) => s.state === 'in').length;
-  return `<section class="gbx" aria-labelledby="gl-f1"><button class="gbh" data-act="g-league" data-k="f1">${logo(L.logo, L.abbr, 'cpl')}<span><b id="gl-f1">${esc(L.name)}</b><small>${lv ? `<span class="dot"></span>${lv} en direct · ` : ''}${esc(ses[0][0].name)}</small></span><svg class="chev" viewBox="0 0 24 24">${I.chev}</svg></button><div class="gbl f1prog">${ses.map(([g, s]) => f1SesRow(g, s, { gp: fmtT(s.date) })).join('')}</div></section>`;
+  return gmBox('f1', ses.filter(([, s]) => s.state === 'in').length, ses[0][0].name, ses.map(([g, s]) => f1SesRow(g, s, { gp: fmtT(s.date) })).join(''), ' f1prog', fold);
 }
 // premiers pas et onglet Équipes : les pilotes du classement, puis les écuries
 function f1Lteams() {
@@ -16606,12 +16655,12 @@ function tnNight() {
   return out;
 }
 // onglet Matchs : les matchs du jour d'un circuit, tes joueurs d'abord (huit au plus)
-function tnGamesBox(lk, key) {
+function tnGamesBox(lk, key, fold) {
   const T = TN[lk]; if (!T.ok) return ''; const ms = []; Object.values(T.ev).forEach(ev => ev.ms.forEach(m => { if (tnReal(m) && !m.p.some(x => x.tbd) && ymd(new Date(m.date)) === key) ms.push([m, ev]); }));
   if (!ms.length) return '';
-  const my = tnMy(lk); const L = LEAGUES[lk]; const lv = ms.filter(([m]) => m.state === 'in').length;
+  const my = tnMy(lk); const lv = ms.filter(([m]) => m.state === 'in').length;
   const sorted = tnSort(ms.map(x => x[0]), my); const evOf = new Map(ms.map(([m, ev]) => [m, ev])); const evn = [...new Set(ms.map(x => x[1].name))];
-  return `<section class="gbx" aria-labelledby="gl-${lk}"><button class="gbh" data-act="g-league" data-k="${lk}">${logo(L.logo, L.abbr, 'cpl')}<span><b id="gl-${lk}">${esc(L.name)}</b><small>${lv ? `<span class="dot"></span>${lv} en direct · ` : ''}${ms.length} match${ms.length > 1 ? 's' : ''} · ${esc(evn.join(', '))}</small></span><svg class="chev" viewBox="0 0 24 24">${I.chev}</svg></button><div class="gbl tnl">${sorted.slice(0, 8).map(m => tnRow(m, evOf.get(m), { ev: evn.length > 1 })).join('')}</div></section>`;
+  return gmBox(lk, lv, `${gmN(ms.length)} · ${evn.join(', ')}`, sorted.slice(0, 8).map(m => tnRow(m, evOf.get(m), { ev: evn.length > 1 })).join(''), ' tnl', fold);
 }
 // premiers pas et onglet Équipes : les 50 premiers du classement
 function tnLteams(lk) {
@@ -17100,11 +17149,11 @@ function mmNight() {
   return out;
 }
 // onglet Matchs : le gala du jour, du combat principal au premier, tes combattants d'abord (huit au plus)
-function mmGamesBox(key) {
+function mmGamesBox(key, fold) {
   if (!MM.ok) return ''; const evs = mmEvs().filter(ev => ymd(new Date(ev.date)) === key); if (!evs.length) return '';
-  const my = mmMy(); const L = LEAGUES.ufc; const ev = evs[0]; const lv = ev.bs.filter(mmBLive).length;
+  const my = mmMy(), ev = evs[0], lv = ev.bs.filter(mmBLive).length;
   const bs = ev.bs.slice().reverse().sort((a, c) => c.p.some(x => my.has(x.id)) - a.p.some(x => my.has(x.id)) || mmBLive(c) - mmBLive(a) || c.pos - a.pos);
-  return `<section class="gbx" aria-labelledby="gl-ufc"><button class="gbh" data-act="g-league" data-k="ufc">${logo(L.logo, L.abbr, 'cpl')}<span><b id="gl-ufc">${esc(L.name)}</b><small>${lv ? `<span class="dot"></span>${lv} en direct · ` : ''}${esc(ev.t)} · ${ev.bs.length} combat${ev.bs.length > 1 ? 's' : ''}</small></span><svg class="chev" viewBox="0 0 24 24">${I.chev}</svg></button><div class="gbl tnl">${bs.slice(0, 8).map(b => mmRow(b, ev)).join('')}</div></section>`;
+  return gmBox('ufc', lv, `${ev.t} · ${ev.bs.length} combat${ev.bs.length > 1 ? 's' : ''}`, bs.slice(0, 8).map(b => mmRow(b, ev)).join(''), ' tnl', fold);
 }
 // premiers pas et onglet Équipes : les combattants des galas à venir, puis ceux des affiches des six derniers mois, par catégorie
 function mmLteams() {
@@ -18341,10 +18390,10 @@ function mpStars(gs) {
   return bx('mpsb', 'Les joueurs du moment', '', blocks.join('') + '<p class="bxs">Les meneurs de chaque match d’après ESPN, mis à jour avec le score : points, rebonds et passes en NBA, buts et passes en NHL, yards en NFL, buteurs en football.</p>', 'mpsx');
 }
 // le bouton de l'onglet Matchs, dès que deux matchs de tes suivis sont en direct
-function mpBtn() {
+function mpBtn(sh) { // `sh` : la version courte, dans la rangée de l'onglet Matchs
   if (UI.day !== 0 || !mpShow()) return '';
   const n = mpGames().length;
-  return `<button class="mpbt" data-act="mp-open"><span class="mpbi">${svg('grid')}</span><span><b>Multiplex</b><small><span class="dot"></span>${n} matchs de tes suivis en direct</small></span>${chevSvg()}</button>`;
+  return `<button class="mpbt" data-act="mp-open"><span class="mpbi">${svg('grid')}</span><span><b>Multiplex</b><small><span class="dot"></span>${sh ? `${n} en direct` : `${n} matchs de tes suivis en direct`}</small></span>${chevSvg()}</button>`;
 }
 const mpOpen = () => { if (pgTop() && pgTop().kind === 'mpx') return; pgPush({ kind: 'mpx', tab: 'res' }); };
 setInterval(() => { if (document.hidden) return; const p = pgTop(); if (!p || p.kind !== 'mpx') return; loadDay(TODAY(), true).then(() => { if (pgTop() === p) renderPage(); }); }, 20000);
@@ -18902,9 +18951,9 @@ const nsBox = (g, j) => { const x = nsLine(g, j); return x ? bx('ns-h', 'À voir
    sans spoiler soit actif ou non. Un match ouvert d'ici garde son score masqué jusqu'à « Révéler le score » (nsVeil, lu par masked). */
 const nsVeil = g => !!(UI.nsV && UI.nsV[g.id]) && PG.stack.some(p => p.kind === 'ns');
 const nsDayGames = d => { const day = D.days[ymd(dayOf(d))]; if (!day || day.demo || day.off) return []; return day.games.filter(g => nsOk(g) && (isMine(g) || S.leagues.includes(g.lk))).sort((a, b) => isMine(b) - isMine(a) || a.date - b.date); };
-function nsBtn() {
+function nsBtn(sh) {
   const n = UI.day <= 0 ? nsDayGames(UI.day).length : 0; if (n < 2) return '';
-  return `<button class="mpbt" data-act="ns-open" data-d="${UI.day}"><span class="mpbi">${svg('eye')}</span><span><b>Quel match regarder ?</b><small>${n} matchs terminés, notés sans le score</small></span>${chevSvg()}</button>`;
+  return `<button class="mpbt" data-act="ns-open" data-d="${UI.day}"><span class="mpbi">${svg('eye')}</span><span><b>Quel match regarder ?</b><small>${sh ? `${n} matchs, sans le score` : `${n} matchs terminés, notés sans le score`}</small></span>${chevSvg()}</button>`;
 }
 const nsOpen = d => { if (pgTop() && pgTop().kind === 'ns') return; pgPush({ kind: 'ns', tab: 'res', d: +d || 0, all: false }); };
 async function nsPgLoad(p) {
@@ -19022,9 +19071,9 @@ const grOpen = d => { if (pgTop() && pgTop().kind === 'gr') return; pgPush({ kin
 const grGo = (p, f) => { f(); grLoad(p).then(() => { if (pgTop() === p) renderPage(); }); renderPage(); };
 setInterval(() => { if (document.hidden) return; const p = pgTop(); if (p && p.kind === 'gr') grLoad(p).then(() => { if (pgTop() === p) renderPage(); }); }, 60000);
 // l'entrée : dans l'onglet Matchs (aujourd'hui et les jours à venir) et dans « Aujourd'hui » de Pour toi, dès que deux matchs restent à jouer
-function grBtn(d) {
+function grBtn(d, sh) {
   if (d < 0) return ''; d = d || grOff(); const its = grItems(d).filter(x => !x.done); if (its.length < 2) return '';
-  return `<button class="mpbt" data-act="gr-open" data-d="${d}"><span class="mpbi">${svg('gril')}</span><span><b>${grName(its)}</b><small>${esc(grSpan(its))}</small></span>${chevSvg()}</button>`;
+  return `<button class="mpbt" data-act="gr-open" data-d="${d}"><span class="mpbi">${svg('gril')}</span><span><b>${grName(its)}</b><small>${esc(sh ? `${its.length} matchs, dès ${fmtT(its[0].a)}` : grSpan(its))}</small></span>${chevSvg()}</button>`;
 }
 
 /* ---------- « Le match en une minute » (n° 2 de la liste du 28 décembre 2026) ----------
@@ -20823,6 +20872,7 @@ document.addEventListener('click', e => {
     case 'filter-clear': UI.filter = null; renderHome(); break;
     case 'day': fsGo($('#v-' + UI.view), () => changeDay(+t.dataset.o)); break;
     case 'g-league': openLeague(k, 'matchs'); break;
+    case 'gm-o': { GM.op[k] = !gmOn(k); renderGames(); const b = [...$$('#v-games [data-act="gm-o"]')].find(x => x.dataset.k === k); if (b && document.activeElement !== b) b.focus({ preventScroll: true }); break; }
     case 'pm-more': { const k2 = t.dataset.k; if (!k2) break; UI.expand[k2] = !UI.expand[k2]; renderPage(); break; }
     case 'f1-gp': e.stopPropagation(); openGP(t.dataset.id || k, t.dataset.t); break;
     case 'f1-tab': openLeague('f1', k); break;

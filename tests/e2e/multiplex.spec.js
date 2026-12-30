@@ -27,7 +27,7 @@ test('le bouton de l’onglet Matchs, les tuiles et le fil, puis un but qui fait
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   const cur = await live(page); await games(page);
   await expect(page.locator('#v-games [data-act="mp-open"]')).toContainText('Multiplex');
-  await expect(page.locator('#v-games [data-act="mp-open"] small')).toHaveText('4 matchs de tes suivis en direct');
+  await expect(page.locator('#v-games [data-act="mp-open"] small')).toHaveText('4 en direct');
   // sous les jours, avant « Tes favoris »
   expect(await page.evaluate(() => !!($('#v-games [data-act="mp-open"]').compareDocumentPosition($('#v-games .gbx')) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
   await open(page);
