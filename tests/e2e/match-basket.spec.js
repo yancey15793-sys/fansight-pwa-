@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test, expect, boot, homeReady } from '../support/fixtures.js';
+import { method, curve, periods, openPeriods, period } from '../support/match.js';
 
 // Centre de match basket pendant et après le match (demande n° 59, 24 décembre 2026) : onglets Match, Stats, Joueurs,
 // Action par action et Classement. Vrais résumés ESPN (fixtures/match/basket.json) : Jazz–Knicks (NBA, 127-114) et
@@ -53,18 +54,22 @@ test('NBA terminé : Match avec écart, probabilité signée ESPN, lecture à r�
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   await open(page, NY);
   await expect(tabs(page)).toHaveText(['Match', 'Stats', 'Joueurs', 'Action par action', 'Classement']);
-  expect(await boxes(page)).toEqual(['Écart au score', 'Probabilité de victoire', 'Lecture FanSight', 'En chiffres', 'Meilleurs joueurs']);
-  const w = box(page, 'Écart au score');
+  expect(await boxes(page)).toEqual(['L’histoire du match', 'Meilleurs joueurs', 'En chiffres', 'La courbe du match', 'À savoir']);
+  // une boîte, deux boutons : l'écart au score d'abord, la probabilité au toucher
+  const w = box(page, 'La courbe du match');
+  await expect(w.locator('[data-act="md-c"]')).toHaveText(['Écart au score', 'Probabilité']);
+  await expect(w.locator('[data-act="md-c"]').first()).toHaveAttribute('aria-pressed', 'true');
   await expect(w.locator('svg')).toHaveCount(1);
   await expect(w).toContainText('Plus gros écart : 17 points pour Utah, 5 points pour New York.');
   await expect(w).toContainText('Plus grosse série : 13-2 pour Utah en 2 min.');
-  const p = box(page, 'Probabilité de victoire');
+  const p = await curve(page, 'Probabilité');
+  await expect(p.locator('svg')).toHaveCount(1); await expect(p).not.toContainText('Plus gros écart');
   await expect(p).toContainText('Estimation ESPN');
   await expect(p).toContainText('ne fait aucun pronostic');
   await expect(p).toContainText('Au plus bas, Utah n’avait que 17 %');
-  const r = box(page, 'Lecture FanSight');
+  const r = box(page, 'L’histoire du match');
   await expect(r.locator('.mxrd')).toHaveText(['Utah a signé la plus grosse série du match : 13-2 en 2 min, au 4e quart-temps (de 112-106 à 125-108).', 'Utah a creusé l’écart au 1er quart-temps (30-23).']);
-  await expect(r.locator('.bxs')).toContainText('Règles fixes de FanSight');
+  await expect(await method(r)).toContainText('Règles fixes de FanSight');
   // meilleurs joueurs : une équipe à la fois, trois lignes (marqueur, rebondeur, passeur), chiffres du match
   const l = box(page, 'Meilleurs joueurs');
   await expect(l.locator('.lhseg button')).toHaveText(['Jazz', 'Knicks']);
@@ -94,16 +99,21 @@ test('NBA terminé : Stats (tirs par zone, répartition, indices calculés), Jou
   await expect(t.first().locator('thead')).toContainText('+/-');
   await expect(page.locator('#match .bkdn').first()).toContainText('N’ont pas joué');
   await tab(page, 'pbp');
+  // le dernier quart-temps ouvert, les autres repliés avec leur score de fin
   const rows = page.locator('#match .bkp');
-  expect(await rows.count()).toBeGreaterThan(100);
+  expect(await periods(page)).toEqual(['4e quart-temps', '3e quart-temps', '2e quart-temps', '1er quart-temps']);
+  await expect(page.locator('#match .nfdv.on')).toHaveCount(1); await expect(period(page, 4)).toHaveClass(/\bon\b/);
+  await expect(page.locator('#match .nfdh .s')).toHaveText(['127-114', '103-90', '65-59', '30-23']); // ceux qu'ESPN donne quart-temps par quart-temps
+  const q4 = await rows.count(); await openPeriods(page);
+  expect(await rows.count()).toBeGreaterThan(q4); expect(await rows.count()).toBeGreaterThan(100);
   const txt = (await rows.allTextContents()).join('\n');
   expect(txt).toMatch(/réussit un tir à 3 points à \d+,\d\u00a0m/);
   expect(txt).not.toMatch(/\b(makes|misses|rebound|turnover|foul)\b/i);
   // Paniers et quart-temps
   await page.locator('#match [data-act="bk-f"][data-k="p"]').click(); await page.waitForTimeout(100);
   expect((await page.locator('#match .bkp').allTextContents()).every(s => /réussit/.test(s))).toBe(true);
-  await page.locator('#match [data-act="bk-q"][data-k="4"]').click(); await page.waitForTimeout(100);
-  expect(await page.locator('#match .bkp').count()).toBeGreaterThan(5);
+  expect(await period(page, 4).locator('.bkp').count()).toBeGreaterThan(5);
+  await period(page, 1).locator('.nfdh').click(); await expect(period(page, 1).locator('.bkp')).toHaveCount(0); // un quart-temps se replie aussi
   expect(errs).toEqual([]);
 });
 
@@ -112,11 +122,13 @@ test('direct simulé (QT3, 6:00) : trait du direct, probabilité du moment, rien
   await open(page, LIVE, { width: 320 });
   await expect(tabs(page)).toHaveText(['Match', 'Stats', 'Joueurs', 'Action par action', 'Classement']);
   const b = await boxes(page);
-  expect(b.slice(0, 3)).toEqual(['Écart au score', 'Probabilité de victoire', 'Lecture FanSight']);
+  expect(b.slice(0, 2)).toEqual(['L’histoire du match', 'La courbe du match']);
   expect(b).not.toContain('Meilleurs joueurs');
-  await expect(box(page, 'Écart au score').locator('.pill.live')).toHaveText('En direct');
-  await expect(box(page, 'Écart au score').locator('svg .now')).toHaveCount(1);
-  await expect(box(page, 'Probabilité de victoire')).toContainText('En ce moment : New York 40 %, Utah 60 %.');
+  // la dernière action sous le score, et elle mène à l'action par action
+  await expect(page.locator('#match .score .mdla')).toContainText('Balle perdue');
+  await expect(box(page, 'La courbe du match').locator('.pill.live')).toHaveText('En direct');
+  await expect(box(page, 'La courbe du match').locator('svg .now')).toHaveCount(1);
+  await expect(await curve(page, 'Probabilité')).toContainText('En ce moment : New York 40 %, Utah 60 %.');
   expect(await noScroll(page)).toBeLessThanOrEqual(0);
   for (const k of ['stats', 'players', 'pbp']) { await tab(page, k); expect(await noScroll(page)).toBeLessThanOrEqual(0); }
   expect(errs).toEqual([]);
@@ -125,14 +137,14 @@ test('direct simulé (QT3, 6:00) : trait du direct, probabilité du moment, rien
 test('NCAA : mi-temps, pas de plus-moins, actions écrites autrement par ESPN lues aussi', async ({ page }) => {
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   await open(page, LSU, { width: 390 });
-  await expect(box(page, 'Écart au score')).toContainText('MT2');
-  await expect(box(page, 'Lecture FanSight').locator('.mxrd').first()).toHaveText('LSU a signé la plus grosse série du match : 17-2 en 7 min, en 2e mi-temps (de 41-38 à 43-55).');
+  await expect(box(page, 'La courbe du match')).toContainText('MT2');
+  await expect(box(page, 'L’histoire du match').locator('.mxrd').first()).toHaveText('LSU a signé la plus grosse série du match : 17-2 en 7 min, en 2e mi-temps (de 41-38 à 43-55).');
   await tab(page, 'stats');
   expect(await boxes(page)).toContain('Par mi-temps');
   await tab(page, 'players');
   await expect(page.locator('#match .ptable thead').first()).not.toContainText('+/-');
   await tab(page, 'pbp');
-  await expect(page.locator('#match [data-act="bk-q"]')).toHaveText(['Tout le match', 'MT1', 'MT2']);
+  expect(await periods(page)).toEqual(['2e mi-temps', '1re mi-temps']); await openPeriods(page);
   const txt = (await page.locator('#match .bkp').allTextContents()).join('\n');
   expect(txt).toContain('réussit un dunk');
   expect(txt).toMatch(/Faute de [A-Z]/);

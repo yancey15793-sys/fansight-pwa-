@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test, expect, boot, homeReady } from '../support/fixtures.js';
+import { unfold } from '../support/match.js';
 
 // Demande n° 61 : aucun saut de page au toucher dans le centre de match et la page club.
 // Conditions de Safari sur iPhone : pas d'ancrage du défilement (overflow-anchor), que Chromium ferait à notre place.
@@ -30,6 +31,7 @@ const tap = (page, sc, sel, y = 520) => page.evaluate(async ([sc, sel, y]) => {
 test('centre de match : un segment ne fait pas bouger la page, les images restent', async ({ page }) => {
   await prep(page);
   await page.evaluate(id => openMatch(id), BHA);
+  await unfold(page, 'La forme');
   await expect(page.locator('#match [data-act="cx-f"][data-k="1"]')).toBeVisible();
   const r = await tap(page, '#match', '#match [data-act="cx-f"][data-k="1"]');
   expect(Math.abs(r.dy)).toBeLessThan(2);

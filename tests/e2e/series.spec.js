@@ -49,25 +49,20 @@ test('Knicks : la série en cours dans Matchs, dépliée sur ses matchs ; les ca
   expect(errs).toEqual([]);
 });
 
-test('l’avant-match : les séries des deux équipes, dans l’ordre de l’en-tête, à domicile pour celle qui reçoit', async ({ page }) => {
+test('l’avant-match, « À savoir » : une ligne par équipe, dans l’ordre de l’en-tête ; sans série, où elle en est', async ({ page }) => {
   await boot(page); await homeReady(page);
   const am = id => page.evaluate(async id => { const g = findGame(id);
     for (let i = 0; i < 100 && [g.home, g.away].some(t => srGames(g.lk, t.id).wait); i++) await new Promise(r => setTimeout(r, 100));
-    const d = document.createElement('div'); d.innerHTML = amStreaks(g); const q = s => [...d.querySelectorAll(s)].map(e => e.textContent);
-    return { h2: q('.bxh h2'), tm: q('.srtm b'), n: q('.srn'), t: q('.srt b'), sub: q('.srt small'), no: q('.srno'), bxs: q('.bxs')[0] || '' }; }, id);
-  // Wizards – Knicks : les Knicks (extérieur) d'abord ; les Wizards, qui reçoivent, sur trois défaites de suite
+    const d = document.createElement('div'); d.innerHTML = mdKnowPre(g, {}); const x = (e, s) => (e.querySelector(s) || {}).textContent || '';
+    return { h2: [...d.querySelectorAll('.bxh h2')].map(e => e.textContent), l: [...d.querySelectorAll('.srr:not(.knw)')].map(e => [x(e, '.srn'), x(e, '.srt b'), x(e, '.srt small')]), bxs: x(d, '.bxs') }; }, id);
+  // Wizards – Knicks : les Knicks (extérieur) d'abord, sans série de trois matchs ; les Wizards, qui reçoivent, sur trois défaites de suite
   const n = await am('401910135');
-  expect(n.h2).toEqual(['Les séries']);
-  expect(n.tm).toEqual(['Knicks', 'Wizards']);
-  // demande n° 77 : plus de « Aucune série de trois matchs » ; l'équipe sans série dit où elle en est
-  expect(n.no).toEqual(['Reste sur 2 victoires de suite.']);
-  expect([n.n, n.t, n.sub]).toEqual([['3'], ['défaites de suite'], ['Depuis le 12 décembre']]);
-  expect(n.bxs).toContain('avant ce match');
-  // Bayern – Brême : le club qui reçoit d'abord ; Brême sur trois matchs sans victoire, toutes compétitions
+  expect(n.h2).toEqual(['À savoir']);
+  expect(n.l).toEqual([['', 'Reste sur 2 victoires de suite', 'Knicks'], ['3', 'défaites de suite', 'Wizards · depuis le 12 décembre']]);
+  expect(n.bxs).toMatch(/^Calcul FanSight.*avant ce match\.$/);
+  // Bayern – Brême : Bayern n'a aucun match joué dans les données figées, rien à dire de lui ; Brême sur trois matchs sans victoire
   const f = await am('401884700');
-  // demande n° 77 : Bayern n'a aucun match joué dans les données figées, rien à dire de lui : son nom disparaît (avant : « Aucune série… »)
-  expect(f.tm).toEqual(['Bremen']);
-  expect([f.n, f.t, f.sub]).toEqual([['3'], ['matchs sans victoire'], ['Depuis le 27 novembre · toutes compétitions']]);
+  expect(f.l).toEqual([['3', 'matchs sans victoire', 'Bremen · depuis le 27 novembre · toutes compétitions']]);
 });
 
 test('la page d’un joueur : ses trois prochains caps, les plus proches d’abord', async ({ page }) => {

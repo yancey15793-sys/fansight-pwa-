@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test, expect, boot, homeReady } from '../support/fixtures.js';
+import { method, allEvents, periods, openPeriods, period } from '../support/match.js';
 
 // Centre de match football pendant et après le match (demande n° 58, 24 décembre 2026) : onglets Match, Stats,
 // Minute par minute et Joueurs. Vrais résumés ESPN (fixtures/match/espn.json) : Brighton–Ipswich (minute par minute
@@ -48,14 +49,19 @@ const box = (page, t) => page.locator('#match .amb', { has: page.locator('.bxh h
 test('match terminé : onglets, pression, lecture à règles fixes, chiffres et temps forts en miroir', async ({ page }) => {
   const calls = await open(page, BHA);
   await expect(tabs(page)).toHaveText(['Match', 'Stats', 'Minute par minute', 'Compos', 'Classement']);
-  expect(await boxes(page)).toEqual(['Pression', 'Lecture FanSight', 'En chiffres', 'Temps forts', 'Le stade']); // le lieu en bas depuis la demande n° 60
-  await expect(box(page, 'Pression').locator('.bxs')).toContainText('Calcul FanSight');
+  expect(await boxes(page)).toEqual(['L’histoire du match', 'Buts et tournants', 'En chiffres', 'Pression', 'À savoir', 'Avant ce match']);
+  // les buteurs sous le score, chacun de son côté
+  await expect(page.locator('#match .score .mgl .a li')).toHaveText([/^Diego Gómez 36', 59'$/, /^Pascal Gross 68'$/, /^Yankuba Minteh 82'$/]); await expect(page.locator('#match .score .mgl .b li')).toHaveCount(0);
+  await expect(await method(box(page, 'Pression'))).toContainText('Calcul FanSight');
   await expect(box(page, 'Pression').locator('svg .pzb')).not.toHaveCount(0);
-  await expect(box(page, 'Lecture FanSight').locator('.mxrd').first()).toHaveText('Brighton a pris le dessus entre la 5e et la 20e minute : 7 tirs contre 0.');
+  await expect(box(page, 'L’histoire du match').locator('.mxrd').first()).toHaveText('Brighton a pris le dessus entre la 5e et la 20e minute : 7 tirs contre 0.');
   // pas d'xG : API-Football n'a pas ce match ; la ligne disparaît
   await expect(box(page, 'En chiffres')).not.toContainText('xG');
+  // d'abord les buts et les tournants, dans l'ordre du match ; le reste des temps forts au toucher
+  const tl = box(page, 'Buts et tournants');
+  await expect(tl.locator('.mxtc.h')).toHaveText([/Diego Gómez/, /Diego Gómez/, /Pascal Gross/, /Yankuba Minteh/]);
+  await expect(tl.locator('.ptmr')).toHaveText('Les 17 temps forts'); await allEvents(tl);
   // temps forts : le club qui reçoit à gauche, celui qui se déplace à droite, repères en français
-  const tl = box(page, 'Temps forts');
   await expect(tl.locator('.mxth')).toContainText('Brighton');
   await expect(tl.locator('.mxtc.h', { hasText: 'Diego Gómez' })).toHaveCount(3); // deux buts, puis son remplacement
   await expect(tl.locator('.mxtc.a', { hasText: 'Jacob Greaves' })).toHaveCount(1);
@@ -86,6 +92,9 @@ test('Stats : groupes, carte des tirs aux positions d’ESPN, territoire signé 
 
 test('Minute par minute : réécrit en français, une faute comptée une fois, filtre des temps forts', async ({ page }) => {
   await open(page, BHA); await tab(page, 'mpm');
+  // la seconde période ouverte, la première repliée avec son score
+  expect(await periods(page)).toEqual(['2e mi-temps', '1re mi-temps']); await expect(page.locator('#match .nfdv.on')).toHaveCount(1); await expect(period(page, 2)).toHaveClass(/\bon\b/);
+  await expect(page.locator('#match .nfdh .s')).toHaveText(['4-0', '1-0']); await openPeriods(page);
   const all = page.locator('#match .mxm');
   const n = await all.count(); expect(n).toBeGreaterThan(60);
   const txt = (await page.locator('#match .mxm, #match .mxmk').allTextContents()).join('\n');
@@ -104,14 +113,19 @@ test('en direct à la 67e : pression jusqu’à la minute en cours, lecture des 
   await expect(page.locator('#match .stl')).toContainText('EN DIRECT');
   await expect(box(page, 'Pression').locator('.pill.live')).toHaveText('En direct');
   await expect(box(page, 'Pression').locator('.mxnow')).toHaveCount(1);
-  await expect(box(page, 'Lecture FanSight').locator('.mxrd').first()).toHaveText('Brighton a tiré 3 fois ces 15 dernières minutes, Ipswich pas une fois.');
-  await expect(box(page, 'Temps forts').locator('.mxtc')).not.toContainText(['Yankuba Minteh']);
+  await expect(box(page, 'L’histoire du match').locator('.mxrd').first()).toHaveText('Brighton a tiré 3 fois ces 15 dernières minutes, Ipswich pas une fois.');
+  // la dernière action sous le score ; elle mène à la minute par minute
+  const la = page.locator('#match .score .mdla'); await expect(la).toHaveText('67\'Hors-jeu de Charalampos Kostoulas (Brighton).');
+  // pendant le match, le plus récent d'abord ; rien de ce qui n'est pas encore arrivé
+  const tl = box(page, 'Buts et tournants'); await expect(tl.locator('.mxtm b')).toHaveText(['2–0', '1–0']); await allEvents(tl);
+  await expect(tl).not.toContainText('Yankuba Minteh');
+  await la.click(); await expect(page.locator('#match .mtabs [data-k="mpm"]')).toHaveClass(/\bon\b/);
 });
 
 test('xG et notes d’API-Football : chiffres, mieux notés, onglet Joueurs ; sans tirs détaillés, pas de courbe', async ({ page }) => {
   await open(page, OLY, { af: AFM });
   await expect(tabs(page)).toHaveText(['Match', 'Stats', 'Minute par minute', 'Joueurs', 'Compos']);
-  expect(await boxes(page)).toEqual(['En chiffres', 'Les mieux notés', 'Temps forts', 'Le stade']);
+  expect(await boxes(page)).toEqual(['L’histoire du match', 'Buts et tournants', 'En chiffres', 'Les mieux notés', 'À savoir', 'Avant ce match']);
   const xg = box(page, 'En chiffres').locator('.stat', { hasText: 'Buts attendus (xG)' });
   await expect(xg).toContainText('0,86'); await expect(xg).toContainText('0,97');
   await expect(box(page, 'En chiffres').locator('.bxs')).toHaveText('xG : API-Football. Le reste : ESPN.');

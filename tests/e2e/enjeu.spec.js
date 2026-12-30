@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test, expect, boot, homeReady, FAVS } from '../support/fixtures.js';
+import { method } from '../support/match.js';
 
 // Liste du 29 décembre 2026, n° 2 : « L'enjeu du match » (fonctions `ej…`), dans l'avant-match : la place de chaque équipe après une victoire,
 // un nul ou une défaite. Classements figés, ceux d'ESPN : la Premier League du 29 décembre 2026, le Brésil du 20 novembre, la Ligue des champions
@@ -33,7 +34,7 @@ test('Premier League : trois résultats, la place de chaque club, la zone et les
   expect((await says(page)).sort()).toEqual(['Une victoire ferait entrer Leeds dans la zone « Ligue des champions ».', 'Une victoire ferait passer Hull devant Leeds.', 'Une victoire par au moins 3 buts d’écart ferait entrer Hull dans la zone « Ligue Europa ».']);
   await expect(box(page).locator('.ejx')).toHaveText('2 autres matchs de Premier League d’ici la fin du vendredi 18 décembre peuvent encore changer ces places.');
   await expect(box(page).locator('.lhleg')).toHaveText('Ligue des champions'); await expect(box(page).locator('.ejp.zc-cl')).toHaveText('4e▲ 2'); await expect(box(page).locator('.ejp.eq b')).toHaveText(['9e']); // une place inchangée est en gris
-  await expect(box(page).locator('.bxs')).toContainText('Places données pour un but d’écart. Aucune projection.');
+  await expect(await method(box(page))).toContainText('Places données pour un but d’écart. Aucune projection.');
   // juste après le coup d'envoi, avant le stade ; toucher un club ouvre sa page
   const h = await page.locator('#match .amb').evaluateAll(l => l.map(s => s.getAttribute('aria-labelledby'))); expect(h.indexOf('am-ej')).toBe(1);
   await box(page).locator('.ejt').first().click(); await expect(page.locator('#page')).toContainText('Hull'); expect(errs).toEqual([]);
@@ -52,7 +53,7 @@ test('chaque place annoncée est celle que donne le score, pour toutes les affic
 test('fin de saison : un titre, une relégation, ce qui serait décidé pour de bon', async ({ page }) => {
   await start(page, { fav: [...FAVS, 'L:bsa'] });
   await play(page, 'bsa', BSA, '2029', '819'); await expect(box(page)).toBeVisible(); // Palmeiras (73 pts) - Flamengo (79 pts), trois matchs à jouer
-  expect((await says(page))[0]).toBe('Une victoire sacrerait Flamengo champion.'); await expect(box(page).locator('.bxs')).toContainText('à égalité, les victoires, la différence de buts'); await expect(box(page).locator('.ejx')).toHaveCount(0);
+  expect((await says(page))[0]).toBe('Une victoire sacrerait Flamengo champion.'); await expect(await method(box(page))).toContainText('à égalité, les victoires, la différence de buts'); await expect(box(page).locator('.ejx')).toHaveCount(0);
   await play(page, 'bsa', BSA, '4936', '3458'); await expect(box(page).locator('.ejt').first()).toContainText('Remo'); // Remo : 32 points, trois matchs, le 16e en a 40
   expect((await says(page))[0]).toBe('Un nul ou une défaite reléguerait Remo.');
 });
@@ -62,7 +63,7 @@ test('NBA : la conférence, une égalité nommée, le play-in ; NHL : la divisio
   await expect(box(page).locator('.ejt small')).toHaveText(['6e · Ouest', '2e · Est']);
   expect(await cells(page)).toEqual([['Victoire des Mavericks', '6e', '3e · ▼ 1'], ['Victoire des 76ers', '7e ou 8e · À égalité avec les Trail Blazers', '2e']]);
   expect(await says(page)).toEqual(['Une défaite ferait descendre les Mavericks dans la zone « Play-in ».']); await expect(box(page).locator('.lhleg span')).toHaveText(['Playoffs', 'Play-in']);
-  await expect(box(page).locator('.bxs')).toContainText('Les règles de départage de la ligue ne sont pas appliquées.');
+  await expect(await method(box(page))).toContainText('Les règles de départage de la ligue ne sont pas appliquées.');
   await page.evaluate(() => closeMatch()); await expect(page.locator('#match')).not.toHaveClass(/\bon\b/); await page.waitForTimeout(500); await page.evaluate(() => openMatch('401892950')); await expect(box(page).locator('.ejt small')).toHaveText(['8e · Atlantique', '5e · Métropolitaine'], { timeout: 20000 }); // Capitals - Red Wings
   expect(await cells(page)).toEqual([['Victoire des Red Wings', '8e', '5e · 4e si défaite en prolongation'], ['Victoire des Capitals', '8e', '3e · ▲ 2']]);
   expect(await says(page)).toEqual(['Une victoire ferait entrer les Capitals dans la zone « Playoffs ».']);

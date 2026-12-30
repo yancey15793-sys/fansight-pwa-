@@ -29,9 +29,16 @@ test('le bouton, le film en vingt secondes au plus, l’instant présent, puis l
 });
 
 test('toucher la page annule le retour ; « Voir le direct » y ramène', async ({ page }) => {
-  await start(page); await btn(page).click(); await toEnd(page); await expect(page.locator('#page .mngo')).toBeVisible(); await page.locator('#mnls li').nth(1).click(); await page.waitForTimeout(3200);
+  await start(page); await btn(page).click(); await toEnd(page); await expect(page.locator('#mnpl')).toHaveAttribute('aria-label', 'Revoir le film'); await page.locator('#mnls li').nth(1).click(); await page.waitForTimeout(3200);
   expect(await page.evaluate(() => PG.stack.length)).toBe(1); await expect(page.locator('#mnpl')).toHaveAttribute('aria-label', 'Revoir le film');
   await page.locator('#page .mngo').click(); await expect.poll(() => page.evaluate(() => PG.stack.length)).toBe(0); await expect(page.locator('#match .score .big')).toHaveText('1-1');
+});
+
+test('toucher la page dès que « Voir le direct » apparaît, juste avant la dernière image, annule aussi le retour ; revoir le film le rend', async ({ page }) => {
+  await start(page); await btn(page).click();
+  await page.evaluate(() => { mnPlay(true); MN.s = MN.lf.f.D - .2; mnDraw(findGame('920001'), MN.lf.f, true); document.querySelector('#mnls li').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); });
+  await expect(page.locator('#mnpl')).toHaveAttribute('aria-label', 'Revoir le film'); await page.waitForTimeout(3200); expect(await page.evaluate(() => PG.stack.length)).toBe(1);
+  await toEnd(page); await expect.poll(() => page.evaluate(() => PG.stack.length), { timeout: 6000 }).toBe(0);
 });
 
 test('le film est figé à l’ouverture : un but marqué pendant qu’il passe attend le direct', async ({ page }) => {
