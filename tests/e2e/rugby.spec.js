@@ -1,5 +1,6 @@
 import { test, expect } from '../support/fixtures.js';
 import { ruBoot, ruFollow } from '../support/rugby.js';
+import { unfold } from '../support/match.js';
 
 // Le rugby (n° 11 de la liste du 29 décembre 2026) : Top 14, Champions Cup, Tournoi des Six Nations et Coupe du monde 2027.
 // Données figées : la saison relevée chez ESPN le 29 décembre 2026 (support/rugby.js), horloge à 14 h ce jour-là en Guadeloupe.
@@ -44,7 +45,7 @@ test('page de la France : le Tournoi joué, la Coupe du monde à venir, pas de b
 test('un match joué : écart au score, points, temps forts, forme de cinq matchs, les deux quinze, le classement', async ({ page }) => {
   await ruBoot(page); await match(page, 't14', '25922', '604451'); const m = page.locator('#match');
   await expect(m).toContainText('Écart au score'); await expect(m).toContainText('Plus gros écart : 25 points pour Toulouse.');
-  await expect(m).toContainText('Julien Marchand'); await expect(m).toContainText('Essai, transformé par Thomas Ramos'); await expect(m).toContainText('Les cinq matchs joués avant celui-ci'); await expect(m).not.toContainText('n’apparaissent pas');
+  await expect(m).toContainText('Julien Marchand'); await expect(m).toContainText('Essai, transformé par Thomas Ramos'); await unfold(page, 'La forme'); await expect(m).toContainText('Les cinq matchs joués avant celui-ci'); await expect(m).not.toContainText('n’apparaissent pas');
   await expect(m.locator('.mtabs button')).toHaveText(['Match', 'Compos', 'Classement']); // pas de statistiques d'ESPN en Top 14 : pas d'onglet vide
   await mtab(page, 'lineup').click(); await expect(m.locator('.lupt.ru .lup')).toHaveCount(30); await expect(m).toContainText('Dupont'); await expect(m).toContainText('Peato Mauvaka');
   await mtab(page, 'table').click(); await expect(m).toContainText('Section Paloise'); expect(await fits(page)).toBe(true);
@@ -60,7 +61,7 @@ test('avant-match : la journée, le diffuseur ; une heure pas fixée le dit au l
   await ruBoot(page); await match(page, 't14', '25922', '604452'); const m = page.locator('#match');
   await expect(m).toContainText('14e journée'); await expect(m).toContainText('Canal+'); await expect(m).toContainText('16:00');
   const id = await page.evaluate(() => Object.values(D.extra).find(g => g.lk === 't14' && g.tba && [g.home.id, g.away.id].includes('25922')).id);
-  await page.evaluate(() => closeMatch()); await page.waitForTimeout(700); await match(page, 't14', '25922', id); await expect(m).toContainText('Clermont'); await expect(m).toContainText('· À FIXER'); await expect(m).toContainText('heure à fixer');
+  await page.evaluate(() => closeMatch()); await page.waitForTimeout(700); await match(page, 't14', '25922', id); await expect(m).toContainText('Clermont'); await expect(m).toContainText('· À FIXER'); await expect(m.locator('.amr', { hasText: 'Horaire' })).toContainText('Heure à fixer');
 });
 
 test('en direct (simulé) : le score, le multiplex et le fil ; en mode sans spoiler, rien ne s’affiche', async ({ page }) => {

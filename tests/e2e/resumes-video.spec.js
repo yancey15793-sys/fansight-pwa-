@@ -136,7 +136,7 @@ test('fiche d\'un match joué : résumé vidéo sous le score, lecteur YouTube, 
     return x && { id: x.id, home: x.home.short, away: x.away.short, date: x.date }; });
   test.skip(!g, 'aucun match terminé dans les données figées');
   await page.evaluate(id => openMatch(id), g.id);
-  const box = page.locator('#match .ytm');
+  const box = page.locator('#match section[aria-labelledby="ytmh"]');
   await expect(box.locator('.bxh h2')).toHaveText('Résumé vidéo', { timeout: 10000 });
   // un seul résumé par match, le premier paru
   await expect(box.locator('[data-act="yt-vid"]')).toHaveCount(1);
@@ -145,9 +145,10 @@ test('fiche d\'un match joué : résumé vidéo sous le score, lecteur YouTube, 
   expect(calls).toBeGreaterThan(0);
   // gardé sur l'appareil
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sifflet.yt')).e.map(x => x.yt))).toContain('cccccccccc1');
-  // la boîte reste sous le score sur les autres onglets
-  await page.locator('#match .mtabs [data-k="stats"]').click();
-  await expect(box).toHaveCount(1);
+  // première boîte de l'onglet Match, et de lui seul : les autres onglets commencent par ce qu'ils annoncent
+  expect(await page.locator('#match .lbx').first().getAttribute('aria-labelledby')).toBe('ytmh');
+  await page.locator('#match .mtabs [data-k="stats"]').click(); await expect(box).toHaveCount(0);
+  await page.locator('#match .mtabs [data-k="res"]').click(); await expect(box).toHaveCount(1);
   // lecteur : YouTube sans cookies, et un lien pour ouvrir dans YouTube
   await box.locator('[data-act="yt-vid"]').click();
   await expect(page.locator('#lhplay iframe')).toHaveAttribute('src', /^https:\/\/www\.youtube-nocookie\.com\/embed\/cccccccccc1\?/);
@@ -156,7 +157,7 @@ test('fiche d\'un match joué : résumé vidéo sous le score, lecteur YouTube, 
   await expect(page.locator('#lhplay iframe')).toHaveCount(0);
   // mode sans spoiler sur la compétition : plus aucune vidéo
   await page.evaluate(lk => { S.spoiler[lk] = true; renderMatch(); }, await page.evaluate(id => findGame(id).lk, g.id));
-  await expect(page.locator('#match .ytm')).toHaveCount(0);
+  await expect(page.locator('#match section[aria-labelledby="ytmh"]')).toHaveCount(0);
 });
 
 test('aucun résumé trouvé : aucune boîte, aucun message', async ({ page }) => {
@@ -167,5 +168,5 @@ test('aucun résumé trouvé : aucune boîte, aucun message', async ({ page }) =
   test.skip(!id, 'aucun match terminé dans les données figées');
   await page.evaluate(id => openMatch(id), id);
   await page.waitForTimeout(1500);
-  await expect(page.locator('#match .ytm')).toHaveCount(0);
+  await expect(page.locator('#match section[aria-labelledby="ytmh"]')).toHaveCount(0);
 });

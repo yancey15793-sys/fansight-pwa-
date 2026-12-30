@@ -1,4 +1,5 @@
 import { test, expect, boot, homeReady } from '../support/fixtures.js';
+import { method } from '../support/match.js';
 
 // Les faits du match (demande n° 6 de la liste, prototype validé le 27 décembre 2026, « Oui ») : après le match, une boîte en tête
 // de l'onglet Match donne trois faits au plus (deux par équipe), calculés par FanSight d'après le calendrier ESPN de chaque club
@@ -27,7 +28,8 @@ const sched = (page, lk, id, ids) => page.evaluate(([lk, id, ids]) => {
 const season = (page, lk, id, y, ids, fail) => page.evaluate(([lk, id, y, ids, fail]) => {
   D.tsea[tsK({ lk, id }, y)] = { at: now(), games: ids.map(findGame), fail: !!fail, p: null };
 }, [lk, id, y, ids, fail]);
-const fx = page => page.locator('#match .fxbx');
+// depuis la page rangée (30 décembre 2026), les faits sont les premières lignes de « À savoir », sa méthode se lit au toucher
+const fx = page => page.locator('#match .mdkn');
 async function openRes(page, id) {
   await page.evaluate(id => openMatch(id), id);
   await page.evaluate(() => { const x = document.querySelector('#match .mtabs [data-k="res"]'); if (x) x.click(); });
@@ -56,17 +58,16 @@ test('football : trois faits en tête de l’onglet Match, le vainqueur d’abor
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   const id = await soccer(page);
   await openRes(page, id);
-  await expect(fx(page)).toBeVisible({ timeout: 15000 });
+  await expect(fx(page)).toBeVisible({ timeout: 15000 }); await method(fx(page));
   await expect(fx(page).locator('.bxs')).not.toContainText('Recherche en cours', { timeout: 15000 });
-  await expect(fx(page).locator('.bxh h2')).toHaveText('Les faits du match');
+  await expect(fx(page).locator('.bxh h2')).toHaveText('À savoir');
   await expect(fx(page).locator('.fxr .srt b')).toHaveText(['Première victoire contre Ipswich depuis le 10 novembre 2024', '6e victoire de suite', '6e défaite de suite']);
   await expect(fx(page).locator('.fxr .srt small').first()).toHaveText('Brighton · 2 matchs sans victoire contre Ipswich entre-temps');
   await expect(fx(page).locator('.fxr .srt small').nth(1)).toHaveText('Brighton · depuis le 1er novembre · toutes compétitions');
   await expect(fx(page).locator('.fxr .svtl')).toHaveCount(3);
   await expect(fx(page).locator('.bxs')).toContainText('Calcul FanSight d’après ESPN : les matchs de la saison (toutes compétitions), les saisons passées depuis 2005-06 pour une dernière fois');
   await expect(fx(page).locator('.bxs')).toContainText('Aucune projection.');
-  // la boîte est la première de l'onglet
-  expect(await page.evaluate(() => { const b = $('#match .fxw'); return !!b && !b.previousElementSibling && !!b.querySelector('.fxbx'); })).toBe(true);
+  await expect(fx(page).locator('.srr').first()).toHaveClass(/fxr/); // les faits en tête de la boîte
   // déplier la dernière fois : de la victoire de 2024 à ce match
   await fx(page).locator('.fxr .srh').first().click();
   await expect(fx(page).locator('.fxr .srh').first()).toHaveAttribute('aria-expanded', 'true');
@@ -79,7 +80,7 @@ test('football : trois faits en tête de l’onglet Match, le vainqueur d’abor
 test('le club suivi passe en premier (sa série avant la dernière fois du vainqueur) ; une saison passée illisible n’invente pas de dernière fois', async ({ page }) => {
   const id = await soccer(page, { clubs: ['C:liv', 'L:pl'], lose: 364 }); // Liverpool, le club suivi, perd le match
   await season(page, 'pl', '331', 2024, [], true); // la saison 2024-25 n'a pas pu être lue
-  await openRes(page, id);
+  await openRes(page, id); await expect(fx(page)).toBeVisible({ timeout: 15000 }); await method(fx(page));
   await expect(fx(page).locator('.bxs')).not.toContainText('Recherche en cours', { timeout: 15000 });
   const t = await fx(page).locator('.fxr .srt b').allTextContents();
   expect(t[0]).toBe('6e défaite de suite');

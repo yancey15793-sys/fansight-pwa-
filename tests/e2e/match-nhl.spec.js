@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test, expect, boot, homeReady } from '../support/fixtures.js';
+import { allEvents, periods, openPeriods, period } from '../support/match.js';
 
 // Centre de match NHL pendant et après le match (demande n° 63, 25 décembre 2026) : onglets Match, Stats, Joueurs,
 // Action par action et Classement. Vrais résumés ESPN (fixtures/match/nhl.json), allégés des champs que l'app ne lit pas :
@@ -47,10 +48,10 @@ test('NHL terminé : pression, lecture à règles fixes, chiffres, trois étoile
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   await open(page, FIN);
   await expect(tabs(page)).toHaveText(['Match', 'Stats', 'Joueurs', 'Action par action', 'Classement']);
-  expect((await boxes(page)).slice(0, 6)).toEqual(['Pression', 'Lecture FanSight', 'En chiffres', 'Les trois étoiles', 'Les gardiens', 'Temps forts']);
+  expect(await boxes(page)).toEqual(['L’histoire du match', 'Buts et tournants', 'Les trois étoiles', 'Les gardiens', 'En chiffres', 'Pression', 'À savoir', 'Avant ce match']);
   await expect(page.locator('#match .amb', { hasText: 'En ce moment' })).toHaveCount(0); // seulement pendant le match
   await expect(box(page, 'Pression').locator('svg .mxnow')).toHaveCount(0);
-  await expect(box(page, 'Lecture FanSight').locator('.mxrd')).toHaveText(['Le but de la victoire est celui d’Andrew Copp, en 3e période à 11:00 : le 4e but de Detroit.']);
+  await expect(box(page, 'L’histoire du match').locator('.mxrd')).toHaveText(['Le but de la victoire est celui d’Andrew Copp, en 3e période à 11:00 : le 4e but de Detroit.']);
   const k = box(page, 'En chiffres');
   await expect(k.locator('.stat small')).toHaveText(['Tirs cadrés', 'Tentatives de tir', 'Engagements gagnés', 'Supériorité numérique', 'Mises en échec', 'Minutes de pénalité']);
   await expect(k.locator('.stat').nth(1)).toContainText('57');
@@ -65,7 +66,9 @@ test('NHL terminé : pression, lecture à règles fixes, chiffres, trois étoile
   await expect(gk.locator('.amkt b')).toHaveText(['Sergei Bobrovsky', 'Michal Postava']);
   await expect(gk.locator('.amkt em')).toHaveText(['Gardien battu', 'Gardien vainqueur']);
   await expect(gk.locator('.amkp').last().locator('.amks')).toContainText('87,5');
-  const t = box(page, 'Temps forts');
+  // les buts d'abord, les pénalités au toucher
+  const t = box(page, 'Buts et tournants');
+  await expect(t.locator('.mxtl')).toHaveCount(9); await expect(t).not.toContainText('Bagarre'); await allEvents(t); await expect(t.locator('.mxtl')).toHaveCount(15);
   await expect(t.locator('.mxmk')).toHaveText(['1re période', '2e période', '3e période']);
   await expect(t.locator('.mxtl').first()).toContainText('Jack Roslovic');
   await expect(t.locator('.mxtl').first()).toContainText('Passes d’Auston Matthews et de Jake McCabe · tir sec');
@@ -99,14 +102,17 @@ test('NHL terminé : carte des tirs ramenée vers une cage, zones, Stats, Joueur
   await expect(j.first().locator('.nfpg').first().locator('tbody tr').first()).toContainText('A. Matthews');
   await expect(j.first().locator('.nfpg').first().locator('tbody tr').first()).toContainText('7/19');
   await tab(page, 'pbp');
+  // la dernière période ouverte, les autres repliées avec leur score de fin
+  expect(await periods(page)).toEqual(['3e période', '2e période', '1re période']); await expect(page.locator('#match .nfdv.on')).toHaveCount(1); await expect(period(page, 3)).toHaveClass(/\bon\b/);
+  await expect(page.locator('#match .nfdh .s')).toHaveText(['3-6', '1-3', '1-2']); // ceux qu'ESPN donne période par période
+  await openPeriods(page);
   const all = await page.locator('#match .bkp').count(); expect(all).toBeGreaterThan(150);
   // la plus récente en haut
   await expect(page.locator('#match .mxmk').first()).toContainText('Fin du match');
   await expect(page.locator('#match .bkp.sc').first()).toContainText('But de Lucas Raymond (Red Wings) sur un tir sec dans la cage vide, son 14e de la saison. Sans passe.');
   await page.locator('#match [data-act="bk-f"][data-k="p"]').click();
   await expect(page.locator('#match .bkp')).toHaveCount(15); // 9 buts et 6 pénalités
-  await page.locator('#match [data-act="bk-q"][data-k="1"]').click();
-  await expect(page.locator('#match .bkp')).toHaveCount(4);
+  await expect(period(page, 1).locator('.bkp')).toHaveCount(4);
   await expect(page.locator('#match .bkp', { hasText: 'Pénalité contre Marco Kasper' })).toContainText('retenue');
   await page.locator('#match [data-act="bk-f"][data-k="a"]').click();
   // aucune action en anglais
@@ -117,8 +123,8 @@ test('NHL terminé : carte des tirs ramenée vers une cage, zones, Stats, Joueur
 test('NHL aux tirs au but : la lecture, chaque tir au but dans les temps forts et l’onglet TAB', async ({ page }) => {
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   await open(page, SO);
-  await expect(box(page, 'Lecture FanSight').locator('.mxrd').first()).toHaveText('St. Louis l’emporte aux tirs au but : 1 sur 3, contre 0 sur 3 pour Tampa Bay.');
-  const t = box(page, 'Temps forts');
+  await expect(box(page, 'L’histoire du match').locator('.mxrd').first()).toHaveText('St. Louis l’emporte aux tirs au but : 1 sur 3, contre 0 sur 3 pour Tampa Bay.');
+  const t = box(page, 'Buts et tournants');
   await expect(t.locator('.mxmk').last()).toHaveText('Tirs au but');
   await expect(t.locator('.mxtl', { hasText: 'Tir au but' })).toHaveCount(6);
   await expect(t.locator('.mxtl', { hasText: 'Connor McMichael' })).toContainText('Tir au but réussi');
@@ -126,7 +132,7 @@ test('NHL aux tirs au but : la lecture, chaque tir au but dans les temps forts e
   await tab(page, 'players');
   await expect(page.locator('#match .amb.mxjt').first().locator('.nfpg').last().locator('thead')).toContainText('TAB');
   await tab(page, 'pbp');
-  await expect(page.locator('#match [data-act="bk-q"]')).toHaveText(['Tout le match', '1re pér.', '2e pér.', '3e pér.', 'Prol.', 'TAB']);
+  expect(await periods(page)).toEqual(['Tirs au but', 'Prolongation', '3e période', '2e période', '1re période']); await openPeriods(page);
   await expect(page.locator('#match .bkp').first()).toContainText('Tir au but réussi par Connor McMichael (tir sec).');
   await expect(page.locator('#match .bkp', { hasText: 'Anthony Cirelli' }).first()).toContainText('Tir au but d’Anthony Cirelli, arrêté par Joel Hofer.');
   expect(errs).toEqual([]);

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test, expect, boot, homeReady } from '../support/fixtures.js';
+import { curve } from '../support/match.js';
 
 // Centre de match NFL pendant et après le match (demande n° 62, 24 décembre 2026) : onglets Match, Stats, Joueurs,
 // Séries et Classement. Vrai résumé ESPN (fixtures/match/nfl.json) : Patriots–Chiefs du 21 décembre 2026 (23-20),
@@ -51,14 +52,15 @@ test('NFL terminé : terrain des séries, probabilité d’ESPN, lecture à règ
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   await open(page, ID);
   await expect(tabs(page)).toHaveText(['Match', 'Stats', 'Joueurs', 'Séries', 'Classement']);
-  expect((await boxes(page)).slice(0, 6)).toEqual(['Le terrain des séries', 'Probabilité de victoire', 'Lecture FanSight', 'En chiffres', 'Meilleurs joueurs', 'Les points']);
+  expect(await boxes(page)).toEqual(['L’histoire du match', 'Les points', 'Meilleurs joueurs', 'En chiffres', 'Le fil du match', 'À savoir', 'Avant ce match']);
   await expect(page.locator('#match .amb', { hasText: 'En ce moment' })).toHaveCount(0); // seulement pendant le match
-  const c = box(page, 'Le terrain des séries');
+  const c = box(page, 'Le fil du match');
+  await expect(c.locator('[data-act="md-c"]')).toHaveText(['Terrain des séries', 'Probabilité']);
   await expect(c.locator('svg .br')).toHaveCount(20);
   await expect(c.locator('svg .mk.td')).toHaveCount(4);
   await expect(c).toContainText('Patriots : 10 séries, 5 avec des points. Chiefs : 10 séries, 4 avec des points.');
-  await expect(box(page, 'Probabilité de victoire')).toContainText('Au plus bas, New England n’avait que 3 % de chances de gagner selon ESPN, au 4e quart-temps.');
-  const r = box(page, 'Lecture FanSight');
+  await expect(await curve(page, 'Probabilité')).toContainText('Au plus bas, New England n’avait que 3 % de chances de gagner selon ESPN, au 4e quart-temps.');
+  const r = box(page, 'L’histoire du match');
   await expect(r.locator('.mxrd')).toHaveText(['New England a pris l’avance pour de bon au 4e quart-temps, à 0:08 de la fin : un touchdown au bout d’une série de 10 actions et 59 yards.',
     'New England a converti 9 de ses 17 troisièmes tentatives (53 %), Kansas City 3 sur 11 (27 %).']);
   const k = box(page, 'En chiffres');
@@ -124,7 +126,7 @@ test('NFL en direct (simulation) : la situation, la série en cours ouverte, san
   await expect(s).toContainText('Série en cours : 3 actions, perte de 5 yards.');
   await expect(s.locator('.nfsl')).toContainText('Sack de C. Jones sur T. DeVito, perte de 8 yards.');
   await expect(s.locator('svg .ls')).toHaveCount(1); await expect(s.locator('svg .fd')).toHaveCount(1);
-  await expect(box(page, 'Le terrain des séries').locator('svg .mk.lv')).toHaveCount(1);
+  await expect(box(page, 'Le fil du match').locator('svg .mk.lv')).toHaveCount(1);
   await expect(page.locator('#match .amb', { hasText: 'Meilleurs joueurs' })).toHaveCount(0);
   await tab(page, 'drv');
   const d = page.locator('#match .nfdv').first();

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test, expect, boot, homeReady } from '../support/fixtures.js';
+import { unfold, mLine } from '../support/match.js';
 
 // Forme, confrontations et lieu en bas de l'onglet Match pendant et après le match (demande n° 60, 24 décembre 2026).
 // Vrais résumés ESPN des fixtures du centre de match, complétés par ce qu'ESPN y met encore après le match
@@ -30,28 +31,32 @@ async function open(page, id, { width, spoiler } = {}) {
 }
 const boxes = page => page.locator('#match .amb .bxh h2').allTextContents();
 const box = (page, t) => page.locator('#match .amb', { has: page.locator('.bxh h2', { hasText: t }) });
+// « Avant ce match » : des lignes repliées, chacune avec sa conclusion
+const lines = page => box(page, 'Avant ce match').locator('.mdl .srt b').allTextContents();
 const cells = async b => (await b.locator('.fc .rs').allTextContents()).map(s => s.trim());
 
 test('football terminé : forme lue dans le résumé, face-à-face, stade avec l’affluence et sans météo', async ({ page }) => {
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   const asked = await open(page, BHA);
-  expect((await boxes(page)).slice(-3)).toEqual(['Forme', 'Face-à-face', 'Le stade']);
+  expect((await boxes(page)).slice(-1)).toEqual(['Avant ce match']); expect(await lines(page)).toEqual(['La forme', 'Face-à-face', 'American Express Stadium']);
+  await expect(mLine(page, 'La forme').locator('.wkc').first().locator('i')).toHaveText(['N', 'N', 'N', 'V', 'N']); // Brighton, sans rien toucher
   // en football, la forme vient du résumé ; les calendriers demandés sont ceux des faits du match (demande n° 6 de la liste), chacun une fois
   expect(new Set(asked).size).toBe(asked.length);
-  const f = box(page, 'Forme');
+  const f = await unfold(page, 'La forme');
   await expect(f.locator('.lhseg button')).toHaveText(['Brighton', 'Ipswich']);
   expect(await cells(f)).toEqual(['0-0', '0-0', '2-2', '2-1', '1-1']);
   await expect(f.locator('.amfh em')).toHaveText('7 pts sur 15');
   await expect(f.locator('.bxs')).toContainText('Les cinq matchs joués avant celui-ci');
   await f.locator('.lhseg button', { hasText: 'Ipswich' }).click();
-  await expect(box(page, 'Forme').locator('.amfh > span:not(.lg)')).toHaveText('Ipswich');
-  const h = box(page, 'Face-à-face');
+  await expect(f.locator('.amfh > span:not(.lg)')).toHaveText('Ipswich');
+  await expect(mLine(page, 'Face-à-face').locator('.srt small')).toHaveText('1 victoire chacun sur les 5 dernières rencontres');
+  const h = await unfold(page, 'Face-à-face');
   await expect(h.locator('.amh')).toHaveCount(5);
   await expect(h).not.toContainText('20 déc.'); // le match affiché n'y entre pas
-  const v = box(page, 'Le stade');
-  await expect(v).toContainText('American Express Stadium');
-  await expect(v.locator('.amt')).toHaveText([/Affluence\s*31\s?660 spectateurs/]);
-  await expect(v).not.toContainText('Météo');
+  // le stade : la ville, le pays et l'affluence sur la ligne ; rien de plus à lire, donc rien à déplier
+  const v = mLine(page, 'American Express Stadium');
+  await expect(v.locator('.srt small')).toHaveText(/^Falmer, Angleterre · 31\s?660 spectateurs$/);
+  await expect(v.locator('button')).toHaveCount(0); await expect(v).not.toContainText('Météo');
   expect(errs).toEqual([]);
 });
 
@@ -61,38 +66,36 @@ test('NBA terminé : forme lue dans le calendrier, avant ce match, série de la 
   expect([...new Set(asked.map(k => k.split('?')[0]))].sort()).toEqual(['basketball/nba:18', 'basketball/nba:26']);
   // les faits du match lisent aussi le calendrier de la saison (déjà lu par la forme) et les saisons passées, chacune une fois
   const past = asked.filter(k => /season=/.test(k)); expect(past.length).toBeGreaterThan(0); expect(new Set(past).size).toBe(past.length);
-  expect((await boxes(page)).slice(-3)).toEqual(['Forme', 'Dernière confrontation', 'L’aréna']);
-  const f = box(page, 'Forme');
+  expect((await boxes(page)).slice(-1)).toEqual(['Avant ce match']); expect(await lines(page)).toEqual(['La forme', 'Dernière confrontation', 'Madison Square Garden']);
+  const f = await unfold(page, 'La forme');
   await expect(f.locator('.lhseg button')).toHaveText(['Jazz', 'Knicks']);
   // les cinq défaites du Jazz avant sa victoire à New York, score du Jazz d'abord
   expect(await cells(f)).toEqual(['123-137', '115-119', '96-131', '129-144', '115-119']);
   await expect(f.locator('.amfh em')).toHaveText('0 V · 5 D');
   await expect(f.locator('button.fc')).toHaveCount(5); // une case rouvre ce match
-  const c = box(page, 'Dernière confrontation');
-  await expect(c).toContainText('Première rencontre de la saison');
+  const c = await unfold(page, 'Dernière confrontation');
+  await expect(c).toContainText('Première rencontre de la saison'); await expect(c.getByText('Encore une rencontre cette saison : 30 décembre')).toHaveCount(1); // lue sur la ligne, pas redite dessous
   await expect(c).not.toContainText('127');
-  await expect(box(page, 'L’aréna')).toContainText('Madison Square Garden');
-  await expect(box(page, 'L’aréna')).toContainText('19 812 spectateurs');
+  await expect(mLine(page, 'Madison Square Garden').locator('.srt small')).toHaveText(/^New York, États-Unis · 19\s812 spectateurs$/);
   expect(errs).toEqual([]);
 });
 
 test('NHL terminé : l’onglet Match du hockey (demande n° 63), puis forme, dernière confrontation de la saison et patinoire', async ({ page }) => {
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   await open(page, NHL, { width: 320 });
-  expect((await boxes(page)).slice(-3)).toEqual(['Forme', 'Dernière confrontation', 'La patinoire']);
+  expect((await boxes(page)).slice(-1)).toEqual(['Avant ce match']); expect(await lines(page)).toEqual(['La forme', 'Dernière confrontation', 'Benchmark International Arena']);
   // résumé réduit à l'en-tête (ni actions ni feuille) : les boîtes du hockey qui n'en ont pas besoin, plus l'ancien Résumé et ses meilleurs joueurs
   expect((await boxes(page))[0]).toBe('En chiffres');
   await expect(page.locator('#match .ev.ld')).toHaveCount(0);
-  const c = box(page, 'Dernière confrontation');
+  await expect(mLine(page, 'Dernière confrontation').locator('.srt small')).toHaveText('Lightning mène la série de la saison 1-0');
+  await unfold(page, 'La forme'); const c = await unfold(page, 'Dernière confrontation');
   await expect(c).toContainText('13 décembre 2026'); // 14 décembre en UTC, le 13 au soir en Guadeloupe (fuseau des tests)
-  await expect(c).toContainText('mène la série de la saison 1-0');
-  await expect(box(page, 'La patinoire')).toContainText('Benchmark International Arena');
   expect(await page.evaluate(() => document.querySelector('#match').scrollWidth - document.querySelector('#match').clientWidth)).toBeLessThanOrEqual(0);
   expect(errs).toEqual([]);
 });
 
 test('à 320 px, le face-à-face garde les noms entiers ; mode sans spoiler : scores de la forme masqués', async ({ page }) => {
-  await open(page, BHA, { width: 320 });
+  await open(page, BHA, { width: 320 }); await unfold(page, 'Face-à-face'); await expect(page.locator('#match .amh .t')).toHaveCount(10);
   const words = await page.$$eval('#match .amh .t', ts => ts.filter(t => { const r = document.createRange(); r.selectNodeContents(t); return r.getClientRects().length > 1; }).map(t => t.textContent));
   expect(words).toEqual([]);
   // la forme d'une ligue masquée : le match affiché est masqué aussi (« Score masqué »), rien n'est montré

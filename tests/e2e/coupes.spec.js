@@ -180,7 +180,7 @@ test('Supercoupe d’Italie : la finale à venir, l’avant-match sans pastille 
   const row = page.locator('#match .amr').filter({ hasText: 'Compétition' });
   await expect(row).toContainText('Supercoupe d’Italie', { timeout: 15000 });
   await expect(row.locator('.amlg')).toHaveCount(0);
-  await expect(page.locator('#match .amr').filter({ hasText: /Journée/ })).toContainText('Finale');
+  await expect(row.locator('small')).toHaveText('Finale'); // le tour sous la compétition
 });
 
 for (const w of [320, 390]) {

@@ -1,4 +1,5 @@
 import { test, expect, boot, homeReady } from '../support/fixtures.js';
+import { method } from '../support/match.js';
 
 // « À voir ou pas ? » (n° 1 de la liste du 28 décembre 2026) : une note sur 10 d'un match terminé, sans le score ni le vainqueur,
 // calculée par FanSight d'après le déroulé du score du résumé ESPN (fonctions `ns…`). Les matchs et leurs résumés sont fabriqués
@@ -97,14 +98,15 @@ test('centre de match : la note sur l’écran « Score masqué », les quatre c
   await expect(box.locator('.srt b')).toHaveText('À ne pas manquer'); await expect(box.locator('.nsk')).toHaveCount(0);
   await box.locator('.srh').click();
   await expect(box.locator('.nsk li span')).toHaveText(['Suspense', 'Fin de match', 'Rebondissements', 'Spectacle']);
-  await expect(box.locator('.bxs')).toContainText('Calcul FanSight d’après le déroulé du score chez ESPN');
+  await expect(await method(box)).toContainText('Calcul FanSight d’après le déroulé du score chez ESPN');
   await expect(box.locator('.bxs')).toContainText('les buts et les tirs cadrés');
   expect(await page.locator('#match-in').innerText()).not.toMatch(/\d\s*[–-]\s*\d/);
   await page.locator('#match [data-act="reveal"]').click(); await expect(page.locator('#match .score .big')).toHaveText('3-2');
-  await expect(page.locator('#match .nsbx')).toHaveCount(1);
+  // le score révélé : la note devient une ligne de « À savoir »
+  await expect(page.locator('#match .nsbx')).toHaveCount(0); await expect(page.locator('#match .mdkn .nsx')).toHaveCount(1); await expect(page.locator('#match .mdkn .nsx .srt b')).toHaveText('À ne pas manquer');
   // sans note possible : pas de boîte
   await page.locator('#match [data-act="m-back"]').click(); await page.evaluate(() => openMatch('900005'));
-  await expect(page.locator('#match .score .big')).toHaveText('1-0'); await expect(page.locator('#match .nsbx')).toHaveCount(0);
+  await expect(page.locator('#match .score .big')).toHaveText('1-0'); await expect(page.locator('#match .nsbx, #match .nsx')).toHaveCount(0);
 });
 
 test('Pendant ta nuit : la note sous chaque résultat, à côté de « Révéler »', async ({ page }) => {
