@@ -2383,6 +2383,35 @@ button.hrow.hsr{grid-template-columns:minmax(max-content,84px) minmax(0,1fr) aut
 .ptrd .cjin{padding:14px 0 4px}.ptrd .cjnx{margin:10px auto 6px;display:flex}
 @media (max-width:359px){.ptsg{margin:0 -20px 10px;padding:6px 20px}.ptcar>.bxh{padding:0 20px}}
 @media (prefers-reduced-motion:reduce){.ptmr .chev{transition:none}}
+/* la page d'un match, rangée (audit du 29 décembre 2026) : les buteurs sous le score, l'histoire, les lignes qui se déplient, les joueurs face à face */
+.mgl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;margin-top:12px;font-size:12px;line-height:1.5;color:var(--tx2)}
+.mgl ul{list-style:none;margin:0;padding:0;text-align:left}.mgl .b{text-align:right}.mgl b{font-weight:600;color:var(--tx)}
+.mgl .cardr{display:inline-block;width:8px;height:11px;border-radius:2px;background:var(--red);margin-right:6px;vertical-align:-1px}
+.mdla{display:flex;align-items:center;gap:10px;width:100%;max-width:760px;min-height:56px;margin:16px auto 0;padding:10px 12px 10px 16px;border-radius:18px;background:var(--s1);color:var(--tx);text-align:left;font-size:13px;line-height:1.35}
+.mdla small{flex:none;min-width:30px;font-size:12px;font-weight:700;color:var(--red);font-variant-numeric:tabular-nums}.mdla span{flex:1;min-width:0}.mdla .chev{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;color:var(--mu)}
+#match .mtabs .chip{position:relative}#match .mtabs .chip::after{content:"";position:absolute;inset:-4px 0}
+#match .bxp,#match .lbx .lhseg button{position:relative}#match .bxp::after,#match .lbx .lhseg button::after{content:"";position:absolute;inset:-6px 0}
+.mdst .mnbt{width:100%;margin:16px 0 0;background:var(--s1);box-shadow:none;border-radius:18px}.mdst .bxh+.mnbt{margin-top:0}
+.mdkn .nsn{flex:none;width:44px;min-width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--s1);font-size:20px}
+.mdno{margin:4px 0 0}.mdcv .lhseg{margin-bottom:14px}.mdcv .bxsub{margin:0 0 10px}
+.mdin{padding:2px 0 16px}.mdin .amvn,.mdin>.bxsub:first-child{display:none}.mdin .amph{margin-top:4px}
+.mdfm{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}
+.wkc i:not([class]),.wkc i[class=""]{background:var(--s2);color:var(--mu)}
+.mdif .amr:last-of-type{border-bottom:1px solid var(--line)}.mdif .srr+.srr{border-top:1px solid var(--line)}.mdif .srh{min-height:56px}.mdif .srt b{font-size:14px}
+.mdd{padding:14px 0;border-bottom:1px solid var(--line)}.mdd:last-of-type{border-bottom:0}
+.mddl{display:block;margin-bottom:8px;text-align:center;font-size:11px;font-weight:600;color:var(--mu)}
+.mddg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mdp{display:flex;align-items:center;gap:10px;min-width:0}.mdp.b{flex-direction:row-reverse;text-align:right}.mdp.none{justify-content:center;color:var(--mu)}
+.mdp .ph{flex:none;width:44px;height:44px}.mdp .tx{min-width:0;flex:1}
+.mdp .v{display:flex;align-items:center;gap:6px}.mdp.b .v{flex-direction:row-reverse}.mdp .v b{font-family:var(--an);font-weight:400;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
+.mdp .v small{font-size:11px;line-height:1.2;color:var(--mu)}.mdp .v.sm b{font-family:var(--sans);font-size:12px;font-weight:600;line-height:1.35}
+.mdp .x{display:block;margin-top:2px;font-size:11px;line-height:1.3;color:var(--mu)}
+.mdp .nm{display:block;margin-top:3px;font-size:12px;font-weight:600;line-height:1.25}
+button.amh{position:relative;width:100%;grid-template-columns:minmax(0,1fr) 24px auto 24px minmax(0,1fr);row-gap:6px;color:inherit}button.amh .d{grid-column:1/-1;text-align:center}button.amh .d small{display:inline;font-size:11px}button.amh .d small::before{content:' · '}
+.amh .chev{position:absolute;right:0;top:12px;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;color:var(--mu);transform:rotate(90deg);transition:transform .2s}.amh.on .chev{transform:rotate(-90deg)}
+.amhg{padding:0 0 14px}.amhg .amgl{margin-top:0}.amhg .bxs{margin:6px 0 0}
+@media (max-width:359px){.mddg{gap:8px}.mdp{gap:8px}.mdp .ph{width:36px;height:36px}.mdp .v{flex-wrap:wrap}}
+@media (prefers-reduced-motion:reduce){.amh .chev{transition:none}}
 /* les séries et les caps */
 .srbx .srr+.srr,.srbx .srtm+.srr+.srr{border-top:1px solid var(--line)}
 .srh{display:flex;align-items:center;gap:12px;width:100%;padding:10px 0;background:none;border:0;color:inherit;text-align:left;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -2617,6 +2646,7 @@ html.lgx-drag nav.main button[data-hv]{color:var(--tx);font-weight:600}html.lgx-
   #v-me>.vspace,#v-me>.prof{column-span:all}
   /* page club : Aperçu en deux colonnes, actus en grille, mois de matchs sur deux colonnes */
   .pgcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;align-items:start}
+  .mdcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;align-items:start}.mdc1,.mdc2{min-width:0}.mdi{display:flow-root}.mdcols.st>.mdc1{position:sticky;top:calc(56px + var(--safe-t))}
   .pgc1,.pgc2{display:block;min-width:0}
   .pgc2>.pgsec:first-child{margin-top:8px}
   .ncs2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;align-items:start}
@@ -2627,7 +2657,7 @@ html.lgx-drag nav.main button[data-hv]{color:var(--tx);font-weight:600}html.lgx-
   .mdbody:has(>.mdday+.mdday){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;align-items:start}
   .mdbody:has(>.mdday+.mdday)>:not(.mdday){grid-column:1/-1}
   /* centre de match : le score reste groupé au centre ; meilleurs joueurs et stats sur deux colonnes, avant-match en boîtes côte à côte */
-  #match .score .g,#match .score .sub,#match .score .lnt{max-width:760px;margin-left:auto;margin-right:auto}
+  #match .score .g,#match .score .sub,#match .score .lnt,#match .score .mgl,#match .score .mdla{max-width:760px;margin-left:auto;margin-right:auto}
   #match .mtabs+div:has(>.ev.ld){column-count:2;column-gap:48px}
   #match .mtabs+div:has(>.stat){column-count:2;column-gap:48px}
   #match .mtabs+div>.stat,#match .mtabs+div>.ev.ld{break-inside:avoid}
@@ -6091,6 +6121,7 @@ const I = {
   plus: '<path d="M12 5v14M5 12h14"/>',
   x: '<path d="M6 6l12 12M18 6 6 18"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7"/>',
+  std: '<ellipse cx="12" cy="9" rx="9" ry="4"/><path d="M3 9v6c0 2.2 4 4 9 4s9-1.8 9-4V9M7.5 12.5v5.8M16.5 12.5v5.8"/>',
   duel: '<path d="M7 4v14M3.5 14.5 7 18l3.5-3.5"/><path d="M17 20V6M13.5 9.5 17 6l3.5 3.5"/>',
   play: '<path d="M8 5.5v13l10.5-6.5z"/>',
   pause: '<path d="M9 5.5v13M15 5.5v13"/>',
@@ -8881,7 +8912,7 @@ function findGame(id) { for (const k in D.days) { const g = D.days[k].games.find
 let matchTimer = null;
 function openMatch(id) {
   const g = findGame(id); if (!g) return;
-  UI.match = id; UI.mtab = g.state === 'pre' ? 'pre' : 'res'; UI.amf = 'p'; UI.amt = 0; UI.ami = null; UI.mxt = 'h'; UI.mxf = 'a'; UI.bkt = ''; UI.bkf = 'a'; UI.bkq = 0; UI.cxf = 0; UI.nff = 'a'; UI.nfo = {}; UI.mtY = {};
+  UI.match = id; UI.mtab = g.state === 'pre' ? 'pre' : 'res'; UI.amf = 'p'; UI.amt = 0; UI.ami = null; UI.mxt = 'h'; UI.mxf = 'a'; UI.bkt = ''; UI.bkf = 'a'; UI.bkq = 0; UI.cxf = 0; UI.nff = 'a'; UI.nfo = {}; UI.mtY = {}; UI.mdc = ''; MD.mt = {};
   const m = $('#match'); m.classList.add('on'); m.setAttribute('aria-hidden', 'false'); $('#match-in').style.minHeight = ''; m.scrollTop = 0; layerOpen('match', m);
   history.pushState({ o: 'match' }, '');
   renderMatch();
@@ -9131,7 +9162,7 @@ const tmBtn = (g, t, cls, inner) => `<button class="${cls}" ${g.demo ? 'disabled
 const scoreW = s => +[...String(s)].reduce((n, c) => n + (c === '1' ? .67 : /\d/.test(c) ? 1 : .5), 0).toFixed(2) || 1;
 /* =========================================================
    AVANT-MATCH (demande n° 30) : l'onglet « Avant-match » remplace le Résumé tant qu'un match n'a pas commencé.
-   Trois rendus séparés : football (amSoccer), basket (amBasket), autres sports (amOther). Rien d'inventé :
+   Un ordre commun à tous les sports (mdPre, page rangée le 30 décembre 2026). Rien d'inventé :
    une boîte sans données disparaît. Sources : le résumé ESPN du match, plus, chargés à la demande et gardés,
    le calendrier des deux clubs (forme « À venir »), les résumés des dernières confrontations, les stats d'équipe
    de toute la ligue (indices NBA calculés), la fiche des joueurs clés (NBA), Wikidata (capacité, terrain) et
@@ -9334,18 +9365,6 @@ const WX_SVG = {
 const wxSvg = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${WX_SVG[k] || WX_SVG.cloud}</svg>`;
 
 /* ---------- blocs communs ---------- */
-// compte à rebours, date, compétition, phase, diffuseur
-function amKick(g, j) {
-  const L = LEAGUES[g.lk]; const d0 = new Date(now()); d0.setHours(0, 0, 0, 0); const d1 = new Date(g.date); d1.setHours(0, 0, 0, 0); const od = Math.round((d1 - d0) / DAY);
-  const dt = g.date - now(), soc = euSp(g.sport);
-  const big = g.tba ? od <= 0 ? 'Aujourd’hui' : od === 1 ? 'Demain' : 'J-' + od : dt <= 0 ? 'Imminent' : dt < 12 * HOUR ? (dt < HOUR ? `${Math.max(1, Math.round(dt / MIN))} min` : `${Math.floor(dt / HOUR)} h ${pad(Math.floor(dt % HOUR / MIN))}`) : od === 1 ? 'Demain' : od === 0 ? 'Ce soir' : 'J-' + od;
-  const cap = g.tba ? (od <= 1 ? 'heure pas encore fixée' : 'jours avant le match') : dt <= 0 ? 'Le match va commencer' : dt < 12 * HOUR ? (soc ? 'avant le coup d’envoi' : 'avant le début du match') : od <= 1 ? 'à ' + fmtT(g.date) : 'jours avant le match';
-  const date = frDay(g.date, { weekday: 'long', day: 'numeric', month: 'long' }); const Dt = date.charAt(0).toUpperCase() + date.slice(1);
-  const ph = amPhase(g, j); const tv = TV_FR[g.lk];
-  const rows = amRow('Compétition', `${L.logo ? logo(L.logo, L.abbr, 'amlg') : ''}${esc(L.name)}`) + amRow(soc ? 'Journée / phase' : 'Phase', ph ? esc(ph) : '') +
-    amRow(soc ? 'Coup d’envoi' : 'Début', esc(Dt + ' · ' + (g.tba ? 'heure à fixer' : fmtT(g.date)))) + amRow('Diffusion', tv ? `${esc(tv)}<small>Diffuseur habituel en France</small>` : '');
-  return bx('am-k', '', '', `<div class="amk"><b class="n">${esc(big)}</b><span>${esc(cap)}</span></div>${rows}`, 'amb');
-}
 // MLS (demande n° 72, partie 3) : le tour des playoffs, d'après le slug de la saison d'ESPN (« eastern-conference-playoffs---round-one »)
 const MLS_RD = { 'wild-card': 'Playoffs, wild card', 'round-one': 'Playoffs, 1er tour', semifinals: 'Playoffs, demi-finale de conférence', final: 1 };
 const mlsRd = sl => { if (RU_RD[sl]) return RU_RD[sl]; if (sl === 'mls-cup') return 'Finale de la MLS Cup'; const m = /^(eastern|western)-conference-playoffs-+([\w-]+)$/.exec(sl || ''); const cf = 'Conférence ' + (m && m[1] === 'eastern' ? 'Est' : 'Ouest'); return !m || !MLS_RD[m[2]] ? '' : m[2] === 'final' ? 'Finale de la ' + cf : MLS_RD[m[2]] + ' · ' + cf; };
@@ -9433,8 +9452,9 @@ function amInj(g, j) {
   const has = t => { const T = amTm(inj, t); return ((T && T.injuries) || []).some(i => i.athlete); };
   // demande n° 34 : en basket, une équipe à la fois, avec la même bascule que Joueurs clés (choix propre à la boîte)
   const bk = g.sport === 'basketball' && sides.some(has); const ii = UI.ami === 0 || UI.ami === 1 ? UI.ami : has(sides[0]) ? 0 : 1; // d'office, la première équipe qui a des blessés
-  const blocks = (bk ? [sides[ii]] : sides).map(t => { const T = amTm(inj, t); const list = ((T && T.injuries) || []).filter(i => i.athlete); if (!list.length) return '';
-    const rows = list.slice(0, 10).map(i => { const a = i.athlete; const dt = i.details || {}; const fs = (dt.fantasyStatus || {}).abbreviation;
+  const key = 'md:' + g.id + ':i' + (bk ? ii : ''), open = !!SR.op[key], cap = bk ? 5 : 3; let tot = 0, more = 0;
+  const blocks = (bk ? [sides[ii]] : sides).map(t => { const T = amTm(inj, t); const list = ((T && T.injuries) || []).filter(i => i.athlete); if (!list.length) return ''; tot += list.length; if (list.length > cap) more = 1;
+    const rows = list.slice(0, open ? 99 : cap).map(i => { const a = i.athlete; const dt = i.details || {}; const fs = (dt.fantasyStatus || {}).abbreviation;
       const code = fs === 'OUT' || fs === 'GTD' ? fs : AM_ST[i.status] || (/out/i.test(i.status || '') ? 'OUT' : 'GTD');
       const b = AM_BODY[dt.type]; const side = dt.side && /right|left/i.test(dt.side) ? (/right/i.test(dt.side) ? (b && b[1] === 'f' ? 'droite' : 'droit') : 'gauche') : '';
       const zone = b ? b[0] + (side && !/Raisons|Hors|Repos|Maladie|Commotion|Non comm|Suspension/.test(b[0]) ? ' ' + side : '') : (dt.type || '');
@@ -9442,9 +9462,9 @@ function amInj(g, j) {
       return `<div class="amin">${face(a.headshot, a.displayName)}<div><b>${esc(a.displayName)}</b><small>${esc([amPos(g.sport, a.position), zone, ret].filter(Boolean).join(' · '))}</small></div><span class="amst ${code === 'OUT' ? 'out' : ''}">${esc(code)}</span></div>`; }).join('');
     return `<div class="amib"><div class="amfh">${logo(t.logo, t.abbr)}<span>${esc(t.short || t.name)}</span><em>${list.length}</em></div>${rows}</div>`; }).join('');
   if (bk) { const seg = `<div class="lhseg" role="group" aria-label="Équipe">${sides.map((x, k) => `<button data-act="am-i" data-k="${k}" class="${k === ii ? 'on' : ''}" aria-pressed="${k === ii}">${esc(x.short || x.name)}</button>`).join('')}</div>`;
-    return bx('am-i', 'Blessures', seg, (blocks || `<div class="lhempty"><span>Aucune blessure annoncée pour cette équipe.</span></div>`) + `<p class="bxs">OUT : absent · GTD : incertain, décision le jour du match</p>`, 'amb'); }
+    return bx('am-i', 'Blessures', seg, (blocks || `<div class="lhempty"><span>Aucune blessure annoncée pour cette équipe.</span></div>`) + (more ? mdMore(key, `Voir les ${tot}`) : '') + `<p class="bxs">OUT : absent · GTD : incertain, décision le jour du match</p>`, 'amb'); }
   if (!blocks) return '';
-  return bx('am-i', 'Blessures', '', blocks + `<p class="bxs">OUT : absent · GTD : incertain, décision le jour du match</p>`, 'amb');
+  return bx('am-i', 'Blessures', '', blocks + (more ? mdMore(key, `Voir les ${tot}`) : '') + `<p class="bxs">OUT : absent · GTD : incertain, décision le jour du match</p>`, 'amb');
 }
 /* ---------- les retrouvailles (n° 5 de la liste du 29 décembre 2026 au soir) ----------
    Avant un match de clubs : les joueurs qui retrouvent un ancien club. L'app lit les deux effectifs, puis le parcours de chaque joueur
@@ -9548,7 +9568,7 @@ function amLast(g, j, title = 'Dernière confrontation') {
     const hid = amHide(g, e.id, Date.parse(e.date)); const sa = sc(e, a), sb = sc(e, b); const la = !hid && +sa < +sb, lb = !hid && +sb < +sa;
     const H = AM.h2h[e.id]; let top = '';
     if (H && H.j && !hid) { const ld = H.j.leaders || [];
-      top = [a, b].map(t => { const T = amTm(ld, t); const c = T && (T.leaders || []).find(x => /^points$|pointsPerGame|goals|passingYards/.test(x.name)) || (T && (T.leaders || [])[0]); const l = c && c.leaders && c.leaders[0]; const U = { points: 'pts', pointsPerGame: 'pts', goals: 'buts' }; const dv = String(l && l.displayValue || ''); return l && l.athlete ? `<div class="amtop">${face(l.athlete.headshot, l.athlete.displayName, '', logo(t.logo, t.abbr, 'bd'))}<div><b>${esc(l.athlete.shortName || l.athlete.displayName)}</b><small>${esc(/^\d+$/.test(dv) && U[c.name] ? dv + ' ' + U[c.name] : dv)}</small></div></div>` : ''; }).join(''); }
+      top = [a, b].map(t => { const T = amTm(ld, t); const c = T && (T.leaders || []).find(x => /^points$|pointsPerGame|goals|passingYards/.test(x.name)) || (T && (T.leaders || [])[0]); const l = c && c.leaders && c.leaders[0]; const dv = String(l && l.displayValue || ''), U = { points: +dv > 1 ? 'pts' : 'pt', pointsPerGame: 'pts', goals: +dv > 1 ? 'buts' : 'but' }; return l && l.athlete ? `<div class="amtop">${face(l.athlete.headshot, l.athlete.displayName, '', logo(t.logo, t.abbr, 'bd'))}<div><b>${esc(l.athlete.shortName || l.athlete.displayName)}</b><small>${esc(/^\d+$/.test(dv) && U[c.name] ? dv + ' ' + U[c.name] : dv)}</small></div></div>` : ''; }).join(''); }
     h += `<div class="amlm"><span class="d">${esc(frDay(Date.parse(e.date), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</span><div class="amsl">${logo(a.logo, a.abbr)}<b class="${la ? 'lose' : ''}">${esc(hid ? '–' : sa)}</b><i>-</i><b class="${lb ? 'lose' : ''}">${esc(hid ? '–' : sb)}</b>${logo(b.logo, b.abbr)}</div>${top ? `<div class="amtops">${top}</div>` : ''}</div>`;
   }
   const hidS = ss.past.some(x => amHide(g, x.id, Date.parse(x.date)));
@@ -9560,19 +9580,6 @@ function amLast(g, j, title = 'Dernière confrontation') {
 }
 
 /* ---------- football ---------- */
-function amKeySoc(g, j) {
-  const ld = j.leaders || []; const [a, b] = amSides(g);
-  const CAT = [['goalsLeaders', 'Meilleur buteur', 'G', 'but', 'buts'], ['assistsLeaders', 'Meilleur passeur', 'A', 'passe décisive', 'passes décisives'], ['totalShots', 'Plus de tirs', '', 'tir', 'tirs'], ['accuratePasses', 'Passes réussies', '', 'passe réussie', 'passes réussies'], ['saves', 'Gardien', '', 'arrêt', 'arrêts']];
-  const one = (t, cat) => { const T = amTm(ld, t); const c = T && (T.leaders || []).find(x => x.name === cat[0]); const l = c && c.leaders && c.leaders[0]; if (!l || !l.athlete) return null;
-    const st = {}; (l.statistics || []).forEach(s => { st[s.abbreviation || s.name] = s.displayValue; });
-    const m = /Matches:\s*(\d+)/.exec(l.displayValue || ''); const v = cat[2] && st[cat[2]] != null ? st[cat[2]] : (/^\d+$/.test(l.displayValue || '') ? l.displayValue : (/(\d+)\s*$/.exec(l.displayValue || '') || [])[1]);
-    return { a: l.athlete, v, apps: st.APP || (m && m[1]) || '' }; };
-  const card = (p, t, cat) => { if (!p) return `<div class="amp none"><span>–</span></div>`; const n = +p.v; const pos = amPos('soccer', p.a.position);
-    return `<div class="amp"${paTap(g.lk, p.a)}>${face(p.a.headshot, p.a.displayName, '', logo(t.logo, t.abbr, 'bd'))}<b class="nm">${esc(p.a.displayName)}</b><small>${esc([p.a.jersey ? 'n° ' + p.a.jersey : '', pos].filter(Boolean).join(' · '))}</small><span class="v">${esc(p.v || '–')}<em>${esc(n === 1 ? cat[3] : cat[4])}</em></span>${p.apps ? `<small>en ${esc(p.apps)} match${+p.apps > 1 ? 's' : ''}</small>` : ''}</div>`; };
-  const rows = CAT.map(cat => { const pa = one(a, cat), pb = one(b, cat); if (!pa && !pb) return '';
-    return `<div class="amd"><span class="amdl">${esc(cat[1])}</span><div class="amdg">${card(pa, a, cat)}${card(pb, b, cat)}</div></div>`; }).join('');
-  return rows ? bx('am-p', 'Joueurs clés', '', rows + `<p class="bxs">Saison en cours, toutes compétitions ESPN confondues</p>`, 'amb') : '';
-}
 // face-à-face : bilan des dernières rencontres, la liste, puis les résumés des deux dernières (buts et cartons rouges, en français)
 function amH2H(g, j) {
   const ss = amSeries(j); const ev = ss.past.slice(0, 5); if (!ev.length) return '';
@@ -9584,30 +9591,11 @@ function amH2H(g, j) {
   const lineOf = e => { const hid = amHide(g, e.id, Date.parse(e.date)); const cs = e.competitors || []; const H = cs.find(c => c.homeAway === 'home') || cs[0] || {}, A = cs.find(c => c.homeAway === 'away') || cs[1] || {};
     const tm = c => { const id = String((c.team || {}).id); return id === String(g.home.id) ? g.home : id === String(g.away.id) ? g.away : { short: (c.team || {}).displayName, abbr: (c.team || {}).abbreviation, logo: (c.team || {}).logo }; };
     const th = tm(H), ta = tm(A); const lh = !hid && +H.score < +A.score, la = !hid && +A.score < +H.score;
-    const comp = String(e.competitionName || '').replace(/^\d{4}(-\d{2,4})?\s+/, ''); const cf = AM_COMP[comp] || comp;
-    return `<div class="amh"><span class="d">${esc(frDay(Date.parse(e.date), { day: 'numeric', month: 'short', year: 'numeric' }))}${cf ? `<small>${esc(cf)}</small>` : ''}</span><span class="t r ${lh ? 'lose' : ''}">${esc(th.short || th.name || '')}</span>${logo(th.logo, th.abbr)}<b>${esc(hid ? '–' : H.score + '-' + A.score)}</b>${logo(ta.logo, ta.abbr)}<span class="t ${la ? 'lose' : ''}">${esc(ta.short || ta.name || '')}</span></div>`; };
+    const comp = String(e.competitionName || '').replace(/^\d{4}([-\/]\d{2,4})?\s+/, '').replace(/^Barclays /, ''); const cf = AM_COMP[comp] || comp;
+    const tap = g.sport === 'soccer' && !hid && /^\d+$/.test(String(e.id)), op = tap && !!SR.op['h2:' + e.id], tag = tap ? 'button' : 'div';
+    return `<${tag} class="amh${op ? ' on' : ''}"${tap ? ` data-act="md-h" data-k="${e.id}" aria-expanded="${op}"` : ''}><span class="d">${esc(frDay(Date.parse(e.date), { day: 'numeric', month: 'short', year: 'numeric' }))}${cf ? `<small>${esc(cf)}</small>` : ''}</span><span class="t r ${lh ? 'lose' : ''}">${esc(th.short || th.name || '')}</span>${logo(th.logo, th.abbr)}<b>${esc(hid ? '–' : H.score + '-' + A.score)}</b>${logo(ta.logo, ta.abbr)}<span class="t ${la ? 'lose' : ''}">${esc(ta.short || ta.name || '')}</span>${tap ? chevSvg() : ''}</${tag}>${op ? `<div class="amhg">${mdRecap(e)}</div>` : ''}`; };
   const list = ev.map(lineOf).join('');
   return bx('am-h', 'Face-à-face', '', bar + `<div class="amhl">${list}</div>` + rvGoG(g), 'amb');
-}
-function amRecaps(g, j) {
-  const ss = amSeries(j); const ev = ss.past.slice(0, 2).filter(e => !amHide(g, e.id, Date.parse(e.date))); if (!ev.length) return '';
-  const cards = ev.map(e => { const H = AM.h2h[e.id]; if (!H) return '<div class="skel" style="height:120px;margin-top:12px"></div>'; if (!H.j) return '';
-    const s = H.j; const hc = ((s.header || {}).competitions || [])[0] || {}; const cs = hc.competitors || [];
-    const home = cs.find(c => c.homeAway === 'home') || {}, away = cs.find(c => c.homeAway === 'away') || {};
-    const nm = c => ((c.team || {}).shortDisplayName || (c.team || {}).displayName || ''); const lgo = c => { const t = c.team || {}; return logo(t.logo || ((t.logos || [])[0] || {}).href, t.abbreviation); };
-    const ke = (s.keyEvents || []).filter(k => k.scoringPlay || /red/i.test(((k.type || {}).type || (k.type || {}).text || '')));
-    const gl = ke.map(k => { const ty = ((k.type || {}).type || (k.type || {}).text || '').toLowerCase(); const who = ((k.participants || [])[0] || {}).athlete || {}; const tid = String((k.team || {}).id || '');
-      const side = tid === String((home.team || {}).id) ? nm(home) : tid === String((away.team || {}).id) ? nm(away) : '';
-      const tag = /own/.test(ty) ? ' (c.s.c.)' : /penalty/.test(ty) ? ' (pén.)' : ''; const red = /red/.test(ty) && !k.scoringPlay;
-      return `<li class="${red ? 'red' : ''}"><span class="mn">${esc((k.clock || {}).displayValue || '')}</span>${red ? '<i class="cardr" aria-hidden="true"></i>' : '<i class="ball" aria-hidden="true"></i>'}<span>${esc((who.displayName || '') + tag)}${side ? `<small>${esc(side)}</small>` : ''}${red ? '<small>Carton rouge</small>' : ''}</span></li>`; }).join('');
-    const att = s.gameInfo && s.gameInfo.attendance ? `${(+s.gameInfo.attendance).toLocaleString('fr-FR')} spectateurs` : '';
-    const ven = (s.gameInfo && s.gameInfo.venue && s.gameInfo.venue.fullName) || '';
-    const comp = String(e.competitionName || '').replace(/^\d{4}(-\d{2,4})?\s+/, '');
-    return `<div class="amrc"><div class="amrh"><span>${esc(frDay(Date.parse(e.date), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</span><small>${esc([AM_COMP[comp] || comp, ven].filter(Boolean).join(' · '))}</small></div><div class="amsl">${lgo(home)}<span class="t r">${esc(nm(home))}</span><b>${esc(home.score)}<i>-</i>${esc(away.score)}</b><span class="t">${esc(nm(away))}</span>${lgo(away)}</div>${gl ? `<ul class="amgl">${gl}</ul>` : `<p class="bxs" style="margin:10px 0 0">${+home.score + +away.score === 0 ? 'Aucun but.' : 'Le détail des buts n’est pas disponible.'}</p>`}${att ? `<p class="bxs" style="margin:10px 0 0">${esc(att)}</p>` : ''}</div>`; }).join('');
-  return cards ? bx('am-s', 'Résumés des dernières rencontres', '', cards, 'amb') : '';
-}
-function amSoccer(g, j) {
-  return amKick(g, j) + ejBox(g, j) + amVenue(g, j, 'Le stade') + amRefs(g, j) + amForm(g, j) + amStreaks(g) + amKeySoc(g, j) + amRetro(g, j) + amInj(g, j) + amH2H(g, j) + amRecaps(g, j);
 }
 
 /* ---------- basket (NBA, WNBA) ---------- */
@@ -9642,28 +9630,12 @@ function amKeyNba(g, j) {
     return `<div class="amkp"${paTap(g.lk, p.a)}>${face(p.a.headshot, p.a.displayName, '', logo(t.logo, t.abbr, 'bd'))}<div class="amkt"><b>${esc(p.a.displayName)}</b><small>${esc([p.a.jersey ? 'n° ' + p.a.jersey : '', amPos('basketball', p.a.position)].filter(Boolean).join(' · '))}</small><em>${esc(p.tags.join(' · '))}</em></div><div class="amks">${cells}</div></div>`; }).join('');
   return bx('am-p', 'Joueurs clés', seg, (rows || `<div class="lhempty"><span>Pas encore de joueurs clés pour cette équipe.</span></div>`) + `<p class="bxs">Moyennes par match en saison régulière : points, rebonds, passes, interceptions, contres</p>`, 'amb');
 }
-function amBasket(g, j) {
-  return amKick(g, j) + ejBox(g, j) + amRec(g, j) + amStreaks(g) + amAdv(g) + amKeyNba(g, j) + amRetro(g, j) + amInj(g, j) + amVenue(g, j, 'L’aréna') + amLast(g, j);
-}
 
 /* ---------- autres sports (NFL, MLB, NHL, et ce qui viendra) ---------- */
-function amKeyGen(g, j) {
-  const ld = j.leaders || []; if (!ld.length) return '';
-  const FR = { passingYards: 'Passe', rushingYards: 'Course', receivingYards: 'Réception', sacks: 'Sacks', totalTackles: 'Plaquages', goals: 'Buts', assists: 'Passes', points: 'Points', battingAverage: 'Moyenne au bâton', homeRuns: 'Coups de circuit', RBIs: 'Points produits', ERA: 'Moyenne de points mérités', wins: 'Victoires', strikeouts: 'Retraits sur prises' };
-  const [a, b] = amSides(g); const names = []; [a, b].forEach(t => { const T = amTm(ld, t); ((T && T.leaders) || []).forEach(c => { if (!names.includes(c.name)) names.push(c.name); }); });
-  const one = (t, nm) => { const T = amTm(ld, t); const c = T && (T.leaders || []).find(x => x.name === nm); const l = c && c.leaders && c.leaders[0]; return l && l.athlete ? { a: l.athlete, v: l.displayValue, cat: c.displayName } : null; };
-  const card = (p, t) => p ? `<div class="amp"${paTap(g.lk, p.a)}>${face(p.a.headshot, p.a.displayName, '', logo(t.logo, t.abbr, 'bd'))}<b class="nm">${esc(p.a.displayName)}</b><small>${esc([p.a.jersey ? 'n° ' + p.a.jersey : '', amPos(g.sport, p.a.position)].filter(Boolean).join(' · '))}</small><span class="v sm">${esc(p.v || '–')}</span></div>` : `<div class="amp none"><span>–</span></div>`;
-  const rows = names.slice(0, 6).map(nm => { const pa = one(a, nm), pb = one(b, nm); if (!pa && !pb) return ''; return `<div class="amd"><span class="amdl">${esc(FR[nm] || (pa || pb).cat || nm)}</span><div class="amdg">${card(pa, a)}${card(pb, b)}</div></div>`; }).join('');
-  return rows ? bx('am-p', 'Joueurs clés', '', rows + `<p class="bxs">Saison en cours, statistiques d’ESPN</p>`, 'amb') : '';
-}
-function amOther(g, j) {
-  return amKick(g, j) + ejBox(g, j) + amRec(g, j) + amForm(g, j) + amStreaks(g) + amKeyGen(g, j) + amRetro(g, j) + amInj(g, j) + amVenue(g, j, g.sport === 'hockey' ? 'La patinoire' : 'Le stade') + amLast(g, j);
-}
-function amRugby(g, j) { return amKick(g, j) + ejBox(g, j) + amForm(g, j) + amH2H(g, j) + amVenue(g, j, 'Le stade'); }
 function preHTML(g, j) {
   if (!j) return '';
-  { const e = rgG(g); if (e) return amKick(g, j) + rgGate(e) + amVenue(g, j, g.sport === 'hockey' ? 'La patinoire' : g.sport === 'basketball' ? 'L’aréna' : 'Le stade'); } // une des deux équipes a un match gardé pour plus tard
-  return g.sport === 'soccer' ? amSoccer(g, j) : g.sport === 'basketball' ? amBasket(g, j) : g.sport === 'rugby' ? amRugby(g, j) : amOther(g, j);
+  { const e = rgG(g); if (e) return mdInfo(g, j) + rgGate(e); } // une des deux équipes a un match gardé pour plus tard
+  return mdPre(g, j);
 }
 
 /* =========================================================
@@ -9870,7 +9842,7 @@ function mxKey(g, j) {
     xg && mxRow('Buts attendus (xG)', xg[0], xg[1], { d: 2 }),
     B && mxRow('Tirs', B.h.totalShots, B.a.totalShots), B && mxRow('Tirs cadrés', B.h.shotsOnTarget, B.a.shotsOnTarget), B && mxRow('Corners', B.h.wonCorners, B.a.wonCorners)];
   const body = mxCmp(g, rows); if (!body) return '';
-  return bx('mx-k', 'En chiffres', '', body + (xg ? '<p class="bxs">xG : API-Football. Le reste : ESPN.</p>' : ''), 'amb');
+  return bx('mx-k', 'En chiffres', bxPill('mtab', 'stats', 'Tout voir'), body + (xg ? '<p class="bxs">xG : API-Football. Le reste : ESPN.</p>' : ''), 'amb');
 }
 
 /* ---------- lecture du match (règles fixes, chaque phrase avec son chiffre) ---------- */
@@ -9980,9 +9952,10 @@ function lvScroll() {
   const bx_ = document.querySelector('#match .lvbox'); const t = bx_ && bx_.querySelector('.lvtl');
   if (t) { const k = bx_.dataset.key; if (t._k != null && t._k !== k) { const c = t.cloneNode(true); c._k = k; t.replaceWith(c); } else t._k = k; }
   const on = document.querySelector('#match .lvfr .lvc.on'); if (!on) return; const fr = on.parentNode; fr.scrollLeft = Math.max(0, on.offsetLeft - fr.offsetLeft - (fr.clientWidth - on.offsetWidth) / 2); }
+// chaque boîte et sa colonne sur grand écran (1 : ce qui se passe, 2 : ce qui situe) ; sur téléphone, dans cet ordre
 function mxMatch(g, j) {
   const ps = mxPlays(g, j);
-  return mxPressure(g, j, ps) + mxRead(g, j, ps) + mxKey(g, j) + mxTop(g) + mxTimeline(g, j);
+  return [[mdStory(g, j, bxIn(() => mxRead(g, j, ps))), 1], [mxTimeline(g, j), 1], [mxKey(g, j), 2], [mxPressure(g, j, ps), 1], [mxTop(g), 2]];
 }
 // temps forts en miroir (demande de Yancey, 24 décembre 2026) : le club qui reçoit à gauche, celui qui se déplace à droite, la minute au centre
 function mxTimeline(g, j) {
@@ -10005,9 +9978,10 @@ function mxTimeline(g, j) {
   const cell = (e, side) => { if (e.sd !== side) return '<div></div>'; const w = what(e);
     return `<div class="mxtc ${side} k-${e.kind}"><span class="ic">${ic(e)}</span><span class="tx"><b>${esc(w.b)}</b><small>${esc(w.s)}</small></span></div>`; };
   const [L, R] = [g.home, g.away];
-  return bx('mx-e', 'Temps forts', '', `<div class="mxth eyebrow"><span>${logo(L.logo, L.abbr)}${esc(L.short)}</span><span>${esc(R.short)}${logo(R.logo, R.abbr)}</span></div>` +
-    evs.slice().reverse().map(e => e.kind === 'mark' ? `<div class="mxmk">${esc(e.mk)}</div>`
-      : `<div class="mxtl">${cell(e, 'h')}<div class="mxtm"><span>${esc(e.clock)}</span>${e.sc ? `<b>${esc(e.sc)}</b>` : ''}</div>${cell(e, 'a')}</div>`).join(''), 'amb mxev');
+  const big = evs.filter(e => e.kind === 'goal' || e.kind === 'red'), key = 'md:' + g.id + ':e', open = !!SR.op[key], n = evs.filter(e => e.kind !== 'mark').length;
+  return bx('mx-e', 'Buts et tournants', '', (open || big.length ? `<div class="mxth eyebrow"><span>${logo(L.logo, L.abbr)}${esc(L.short)}</span><span>${esc(R.short)}${logo(R.logo, R.abbr)}</span></div>` : `<p class="bxs mdno">Aucun but, aucun carton rouge${g.state === 'in' ? ' pour l’instant' : ''}.</p>`) +
+    (g.state === 'in' ? (open ? evs : big).slice().reverse() : open ? evs : big).map(e => e.kind === 'mark' ? `<div class="mxmk">${esc(e.mk)}</div>`
+      : `<div class="mxtl">${cell(e, 'h')}<div class="mxtm"><span>${esc(e.clock)}</span>${e.sc ? `<b>${esc(e.sc)}</b>` : ''}</div>${cell(e, 'a')}</div>`).join('') + (n > big.length ? mdMore(key, `Les ${n} temps forts`) : ''), 'amb mxev');
 }
 
 /* ---------- onglet Stats : groupes, carte des tirs, territoire ---------- */
@@ -10154,11 +10128,11 @@ function mxMpm(g, j) {
   const ps = mxPlays(g, j); if (!ps.length) return '';
   const rows = ps.map(p => ({ p, f: mxFr(g, p) })).filter(r => r.f);
   if (!rows.length) return '';
-  const only = UI.mxf === 'k'; const list = rows.filter(r => !only || r.f.ic === 'goal' || r.f.hi || r.f.mk).reverse();
+  const only = UI.mxf === 'k'; const list = rows.filter(r => !only || r.f.ic === 'goal' || r.f.hi || r.f.mk);
   const seg = `<div class="lhseg" role="group" aria-label="Actions"><button data-act="mx-f" data-k="a" class="${only ? '' : 'on'}" aria-pressed="${!only}">Tout</button><button data-act="mx-f" data-k="k" class="${only ? 'on' : ''}" aria-pressed="${only}">Temps forts</button></div>`;
   const ic = r => r.f.ic === 'yellow' ? '<span class="cardy"></span>' : r.f.ic === 'red' ? '<span class="cardr"></span>' : MX_IC[r.f.ic] || MX_IC.dot;
-  return `<div class="mxmp">${seg}</div>` + list.map(r => r.f.mk ? `<div class="mxmk"><span>${esc(r.p.lab)}</span>${esc(r.f.t)}</div>`
-    : `<div class="mxm k-${r.f.ic}"><span class="mn">${esc(r.p.lab)}</span><span class="ic">${ic(r)}</span><p>${r.f.b ? `<b>${esc(r.f.b)}</b> ` : ''}${esc(r.f.t)}</p></div>`).join('') +
+  return `<div class="mxmp">${seg}</div>` + mdPers(g, rows, list, n => MD_MT[n] || 'Prolongation', r => r.f.mk ? `<div class="mxmk"><span>${esc(r.p.lab)}</span>${esc(r.f.t)}</div>`
+    : `<div class="mxm k-${r.f.ic}"><span class="mn">${esc(r.p.lab)}</span><span class="ic">${ic(r)}</span><p>${r.f.b ? `<b>${esc(r.f.b)}</b> ` : ''}${esc(r.f.t)}</p></div>`, mdHalves(g, j)) +
     `<p class="bxs" style="margin-top:16px">D’après le minute par minute d’ESPN, réécrit en français par FanSight. Les actions qu’il ne sait pas dire sont laissées de côté.</p>`;
 }
 
@@ -10328,10 +10302,8 @@ const BK_FG = 'fieldGoalsMade-fieldGoalsAttempted', BK_3 = 'threePointFieldGoals
 const bkTo = o => o.totalTurnovers != null ? o.totalTurnovers : o.turnovers;
 function bkKey(g, j) {
   const B = mxBox(g, j); if (!B) return ''; const A = B.a, H = B.h;
-  const body = mxCmp(g, [bkRowMA('Tirs', A[BK_FG], H[BK_FG]), bkRowMA('Tirs à 3 points', A[BK_3], H[BK_3]), bkRowMA('Lancers francs', A[BK_FT], H[BK_FT]),
-    mxRow('Rebonds', A.totalRebounds, H.totalRebounds), mxRow('Balles perdues', bkTo(A), bkTo(H), { low: true }), mxRow('Points dans la raquette', A.pointsInPaint, H.pointsInPaint),
-    mxRow('Points en contre-attaque', A.fastBreakPoints, H.fastBreakPoints), mxRow('Points sur balles perdues', A.turnoverPoints, H.turnoverPoints)]);
-  return body ? bx('bk-k', 'En chiffres', '', body + '<p class="bxs">Statistiques d’ESPN.</p>', 'amb') : '';
+  const body = mxCmp(g, [bkRowMA('Tirs', A[BK_FG], H[BK_FG]), bkRowMA('Tirs à 3 points', A[BK_3], H[BK_3]), mxRow('Rebonds', A.totalRebounds, H.totalRebounds), mxRow('Balles perdues', bkTo(A), bkTo(H), { low: true })]);
+  return body ? bx('bk-k', 'En chiffres', bxPill('mtab', 'stats', 'Tout voir'), body + '<p class="bxs">Statistiques d’ESPN.</p>', 'amb') : '';
 }
 // meilleurs joueurs du match, présentés comme les Joueurs clés de l'avant-match (demande de Yancey) : une équipe à la fois, ses chiffres du match
 function bkLead(g, j) {
@@ -10352,7 +10324,7 @@ function bkLead(g, j) {
 }
 function bkMatch(g, j) {
   const ps = bkPlays(g, j);
-  return bkWorm(g, j, ps) + bkWp(g, j, ps) + bkRead(g, j, ps) + bkKey(g, j) + bkLead(g, j);
+  return [[mdStory(g, j, bxIn(() => bkRead(g, j, ps))), 1], [bkLead(g, j), 1], [bkKey(g, j), 2], [mdCurve(g, [['w', 'Écart au score', bxIn(() => bkWorm(g, j, ps))], ['p', 'Probabilité', bxIn(() => bkWp(g, j, ps)), 'Probabilité de victoire selon ESPN']]), 1]];
 }
 
 /* ---------- carte des tirs : demi-terrain, panier en haut, une équipe à la fois ---------- */
@@ -10422,7 +10394,8 @@ function bkIdx(g, j) {
 }
 function bkTeam(g, j) {
   const B = mxBox(g, j); if (!B) return ''; const A = B.a, H = B.h;
-  const body = mxCmp(g, [mxRow('Passes décisives', A.assists, H.assists), mxRow('Rebonds offensifs', A.offensiveRebounds, H.offensiveRebounds), mxRow('Rebonds défensifs', A.defensiveRebounds, H.defensiveRebounds),
+  const body = mxCmp(g, [bkRowMA('Lancers francs', A[BK_FT], H[BK_FT]), mxRow('Points dans la raquette', A.pointsInPaint, H.pointsInPaint), mxRow('Points en contre-attaque', A.fastBreakPoints, H.fastBreakPoints), mxRow('Points sur balles perdues', A.turnoverPoints, H.turnoverPoints),
+    mxRow('Passes décisives', A.assists, H.assists), mxRow('Rebonds offensifs', A.offensiveRebounds, H.offensiveRebounds), mxRow('Rebonds défensifs', A.defensiveRebounds, H.defensiveRebounds),
     mxRow('Interceptions', A.steals, H.steals), mxRow('Contres', A.blocks, H.blocks), mxRow('Fautes', A.fouls, H.fouls, { low: true }), mxRow('Plus gros écart', A.largestLead, H.largestLead),
     mxRow('Temps en tête', A.leadPercentage, H.leadPercentage, { u: ' %', max: 100, d: 0 })]);
   return body ? bx('bk-e', 'Équipes', '', body + '<p class="bxs">Statistiques d’ESPN.</p>', 'amb') : '';
@@ -10527,17 +10500,14 @@ function bkFr(g, j, p, N, F) {
 function bkPbp(g, j) {
   const ps = bkPlays(g, j); if (!ps.length) return '';
   const F = bkFmt(j); const N = bkNames(j); const rows = ps.map(p => ({ p, f: bkFr(g, j, p, N, F) })).filter(r => r.f); if (!rows.length) return '';
-  const pers = [...new Set(rows.map(r => r.p.per))].sort((a, b) => a - b); const q = pers.includes(UI.bkq) ? UI.bkq : 0; const only = UI.bkf === 'p';
-  const nOt = Math.max(...pers) - F.n; const lab = n => n > F.n ? (nOt > 1 ? 'Prol. ' + (n - F.n) : 'Prol.') : (F.half ? 'MT' : 'QT') + n;
-  const list = rows.filter(r => (!q || r.p.per === q) && (!only || r.f.sc || r.f.mk)).reverse();
+  const only = UI.bkf === 'p'; const list = rows.filter(r => !only || r.f.sc || r.f.mk);
   const seg1 = `<div class="lhseg" role="group" aria-label="Actions"><button data-act="bk-f" data-k="a" class="${only ? '' : 'on'}" aria-pressed="${!only}">Tout</button><button data-act="bk-f" data-k="p" class="${only ? 'on' : ''}" aria-pressed="${only}">Paniers</button></div>`;
-  const seg2 = `<div class="lhseg ncs" role="group" aria-label="${F.half ? 'Mi-temps' : 'Quart-temps'}"><button data-act="bk-q" data-k="0" class="${q ? '' : 'on'}" aria-pressed="${!q}">Tout le match</button>${pers.map(n => `<button data-act="bk-q" data-k="${n}" class="${q === n ? 'on' : ''}" aria-pressed="${q === n}">${lab(n)}</button>`).join('')}</div>`;
   const aw = awayFirst(g); const sc = p => aw ? [[p.as, 'a'], [p.hs, 'h']] : [[p.hs, 'h'], [p.as, 'a']];
-  return `<div class="bkpf">${seg1}${seg2}</div>` + list.map(({ p, f }) => {
+  return `<div class="bkpf">${seg1}</div>` + mdPers(g, rows, list, n => bkPerName(F, n), ({ p, f }) => {
     if (f.mk) return `<div class="mxmk"><span>${sc(p).map(x => x[0]).join('-')}</span>${esc(f.t)}</div>`;
     const t = p.sd ? (p.sd === 'h' ? g.home : g.away) : null;
     return `<div class="bkp${f.sc ? ' sc' : ''}"><span class="mn">${esc(p.lab)}</span><span class="tm">${t ? logo(t.logo, t.abbr) : ''}</span><p>${esc(f.t)}</p><span class="s">${f.sc ? sc(p).map(([v, k]) => k === p.sd ? `<b>${v}</b>` : String(v)).join('-') : ''}</span></div>`;
-  }).join('') + `<p class="bxs" style="margin-top:16px">D’après l’action par action d’ESPN, réécrite en français par FanSight, distances en mètres. Les actions qu’il ne sait pas dire sont laissées de côté. Scores dans l’ordre de l’en-tête.</p>`;
+  }) + `<p class="bxs" style="margin-top:16px">D’après l’action par action d’ESPN, réécrite en français par FanSight, distances en mètres. Les actions qu’il ne sait pas dire sont laissées de côté. Scores dans l’ordre de l’en-tête.</p>`;
 }
 
 /* =========================================================
@@ -10769,7 +10739,7 @@ function nfKey(g, j) {
   const B = mxBox(g, j); if (!B) return ''; const A = B.a, H = B.h;
   const body = mxCmp(g, [mxRow('Yards gagnés', A.totalYards, H.totalYards), mxRow('Premiers essais', A.firstDowns, H.firstDowns), nfRowMA('3e tentatives', A.thirdDownEff, H.thirdDownEff),
     mxRow('Ballons perdus', A.turnovers, H.turnovers, { low: true }), nfRowTime('Temps de possession', A.possessionTime, H.possessionTime)]);
-  return body ? bx('nf-k', 'En chiffres', '', body + '<p class="bxs">Statistiques d’ESPN.</p>', 'amb') : '';
+  return body ? bx('nf-k', 'En chiffres', bxPill('mtab', 'stats', 'Tout voir'), body + '<p class="bxs">Statistiques d’ESPN.</p>', 'amb') : '';
 }
 // meilleurs joueurs du match, présentés comme les Joueurs clés de l'avant-match : une équipe à la fois, ses chiffres du match
 const NF_LC = { passingYards: ['Meilleur passeur', 'passing', [['C/ATT', 'PASSES'], ['YDS', 'YARDS'], ['TD', 'TD'], ['INT', 'INT']], 'YDS'],
@@ -11055,7 +11025,7 @@ function mbLv(g, j) {
     note: `${mxPl(n, 'passage au bâton', 'passages au bâton')} d’après le lancer par lancer d’ESPN : la balle frappée à l’endroit où ESPN la place (jouée ou tombée), en arc pour une chandelle ou un ballon, en ligne droite au sol ; les coureurs sur les bases avant le jeu ; chaque lancer dans la zone de prises, indicative, déduite par FanSight des prises annoncées sans élan.` });
 }
 
-function nfMatch(g, j) { const ps = nfPlays(g, j); return nfNow(g, j) + nfChart(g, j) + bkWp(g, j, ps) + nfRead(g, j) + nfKey(g, j) + nfLead(g, j) + nfScoring(g, j); }
+function nfMatch(g, j) { const ps = nfPlays(g, j); return [[nfNow(g, j), 1], [mdStory(g, j, bxIn(() => nfRead(g, j))), 1], [nfScoring(g, j), 1], [nfLead(g, j), 2], [nfKey(g, j), 2], [mdCurve(g, [['c', 'Terrain des séries', bxIn(() => nfChart(g, j))], ['p', 'Probabilité', bxIn(() => bkWp(g, j, ps)), 'Probabilité de victoire selon ESPN']], 'Le fil du match'), 1]]; }
 
 /* ---------- onglet Stats ---------- */
 function nfStats(g, j) {
@@ -11389,7 +11359,7 @@ function nhKey(g, j, ps) {
   const rows = [mxRow('Tirs cadrés', A.shotsTotal != null ? A.shotsTotal : sog('a'), H.shotsTotal != null ? H.shotsTotal : sog('h')), ps.length ? mxRow('Tentatives de tir', att('a'), att('h')) : null,
     B && nhRowFo('Engagements gagnés', [A.faceoffsWon, A.faceoffPercent], [H.faceoffsWon, H.faceoffPercent]), B && nhRowPP('Supériorité numérique', [A.powerPlayGoals, A.powerPlayOpportunities], [H.powerPlayGoals, H.powerPlayOpportunities]),
     B && mxRow('Mises en échec', A.hits, H.hits), B && mxRow('Minutes de pénalité', A.penaltyMinutes, H.penaltyMinutes, { low: true })];
-  const body = mxCmp(g, rows); return body ? bx('nh-k', 'En chiffres', '', body + '<p class="bxs">Statistiques d’ESPN. Tentatives de tir : cadrés, non cadrés et contrés, comptés par FanSight dans l’action par action. Supériorité numérique : buts sur occasions.</p>', 'amb') : '';
+  const body = mxCmp(g, rows); return body ? bx('nh-k', 'En chiffres', bxPill('mtab', 'stats', 'Tout voir'), body + '<p class="bxs">Statistiques d’ESPN. Tentatives de tir : cadrés, non cadrés et contrés, comptés par FanSight dans l’action par action. Supériorité numérique : buts sur occasions.</p>', 'amb') : '';
 }
 // les chiffres du match d'un joueur, présentés comme les Joueurs clés : 5 cases
 const nhCells = (x, hi) => { const gk = x.grp === 'goalies';
@@ -11422,9 +11392,9 @@ function nhGoalFr(p) {
   return { b, s: [al.length ? 'Passe' + (al.length > 1 ? 's ' : ' ') + al.map(mxDe).join(' et ') : 'Sans passe', sh ? sh[1].toLowerCase() : '', sit].filter(Boolean).join(' · ') };
 }
 function nhTimeline(g, j, ps) {
-  const [L, R] = amSides(g); const ls = L === g.home ? 'h' : 'a'; const rows = []; let prev = 0, soH = 0, soA = 0;
+  const [L, R] = amSides(g); const ls = L === g.home ? 'h' : 'a'; const rows = []; let prev = 0, soH = 0, soA = 0, npen = 0; const key = 'md:' + g.id + ':e', open = !!SR.op[key];
   ps.forEach(p => { const isG = p.k === 'goal', isPen = p.pm > 0 && p.sd, isSo = p.pk === 'so' && (p.k === 'goal' || p.k === 'on' || p.k === 'miss') && p.sd;
-    if (!isG && !isPen && !isSo) return;
+    if (!isG && !isPen && !isSo) return; if (isPen && !isG && !isSo) { npen++; if (!open) return; }
     if (p.per !== prev) { rows.push(`<div class="mxmk">${esc(nhCap(nhPerName(p.per, p.pdv)))}</div>`); prev = p.per; }
     const t = p.t, w = p.who; let b = '', s = '', k = 'nf', c = '', ctr = esc(p.pk === 'so' ? '' : p.lab);
     if (isSo) { if (p.k === 'goal') { if (p.sd === 'h') soH++; else soA++; } b = nhLead(t, w[0] && w[0].n) || (w[0] && w[0].n) || ''; s = p.k === 'goal' ? 'Tir au but réussi' : p.k === 'on' ? 'Tir au but arrêté' : 'Tir au but manqué'; k = p.k === 'goal' ? 'goal' : 'nf';
@@ -11435,12 +11405,13 @@ function nhTimeline(g, j, ps) {
       b = bench ? 'Pénalité de banc' : nhLead(t, w[0].n) || w[0].n; s = `${nhCap(fr)} · ${p.pm} min`; k = 'pen'; }
     const cell = side => side !== p.sd ? '<div></div>' : `<div class="mxtc ${side === ls ? 'h' : 'a'} k-${k}"><span class="ic">${k === 'goal' ? MX_IC.goal : k === 'pen' ? NH_IC.pen : MX_IC.shot}</span><span class="tx"><b>${esc(b)}</b><small>${esc(s)}</small></span></div>`;
     rows.push(`<div class="mxtl">${cell(ls)}<div class="mxtm"><span>${ctr}</span>${c}</div>${cell(ls === 'h' ? 'a' : 'h')}</div>`); });
-  if (!rows.some(r => /mxtl/.test(r))) return '';
-  return bx('nh-e', 'Temps forts', '', `<div class="mxth eyebrow"><span>${logo(L.logo, L.abbr)}${esc(L.short)}</span><span>${esc(R.short)}${logo(R.logo, R.abbr)}</span></div>` + rows.join('') +
+  if (!rows.some(r => /mxtl/.test(r))) { if (!npen) return ''; rows.push('<p class="bxs mdno">Aucun but pour l’instant.</p>'); }
+  if (npen) rows.push(mdMore(key, npen > 1 ? `Voir aussi les ${npen} pénalités` : 'Voir aussi la pénalité', 'Masquer les pénalités'));
+  return bx('nh-e', 'Buts et tournants', '', `<div class="mxth eyebrow"><span>${logo(L.logo, L.abbr)}${esc(L.short)}</span><span>${esc(R.short)}${logo(R.logo, R.abbr)}</span></div>` + rows.join('') +
     `<p class="bxs">Chaque but, chaque pénalité et chaque tir au but, dans l’ordre du match, avec le temps de jeu écoulé dans la période et le score dans l’ordre de l’en-tête. D’après ESPN.</p>`, 'amb mxev');
 }
 const NH_IC = { pen: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h4"/></svg>' };
-function nhMatch(g, j) { const ps = nhPlays(g, j); return nhNow(g, j, ps) + nhPressure(g, j, ps) + nhRead(g, j, ps) + nhKey(g, j, ps) + nhStars(g, j) + nhGoalies(g, j) + nhTimeline(g, j, ps); }
+function nhMatch(g, j) { const ps = nhPlays(g, j); return [[nhNow(g, j, ps), 1], [mdStory(g, j, bxIn(() => nhRead(g, j, ps))), 1], [nhTimeline(g, j, ps), 1], [nhStars(g, j), 2], [nhGoalies(g, j), 2], [nhKey(g, j, ps), 2], [nhPressure(g, j, ps), 1]]; }
 
 /* ---------- onglet Stats ---------- */
 // demi-patinoire de la NHL, en pieds : ligne bleue à 25, cercles d'engagement à 69 (rayon 15), ligne de but à 89, coin arrondi de 28
@@ -11535,18 +11506,14 @@ function nhPlayers(g, j) {
 function nhPbp(g, j) {
   const ps = nhPlays(g, j); if (!ps.length) return '';
   const rows = ps.map(p => ({ p, f: nhFr(g, j, p) })).filter(r => r.f); if (!rows.length) return '';
-  const pers = nhPeriods(rows.map(r => r.p)); const q = pers.includes(UI.bkq) ? UI.bkq : 0; const only = UI.bkf === 'p';
-  const pdv = k => (ps.find(p => p.per === k) || {}).pdv; const nOt = pers.filter(k => nhKind(k, pdv(k)) === 'ot').length;
-  const lab = n => { const k = nhKind(n, pdv(n)); return k === 'so' ? 'TAB' : k === 'ot' ? (nOt > 1 ? 'Prol. ' + (n - 3) : 'Prol.') : nhOrd(n) + ' pér.'; };
-  const list = rows.filter(r => (!q || r.p.per === q) && (!only || r.f.sc || r.f.pen || r.f.mk)).reverse();
+  const only = UI.bkf === 'p'; const pdv = k => (ps.find(p => p.per === k) || {}).pdv; const list = rows.filter(r => !only || r.f.sc || r.f.pen || r.f.mk);
   const seg1 = `<div class="lhseg" role="group" aria-label="Actions"><button data-act="bk-f" data-k="a" class="${only ? '' : 'on'}" aria-pressed="${!only}">Tout</button><button data-act="bk-f" data-k="p" class="${only ? 'on' : ''}" aria-pressed="${only}">Buts et pénalités</button></div>`;
-  const seg2 = `<div class="lhseg ncs" role="group" aria-label="Période"><button data-act="bk-q" data-k="0" class="${q ? '' : 'on'}" aria-pressed="${!q}">Tout le match</button>${pers.map(n => `<button data-act="bk-q" data-k="${n}" class="${q === n ? 'on' : ''}" aria-pressed="${q === n}">${lab(n)}</button>`).join('')}</div>`;
   const aw = awayFirst(g); const sc = p => aw ? [[p.as, 'a'], [p.hs, 'h']] : [[p.hs, 'h'], [p.as, 'a']];
-  return `<div class="bkpf">${seg1}${seg2}</div>` + list.map(({ p, f }) => {
+  return `<div class="bkpf">${seg1}</div>` + mdPers(g, rows, list, n => nhPerName(n, pdv(n)), ({ p, f }) => {
     if (f.mk) return `<div class="mxmk"><span>${sc(p).map(x => x[0]).join('-')}</span>${esc(f.t)}</div>`;
     const t = p.sd ? (p.sd === 'h' ? g.home : g.away) : null; const scored = f.sc && p.pk !== 'so';
     return `<div class="bkp${f.sc ? ' sc' : ''}"><span class="mn">${esc(p.pk === 'so' ? 'TAB' : p.lab)}</span><span class="tm">${t ? logo(t.logo, t.abbr) : ''}</span><p>${esc(f.t)}</p><span class="s">${scored ? sc(p).map(([v, k]) => k === p.sd ? `<b>${v}</b>` : String(v)).join('-') : ''}</span></div>`;
-  }).join('') + `<p class="bxs" style="margin-top:16px">D’après l’action par action d’ESPN, réécrite en français par FanSight, avec le temps de jeu écoulé dans la période. Les actions qu’il ne sait pas dire sont laissées de côté. Scores dans l’ordre de l’en-tête.</p>`;
+  }) + `<p class="bxs" style="margin-top:16px">D’après l’action par action d’ESPN, réécrite en français par FanSight, avec le temps de jeu écoulé dans la période. Les actions qu’il ne sait pas dire sont laissées de côté. Scores dans l’ordre de l’en-tête.</p>`;
 }
 /* =========================================================
    CENTRE DE MATCH MLB PENDANT ET APRÈS LE MATCH (demande n° 64)
@@ -11776,7 +11743,7 @@ function mbKey(g, j, ps) {
   const rows = [mxRow('Points', g.away.score, g.home.score), mxRow('Coups sûrs', ha.h != null ? ha.h : A.hits, hh.h != null ? hh.h : H.hits), mxRow('Erreurs', ha.e, hh.e, { low: true }),
     T && mxRow('Coups de circuit', A.homeRuns, H.homeRuns), T && mxRow('Buts sur balles', A.walks, H.walks), T && mxRow('Retraits sur prises', A.strikeouts, H.strikeouts, { low: true }),
     T && mxRow('Coureurs laissés sur les buts', A.runnersLeftOnBase, H.runnersLeftOnBase, { low: true })];
-  const body = mxCmp(g, rows); return body ? bx('mb-k', 'En chiffres', '', body + '<p class="bxs">Statistiques d’ESPN, au bâton. Retraits sur prises : ceux des frappeurs de l’équipe.</p>', 'amb') : '';
+  const body = mxCmp(g, rows); return body ? bx('mb-k', 'En chiffres', bxPill('mtab', 'stats', 'Tout voir'), body + '<p class="bxs">Statistiques d’ESPN, au bâton. Retraits sur prises : ceux des frappeurs de l’équipe.</p>', 'amb') : '';
 }
 // les lanceurs du match (gagnant, perdant, sauvetage), présentés comme les Joueurs clés
 const MB_PC = [['IP', 'MANCHES'], ['H', 'COUPS SÛRS'], ['ER', 'PTS MÉR.'], ['K', 'RETR. PRISES'], ['PC', 'LANCERS']];
@@ -11804,7 +11771,7 @@ function mbTimeline(g, j, ps) {
     `<p class="bxs">Chaque jeu qui a rapporté des points, dans l’ordre du match, avec la demi-manche (haut : l’équipe de l’extérieur au bâton, bas : celle qui reçoit) et le score dans l’ordre de l’en-tête. D’après ESPN.</p>`, 'amb mxev');
 }
 const MB_IC = { run: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 20 12 12 20 4 12Z"/></svg>' };
-function mbMatch(g, j) { const ps = mbPlays(g, j); return mbNow(g, j, ps) + mbWp(g, j, ps) + mbRead(g, j, ps) + mbKey(g, j, ps) + mbPitchers(g, j) + mbTimeline(g, j, ps); }
+function mbMatch(g, j) { const ps = mbPlays(g, j); return [[mbNow(g, j, ps), 1], [mdStory(g, j, bxIn(() => mbRead(g, j, ps))), 1], [mbTimeline(g, j, ps), 1], [mbPitchers(g, j), 2], [mbKey(g, j, ps), 2], [mbWp(g, j, ps), 1]]; }
 
 /* ---------- onglet Stats ---------- */
 // terrain vu d'en haut, dans les coordonnées d'ESPN : le marbre en (125, 208), environ 2,35 pieds par unité
@@ -12096,7 +12063,7 @@ function ruTimeline(g, A) {
   const [L, R] = [g.home, g.away];
   return bx('ru-e', 'Temps forts', '', `<div class="mxth eyebrow"><span>${logo(L.logo, L.abbr)}${esc(L.short)}</span><span>${esc(R.short)}${logo(R.logo, R.abbr)}</span></div>` + rows.reverse().join(''), 'amb mxev');
 }
-function ruMatch(g, j) { const A = ruActs(g, j); return ruWorm(g, A) + ruNums(g, A) + ruTimeline(g, A); }
+function ruMatch(g, j) { const A = ruActs(g, j); return [[mdStory(g, j, ''), 1], [ruTimeline(g, A), 1], [ruNums(g, A), 2], [ruWorm(g, A), 1]]; }
 /* ---------- Stats : celles du Tournoi (ESPN ne les donne pas pour les clubs) ---------- */
 const ruHasSt = (g, j) => { const B = mxBox(g, j); return !!B && +mxNum(B.h.tackles) > 0 && +mxNum(B.a.tackles) > 0; };
 const RU_PST = [['metres', 'Mètres gagnés', 'mètre', 'mètres'], ['tackles', 'Plaquages réussis', 'plaquage', 'plaquages'], ['defendersBeaten', 'Défenseurs battus', 'défenseur battu', 'défenseurs battus'], ['cleanBreaks', 'Franchissements', 'franchissement', 'franchissements'], ['offload', 'Passes après contact', 'passe', 'passes']];
@@ -12518,38 +12485,201 @@ function renderMatch() {
   h += hide ? `<div style="display:flex;flex-direction:column;align-items:center;gap:10px"><span class="vsb">– : –</span><button class="btn s" data-act="reveal" data-id="${g.id}">Révéler le score</button></div>`
     : played ? `<div class="big" style="--n:${scoreW(a.score + b.score)}"><span class="${la ? 'lose' : ''}">${esc(a.score)}</span><i>-</i><span class="${lb ? 'lose' : ''}">${esc(b.score)}</span></div>` : `<span class="vsb">VS</span>`;
   h += `${tmBtn(g, b, 'tl b', logo(b.logo, b.abbr, 'xl'))}<div class="nms">${[[a, 'a'], [b, 'b']].map(([t, c]) => tmBtn(g, t, 'nm ' + c, esc(t.short) + (rgRec(t, g.lk) ? `<small>${esc(t.rec)}</small>` : ''))).join('')}</div></div>`;
-  const sub = [g.venue, g.tv].filter(Boolean).join(' · '); if (sub) h += `<div class="sub">${esc(sub)}</div>`;
+  h += mdGoals(g, j);
+  const sub = [awayFirst(g) || g.state === 'in' ? g.venue : '', g.state === 'pre' ? '' : g.tv].filter(Boolean).join(' · '); if (sub) h += `<div class="sub">${esc(sub)}</div>`;
   h += rgBar(g);
   if (awayFirst(g) && !hide && a.lines.length) {
     const n = Math.max(a.lines.length, b.lines.length);
     const per = g.sport === 'hockey' ? ['Période', 3, i => i === 3 ? 'Prol.' : 'TAB'] : g.sport === 'baseball' ? ['Manche', 99, i => i + 1] : LEAGUES[g.lk].half ? ['Mi-temps', 2, i => 'P' + (i - 1)] : ['Quart-temps', 4, i => 'P' + (i - 3)];
     h += `<table class="lnt"><thead><tr><th>${per[0]}</th>${Array.from({ length: n }, (_, i) => `<th>${i < per[1] ? i + 1 : per[2](i)}</th>`).join('')}<th>Total</th></tr></thead><tbody>${[a, b].map(t => `<tr><td>${esc(t.abbr)}</td>${Array.from({ length: n }, (_, i) => `<td>${esc(t.lines[i] != null ? t.lines[i] : '–')}</td>`).join('')}<td>${esc(t.score)}</td></tr>`).join('')}</tbody></table>`;
   }
-  h += `</section>`;
-  h += ytMatch(g); // résumé vidéo officiel d'un match joué
+  h += mdLast(g, j) + `</section>`;
   // avant le match : l'avant-match à la place du Résumé (demande n° 30), Compos dès que les compositions sont publiées
   if (g.state === 'pre' && UI.mtab === 'res') UI.mtab = 'pre'; else if (g.state !== 'pre' && UI.mtab === 'pre') UI.mtab = 'res';
   const noTable = LEAGUES[g.lk] && (LEAGUES[g.lk].cup === 'nat' || LEAGUES[g.lk].win); const hasLu = !!(j && (j.rosters || []).some(r => (r.roster || []).length));
   const tabs = g.state === 'pre' ? [['pre', 'Avant-match']].concat(euSp(g.sport) && hasLu ? [['lineup', 'Compos']] : [], noTable ? [] : [['table', 'Classement']]) : g.sport === 'rugby' ? [['res', 'Match']].concat(ruHasSt(g, j) ? [['stats', 'Stats']] : [], hasLu ? [['lineup', 'Compos']] : [], [['table', 'Classement']]) : g.sport === 'soccer' ? [['res', 'Match'], ['stats', 'Stats']].concat(j && Array.isArray(j.commentary) && j.commentary.length ? [['mpm', 'Minute par minute']] : [], mxAf(g) && mxAf(g).pl ? [['pl', 'Joueurs']] : [], [['lineup', 'Compos']], LEAGUES[g.lk] && LEAGUES[g.lk].cup === 'nat' ? [] : [['table', 'Classement']]) : g.sport === 'basketball' ? [['res', 'Match'], ['stats', 'Stats'], ['players', 'Joueurs']].concat(j && Array.isArray(j.plays) && j.plays.length ? [['pbp', 'Action par action']] : [], [['table', 'Classement']]) : g.sport === 'football' ? [['res', 'Match'], ['stats', 'Stats']].concat(j && j.boxscore && Array.isArray(j.boxscore.players) && j.boxscore.players.length ? [['players', 'Joueurs']] : [], nfDrives(g, j).length ? [['drv', 'Séries']] : [], [['table', 'Classement']]) : g.sport === 'hockey' ? [['res', 'Match'], ['stats', 'Stats']].concat(j && j.boxscore && Array.isArray(j.boxscore.players) && j.boxscore.players.length ? [['players', 'Joueurs']] : [], j && Array.isArray(j.plays) && j.plays.length ? [['pbp', 'Action par action']] : [], [['table', 'Classement']]) : g.sport === 'baseball' ? [['res', 'Match'], ['stats', 'Stats']].concat(j && j.boxscore && Array.isArray(j.boxscore.players) && j.boxscore.players.length ? [['players', 'Joueurs']] : [], j && Array.isArray(j.plays) && j.plays.length ? [['pbp', 'Lancer par lancer']] : [], [['table', 'Classement']]) : [['res', 'Résumé'], ['stats', 'Équipes'], ['table', 'Classement']];
   if (!tabs.some(t => t[0] === UI.mtab)) UI.mtab = tabs[0][0];
   h += `<div class="chips hx mtabs">${tabs.map(([k, l]) => `<button class="chip ${UI.mtab === k ? 'on' : ''}" data-act="mtab" data-k="${k}" aria-pressed="${UI.mtab === k}">${l}</button>`).join('')}</div><div style="padding:8px 20px 0">`;
-  let body = '';
+  const none = !sm && !g.demo ? '<div class="skel"></div><div class="skel"></div><div class="skel"></div>' : `<div class="empty" style="padding:32px 0 0"><b>${g.state === 'pre' ? 'Disponible au coup d’envoi' : 'Pas encore de données'}</b><span>${g.demo ? 'Données de démonstration : le détail du match n’est pas disponible.' : 'ESPN publie ces informations pendant et après le match.'}</span></div>`;
+  let body = ''; MD.tab = g.id + '-' + UI.mtab; MD.sig = null;
   if (hide && UI.mtab !== 'lineup' && UI.mtab !== 'table') body = mnBtn(g, j) + `<div class="empty" style="padding:32px 0 0"><b>Score masqué</b><span>Révèle le score pour voir le résumé et les statistiques.</span></div>` + nsBox(g, j);
   else if (UI.mtab === 'pre') body = preHTML(g, j);
-  else if (UI.mtab === 'res') { body = g.sport === 'soccer' ? mxMatch(g, j) : g.sport === 'rugby' ? ruMatch(g, j) : g.sport === 'basketball' ? bkMatch(g, j) : g.sport === 'football' ? nfMatch(g, j) : g.sport === 'hockey' ? nhMatch(g, j) : g.sport === 'baseball' ? mbMatch(g, j) : leadersHTML(g, j); if (body || j) body = (body || '') + cxHTML(g, j); const fx = mnBtn(g, j) + fxBox(g, j) + nsBox(g, j); if (fx) body = fx + (body || ''); } // demande n° 60 : forme, confrontations et lieu ; demande n° 6 de la liste : les faits du match en tête
+  else if (UI.mtab === 'res') body = mdRes(g, j, none);
   else if (UI.mtab === 'stats') body = g.sport === 'soccer' ? mxStats(g, j) : g.sport === 'rugby' ? ruStats(g, j) : g.sport === 'basketball' ? bkStats(g, j) : g.sport === 'football' ? nfStats(g, j) : g.sport === 'hockey' ? nhStats(g, j) : g.sport === 'baseball' ? mbStats(g, j) : statsHTML(g, j);
-  else if (UI.mtab === 'pbp') body = g.sport === 'hockey' ? nhLv(g, j) + nhPbp(g, j) : g.sport === 'baseball' ? mbLv(g, j) + mbPbp(g, j) : bkLv(g, j) + bkPbp(g, j); // la carte des actions en tête (28 décembre 2026)
+  else if (UI.mtab === 'pbp') body = mdCols(g.sport === 'hockey' ? [[nhLv(g, j), 1], [nhPbp(g, j), 2]] : g.sport === 'baseball' ? [[mbLv(g, j), 1], [mbPbp(g, j), 2]] : [[bkLv(g, j), 1], [bkPbp(g, j), 2]], 'st'); // la carte des actions en tête (28 décembre 2026)
   else if (UI.mtab === 'drv') body = nfSeries(g, j);
   else if (UI.mtab === 'mpm') body = mxMpm(g, j);
   else if (UI.mtab === 'pl') body = mxPlayers(g);
   else if (UI.mtab === 'lineup') body = lineupHTML(g, j);
   else if (UI.mtab === 'players') body = hide ? '' : g.sport === 'basketball' ? bkPlayers(g, j) : g.sport === 'football' ? nfPlayers(g, j) : g.sport === 'hockey' ? nhPlayers(g, j) : g.sport === 'baseball' ? mbPlayers(g, j) : playersHTML(g, j);
   else if (UI.mtab === 'table') body = cdTable(g, j);
-  if (!body) body = !sm && !g.demo ? '<div class="skel"></div><div class="skel"></div><div class="skel"></div>' : `<div class="empty" style="padding:32px 0 0"><b>${g.state === 'pre' ? 'Disponible au coup d’envoi' : 'Pas encore de données'}</b><span>${g.demo ? 'Données de démonstration : le détail du match n’est pas disponible.' : 'ESPN publie ces informations pendant et après le match.'}</span></div>`;
-  h += body + `</div>`;
+  h += clFold(MD, body || none) + `</div>`;
   fsPatch($('#match-in'), $('#match'), h, g.id)(); // demande n° 61 : seul ce qui change est remplacé, la vue reste en place
+  mdBal();
   if (g.sport === 'soccer' && g.state !== 'pre' && !hide) mxAfLoad(g); // xG et notes : API-Football par le Worker
   lvScroll();
+}
+
+/* =========================================================
+   LA PAGE D'UN MATCH, RANGÉE (audit du 29 décembre 2026)
+   Après et pendant : le score et ses buteurs, les onglets, puis l'histoire, les buts, les chiffres ; ce qu'il faut savoir tient en lignes
+   (« À savoir ») et le contexte d'avant se replie (« Avant ce match »). Avant : les infos pratiques, l'enjeu, la forme, les joueurs face à
+   face. Rien n'est retiré, rien n'est calculé deux fois : ce sont les boîtes de chaque sport, dans un ordre commun.
+   ========================================================= */
+const MD = { mt: {}, tab: '', col: {}, sig: null };
+// deux colonnes sur grand écran (à gauche ce qui se passe, à droite ce qui situe), une seule liste sur téléphone
+const mdCols = (X, cls = '') => {
+  const Y = X.filter(x => x[0]); if (!DUO.matches) return Y.map(x => x[0]).join('');
+  const sig = MD.tab + '|' + Y.map((x, i) => (/ aria-labelledby="([^"]+)"/.exec(x[0]) || [0, i])[1] + (x[0].includes('class="skel"') ? '*' : '')).join(), C = cls ? null : MD.col[sig], at = i => C ? C[i] : Y[i][1];
+  const c = n => Y.map((x, i) => at(i) === n ? `<div class="mdi" data-i="${i}">${x[0]}</div>` : '').join(''), l = c(1), r = c(2); if (!l || !r) return Y.map(x => x[0]).join('');
+  if (!cls) MD.sig = { sig, want: Y.map(x => x[1]), at: Y.map((x, i) => at(i)) };
+  return `<div class="mdcols ${cls}"><div class="mdc1">${l}</div><div class="mdc2">${r}</div></div>`;
+};
+// les hauteurs sont mesurées une fois par groupe de boîtes ; la colonne demandée est gardée tant que les deux finissent à peu près ensemble
+function mdBal() {
+  const M = MD.sig; if (!M || MD.col[M.sig]) return; const h = []; document.querySelectorAll('#match .mdcols>*>.mdi').forEach(e => { h[+e.dataset.i] = e.offsetHeight; }); if (h.filter(x => x != null).length !== M.want.length) return;
+  let best = null; for (let k = 0; k < 1 << h.length; k++) { if (k & 1) continue; let a = 0, b = 0, d = 0; h.forEach((x, i) => { const two = k >> i & 1; if (two) b += x; else a += x; if ((two ? 2 : 1) !== M.want[i]) d++; }); if (!b) continue; const c = Math.abs(a - b) + d * 60; if (!best || c < best.c) best = { c, k }; }
+  if (!best) return; MD.col[M.sig] = h.map((x, i) => best.k >> i & 1 ? 2 : 1); if (MD.col[M.sig].join() !== M.at.join()) renderMatch();
+}
+const mdMore = (key, lab, less = 'Réduire') => { const on = !!SR.op[key]; return `<button class="ptmr" data-act="sr-o" data-k="${esc(key)}" aria-expanded="${on}"><span>${on ? less : lab}</span>${chevSvg()}</button>`; };
+// une ligne qui se déplie sur place : la tuile, la conclusion, le détail
+const mdLine = (key, tile, t, s, inner) => { const on = !!SR.op[key]; return `<div class="srr mdl${on ? ' on' : ''}"><button class="srh" data-act="sr-o" data-k="${esc(key)}" aria-expanded="${on}">${tile}<span class="srt"><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span>${chevSvg()}</button>${on ? `<div class="mdin">${inner()}</div>` : ''}</div>`; };
+const mdIc = p => `<span class="srn ic">${svg(p)}</span>`;
+const mdNm = t => t.short || t.name;
+
+/* ---------- le score ---------- */
+// football et rugby : les buteurs (ou les marqueurs d'essai) et les rouges sous le score, chacun sous son équipe
+function mdGoals(g, j) {
+  if ((g.sport !== 'soccer' && g.sport !== 'rugby') || g.state === 'pre' || masked(g)) return ''; const G = shGoals(g, j); if (!G || !(G.h.length + G.a.length)) return '';
+  const ul = (t, L, c) => `<ul class="${c}" aria-label="${esc(mdNm(t))}">${L.map(r => `<li>${r.kind === 'red' ? '<i class="cardr" role="img" aria-label="Carton rouge"></i>' : ''}<b>${esc(r.who)}</b> ${esc(r.m.join(', '))}</li>`).join('')}</ul>`;
+  return `<div class="mgl">${ul(g.home, G.h, 'a')}${ul(g.away, G.a, 'b')}</div>`;
+}
+// en direct : la dernière action, qui mène à la suite des actions (les autres sports l'ont dans « En ce moment »)
+function mdLast(g, j) {
+  if (g.state !== 'in' || !j || masked(g)) return ''; let t = '', at = '', k = '';
+  const last = (ps, f) => { for (let i = ps.length - 1; i >= 0; i--) { const x = f(ps[i]); if (x && !x.mk) { t = (x.b ? x.b + ' ' : '') + x.t; at = ps[i].lab; return; } } };
+  if (g.sport === 'soccer') { last(mxPlays(g, j), p => mxFr(g, p)); k = 'mpm'; }
+  else if (g.sport === 'basketball') { const F = bkFmt(j), N = bkNames(j); last(bkPlays(g, j), p => bkFr(g, j, p, N, F)); k = 'pbp'; }
+  return t ? `<button class="mdla" data-act="mtab" data-k="${k}"><small>${esc(at)}</small><span>${esc(t)}</span>${chevSvg()}</button>` : '';
+}
+
+/* ---------- après et pendant ---------- */
+function mdRes(g, j, none) {
+  const v = ytMatch(g), X = g.sport === 'soccer' ? mxMatch(g, j) : g.sport === 'rugby' ? ruMatch(g, j) : g.sport === 'basketball' ? bkMatch(g, j) : g.sport === 'football' ? nfMatch(g, j) : g.sport === 'hockey' ? nhMatch(g, j) : g.sport === 'baseball' ? mbMatch(g, j) : [[leadersHTML(g, j), 1]];
+  X.push([mdKnow(g, j), 2], [mdBefore(g, j), 2]);
+  return X.some(x => x[0]) ? mdCols([[v, 1]].concat(X)) : v ? v + none : '';
+}
+// la phrase qui raconte, puis le bouton pour revoir
+function mdStory(g, j, read) {
+  const b = mnBtn(g, j), i = read.indexOf('<p class="bxs">'); if (!read && !b) return '';
+  return bx('md-s', 'L’histoire du match', '', (i < 0 ? read : read.slice(0, i)) + b + (i < 0 ? '' : read.slice(i)), 'amb mdst');
+}
+// deux courbes du même match : une boîte, deux boutons
+function mdCurve(g, xs, title = 'La courbe du match') {
+  const X = xs.filter(x => x[2]); if (!X.length) return ''; const c = X.find(x => x[0] === UI.mdc) || X[0], one = X.length < 2;
+  const seg = one ? '' : `<div class="lhseg" role="group" aria-label="Courbe">${X.map(x => `<button data-act="md-c" data-k="${x[0]}" class="${x === c ? 'on' : ''}" aria-pressed="${x === c}">${esc(x[1])}</button>`).join('')}</div>`;
+  return bx('md-c', one ? c[3] || c[1] : title, g.state === 'in' ? '<span class="pill live">En direct</span>' : '', seg + (!one && c[3] ? `<p class="bxsub">${esc(c[3])}</p>` : '') + c[2], 'amb mdcv');
+}
+// À savoir : trois faits du match et la note de spectacle ; les autres faits à la demande
+function mdKnow(g, j) {
+  if (g.state !== 'post') return ''; const F = fxLines(g, j), N = nsLine(g, j), key = 'md:' + g.id + ':k', on = !!SR.op[key], n = F.l.length + (N ? 1 : 0); if (!n) return '';
+  const c = N ? 3 : 4; return bx('md-k', 'À savoir', '', (on ? F.l : F.l.slice(0, c)).join('') + (N ? N.l : '') + (F.l.length > c ? mdMore(key, `Voir les ${n}`) : '') + `<p class="bxs">${[F.m, N && (F.m ? N.m.replace('Calcul FanSight', 'La note : calcul FanSight') : N.m) + '.'].filter(Boolean).join(' ')}</p>`, 'amb srbx mdkn');
+}
+// la forme en pastilles, des deux côtés
+const mdFormLine = (g, j) => amSides(g).map(t => { const L = cxPast(g, j, t); return !L || !L.length ? '' : `<span class="mdfm"><span>${esc(mdNm(t))}</span><span class="wkc">${L.map(e => { const c = amHide(g, e.id, e.t) ? '' : e.res; return `<i class="${c}">${c || '–'}</i>`; }).join('')}</span></span>`; }).join('');
+function mdH2Line(g, jx) {
+  const ev = amSeries(jx).past.slice(0, 5), [a, b] = amSides(g); if (!ev.length) return ''; if (ev.some(e => amHide(g, e.id, Date.parse(e.date)))) return 'Résultats masqués';
+  const sc = (e, t) => { const c = (e.competitors || []).find(x => String((x.team || {}).id) === String(t.id)); return c ? +c.score : 0; }; let wa = 0, wb = 0; ev.forEach(e => { const x = sc(e, a), y = sc(e, b); if (x > y) wa++; else if (y > x) wb++; });
+  const on = ev.length > 1 ? `sur les ${ev.length} dernières rencontres` : 'à la seule rencontre connue'; if (ev.length < 2) return wa === wb ? `Match nul ${on}` : `${mdNm(wa ? a : b)} a gagné ${on}`;
+  return wa === wb ? (wa ? `${mxPl(wa, 'victoire', 'victoires')} chacun ${on}` : `Que des nuls ${on}`) : `${mdNm(wa > wb ? a : b)}, ${mxPl(Math.max(wa, wb), 'victoire', 'victoires')} ${on}`;
+}
+const mdPlace = (g, j) => { const v = j && j.gameInfo && j.gameInfo.venue; return v && v.fullName ? { n: v.fullName, c: (v.address || {}).city || '', att: +j.gameInfo.attendance || 0 } : null; };
+const mdVt = g => g.sport === 'basketball' ? 'L’aréna' : g.sport === 'hockey' ? 'La patinoire' : 'Le stade';
+// ce qui servait avant le coup d'envoi : trois lignes repliées
+function mdBefore(g, j) {
+  if (!j || g.state === 'pre') return ''; cxLoad(g, j); const jx = cxSeries(g, j), R = [], k = 'md:' + g.id + ':', eu = euSp(g.sport);
+  const F = mdFormLine(g, j); if (F) R.push(mdLine(k + 'f', mdIc('trend'), 'La forme', F, () => bxIn(() => cxForm(g, j), 2)));
+  const H = bxIn(() => eu ? amH2H(g, jx) : amLast(g, jx)); if (H) { const s = eu ? mdH2Line(g, jx) : (/<p class="amser">([^<]*)<\/p>/.exec(H) || /<p class="bxs">([^<]*)<\/p>/.exec(H) || [])[1] || ''; R.push(mdLine(k + 'h', mdIc('duel'), eu ? 'Face-à-face' : 'Dernière confrontation', eu ? esc(s) : s, () => H)); }
+  const V = mdPlace(g, j); if (V) R.push(mdLine(k + 'v', mdIc('std'), esc(V.n), esc([V.c, V.att ? V.att.toLocaleString('fr-FR') + ' spectateurs' : ''].filter(Boolean).join(' · ')), () => bxIn(() => amVenue(g, j, mdVt(g)))));
+  return R.length ? bx('md-a', 'Avant ce match', '', R.join(''), 'amb srbx mdav') : '';
+}
+
+/* ---------- la suite des actions, période par période ---------- */
+const MD_MT = { 1: '1re mi-temps', 2: '2e mi-temps', 3: 'Prolongation, 1re période', 4: 'Prolongation, 2e période', 5: 'Tirs au but' };
+// le score du football à la fin de chaque période, d'après les buts d'ESPN ; rien s'ils ne redonnent pas le score du match
+function mdHalves(g, j) {
+  const E = ((j && j.keyEvents) || []).filter(e => e.scoringPlay && !e.shootout), O = {}; let h = 0, a = 0;
+  for (let n = 1; n < 5; n++) { E.filter(e => (+((e.period || {}).number) || 0) === n).forEach(e => { const t = String((e.team || {}).id); if (t === String(g.home.id)) h++; else if (t === String(g.away.id)) a++; }); O[n] = [h, a]; }
+  return h === +g.home.score && a === +g.away.score ? O : {};
+}
+// la dernière période ouverte, les autres repliées avec leur score de fin ; H : les scores du football, ailleurs ceux des actions
+function mdPers(g, rows, list, name, row, H) {
+  const at = r => r.p.per, P = [...new Set(rows.map(at))].sort((x, y) => x - y), last = P[P.length - 1], o = UI.nfo || (UI.nfo = {}), aw = awayFirst(g), [L, R] = amSides(g), live = g.state === 'in'; let ph = 0, pa = 0;
+  const D = P.map(n => { const rs = list.filter(r => at(r) === n), all = rows.filter(r => at(r) === n); let h, a; if (H) [h, a] = H[n] || []; else { h = Math.max(ph, ...all.map(r => +r.p.hs || 0)); a = Math.max(pa, ...all.map(r => +r.p.as || 0)); }
+    const ok = h != null, d = ok ? [h - ph, a - pa] : null; if (ok) { ph = h; pa = a; } const [x, y] = aw && d ? [d[1], d[0]] : d || []; const id = 'pr' + n, on = o[id] != null ? o[id] : n === last, nb = rs.filter(r => !r.f.mk).length, nm = name(n);
+    const sub = [d && (x || y || !H) ? `${mdNm(L)} ${x}, ${mdNm(R)} ${y}` : '', mxPl(nb, 'action', 'actions')].filter(Boolean).join(' · ');
+    return `<section class="lbx amb nfdv${on ? ' on' : ''}${live && n === last ? ' live' : ''}"><button class="nfdh" data-act="nf-d" data-k="${id}" aria-expanded="${on}"><span class="t"><b>${esc(nm.charAt(0).toUpperCase() + nm.slice(1))}</b><small>${esc(sub)}</small></span>${ok ? `<span class="s">${aw ? `${a}-${h}` : `${h}-${a}`}</span>` : ''}${chevSvg()}</button>${on ? `<div class="nfdb">${rs.slice().reverse().map(row).join('')}</div>` : ''}</section>`; }).reverse();
+  return g.sport === 'soccer' ? mdCols(D.map((h, i) => [h, i ? 2 : 1]), 'tw') : D.join('');
+}
+
+/* ---------- avant le match ---------- */
+function mdPre(g, j) {
+  const eu = euSp(g.sport), bk = g.sport === 'basketball';
+  return mdCols([[mdInfo(g, j), 1], [ejBox(g, j), 1], [eu ? '' : amRec(g, j), 1], [bk ? '' : amForm(g, j), 1], [bk ? amKeyNba(g, j) : mdKeys(g, j), 2], [amInj(g, j), 2], [mdKnowPre(g, j), 2], [eu ? amH2H(g, j) : amLast(g, j), 1]]);
+}
+// ce que l'affiche ne dit pas : la compétition, la chaîne, le stade ; le temps qui reste à droite du titre
+function mdInfo(g, j) {
+  const L = LEAGUES[g.lk], d0 = new Date(now()); d0.setHours(0, 0, 0, 0); const d1 = new Date(g.date); d1.setHours(0, 0, 0, 0); const od = Math.round((d1 - d0) / DAY), dt = g.date - now();
+  const left = g.tba ? (od <= 0 ? 'Aujourd’hui' : od === 1 ? 'Demain' : `Dans ${od} jours`) : dt <= 0 ? 'Imminent' : dt < HOUR ? `Dans ${Math.max(1, Math.round(dt / MIN))} min` : dt < 12 * HOUR ? `Dans ${Math.floor(dt / HOUR)} h ${pad(Math.floor(dt % HOUR / MIN))}` : od === 1 ? 'Demain' : od === 0 ? 'Ce soir' : `Dans ${od} jours`;
+  const ph = amPhase(g, j), tv = TV_FR[g.lk], V = mdPlace(g, j), of = (j.gameInfo && j.gameInfo.officials) || [], k = 'md:' + g.id + ':';
+  const wx = j.gameInfo && j.gameInfo.weather, x = AM.wx[g.id], w = wx && wx.temperature != null ? `${Math.round((+wx.temperature - 32) * 5 / 9)} °C` : x && !x.none ? [`${x.t} °C`, wmo(x.c)[1].toLowerCase()].join(', ') : '';
+  const rows = amRow('Compétition', `${L.logo ? logo(L.logo, L.abbr, 'amlg') : ''}${esc(L.name)}${ph ? `<small>${esc(ph)}</small>` : ''}`) + amRow('Diffusion', tv || g.tv ? `${esc(tv || g.tv)}<small>${tv ? 'Diffuseur habituel en France' : 'Aux États-Unis'}</small>${tv && g.tv && g.tv !== tv ? `<small>Aux États-Unis : ${esc(g.tv)}</small>` : ''}` : '') + (g.tba ? amRow('Horaire', 'Heure à fixer') : '');
+  const R0 = of[0] && (of.find(o => +o.order === 1) || of[0]);
+  return bx('am-k', 'Infos pratiques', `<span class="bxn">${esc(left)}</span>`, rows + (V ? mdLine(k + 'v', '', esc(V.n), esc([V.c, w].filter(Boolean).join(' · ')), () => bxIn(() => amVenue(g, j, mdVt(g)))) : '')
+    + (R0 && g.sport === 'soccer' ? mdLine(k + 'r', '', esc(R0.displayName || R0.fullName || 'Arbitres'), of.length > 1 ? 'Arbitre principal, et son équipe' : 'Arbitre principal', () => bxIn(() => amRefs(g, j))) : ''), 'amb mdif');
+}
+// les joueurs clés face à face : une ligne par rôle, une équipe de chaque côté
+function mdKeys(g, j) {
+  const ld = (j && j.leaders) || []; if (!ld.length || g.sport === 'rugby') return ''; const [a, b] = amSides(g), soc = g.sport === 'soccer';
+  const SOC = [['goalsLeaders', 'Meilleur buteur', 'G', 'but', 'buts'], ['assistsLeaders', 'Meilleur passeur', 'A', 'passe', 'passes'], ['totalShots', 'Plus de tirs', '', 'tir', 'tirs'], ['accuratePasses', 'Passes réussies', '', 'passe', 'passes'], ['saves', 'Gardien', '', 'arrêt', 'arrêts']];
+  const FR = { passingYards: 'Passe', rushingYards: 'Course', receivingYards: 'Réception', sacks: 'Sacks', totalTackles: 'Plaquages', goals: 'Buts', assists: 'Passes', points: 'Points', battingAverage: 'Moyenne au bâton', homeRuns: 'Coups de circuit', RBIs: 'Points produits', ERA: 'Moyenne de points mérités', wins: 'Victoires', strikeouts: 'Retraits sur prises' };
+  const lead = (t, k) => { const T = amTm(ld, t), c = T && (T.leaders || []).find(x => x.name === k), l = c && c.leaders && c.leaders[0]; return l && l.athlete ? [l, c] : null; };
+  const one = (t, cat) => { const q = lead(t, cat[0]); if (!q) return null; const l = q[0]; if (!soc) { const d = String(l.displayValue || ''), y = /([\d,]+) YDS/.exec(d);
+      return y ? { a: l.athlete, v: (+y[1].replace(/,/g, '')).toLocaleString('fr-FR'), u: ['yards'], x: d.replace(/,? ?[\d,]+ YDS/, '').replace(/^, /, '').replace(/^(\d+\/\d+)/, '$1 passes').replace(/ CAR\b/, ' courses').replace(/ REC\b/, ' réceptions') } : { a: l.athlete, v: d, cat: q[1].displayName }; }
+    const st = {}; (l.statistics || []).forEach(s => { st[s.abbreviation || s.name] = s.displayValue; }); const m = /Matches:\s*(\d+)/.exec(l.displayValue || '');
+    const v = cat[2] && st[cat[2]] != null ? st[cat[2]] : (/^\d+$/.test(l.displayValue || '') ? l.displayValue : (/(\d+)\s*$/.exec(l.displayValue || '') || [])[1]), n = st.APP || (m && m[1]) || '';
+    return { a: l.athlete, v, u: [+v === 1 ? cat[3] : cat[4], n ? `en ${n} match${+n > 1 ? 's' : ''}` : ''].filter(Boolean) }; };
+  const cats = soc ? SOC : [...new Set([a, b].flatMap(t => ((amTm(ld, t) || {}).leaders || []).map(c => c.name)))].slice(0, 6).map(n => [n, FR[n] || '']);
+  const side = (t, p, c) => { if (!p) return `<div class="mdp ${c} none"><span>–</span></div>`; const v = String(p.v || '–'), big = /^[\d.,\s]+$/.test(v);
+    return `<div class="mdp ${c}"${paTap(g.lk, p.a)}>${face(p.a.headshot, p.a.displayName, '', logo(t.logo, t.abbr, 'bd'))}<span class="tx"><span class="v${big ? '' : ' sm'}"><b>${esc(big ? v.replace(/\./, ',') : v)}</b>${p.u ? `<small>${p.u.map(esc).join('<br>')}</small>` : ''}</span><span class="nm">${esc(p.a.displayName)}</span>${p.x ? `<small class="x">${esc(p.x)}</small>` : ''}</span></div>`; };
+  const rows = cats.map(c => { const x = one(a, c), y = one(b, c); return !x && !y ? '' : `<div class="mdd"><span class="mddl">${esc(c[1] || (x || y).cat || c[0])}</span><div class="mddg">${side(a, x, 'a')}${side(b, y, 'b')}</div></div>`; }).join('');
+  return rows ? bx('am-p', 'Joueurs clés', '', `<div class="mxth eyebrow"><span>${logo(a.logo, a.abbr)}${esc(mdNm(a))}</span><span>${esc(mdNm(b))}${logo(b.logo, b.abbr)}</span></div>${rows}<p class="bxs">${soc ? 'Saison en cours, toutes compétitions ESPN confondues' : 'Saison en cours, statistiques d’ESPN'}</p>`, 'amb') : '';
+}
+// À savoir avant un match : la série de chaque équipe, les retrouvailles, l'attaque face à la défense ; quatre lignes, le reste à la demande
+function mdKnowPre(g, j) {
+  const A = [], B = [], k = 'md:' + g.id + ':', soc = g.sport === 'soccer', sk = '<div class="srr knw" aria-hidden="true"><div class="skel"></div></div>'; let hid = false, note = '';
+  if (srOk(g.lk) && !(LEAGUES[g.lk].nat && !g.home.id)) {
+    const S2 = amSides(g).map(t => { const r = srGames(g.lk, t.id); if (r.wait && r.c.p && !r.c.am) { r.c.am = 1; r.c.p.then(() => amReady(g)); }
+      const hw = t === g.home ? 'h' : 'a', l = srList(g.lk, t.id, r.gs).filter(s => !s.w || s.w === hw).slice(0, 2), key = famOf(g.lk) + ':' + t.id, now0 = !l.length && !r.wait ? srNow(g.lk, t.id, r.gs).replace(/^Reste sur une? [^,]*\.$/, '') : '';
+      if ((l.length || now0) && srHid(key, l.length ? [].concat(...l.map(s => s.gs)) : r.gs.slice(0, 8))) hid = true; return { t, l, key, now0, wait: r.wait }; });
+    if (hid && SR.rev['m:' + g.id]) hid = false;
+    if (!hid) S2.forEach(({ t, l, key, now0, wait }) => { if (l.length) l.forEach((s, i) => (i ? B : A).push(srRow({ lk: g.lk, id: t.id }, s, 'm' + g.id + ':' + key, soc, mdNm(t)))); else if (now0) A.push(`<div class="srr fxr"><div class="srh">${svTile(g.lk, { id: t.id, abbreviation: t.abbr, logos: [{ href: t.logo }] })}<span class="srt"><b>${esc(now0.replace(/\.$/, ''))}</b><small>${esc(mdNm(t))}</small></span></div></div>`); else if (wait) A.push(sk); });
+    if (A.length) note = `Calcul FanSight d’après les résultats d’ESPN, ${soc ? 'toutes compétitions' : 'playoffs compris'}, cette saison, avant ce match.`;
+  }
+  if (rtOk(g)) { const e = rtLoad(g); if (!e.p && e.l.length) { const n = e.l.length, el = g.lk === 'wnba', nm = e.l.map(x => x[2]); A.push(mdLine(k + 'rt', `<span class="srn">${n}</span>`, el ? (n > 1 ? 'joueuses retrouvent un ancien club' : 'joueuse retrouve un ancien club') : n > 1 ? 'joueurs retrouvent un ancien club' : 'joueur retrouve un ancien club', esc(n > 3 ? `${nm.slice(0, 2).join(', ')} et ${n - 2} autres` : nm.join(', ')), () => bxIn(() => amRetro(g, j)))); } }
+  if (g.sport === 'basketball') { const c = AM.adv[g.lk], [a, b] = amSides(g); if (!c) A.push(sk); else { const f = t => c.rows.find(r => r.id === String(t.id)), x = f(a), y = f(b); if (x && y) { const [t, p, u, q] = x.ortgR <= y.ortgR ? [a, x, b, y] : [b, y, a, x], o = r => r === 1 ? 'meilleure' : ordFrF(r);
+    A.push(mdLine(k + 'x', mdIc('list'), `La ${o(p.ortgR)} attaque face à la ${o(q.drtgR)} défense`, esc(`${mdNm(t)} contre ${mdNm(u)}, pour 100 possessions`), () => bxIn(() => amAdv(g)))); } } }
+  const X = A.concat(B), key = k + 'k', on = !!SR.op[key]; if (!X.length && !hid) return '';
+  return bx('am-sr', 'À savoir', '', (hid ? `<div class="lhempty"><b>Séries masquées</b><span>Mode sans spoiler : les séries restent cachées.</span><button class="btn s" data-act="sr-rev" data-k="${esc('m:' + g.id)}">${svg('eye')}Révéler</button></div>` : '') + (on ? X : X.slice(0, 4)).join('') + (X.length > 4 ? mdMore(key, `Voir les ${X.length}`) : '') + (note ? `<p class="bxs">${note}</p>` : ''), 'amb srbx mdkn');
+}
+// une confrontation passée : ses buts, ses rouges, son stade et son public, d'après le résumé d'ESPN
+function mdRecap(e) {
+  const H = AM.h2h[e.id]; if (!H) return '<div class="skel" style="height:72px"></div>'; if (!H.j) return '<p class="bxs">Le détail de ce match n’est pas disponible.</p>';
+  const s = H.j, cs = (((s.header || {}).competitions || [])[0] || {}).competitors || [], nm = id => { const c = cs.find(x => String((x.team || {}).id) === id); return c ? (c.team || {}).shortDisplayName || (c.team || {}).displayName || '' : ''; };
+  const gl = (s.keyEvents || []).filter(k => k.scoringPlay || /red/i.test((k.type || {}).type || (k.type || {}).text || '')).map(k => { const ty = String((k.type || {}).type || (k.type || {}).text || '').toLowerCase(), who = ((k.participants || [])[0] || {}).athlete || {}, side = nm(String((k.team || {}).id || '')), red = /red/.test(ty) && !k.scoringPlay;
+    return `<li class="${red ? 'red' : ''}"><span class="mn">${esc((k.clock || {}).displayValue || '')}</span>${red ? '<i class="cardr" aria-hidden="true"></i>' : '<i class="ball" aria-hidden="true"></i>'}<span>${esc((who.displayName || '') + (/own/.test(ty) ? ' (c.s.c.)' : /penalty/.test(ty) ? ' (pén.)' : ''))}${side ? `<small>${esc(side)}</small>` : ''}${red ? '<small>Carton rouge</small>' : ''}</span></li>`; }).join('');
+  const gi = s.gameInfo || {}, sc = cs.reduce((n, c) => n + (+c.score || 0), 0), ft = [(gi.venue || {}).fullName, gi.attendance ? `${(+gi.attendance).toLocaleString('fr-FR')} spectateurs` : ''].filter(Boolean).join(' · ');
+  return (gl ? `<ul class="amgl">${gl}</ul>` : `<p class="bxs">${sc ? 'Le détail des buts n’est pas disponible.' : 'Aucun but.'}</p>`) + (ft ? `<p class="bxs">${esc(ft)}</p>` : '');
 }
 
 /* =========================================================
@@ -14259,7 +14389,7 @@ function teamOverview(p, d, T, info) {
    course et « ce soir » dans Classement, onze et caps dans Effectif, buts et matchs serrés dans Stats, rythme dans Saisons. Retour ramène
    à la ligne quittée. Les sélections gardent leur page. Rien n'est retiré, rien n'est calculé deux fois. */
 const DUO = window.matchMedia ? matchMedia('(min-width: 1000px) and (min-height: 500px)') : { matches: false }; // la même limite que .pgcols
-if (DUO.addEventListener) DUO.addEventListener('change', () => { if (pgTop()) renderPage(); });
+if (DUO.addEventListener) DUO.addEventListener('change', () => { if (pgTop()) renderPage(); if (UI.match) renderMatch(); });
 const clOk = p => { const L = LEAGUES[p.lk]; return !!L && !L.nat && !L.rnat; };
 // le rang du club et son tableau : « 7e de sa conférence », « 5e au classement »
 function clRank(p) { const st = D.stand[p.lk], se = standEntry(p.lk, p.id), r = se && (+stv(se, ['rank']) || +stv(se, ['playoffSeed'])); return r && ['wins', 'W', 'losses', 'L', 'ties', 'T'].some(k => +stv(se, [k])) ? [ordFr(r), st.groups.length > 1 ? (LEAGUES[p.lk].sport === 'baseball' ? 'de sa ligue' : LEAGUES[p.lk].grp ? (ruIs(p.lk) ? 'de sa poule' : 'de son groupe') : 'de sa conférence') : 'au classement'] : null; }
@@ -14310,8 +14440,8 @@ function knBack(fromPop) {
 }
 ['touchstart', 'mousedown', 'wheel', 'keydown'].forEach(e => addEventListener(e, () => { const p = pgTop(); if (p && p.ka) p.ka = ''; }, { passive: true, capture: true }));
 // « Calcul FanSight » reste écrit sous chaque boîte ; la méthode entière se déplie au toucher
-const clFold = (p, h) => h.replace(/(<section class="lbx[^>]*aria-labelledby="([^"]+)"[^>]*>)((?:(?!<\/section>)[\s\S])*?)<p class="bxs">((?:(?!<\/p>)[\s\S])*(?:Calcul|Choix) FanSight(?:(?!<\/p>)[\s\S])*)<\/p>/g, (m, a, id, x, t) => { const mk = p.tab + ':' + id, on = !!(p.mt && p.mt[mk]);
-  return `${a}${x}<div class="mth${on ? ' on' : ''}"><button data-act="mth" data-k="${mk}" aria-expanded="${on}"><span>${/Calcul FanSight/.test(t) ? 'Calcul' : 'Choix'} FanSight, méthode</span>${chevSvg()}</button>${on ? `<p class="bxs">${t}</p>` : ''}</div>`; });
+const clFold = (p, h) => h.replace(/(<section class="lbx[^>]*aria-labelledby="([^"]+)"[^>]*>)((?:(?!<\/section>)[\s\S])*?)<p class="bxs">((?:(?!<\/p>)[\s\S])*(?:Calcul|Choix|Écrit par|Règles fixes de) FanSight(?:(?!<\/p>)[\s\S])*)<\/p>/g, (m, a, id, x, t) => { const mk = p.tab + ':' + id, on = !!(p.mt && p.mt[mk]);
+  return `${a}${x}<div class="mth${on ? ' on' : ''}"><button data-act="mth" data-k="${mk}" aria-expanded="${on}"><span>${/Calcul FanSight/.test(t) ? 'Calcul' : /Choix FanSight/.test(t) ? 'Choix' : 'Lecture'} FanSight, méthode</span>${chevSvg()}</button>${on ? `<p class="bxs">${t}</p>` : ''}</div>`; });
 // le classement autour du club : cinq lignes
 function clTable(p) {
   const cs = D.stand[p.lk], gr = cs && cs.groups.find(g => g.entries.some(x => x.team && String(x.team.id) === p.id)); if (!gr) return '';
@@ -15149,7 +15279,9 @@ function lhUnit(lk) {
 /* ---------- boîtes ---------- */
 const chevSvg = (cls = 'chev') => `<svg class="${cls}" viewBox="0 0 24 24">${I.chev}</svg>`;
 const bxPill = (act, k, label, extra = '') => `<button class="bxp" data-act="${act}" data-k="${k}" ${extra}><span>${esc(label)}</span>${chevSvg()}</button>`;
-const bx = (id, title, right, body, cls = '') => `<section class="lbx ${cls}" ${id ? `aria-labelledby="${id}"` : ''}>${title ? `<div class="bxh"><h2 id="${id}">${title}</h2>${right || ''}</div>` : ''}${body}</section>`;
+// BXB : le contenu seul (1), ou avec sa bascule (2), quand une boîte vit dans une autre (la page d'un match, rangée)
+let BXB = 0; const bxIn = (f, m = 1) => { const o = BXB; BXB = m; try { return f() || ''; } finally { BXB = o; } };
+const bx = (id, title, right, body, cls = '') => BXB ? (BXB === 2 ? right || '' : '') + body : `<section class="lbx ${cls}" ${id ? `aria-labelledby="${id}"` : ''}>${title ? `<div class="bxh"><h2 id="${id}">${title}</h2>${right || ''}</div>` : ''}${body}</section>`;
 const lhMeta = n => { const ty = typeOf(n) || n.cat; return `<span class="mt">${[ty, n.src, newsTime(n.date)].filter(Boolean).map(esc).join(' · ')}</span>`; };
 // carte d'identité de la ligue, sans couleur : logo sur tuile neutre, nom, saison, suivre
 function lhHead(lk) {
@@ -15450,7 +15582,7 @@ function ytMatch(g) {
   if (!g || g.state !== 'post' || masked(g)) return '';
   ytLoad([g], () => { if (UI.match === g.id) renderMatch(); });
   const xs = ytFor(g).slice(0, 1); if (!xs.length) return '';
-  return `<div class="ytm">${bx('ytmh', 'Résumé vidéo', '', ytList(xs, ytChan), 'ptvid')}</div>`;
+  return bx('ytmh', 'Résumé vidéo', '', ytList(xs, ytChan), 'ptvid');
 }
 // Aperçu du club : les résumés de ses trois derniers matchs joués
 function teamYt(p, gs) {
@@ -18369,10 +18501,10 @@ function srNow(lk, id, gs) {
 const srWhere = (s, soc) => s.w === 'h' ? 'à domicile' : s.w === 'a' ? 'à l’extérieur' : soc ? 'toutes compétitions' : '';
 const srHid = (key, gs) => !SR.rev[key] && gs.some(masked);
 // une ligne : le nombre, la série, depuis quand ; toucher la déplie sur ses matchs (les cases de Forme)
-function srRow(p, s, key, soc) {
+function srRow(p, s, key, soc, who) {
   const ok = key + ':' + s.k + s.w, open = !!SR.op[ok]; const g0 = s.gs[0];
   const since = 'Depuis le ' + (new Date(g0.date).getDate() === 1 ? '1er ' + frDay(g0.date, { month: 'long' }) : frDay(g0.date, { day: 'numeric', month: 'long' }));
-  const sub = [since, srWhere(s, soc)].filter(Boolean).join(' · ');
+  const sub = [who, who ? since.replace('Depuis', 'depuis') : since, srWhere(s, soc)].filter(Boolean).join(' · ');
   const cells = open ? `<div class="fg srfg">${s.gs.map(g => srCell(p, g, soc)).join('')}</div>` : '';
   return `<div class="srr${s.good ? '' : ' bad'}${open ? ' on' : ''}"><button class="srh" data-act="sr-o" data-k="${esc(ok)}" aria-expanded="${open}"><span class="srn">${s.n}</span><span class="srt"><b>${esc(s.n > 1 ? s.many : s.one)}</b><small>${esc(sub)}</small>${s.top ? '<em>Sa plus longue de la saison</em>' : ''}</span>${chevSvg()}</button>${cells}</div>`;
 }
@@ -18390,19 +18522,6 @@ function teamStreaks(p) {
   const l = srList(p.lk, p.id, r.gs); if (!l.length) return '';
   if (srHid(key, [].concat(...l.map(s => s.gs)))) return bx('srb', 'Les séries en cours', '', `<div class="lhempty"><b>Résultats masqués</b><span>Mode sans spoiler : les séries restent cachées.</span><button class="btn s" data-act="sr-rev" data-k="${esc(key)}">${svg('eye')}Révéler</button></div>`, 'srbx');
   return bx('srb', 'Les séries en cours', '', l.slice(0, 4).map(s => srRow(p, s, key, soc)).join('') + `<p class="bxs">Calcul FanSight d’après les résultats d’ESPN, ${soc ? 'toutes compétitions' : 'playoffs compris'}, cette saison : trois matchs au moins, jusqu’au dernier joué. Touche une série pour voir ses matchs.</p>`, 'srbx');
-}
-// l'avant-match : les séries des deux équipes, dans l'ordre de l'en-tête
-function amStreaks(g) {
-  if (!srOk(g.lk) || LEAGUES[g.lk].nat && !g.home.id) return ''; const soc = g.sport === 'soccer'; let wait = false, hid = false;
-  const sides = (awayFirst(g) ? [g.away, g.home] : [g.home, g.away]).map(t => { const r = srGames(g.lk, t.id); if (r.wait) { wait = true; if (r.c.p && !r.c.am) { r.c.am = 1; r.c.p.then(() => amReady(g)); } }
-    const hw = t === g.home ? 'h' : 'a'; const l = srList(g.lk, t.id, r.gs).filter(s => !s.w || s.w === hw).slice(0, 2); const key = famOf(g.lk) + ':' + t.id;
-    // demande n° 77 : sans série de trois matchs, la situation du moment ; rien tant que le calendrier se lit, ni s'il n'a pas pu l'être
-    const now0 = !l.length && !r.wait ? srNow(g.lk, t.id, r.gs) : '';
-    if ((l.length || now0) && srHid(key, l.length ? [].concat(...l.map(s => s.gs)) : r.gs.slice(0, 8))) hid = true; return { t, l, key, now0, wait: r.wait }; });
-  if (!sides.some(s => s.l.length || s.now0)) return '';
-  if (hid && !SR.rev['m:' + g.id]) return bx('am-sr', 'Les séries', '', `<div class="lhempty"><b>Résultats masqués</b><span>Mode sans spoiler : les séries restent cachées.</span><button class="btn s" data-act="sr-rev" data-k="${esc('m:' + g.id)}">${svg('eye')}Révéler</button></div>`, 'amb srbx');
-  const body = sides.filter(x => x.l.length || x.now0 || x.wait).map(({ t, l, key, now0 }) => `<div class="srtm">${logo(t.logo, t.abbr)}<b>${esc(t.short || t.name)}</b></div>` + (l.length ? l.map(s => srRow({ lk: g.lk, id: t.id }, s, 'm' + g.id + ':' + key, soc)).join('') : now0 ? `<p class="srno">${esc(now0)}</p>` : '<div class="skel"></div>')).join('');
-  return bx('am-sr', 'Les séries', '', body + `<p class="bxs">Calcul FanSight d’après les résultats d’ESPN, ${soc ? 'toutes compétitions' : 'playoffs compris'}, cette saison, avant ce match.</p>`, 'amb srbx');
 }
 
 /* ---------- les faits du match (demande n° 6 de la liste du 27 décembre 2026) ----------
@@ -18549,13 +18668,12 @@ function fxRow(g, f, i) {
   if (!f.gs) return `<div class="srr fxr"><div class="srh">${head}</div></div>`;
   return `<div class="srr fxr${open ? ' on' : ''}"><button class="srh" data-act="sr-o" data-k="${esc(ok)}" aria-expanded="${open}">${head}${chevSvg()}</button>${open ? `<div class="fg srfg">${f.gs.map(x => srCell({ lk: g.lk, id: f.t.id }, x, soc)).join('')}</div>` : ''}</div>`;
 }
-function fxBox(g, j) {
-  if (!fxOk(g) || masked(g)) return '';
+function fxLines(g, j) {
+  if (!fxOk(g) || masked(g)) return { l: [], m: '' };
   const r = fxFacts(g, j); const soc = g.sport === 'soccer'; svTeamsAsk(g.lk, 'm'); // la couleur des clubs hors catalogue, pour les tuiles
-  // une place toujours là (vide tant qu'il n'y a rien) : la boîte qui arrive ne décale pas le reste de l'onglet (demande n° 61)
-  if (!r.list.length) return '<div class="fxw"></div>';
+  if (!r.list.length) return { l: [], m: '' };
   const m = `Calcul FanSight d’après ESPN : les matchs de la saison (${soc ? 'toutes compétitions' : 'playoffs compris'})${r.list.some(f => f.k === 'cb' || f.k === 'late') ? ', le résumé de ce match' : ''}${r.hist ? ', les saisons passées depuis 2005-06 pour une dernière fois' : ''}${r.cls ? ' ; le classement recalculé d’après les résultats du championnat (3 points la victoire, 1 le nul ; à égalité, la différence de buts puis les buts marqués)' : ''}. Aucune projection.`;
-  return '<div class="fxw">' + bx('fx-h', 'Les faits du match', '', r.list.map((f, i) => fxRow(g, f, i)).join('') + `<p class="bxs">${m}${r.wait ? ' Recherche en cours dans les saisons passées.' : ''}</p>`, 'fxbx srbx') + '</div>';
+  return { l: r.list.map((f, i) => fxRow(g, f, i)), m: m + (r.wait ? ' Recherche en cours dans les saisons passées.' : '') };
 }
 
 /* ---------- « À voir ou pas ? » (n° 1 de la liste du 28 décembre 2026) ----------
@@ -18657,13 +18775,15 @@ const nsPill = g => { const r = nsOk(g) && nsGet(g); return r ? `<span class="ns
 const NS_ACT = { soccer: 'les buts et les tirs cadrés', basketball: 'les points marqués', football: 'les touchdowns et les actions de 30 yards ou plus', hockey: 'les buts et les tirs cadrés', baseball: 'les points et les coups de circuit' };
 const nsHow = sp => `le déroulé du score chez ESPN : combien de temps le match est resté ouvert (la fin compte le plus), quand il s’est décidé, les retards remontés et les changements d’équipe en tête, puis ${sp ? NS_ACT[sp] : 'les buts, les points ou les tirs'}. 8 ou plus, c’est environ un match sur dix dans ${sp ? 'ce sport' : 'chaque sport'}. Une note basse veut souvent dire un match à sens unique. Ni cote ni pronostic.`;
 // la boîte du centre de match : la note et le mot ; les quatre critères au toucher (ils en disent un peu plus, jamais le score)
-function nsBox(g, j) {
-  if (!nsOk(g)) return ''; let r = nsGet(g); if (r == null && j) r = nsPut(g, j); if (!r) return '';
+// la note de spectacle : une ligne de « À savoir » ; une boîte à elle seule quand le score est masqué
+function nsLine(g, j) {
+  if (!nsOk(g)) return null; let r = nsGet(g); if (r == null && j) r = nsPut(g, j); if (!r) return null;
   const ok = 'ns:' + g.id, open = !!SR.op[ok];
   const bar = (l, v) => `<li><span>${l}</span><i aria-hidden="true"><b style="width:${Math.max(2, v)}%"></b></i><em>${Math.round(v / 10)}<small> sur 10</small></em></li>`;
-  return bx('ns-h', 'À voir ou pas ?', '', `<div class="srr nsx${open ? ' on' : ''}"><button class="srh" data-act="sr-o" data-k="${ok}" aria-expanded="${open}"><span class="nsn">${nsNum(r.n)}</span><span class="srt"><b>${nsWord(r.n)}</b><small>Note FanSight sur 10, sans le score</small></span>${chevSvg()}</button>
-    ${open ? `<ul class="nsk">${bar('Suspense', r.su)}${bar('Fin de match', r.fi)}${bar('Rebondissements', r.re)}${bar('Spectacle', r.sp)}</ul>` : ''}</div><p class="bxs">Calcul FanSight${open ? ' d’après ' + nsHow(LEAGUES[g.lk].sport) : '. Touche pour voir pourquoi, toujours sans le score.'}</p>`, 'nsbx srbx');
+  return { l: `<div class="srr nsx${open ? ' on' : ''}"><button class="srh" data-act="sr-o" data-k="${ok}" aria-expanded="${open}"><span class="nsn">${nsNum(r.n)}</span><span class="srt"><b>${nsWord(r.n)}</b><small>À voir ou pas ? Note FanSight sur 10${masked(g) ? ', sans le score' : ''}</small></span>${chevSvg()}</button>
+    ${open ? `<ul class="nsk">${bar('Suspense', r.su)}${bar('Fin de match', r.fi)}${bar('Rebondissements', r.re)}${bar('Spectacle', r.sp)}</ul>` : ''}</div>`, m: `Calcul FanSight d’après ${nsHow(LEAGUES[g.lk].sport)}` };
 }
+const nsBox = (g, j) => { const x = nsLine(g, j); return x ? bx('ns-h', 'À voir ou pas ?', '', `${x.l}<p class="bxs">${x.m}</p>`, 'nsbx srbx') : ''; };
 /* la page « Quel match regarder ? » : les matchs terminés de tes suivis, un jour à la fois, rangés par note, sans aucun score, que le mode
    sans spoiler soit actif ou non. Un match ouvert d'ici garde son score masqué jusqu'à « Révéler le score » (nsVeil, lu par masked). */
 const nsVeil = g => !!(UI.nsV && UI.nsV[g.id]) && PG.stack.some(p => p.kind === 'ns');
@@ -20518,7 +20638,9 @@ document.addEventListener('click', e => {
     case 'page-league': e.stopPropagation(); openLeague(k); break;
     case 'pg-back': if (!knBack()) pgBack(); break;
     case 'kn': knGo(k, t.dataset.v); break;
-    case 'mth': { const h = t.closest('#v-home'), p = h ? HM : pgTop(); if (!p) break; p.mt = p.mt || {}; p.mt[k] = !p.mt[k]; if (h) hmDraw(a, k); else renderPage(); break; }
+    case 'mth': { const h = t.closest('#v-home'), m = t.closest('#match-in'), p = h ? HM : m ? MD : pgTop(); if (!p) break; p.mt = p.mt || {}; p.mt[k] = !p.mt[k]; if (h) hmDraw(a, k); else if (m) renderMatch(); else renderPage(); break; }
+    case 'md-c': UI.mdc = k; renderMatch(); break;
+    case 'md-h': { const g = findGame(UI.match), key = 'h2:' + k; SR.op[key] = !SR.op[key]; if (g && SR.op[key]) amH2HLoad(g, { id: k }); renderMatch(); break; }
     case 'pt-o': HM.op[k] = !HM.op[k]; hmDraw(a, k); break;
     case 'wk-o': HM.wk = HM.wk === k ? '' : k; hmDraw(a, k); break;
     case 'me-go': meOpen(t.dataset.k); break;
