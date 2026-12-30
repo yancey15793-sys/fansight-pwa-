@@ -1834,20 +1834,39 @@ button.hrow.ssr{width:100%;text-align:left;color:inherit;grid-template-columns:m
 .ca .tt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin-top:6px;font-size:17px;font-weight:700;line-height:1.25;letter-spacing:-.01em;text-wrap:pretty}
 .ca .mt{display:block;margin-top:8px;font-size:11px;color:var(--mu)}
 .ca.read .tt{color:var(--mu)}
-.crl .ca{background:var(--box);box-shadow:inset 0 0 0 1px var(--boxl);padding:10px 10px 14px}
+.crl .ca{display:flex;flex-direction:column;background:var(--box);box-shadow:inset 0 0 0 1px var(--boxl);padding:10px 10px 14px}
 .crl .ca .bd{padding:12px 4px 0}.crl .ca .tt{font-size:15px}
 /* la grille de deux */
 .cgr{display:grid;grid-template-columns:1fr 1fr;gap:18px 12px;align-items:start}
 .cgr .ca .nph{aspect-ratio:1/1;border-radius:12px}
 .cgr .ca .tt{font-size:13px;font-weight:700;line-height:1.3}
-.cgr .ca .nph.noim{display:block;background:var(--s1)}
-.cgr .ca .nph.noim::after{content:attr(data-s);position:absolute;inset:auto 10px 10px;font-family:var(--an);font-size:18px;line-height:1;text-transform:uppercase;color:var(--mu)}
+.cgr .ca .nph.noim,.edpn .ca .nph.noim{display:block;background:var(--s1)}
+.cgr .ca .nph.noim::after,.edpn .ca .nph.noim::after{content:attr(data-s);position:absolute;inset:auto 10px 10px;font-family:var(--an);font-size:18px;line-height:1;text-transform:uppercase;color:var(--mu)}
 .cgr .ca .nph.noim .nchip{top:10px}
 .clubh small{white-space:nowrap}
-.nsep{height:1px;background:var(--line);margin:18px 0}
+
 .clubh{margin:22px 0 12px}
 .rb .ca+.nrow{margin-top:6px}
 @media (max-width:359px){.ncov .tt{font-size:29px}.nov .tt{font-size:21px}.cgr{gap:16px 10px}.ca .tt{font-size:16px}}
+/* L'édition, rangée (audit du 29 décembre 2026) : un panneau par club, choisi par son logo ; tous dans la même case */
+.edc .bxh{margin-bottom:6px}.edc .lede{margin-bottom:6px}.edc .ptsg{margin-bottom:10px}
+.edc .ptlk button{position:relative}.edc .ptlk button::after{content:"";position:absolute;inset:-6px 0}.edc .ptlk small{font-size:11px;font-weight:600;color:var(--mu);font-variant-numeric:tabular-nums}.edc .ptlk .on small{color:inherit}
+.edc .ptlk .ud{position:absolute;top:2px;left:23px;width:8px;height:8px;border-radius:50%;background:var(--fg);box-shadow:0 0 0 2px var(--s1)}.edc .ptlk .on .ud{background:var(--fgi);box-shadow:0 0 0 2px var(--fg)}
+.edp{display:grid}.edpn{grid-area:1/1;min-width:0;visibility:hidden;opacity:0;transition:opacity .18s var(--ease)}.edpn.on{visibility:visible;opacity:1}
+.edpn{display:flex;flex-direction:column}.edpn>.ca{flex:1 0 auto;display:flex;flex-direction:column}.edpn>.ca .nph{flex:1 0 auto}/* la photo prend la hauteur qui reste */
+.edpn>.nrow:first-child{padding-top:4px}.edpn>.ptnx{margin-top:14px}.edpn>.nrow+.ptnx{margin-top:0;border-top:0}.edpn>.clubh{margin:0 0 12px}
+@media (prefers-reduced-motion:reduce){.edpn{transition:none}}
+/* une à quatre cartes : la première de trois (ou la seule) prend toute la largeur, aucune case vide */
+.cgr.n1>.ca,.cgr.n3>.ca:first-child{grid-column:1/-1}.cgr.n1 .nph,.cgr.n3>.ca:first-child .nph{aspect-ratio:16/9}.cgr.n1 .tt,.cgr.n3>.ca:first-child .tt{font-size:17px;line-height:1.25}
+.cgr.n1 .nph.noim,.cgr.n3>.ca:first-child .nph.noim{display:none}.cgr.n3.sp>.ca:first-child{padding-bottom:18px;border-bottom:1px solid var(--line)}
+.crl.n1{grid-auto-columns:100%}.crl.n1 .nov{aspect-ratio:1}
+/* Le fil : un même sujet, une seule entrée */
+.nsj{border-bottom:1px solid var(--line)}.nsj>.nrow{border-bottom:0;padding-bottom:8px}
+.nsjb{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:6px 0 10px 44px;text-align:left}.nsjb>span{flex:1;min-width:0}.nsjb b{display:block;font-size:12px;font-weight:600;color:var(--tx)}.nsjb small{display:block;margin-top:2px;font-size:11px;line-height:1.35;color:var(--mu)}
+.nsjb .chev{flex:none;width:16px;height:16px;fill:none;stroke:var(--mu);stroke-width:2;transform:rotate(90deg);transition:transform .2s}.nsj.on .nsjb .chev{transform:rotate(-90deg)}
+.nsj .heads{padding:4px 0 16px 44px}.nsj .heads button::before{background:var(--mu)}.nsj .heads .tt{font-size:14px;line-height:1.4}
+@media (max-width:359px){.nsjb{padding-left:0}.nsj .heads{padding-left:0}}
+@media (prefers-reduced-motion:reduce){.nsjb .chev{transition:none}}
 /* Formule 1 (23 décembre 2026) : programme d'un Grand Prix en lignes (.f1sr), podium en trois photos, classements des pilotes avec le filet de l'écurie, constructeurs en tuiles de couleur */
 .f1nm{margin:-8px 0 4px;font-size:19px;font-weight:700;line-height:1.25;color:var(--tx)}
 .f1pl{margin:0 0 14px;font-size:13px;line-height:1.4;color:var(--tx2)}
@@ -2641,6 +2660,12 @@ html.lgx-drag nav.main button[data-hv]{color:var(--tx);font-weight:600}html.lgx-
   .lh:has(>.lhside){grid-template-columns:minmax(0,1fr) clamp(380px,30%,520px)}
   .sql{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px 24px}
   .cgr{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+  /* L'édition : autant de colonnes que de cartes, photos de même hauteur, aucune case vide */
+  .cgr.n1,.cgr.n2,.cgr.n3,.cgr.n4{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+  .cgr.n2 .nph,.cgr.n3 .nph,.cgr.n4 .nph,.cgr.n3>.ca:first-child .nph{aspect-ratio:auto;height:clamp(150px,20vw,240px)}
+  .cgr.n3>.ca:first-child{grid-column:auto}.cgr.n3>.ca:first-child .tt{font-size:13px;line-height:1.3}.cgr.n3.sp>.ca:first-child{padding-bottom:0;border-bottom:0}.cgr.n3>.ca:first-child .nph.noim{display:block}
+  .cgr.n1>.ca{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:center}.cgr.n1>.ca:has(.noim){display:block}
+  .crl.n1,.crl.n2,.crl.n3{grid-auto-columns:minmax(0,1fr)}.crl .nov{aspect-ratio:auto;height:400px}.crl.w:is(.n1,.n2) .nph{aspect-ratio:auto;height:240px}
 }
 @media (min-width:1000px) and (max-width:1599px) and (min-height:500px){.gmain .gbl .mrow:nth-child(2n+1):nth-last-child(-n+2),.gmain .gbl .mrow:nth-child(2n+1):nth-last-child(-n+2)~.mrow{border-bottom:0}}
 @media (min-width:1600px) and (min-height:500px){.gmain .gbl .mrow:nth-child(3n+1):nth-last-child(-n+3),.gmain .gbl .mrow:nth-child(3n+1):nth-last-child(-n+3)~.mrow{border-bottom:0}}
@@ -2650,9 +2675,13 @@ html.lgx-drag nav.main button[data-hv]{color:var(--tx);font-weight:600}html.lgx-
   .gmain .gbl:not(.f1prog),.gmain .tmlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px;align-items:start}
   .gmgo .mpbt{grid-template-columns:40px minmax(0,1fr) 16px;grid-template-rows:none;gap:12px;align-items:center;padding:12px 16px;border-radius:24px}.gmgo .mpbt .chev{display:block}
   /* Actus : L'édition en deux colonnes de boîtes (la une, les carrousels et le mercato sur toute la largeur), Le fil en grille */
-  .ned{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .ned{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;align-items:start}
   .ned>*{grid-column:1/-1}
-  .ned>.lbx:not(:has(.crl)):not(:has(.cgr)):not(:has(.mcnt)){grid-column:auto}
+  .ned>.lbx:not(:has(.crl)):not(:has(.cgr)):not(:has(.mcnt)):not(.edf){grid-column:auto}
+  /* Les titres et Le tour de tes clubs finissent ensemble : la photo prend la hauteur qui reste */
+  .ned>.edt,.ned>.edc{align-self:stretch}.edt.edf .heads{column-count:2;column-gap:40px}.edt.edf .heads button{break-inside:avoid}
+  .edc{display:flex;flex-direction:column}.edp{flex:1}.edpn>.ca .nph{flex:1 0 200px;aspect-ratio:auto}
+  .heads:is(.n1,.n2,.n3,.n4){display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:24px;align-items:start}.heads:is(.n1,.n2,.n3,.n4) button{padding:0;border:0}
   #v-news .tbucket+div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px;align-items:start}
   /* Mon espace : les sections sur deux colonnes */
   #v-me.on{column-count:2;column-gap:12px}
@@ -2684,6 +2713,7 @@ html.lgx-drag nav.main button[data-hv]{color:var(--tx);font-weight:600}html.lgx-
 }
 @media (min-width:1600px) and (min-height:500px){
   .gmain .gbl:not(.f1prog),.gmain .tmlist,.mdbody:has(>.mdday+.mdday){grid-template-columns:repeat(3,minmax(0,1fr))}
+  .crl:is(.n3,.n4){grid-auto-columns:minmax(0,1fr)}
   #v-news .tbucket+div,.ncs2{grid-template-columns:repeat(3,minmax(0,1fr))}
   #v-me.on{column-count:3}
 }
@@ -7826,13 +7856,14 @@ function ptClub(c) {
 }
 // demande n° 34 : les boîtes des clubs réunies en une seule, un carrousel de 5 panneaux au plus (un par club) ; depuis l'audit du
 // 29 décembre 2026, les clubs sont nommés au-dessus : on sait ce que contient le carrousel sans le faire défiler
+function ptNxt(k) { const g = clubGames(k).find(x => x.state !== 'post' && x.date > now() - 3 * HOUR); return g ? `<div class="ptnx"><div class="wkh">Prochain match</div>${ptLines([g], true)}</div>` : ''; }
 function ptCar(cs) {
   if (!cs.length) return ''; if (cs.length === 1) return ptClub(cs[0]);
   const i0 = Math.max(0, cs.findIndex(c => c.k === UI.ptCar)), nm = k => esc(TEAMS[k].name);
   const nav = `<div class="ptsg"><div class="lhseg ptlk" role="group" aria-label="Tes clubs">${cs.map((c, i) => `<button data-act="ptcar-go" data-k="${c.k}" class="${i === i0 ? 'on' : ''}" aria-pressed="${i === i0}">${logo(TEAMS[c.k].logo, TEAMS[c.k].abbr)}<span>${nm(c.k)}</span></button>`).join('')}</div></div>`;
   // un club qui a moins d'actus que les autres montre son prochain match : aucun vide au bas de son panneau
-  const mx = Math.max(...cs.map(c => c.items.length)), nxt = k => { const g = clubGames(k).find(x => x.state !== 'post' && x.date > now() - 3 * HOUR); return g ? `<div class="ptnx"><div class="wkh">Prochain match</div>${ptLines([g], true)}</div>` : ''; };
-  const pane = (c, i) => `<div class="ptpn" data-k="${c.k}" role="group" aria-roledescription="diapositive" aria-label="${nm(c.k)}, ${i + 1} sur ${cs.length}"><div class="ptcl">${c.items.map(lhRow).join('')}</div>${c.items.length < mx ? nxt(c.k) : ''}</div>`;
+  const mx = Math.max(...cs.map(c => c.items.length));
+  const pane = (c, i) => `<div class="ptpn" data-k="${c.k}" role="group" aria-roledescription="diapositive" aria-label="${nm(c.k)}, ${i + 1} sur ${cs.length}"><div class="ptcl">${c.items.map(lhRow).join('')}</div>${c.items.length < mx ? ptNxt(c.k) : ''}</div>`;
   return `<section class="lbx ptclub ptcar" aria-labelledby="ptcl"><div class="bxh"><h2 id="ptcl">Actus de tes clubs</h2><button class="bxp" data-act="pt-club" data-k="${cs[i0].k}" aria-label="Toutes les actus : ${nm(cs[i0].k)}"><span>Tout voir</span>${chevSvg()}</button></div>${nav}<div class="ptrk" data-i0="${i0}">${cs.map(pane).join('')}</div></section>`;
 }
 // le carrousel garde le panneau affiché d'un rendu à l'autre ; les points suivent le défilement
@@ -8150,11 +8181,11 @@ function newsMeta(n, opts = {}) {
   return `<div class="nmeta">${unread ? '<span class="dot" style="color:var(--tx)" aria-label="Non lu"></span>' : ''}${opts.label ? `<span class="src">${esc(opts.label)}</span><span>·</span>` : ''}${ty ? `<span class="ty">${svg(ty)}${ty}</span>` : `<span class="src">${esc(n.src)}</span>`}${opts.suivi ? '<span class="suivi">Suivi</span>' : ''}<span class="tm">${newsTime(n.date)}</span></div>`;
 }
 function heroN(n, label) { return `<button class="hero ${S.read[n.id] ? 'read' : 'unread'}" data-act="read" data-id="${n.id}"><img class="im" src="${esc(n.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-nid="${esc(n.id)}" onload="nImgChk(this)" onerror="nImgErr(this);this.style.display='none'"><div style="margin-top:14px">${newsMeta(n, { label })}</div><span class="tt">${esc(n.title)}</span><span style="display:block;margin-top:8px;font-size:11px;color:var(--mu)">${esc(n.src)}</span></button>`; }
-function rowN(n, { label, withLogo, suivi, th } = {}) {
+function rowN(n, { label, withLogo, suivi, th, once } = {}) {
   const k = withLogo ? clubOfNews(n) : null; const T = k && TEAMS[k];
   const thumb = n.img && (withLogo === 'thumb' || th);
   const lg = withLogo ? (T ? logo(T.logo, T.abbr) : logo('', n.src.replace(/^the /i, '').replace(/[^A-Za-zÀ-ÿ ]/g, '').split(' ').map(w => w[0]).join('').slice(0, 3))) : '';
-  return `<button class="nrow ${withLogo ? 'wl' : ''} ${thumb ? 'th' : ''} ${S.read[n.id] ? 'read' : 'unread'}" data-act="read" data-id="${n.id}">${lg}<div style="min-width:0;display:flex;flex-direction:column">${newsMeta(n, { label, suivi: suivi && !!k })}<span class="tt">${esc(n.title)}</span><span style="margin-top:4px;font-size:11px;color:var(--mu)">${esc(n.src)}</span></div>${thumb ? `<img class="thumb" src="${esc(n.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-nid="${esc(n.id)}" onerror="nImgErr(this);this.parentNode.classList.remove('th');this.remove()">` : ''}</button>`;
+  return `<button class="nrow ${withLogo ? 'wl' : ''} ${thumb ? 'th' : ''} ${S.read[n.id] ? 'read' : 'unread'}" data-act="read" data-id="${n.id}">${lg}<div style="min-width:0;display:flex;flex-direction:column">${newsMeta(n, { label, suivi: suivi && !!k })}<span class="tt">${esc(n.title)}</span>${once && !label && !typeOf(n) ? '' : `<span style="margin-top:4px;font-size:11px;color:var(--mu)">${esc(n.src)}</span>`}</div>${thumb ? `<img class="thumb" src="${esc(n.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-nid="${esc(n.id)}" onerror="nImgErr(this);if(this.parentNode)this.parentNode.classList.remove('th');this.remove()">` : ''}</button>`;
 }
 function newsBlock(kind, k) {
   const X = kind === 'club' ? TEAMS[k] : LEAGUES[k]; const all = newsFor(kind, k);
@@ -8192,7 +8223,7 @@ const ED = (() => {
 
   // --- v2 : les cartes ---
   const hasIm = n => lhImg(n);
-  const img = n => hasIm(n) ? `<img src="${esc(n.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-nid="${esc(n.id)}" onload="nImgChk(this)" onerror="nImgErr(this);this.parentNode.classList.add('noim');this.remove()">` : '';
+  const img = n => hasIm(n) ? `<img src="${esc(n.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-nid="${esc(n.id)}" onload="nImgChk(this)" onerror="nImgErr(this);if(this.parentNode)this.parentNode.classList.add('noim');this.remove()">` : '';
   const kickOf = (n, clubOnly) => { const k = clubOfNews(n); const ty = clubOnly ? null : typeOf(n); return k ? `<span class="kik">${logo(TEAMS[k].logo, TEAMS[k].abbr)}${esc(TEAMS[k].name)}</span>` : ty ? `<span class="kik">${ty}</span>` : ''; };
   const meta = n => `${esc(n.src)} · ${newsTime(n.date)}`;
   const rd = n => S.read[n.id] ? 'read' : '';
@@ -8202,13 +8233,23 @@ const ED = (() => {
   const tall = (n, i, srcs) => `<button class="nov ${hasIm(n) ? '' : 'noim'} ${rd(n)}" data-act="read" data-id="${esc(n.id)}">${img(n)}<span class="no">${String(i + 1).padStart(2, '0')}</span><span class="in">${srcs ? heat(srcs) : ''}<span class="tt">${esc(n.title)}</span><span class="mt">${meta(n)}</span></span></button>`;
   // carte d'article : photo 16:9 (pastille dessus), rubrique, titre
   const card = (n, o = {}) => `<button class="ca ${rd(n)}" data-act="read" data-id="${esc(n.id)}"><span class="nph ${hasIm(n) ? '' : 'noim'}" data-s="${esc(n.src)}">${img(n)}${o.chip || ''}</span><span class="bd">${o.kick === false ? '' : kickOf(n, o.kick === 'club')}<span class="tt">${esc(n.title)}</span><span class="mt">${meta(n)}</span></span></button>`;
-  const heads = arr => `<div class="heads">${arr.map(n => `<button class="${rd(n)}" data-act="read" data-id="${esc(n.id)}"><span><span class="tt">${esc(n.title)}</span><span class="mt">${meta(n)}</span></span></button>`).join('')}</div>`;
+  const heads = (arr, c = '') => `<div class="heads ${c}">${arr.map(n => `<button class="${rd(n)}" data-act="read" data-id="${esc(n.id)}"><span><span class="tt">${esc(n.title)}</span><span class="mt">${meta(n)}</span></span></button>`).join('')}</div>`;
   const imFirst = arr => arr.slice().sort((a, b) => (hasIm(b) ? 1 : 0) - (hasIm(a) ? 1 : 0) || b.date - a.date);
+  // une à quatre cartes : aucune case vide, ni sur iPhone (une seule ou la première de trois prend la largeur) ni sur iPad (autant de colonnes que de cartes)
+  const grid = (arr, sep) => arr.length ? `<div class="cgr n${arr.length} ${sep ? 'sp' : ''}">${arr.map(n => card(n)).join('')}</div>` : '';
+  // le tour de tes clubs : un panneau par club, choisi par son logo (audit du 29 décembre 2026). Tous les panneaux partagent la même
+  // case, donc la même hauteur : rien ne bouge dessous. Le point signale un club qui a une actu non lue dans cette édition.
+  const tour = (cl, pool) => { if (!cl.length) return '';
+    const on = cl.find(x => x.k === UI.edCl) || cl[0], nb = k => newsFor('club', k, pool).length, many = cl.length > 1;
+    const nav = many ? `<div class="ptsg"><div class="lhseg ptlk" role="group" aria-label="Tes clubs">${cl.map(x => { const T = TEAMS[x.k], n = nb(x.k), un = x.a.some(a => !S.read[a.id]); return `<button data-act="edcl" data-k="${x.k}" class="${x === on ? 'on' : ''}" aria-pressed="${x === on}" aria-label="${esc(T.name)}, ${n} actu${n > 1 ? 's' : ''} en 24 h${un ? ', non lues' : ''}">${logo(T.logo, T.abbr)}<span>${esc(nickOf(T))}</span><small>${n}</small>${un ? '<i class="ud" aria-hidden="true"></i>' : ''}</button>`; }).join('')}</div></div>` : '';
+    const pane = x => { const T = TEAMS[x.k], [a, ...r] = x.a, big = hasIm(a);
+      return `<div class="edpn ${x === on ? 'on' : ''}" data-k="${x.k}" role="group" aria-label="${esc(T.name)}">${many ? '' : `<div class="clubh">${logo(T.logo, T.abbr)}<b>${esc(T.name)}</b><small>${nb(x.k)} actu${nb(x.k) > 1 ? 's' : ''} en 24 h</small></div>`}${big ? card(a, { kick: false }) : ''}${(big ? r : x.a).map(n => rowN(n, { th: hasIm(n), once: true })).join('')}${x.a.length < (big ? 2 : 4) ? ptNxt(x.k) : ''}</div>`; };
+    return `<section class="lbx rb edc" aria-labelledby="r-cl"><div class="bxh"><h2 id="r-cl">Le tour de tes clubs</h2><button class="bxp" data-act="pt-club" data-k="${on.k}" aria-label="Toutes les actus : ${esc(TEAMS[on.k].name)}"><span>Tout voir</span>${chevSvg()}</button></div>${many ? '<p class="lede">Leurs actus des dernières 24 h.</p>' : ''}${nav}<div class="edp">${cl.map(pane).join('')}</div></section>`; };
   const mChip = n => { const s = mStat(n); return `<span class="nchip ${s === 's' ? '' : 'gh'}">${MLAB[s]}</span>`; };
 
   function edition() {
     const E = edOf(now()); const pool = pfPool().filter(n => n.date && ago(n) < DAY && !ODDS.test(norm(n.title)));
-    const seen = new Set(); const take = (arr, k) => { const o = []; for (const n of arr) { if (o.length >= k) break; if (seen.has(n.id)) continue; seen.add(n.id); o.push(n); } return o; };
+    const seen = new Set(); const take = (arr, k) => { const o = []; for (const n of arr) { if (o.length >= k) break; if (seen.has(n.id)) continue; seen.add(n.id); o.push(n); vus.push(n); } return o; };
     if (!pool.length) return `<div class="empty"><b>Rien de neuf depuis 24 h</b><span>Les actus plus anciennes sont dans Le fil.</span><button class="btn" data-act="ntab" data-k="rc">Ouvrir Le fil</button></div>`;
     const st = stories(pool).filter(s => s.srcs >= 2);
     const srcs = new Set(pool.map(n => n.src)).size;
@@ -8216,30 +8257,33 @@ const ED = (() => {
     // dans l'ordre de priorité (une actu ne sert qu'une fois), puis dans l'ordre de la page
     const P = {};
     const top = st[0] ? st[0].srcs : 0; const ui = st.findIndex(s => s.srcs >= top - 1 && s.items.some(hasIm)); if (ui > 0) st.unshift(st.splice(ui, 1)[0]);
-    const u = st[0]; if (u) { u.items.forEach(n => seen.add(n.id)); P.une = cover(lead(u), u.srcs, 'À la une'); }
-    const hot = st.slice(1, 6); hot.forEach(s => s.items.forEach(n => seen.add(n.id)));
-    P.hot = hot.length ? rub('r-hot', 'Ça brûle', 'Les sujets que plusieurs médias reprennent en même temps.', `<div class="crl">${hot.map((s, i) => tall(lead(s), i, s.srcs)).join('')}</div>`) : '';
-    const cl = S.clubs.map(k => ({ k, a: take(imFirst(newsFor('club', k, pool).filter(n => !isM(n))), 2) })).filter(x => x.a.length);
-    P.cl = rub('r-cl', 'Le tour de tes clubs', '', cl.map(({ k, a }) => { const T = TEAMS[k]; const nn = newsFor('club', k, pool).length;
-      return `<div class="clubh">${logo(T.logo, T.abbr)}<b>${esc(T.name)}</b><small>${nn} actu${nn > 1 ? 's' : ''} en 24 h</small></div>${card(a[0], { kick: false })}${a[1] ? rowN(a[1], { th: hasIm(a[1]) }) : ''}`; }).join(''));
+    const vus = []; // ce que la page montre vraiment : la jauge ne compte que cela
+    const u = st[0]; if (u) { u.items.forEach(n => seen.add(n.id)); vus.push(lead(u)); P.une = cover(lead(u), u.srcs, 'À la une'); }
+    const hot = st.slice(1, 6); hot.forEach(s => { s.items.forEach(n => seen.add(n.id)); vus.push(lead(s)); });
+    P.hot = hot.length ? rub('r-hot', 'Ça brûle', 'Les sujets que plusieurs médias reprennent en même temps.', `<div class="crl n${hot.length}">${hot.map((s, i) => tall(lead(s), i, s.srcs)).join('')}</div>`) : '';
+    // deux actus par club, la première en photo ; quatre titres si aucune n'a de photo
+    const nomme = (n, k) => n.teamKey === k || kwHit(norm(n.title), TEAMS[k].kw); // un titre qui nomme le club passe avant une simple mention dans le résumé
+    const cl = S.clubs.map(k => { const L = imFirst(newsFor('club', k, pool).filter(n => !isM(n) && !seen.has(n.id))).sort((a, b) => nomme(b, k) - nomme(a, k)); return { k, a: take(L, L[0] && hasIm(L[0]) ? 2 : 4) }; }).filter(x => x.a.length);
+    P.cl = tour(cl, pool);
     const ves = take(imFirst(pool.filter(n => /Blessure|Composition/.test(typeOf(n) || ''))), 4);
-    P.ves = rub('r-ves', 'Dans le vestiaire', 'Blessures, retours, compositions.', ves.length ? `<div class="cgr">${ves.map(n => card(n)).join('')}</div>` : '');
+    P.ves = rub('r-ves', 'Dans le vestiaire', 'Blessures, retours, compositions.', grid(ves));
     const mt = take(imFirst(one(pool.filter(isM))).sort((a, b) => (mStat(a) === 's' ? 0 : 1) - (mStat(b) === 's' ? 0 : 1) || (hasIm(b) ? 1 : 0) - (hasIm(a) ? 1 : 0)), 4);
-    P.tab = rub('r-tab', 'Sur la table', 'Le mercato, signé ou en piste.', mt.length ? `<div class="crl w">${mt.map(n => card(n, { chip: mChip(n) })).join('')}</div>` : '', `<button class="bxp" data-act="ntab" data-k="mc"><span>Le tableau</span>${chevSvg()}</button>`);
+    P.tab = rub('r-tab', 'Sur la table', 'Le mercato, signé ou en piste.', mt.length ? `<div class="crl w n${mt.length}">${mt.map(n => card(n, { chip: mChip(n) })).join('')}</div>` : '', `<button class="bxp" data-act="ntab" data-k="mc"><span>Le tableau</span>${chevSvg()}</button>`);
     const sif = take(imFirst(pool.filter(n => typeOf(n) === 'Résultat')), 3);
-    P.sif = rub('r-sif', 'Coup de sifflet', 'Les matchs racontés par les médias.', sif.length ? card(sif[0]) + (sif.length > 1 ? `<div class="nsep"></div><div class="cgr">${sif.slice(1).map(n => card(n)).join('')}</div>` : '') : '');
+    P.sif = rub('r-sif', 'Coup de sifflet', 'Les matchs racontés par les médias.', grid(sif, true));
     const off = take(pool.filter(n => typeOf(n) === 'Officiel'), 4);
-    P.off = rub('r-off', 'Le communiqué', 'Annonces, sanctions, calendrier.', off.length ? heads(off) : '');
+    P.off = rub('r-off', 'Le communiqué', 'Annonces, sanctions, calendrier.', off.length ? heads(off, 'n' + off.length) : '').replace('lbx rb', 'lbx rb edf');
     // les titres : ce qui reste de plus frais, en liste courte, juste sous la une
-    const tit = take(pool.slice().sort((a, b) => b.date - a.date), 5);
-    P.tit = rub('r-tit', 'Les titres', '', tit.length ? heads(tit) : '');
-    ogLater(ids0(seen));
-    const ids = [...seen]; const lu = ids.filter(id => S.read[id]).length;
+    const tit = take(pool.slice().sort((a, b) => b.date - a.date), DUO.matches && P.cl ? 7 : 5); // iPad : à côté du tour de tes clubs, même hauteur
+    P.tit = rub('r-tit', 'Les titres', '', tit.length ? heads(tit) : '').replace('lbx rb', P.cl ? 'lbx rb edt' : 'lbx rb edt edf');
+    if (!P.tit) P.cl = P.cl.replace('rb edc', 'rb edc edf'); // seul sur sa rangée : toute la largeur
+    ogLater([...seen]);
+    const ids = [...new Set(vus.map(n => n.id))]; const lu = ids.filter(id => S.read[id]).length;
     const mast = `<div class="mast"><span class="kick">FanSight · ${E.k === 'matin' ? 'le matin' : 'le soir'}</span><h2>L’édition<br>du ${E.k}</h2><div class="dt">${esc(DOW(now()))[0].toUpperCase() + esc(DOW(now())).slice(1)} · ${pool.length} actus de ${srcs} médias sur 24 h</div>
       <div class="prog"><span>Lu ${lu} sur ${ids.length}</span><i><b style="width:${ids.length ? Math.round(lu / ids.length * 100) : 0}%"></b></i><span>${lu >= ids.length ? 'Tout lu' : (ids.length - lu) + ' à lire'}</span></div></div>`;
     const all = ids.every(id => S.read[id]);
-    const end = `<div class="endnote"><b>${all ? 'Édition terminée' : 'Bouclage'}</b><span>${all ? 'Tu as tout lu. ' : ''}La prochaine édition arrive à ${E.nx}. Le reste est dans Le fil.</span></div>`;
-    return `<div class="ned">${mast}${P.une || ''}${P.tit}${P.hot}${P.cl}${P.ves}${P.tab}${P.sif}${P.off}${end}</div>`;
+    const end = `<div class="endnote"><b>${all ? 'Édition terminée' : 'Bouclage'}</b><span>${all ? 'Tu as tout lu. ' : ''}La prochaine édition arrive à ${E.nx}. Le reste est dans Le fil.</span></div>`;
+    return `<div class="ned">${mast}${P.une || ''}${P.tit}${DUO.matches ? P.cl + P.hot : P.hot + P.cl}${P.ves}${P.tab}${P.sif}${P.off}${end}</div>`;
   }
   function mercato() {
     const pool = one(pfPool().filter(n => n.date && ago(n) < 2 * DAY && isM(n)));
@@ -8262,10 +8306,15 @@ const ED = (() => {
     return `<div class="ned">${h}</div>`;
   }
   // une actu sans photo : son image de partage est cherchée (ogQueue), la page se redessine à l'arrivée
-  const ids0 = s => [...s];
   function ogLater(ids) { const ns = ids.map(id => findNews(id)).filter(n => n && !hasIm(n)); if (ns.length) setTimeout(() => ogQueue(ns), 0); }
   return { edition, mercato, edPool: () => pfPool().filter(n => n.date && ago(n) < DAY && !ODDS.test(norm(n.title))) };
 })();
+// Le fil : un même sujet repris par plusieurs médias tient en une entrée, à l'heure de l'actu la plus récente ; les autres se déplient dessous
+function filGrp(list) { const at = new Map(); stories(list).forEach(s => { if (s.srcs < 2) return; const g = list.filter(n => s.items.includes(n)); g.forEach(n => at.set(n, g)); });
+  return list.map(n => at.get(n) || [n]).filter((g, i) => g[0] === list[i]); }
+function filRow(g) { const [n, ...o] = g, r = rowN(n, { withLogo: 'thumb', suivi: true, once: true }); if (!o.length) return r;
+  const k = 'nw:' + g[g.length - 1].id, on = !!UI.expand[k], p = o.length > 1 ? 's' : '';
+  return `<div class="nsj ${on ? 'on' : ''}">${r}<button class="nsjb" data-act="nw-o" data-k="${esc(k)}" aria-expanded="${on}"><span><b>${o.length} autre${p} actu${p} sur ce sujet</b><small>${esc([...new Set(o.map(x => x.src))].join(', '))}</small></span>${chevSvg()}</button>${on ? `<div class="heads">${o.map(x => `<button class="${S.read[x.id] ? 'read' : ''}" data-act="read" data-id="${esc(x.id)}"><span><span class="tt">${esc(x.title)}</span><span class="mt">${esc(x.src)} · ${newsTime(x.date)}</span></span></button>`).join('')}</div>` : ''}</div>`; }
 function renderNews() {
   if (!['ed', 'mc', 'rc'].includes(UI.newsTab)) UI.newsTab = 'ed';
   const tab = UI.newsTab, pf = UI.pf;
@@ -8280,8 +8329,8 @@ function renderNews() {
   else {
     h += `<div class="intro"><span>Tous les sports, du plus récent au plus ancien</span><button data-act="read-all">Tout marquer comme lu</button></div>`;
     const b = { h: [], t: [], y: [], o: [] };
-    pfPool().slice(0, 80).forEach(n => { const d = now() - n.date; (d < HOUR ? b.h : sameDay(n.date, now()) ? b.t : sameDay(n.date, now() - DAY) ? b.y : b.o).push(n); });
-    const sec = (arr, lab) => arr.length ? `<section style="padding:28px 20px 0"><h2 class="tbucket">${lab}</h2><div style="border-top:1px solid var(--line)">${arr.map(n => rowN(n, { withLogo: 'thumb', suivi: true })).join('')}</div></section>` : '';
+    filGrp(pfPool().slice(0, 80)).forEach(g => { const n = g[0], d = now() - n.date; (d < HOUR ? b.h : sameDay(n.date, now()) ? b.t : sameDay(n.date, now() - DAY) ? b.y : b.o).push(g); });
+    const sec = (arr, lab) => arr.length ? `<section style="padding:28px 20px 0"><h2 class="tbucket">${lab}</h2><div style="border-top:1px solid var(--line)">${arr.map(filRow).join('')}</div></section>` : '';
     h += sec(b.h, 'Il y a moins d’une heure') + sec(b.t, 'Plus tôt aujourd’hui') + sec(b.y, 'Hier') + sec(b.o, 'Plus tôt');
   }
   h += `<div style="height:28px"></div>`;
@@ -14437,7 +14486,7 @@ function teamOverview(p, d, T, info) {
    course et « ce soir » dans Classement, onze et caps dans Effectif, buts et matchs serrés dans Stats, rythme dans Saisons. Retour ramène
    à la ligne quittée. Les sélections gardent leur page. Rien n'est retiré, rien n'est calculé deux fois. */
 const DUO = window.matchMedia ? matchMedia('(min-width: 1000px) and (min-height: 500px)') : { matches: false }; // la même limite que .pgcols
-if (DUO.addEventListener) DUO.addEventListener('change', () => { if (pgTop()) renderPage(); if (UI.match) renderMatch(); });
+if (DUO.addEventListener) DUO.addEventListener('change', () => { if (pgTop()) renderPage(); if (UI.match) renderMatch(); if (UI.view === 'news') renderNews(); });
 const clOk = p => { const L = LEAGUES[p.lk]; return !!L && !L.nat && !L.rnat; };
 // le rang du club et son tableau : « 7e de sa conférence », « 5e au classement »
 function clRank(p) { const st = D.stand[p.lk], se = standEntry(p.lk, p.id), r = se && (+stv(se, ['rank']) || +stv(se, ['playoffSeed'])); return r && ['wins', 'W', 'losses', 'L', 'ties', 'T'].some(k => +stv(se, [k])) ? [ordFr(r), st.groups.length > 1 ? (LEAGUES[p.lk].sport === 'baseball' ? 'de sa ligue' : LEAGUES[p.lk].grp ? (ruIs(p.lk) ? 'de sa poule' : 'de son groupe') : 'de sa conférence') : 'au classement'] : null; }
@@ -20958,6 +21007,8 @@ document.addEventListener('click', e => {
     case 'off-retry': { const k = UI.view === 'home' ? TODAY() : ymd(dayOf(UI.day)); delete D.days[k]; reDay(); loadDay(k, true).then(() => { reDay(); }); break; }
     case 'read': openReader(t.dataset.id); break;
     case 'r-close': closeReader(); break;
+    case 'nw-o': { UI.expand[k] = !UI.expand[k]; renderNews(); const b = [...$$('#v-news .nsjb')].find(x => x.dataset.k === k); if (b && document.activeElement !== b) b.focus({ preventScroll: true }); break; }
+    case 'edcl': { UI.edCl = k; renderNews(); const b = $('#v-news .edc .ptlk .on'); if (b) ptSee(b); break; }
     case 'read-all': D.news.forEach(n => { S.read[n.id] = S.read[n.id] || now(); }); save(); renderNews(); toast('Tout est marqué comme lu'); break;
     case 'expand': UI.expand[k] = !UI.expand[k]; renderNews(); break;
     case 'mv': { const i = +t.dataset.i, j = i + (+t.dataset.d); if (j < 0 || j >= S.fav.length) break; setFav(moveIn(S.fav, i, j)); renderMe(); break; }
