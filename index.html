@@ -12594,7 +12594,7 @@ function mdH2Line(g, jx) {
   const on = ev.length > 1 ? `sur les ${ev.length} dernières rencontres` : 'à la seule rencontre connue'; if (ev.length < 2) return wa === wb ? `Match nul ${on}` : `${mdNm(wa ? a : b)} a gagné ${on}`;
   return wa === wb ? (wa ? `${mxPl(wa, 'victoire', 'victoires')} chacun ${on}` : `Que des nuls ${on}`) : `${mdNm(wa > wb ? a : b)}, ${mxPl(Math.max(wa, wb), 'victoire', 'victoires')} ${on}`;
 }
-const mdPlace = (g, j) => { const v = j && j.gameInfo && j.gameInfo.venue; return v && v.fullName ? { n: v.fullName, c: (v.address || {}).city || '', att: +j.gameInfo.attendance || 0 } : null; };
+const mdPlace = (g, j) => { const v = j && j.gameInfo && j.gameInfo.venue; return v && v.fullName ? { n: v.fullName, c: [(v.address || {}).city, euSp(g.sport) && (v.address || {}).country ? COUNTRY_FR[v.address.country] || v.address.country : ''].filter(Boolean).join(', '), att: +j.gameInfo.attendance || 0 } : null; };
 const mdVen = (g, j, k, tile, V, s) => { const b = bxIn(() => amVenue(g, j, mdVt(g))); return /class="am(ph|ts)"/.test(b) ? mdLine(k + 'v', tile, esc(V.n), esc(s), () => b) : `<div class="srr mdl"><div class="srh">${tile}<span class="srt"><b>${esc(V.n)}</b>${s ? `<small>${esc(s)}</small>` : ''}</span></div></div>`; };
 const mdVt = g => g.sport === 'basketball' ? 'L’aréna' : g.sport === 'hockey' ? 'La patinoire' : 'Le stade';
 // ce qui servait avant le coup d'envoi : trois lignes repliées
@@ -12641,6 +12641,7 @@ function mdInfo(g, j) {
     + (R0 && g.sport === 'soccer' ? mdLine(k + 'r', '', esc(R0.displayName || R0.fullName || 'Arbitres'), of.length > 1 ? 'Arbitre principal, et son équipe' : 'Arbitre principal', () => bxIn(() => amRefs(g, j))) : ''), 'amb mdif');
 }
 // les joueurs clés face à face : une ligne par rôle, une équipe de chaque côté
+const mdWho = (g, a) => [a.jersey ? 'n° ' + a.jersey : '', amPos(g.sport, a.position)].filter(Boolean).join(' · ');
 function mdKeys(g, j) {
   const ld = (j && j.leaders) || []; if (!ld.length || g.sport === 'rugby') return ''; const [a, b] = amSides(g), soc = g.sport === 'soccer';
   const SOC = [['goalsLeaders', 'Meilleur buteur', 'G', 'but', 'buts'], ['assistsLeaders', 'Meilleur passeur', 'A', 'passe', 'passes'], ['totalShots', 'Plus de tirs', '', 'tir', 'tirs'], ['accuratePasses', 'Passes réussies', '', 'passe', 'passes'], ['saves', 'Gardien', '', 'arrêt', 'arrêts']];
@@ -12653,7 +12654,7 @@ function mdKeys(g, j) {
     return { a: l.athlete, v, u: [+v === 1 ? cat[3] : cat[4], n ? `en ${n} match${+n > 1 ? 's' : ''}` : ''].filter(Boolean) }; };
   const cats = soc ? SOC : [...new Set([a, b].flatMap(t => ((amTm(ld, t) || {}).leaders || []).map(c => c.name)))].slice(0, 6).map(n => [n, FR[n] || '']);
   const side = (t, p, c) => { if (!p) return `<div class="mdp ${c} none"><span>–</span></div>`; const v = String(p.v || '–'), big = /^[\d.,\s]+$/.test(v);
-    return `<div class="mdp ${c}"${paTap(g.lk, p.a)}>${face(p.a.headshot, p.a.displayName, '', logo(t.logo, t.abbr, 'bd'))}<span class="tx"><span class="v${big ? '' : ' sm'}"><b>${esc(big ? v.replace(/\./, ',') : v)}</b>${p.u ? `<small>${p.u.map(esc).join('<br>')}</small>` : ''}</span><span class="nm">${esc(p.a.displayName)}</span>${p.x ? `<small class="x">${esc(p.x)}</small>` : ''}</span></div>`; };
+    p.w = mdWho(g, p.a); return `<div class="mdp ${c}"${paTap(g.lk, p.a)}>${face(p.a.headshot, p.a.displayName, '', logo(t.logo, t.abbr, 'bd'))}<span class="tx"><span class="v${big ? '' : ' sm'}"><b>${esc(big ? v.replace(/\./, ',') : v)}</b>${p.u ? `<small>${p.u.map(esc).join('<br>')}</small>` : ''}</span><span class="nm">${esc(p.a.displayName)}</span>${p.w ? `<small class="x">${esc(p.w)}</small>` : ''}${p.x ? `<small class="x">${esc(p.x)}</small>` : ''}</span></div>`; };
   const rows = cats.map(c => { const x = one(a, c), y = one(b, c); return !x && !y ? '' : `<div class="mdd"><span class="mddl">${esc(c[1] || (x || y).cat || c[0])}</span><div class="mddg">${side(a, x, 'a')}${side(b, y, 'b')}</div></div>`; }).join('');
   return rows ? bx('am-p', 'Joueurs clés', '', `<div class="mxth eyebrow"><span>${logo(a.logo, a.abbr)}${esc(mdNm(a))}</span><span>${esc(mdNm(b))}${logo(b.logo, b.abbr)}</span></div>${rows}<p class="bxs">${soc ? 'Saison en cours, toutes compétitions ESPN confondues' : 'Saison en cours, statistiques d’ESPN'}</p>`, 'amb') : '';
 }
