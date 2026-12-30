@@ -1667,12 +1667,7 @@ button.hrow.ssr{width:100%;text-align:left;color:inherit;grid-template-columns:m
 .ptrk{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .ptrk::-webkit-scrollbar{display:none}
 .ptpn{flex:0 0 100%;min-width:0;padding:0 24px;scroll-snap-align:start;scroll-snap-stop:always}
-.ptdots{display:flex;justify-content:center;gap:4px;margin-top:16px}
-.ptdots button{width:22px;height:22px;border:0;padding:0;background:transparent;display:grid;place-items:center;cursor:pointer}
-.ptdots button::after{content:'';width:6px;height:6px;border-radius:3px;background:var(--tx2);opacity:.35;transition:width .2s,opacity .2s}
-.ptdots button.on::after{width:18px;opacity:1;background:var(--fg)}
 @media (max-width:359px){.ptpn{padding:0 20px}}
-@media (prefers-reduced-motion:reduce){.ptdots button::after{transition:none}}
 .ptvh{display:block;width:100%;text-align:left}
 .ptvh+.lht2{margin-top:20px}
 .ptvh .th,.ptvr .th{position:relative;display:block;overflow:hidden;background:var(--s2)}
@@ -2233,23 +2228,13 @@ button.duv.duq:active{transform:scale(.9);background:var(--s2)}
 .cjv{margin:12px 0 0;font-size:12px;line-height:1.4;color:var(--mu)}.cjk{height:38px;margin-top:18px}
 @keyframes cjin{from{opacity:0;transform:translateY(10px)}}
 @media(prefers-reduced-motion:reduce){.cjin>*{animation:none}}
-.wkcar>.bxh,.wkcar>.bxsub{padding:0 24px}
-.wkcar>.bxsub{margin-bottom:8px}
 .wknr{margin:8px 0 0;font-size:11px;color:var(--mu)}
-@media (max-width:359px){.wkcar>.bxh,.wkcar>.bxsub{padding:0 20px}}
 @media (prefers-reduced-motion:reduce){.dusd,.dux,.dur,.dub i,.duf,.duhb i,.dumk,.duqs.end .duqp,.duhd.dusw .dusd,.duhd.dusw .dux{animation:none}.dub i,.duqp{transition:none}}
-/* Ton année FanSight (demande n° 73, partie 1) : la boîte de Pour toi et le lecteur en cartes, toujours sombre comme le splash */
-.yrbx{padding:0;overflow:hidden}
-.yrgo{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;padding:20px 24px 18px;background:#000;color:#fff;border:0;text-align:left;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .16s ease}
-.yrgo:active{transform:scale(.985)}
+/* Ton année FanSight (demande n° 73, partie 1) : le lecteur en cartes, toujours sombre comme le splash */
 .yrey{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#b8b9bc}
 .yrbig{font-family:var(--an);font-weight:400;font-size:82px;line-height:.92;letter-spacing:.01em;color:#fff}
-.yrgo .yrbig{border-bottom:5px solid #ffcc32;padding-bottom:2px}
 .yrlgs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .yrlgs .yrlg{width:32px;height:32px}
-.yrbl{font-size:13px;color:#b8b9bc}
-.yrcta{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-size:13px;font-weight:600;color:#fff}
-.yrcta .chev{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
 .yrbx2 .yrln{margin:0 0 10px;font-size:14px}
 .yrbx2 .yrfr{height:28px}.yrbx2 .yrfr i{animation:none}.yrbx2 .yrfr i.V{background:var(--tx)}.yrbx2 .yrfr i.N{background:var(--mu)}.yrbx2 .yrfr i.D{background:var(--s2)}
 #yr{position:fixed;inset:0;z-index:60;background:#000;color:#fff;display:none;flex-direction:column;overflow:hidden;
@@ -2327,7 +2312,7 @@ button.yrmo:active,.yrmo[data-act]:active{transform:scale(.98)}
 .yrc .skel{background:#1b1c1e}
 .yrc .lhempty .btn{pointer-events:auto}
 @media (max-width:359px){.yrc{padding-left:20px;padding-right:20px}.yrin0 .yrbig{font-size:120px}.yrn b{font-size:38px}}
-@media (prefers-reduced-motion:reduce){.yrc.in>*,.yrfr i,.yrbars i.cur::after{animation:none}.yrgo{transition:none}}
+@media (prefers-reduced-motion:reduce){.yrc.in>*,.yrfr i,.yrbars i.cur::after{animation:none}}
 /* ce départ face aux autres : une colonne par saison */
 .csf{display:block;height:116px;margin-top:18px}.csf .rvfx{height:100%}.csf .rvfx::before{top:auto;bottom:0}.csf .rvfx i{bottom:0;height:var(--h);background:var(--mu);opacity:.5;transform-origin:bottom}
 .csf .rvfx i.c{background:var(--fg);opacity:1}.csf .rvfx i.z{height:3px;opacity:.3}.csf.on .rvfx>.cu{opacity:1}.rvft.csx{margin-left:0}
@@ -2376,6 +2361,28 @@ button.hrow.hsr{grid-template-columns:minmax(max-content,84px) minmax(0,1fr) aut
 .clp h2:focus{outline:none}
 @media (prefers-reduced-motion:reduce){.mth .chev{transition:none}}
 @media (min-width:1000px) and (min-height:500px){.clp .pgc2>.lbx:first-child{margin-top:20px}}
+/* Pour toi, rangé (audit du 29 décembre 2026) : la semaine en lignes, les clubs en onglets, les listes courtes */
+.ptsg{overflow-x:auto;scrollbar-width:none;margin:0 -24px 10px;padding:6px 24px;-webkit-overflow-scrolling:touch}.ptsg::-webkit-scrollbar{display:none}
+.ptsg .lhseg{margin:0;max-width:none;width:max-content}
+.ptlk button{display:inline-flex;align-items:center;gap:8px;padding:0 14px 0 5px}.ptlk .lg{width:24px;height:24px;border-radius:12px;background:#fff;padding:3px;font-size:8px;flex:none}.ptlk .lg img{width:100%;height:100%;object-fit:contain}
+.ptnx{margin-top:16px;border-top:1px solid var(--line)}.ptnx .wkh{margin:14px 0 0}.ptnx .mln{padding-top:8px;padding-bottom:0}
+.ptcar>.bxh,.ptcar>.ptsg{margin-left:0;margin-right:0}.ptcar>.bxh{padding:0 24px}
+.wkr+.wkr{border-top:1px solid var(--line)}.wkr .srh{min-height:76px;align-items:flex-start;padding:14px 0}.wkr .srh .chev{align-self:center}
+.wkr .srn{background:#fff}.wkr .srn .lg{width:32px;height:32px;border-radius:0;background:transparent;color:#111}.wkr .srn .lg img{width:100%;height:100%;object-fit:contain}
+.wks{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px;color:var(--tx)}
+.wkc{display:inline-flex;gap:3px}.wkc i{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700}
+.wkc .V{background:var(--xrv);color:var(--xrvt)}.wkc .N{background:var(--xrn);color:var(--xrnt)}.wkc .D{background:var(--xrd);color:var(--xrdt)}
+.wks .wkmv{margin-left:-2px}
+.wkin{padding:0 0 18px}.wkin>.wkln{margin-top:0}.wkin .wkgo{margin-top:16px}.wkin .btn.s{position:relative}.wkin .btn.s::after{content:"";position:absolute;inset:-4px 0}
+:root[data-theme="light"] .wkr .srn{box-shadow:inset 0 0 0 1px var(--line2)}
+/* les deux colonnes défilent ensemble : à droite, rien n'attend le bas de la gauche pour se montrer */
+@media (min-width:768px) and (min-height:500px){.lh.pt .lhside{position:static}}
+@media (min-width:768px) and (max-width:999px) and (min-height:500px){.lh.pt:has(>.lhside){grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}}
+.ptmr{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin:8px 0 -10px;font-size:13px;font-weight:600;color:var(--tx2)}.ptmr .chev{width:16px;height:16px;transform:rotate(90deg);transition:transform .2s}.ptmr[aria-expanded="true"] .chev{transform:rotate(-90deg)}
+.spbx .wkh{margin-top:22px}.spbx .bxh+.wkh{margin-top:4px}.spbx .wkh+.bxsub{margin:0 0 10px}
+.ptrd .cjin{padding:14px 0 4px}.ptrd .cjnx{margin:10px auto 6px;display:flex}
+@media (max-width:359px){.ptsg{margin:0 -20px 10px;padding:6px 20px}.ptcar>.bxh{padding:0 20px}}
+@media (prefers-reduced-motion:reduce){.ptmr .chev{transition:none}}
 /* les séries et les caps */
 .srbx .srr+.srr,.srbx .srtm+.srr+.srr{border-top:1px solid var(--line)}
 .srh{display:flex;align-items:center;gap:12px;width:100%;padding:10px 0;background:none;border:0;color:inherit;text-align:left;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -7415,16 +7422,16 @@ function go(v) {
   if (UI.view === v) { if (v === 'me' && UI.meP) { meBack(); return; } window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   if (UI.meP) meBack();
   // demande n° 34 : chaque vue retrouve sa position quand on y revient (toucher la vue affichée remonte toujours en haut)
-  UI.vY = UI.vY || {}; UI.vY[UI.view] = window.scrollY;
+  UI.vY = UI.vY || {}; UI.vM = UI.vM || {}; UI.vY[UI.view] = window.scrollY; UI.vM[UI.view] = fsMark($('#v-' + UI.view));
   UI.view = v; $$('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
-  window.scrollTo(0, 0); renderNav(); renderView(v); if (UI.vY[v]) window.scrollTo(0, UI.vY[v]); else $('#v-' + v).style.minHeight = '';
+  window.scrollTo(0, 0); renderNav(); renderView(v); if (UI.vY[v]) window.scrollTo(0, UI.vY[v] + fsDrift($('#v-' + v), UI.vM[v])); else $('#v-' + v).style.minHeight = '';
 }
 // le bouton Accueil de la barre ramène toujours sur « Pour toi » (demande du 27 décembre 2026) ; venant d'une compétition, en haut de la page.
 // Déjà sur Pour toi, rien ne change : go() remonte en haut, ou la vue retrouve sa position (demande n° 34). Les autres appels de go() gardent la compétition.
 function goNav(v) {
   if (v !== 'home' || UI.comp === 'all') { go(v); return; }
   if (UI.view === 'home') { UI.compY.all = 0; pickComp('all'); return; }
-  UI.vY = UI.vY || {}; UI.compY[UI.comp] = UI.vY.home || 0; // la compétition quittée retrouvera sa position
+  UI.vY = UI.vY || {}; UI.compY[UI.comp] = UI.vY.home || 0; UI.compM[UI.comp] = (UI.vM || {}).home; // la compétition quittée retrouvera sa position
   UI.comp = 'all'; S.comp = 'all'; save(); UI.filter = null; UI.railEdit = false; UI.vY.home = 0; UI.compY.all = 0;
   go('home');
 }
@@ -7677,6 +7684,11 @@ const nightWord = gs => gs.some(g => { const h = new Date(g.date).getHours(); re
 /* ---------- Pour toi en boîtes (demande n° 31) ----------
    Une seule colonne, un seul modèle de boîte (bx, comme les pages de compétition) : Aujourd'hui (ou Prochainement),
    Depuis ta visite, À la une, une boîte par club suivi (trois au plus), Vidéos et Classement. Une boîte sans données disparaît. */
+const HM = { tab: 'home', mt: {}, op: {}, wk: '' }; // ce qui est déplié sur l'accueil, le temps de la visite
+// redessiner l'accueil sans perdre le bouton touché (clavier, lecteur d'écran)
+function hmDraw(act, k) { renderHome(); const b = [...$$('#v-home [data-act="' + act + '"]')].find(x => x.dataset.k === k); if (b && document.activeElement !== b) b.focus({ preventScroll: true }); }
+const ptMore = (key, n, tot) => tot > n + 1 ? `<button class="ptmr" data-act="pt-o" data-k="${key}" aria-expanded="${!!HM.op[key]}"><span>${HM.op[key] ? 'Réduire' : 'Voir les ' + tot}</span>${chevSvg()}</button>` : '';
+const ptCut = (key, n, a) => HM.op[key] || a.length <= n + 1 ? a : a.slice(0, n);
 const ptGo = (v, label) => `<button class="bxp" data-act="go" data-v="${v}"><span>${esc(label)}</span>${chevSvg()}</button>`;
 // la ligne d'état d'un match de Pour toi : l'état, puis la compétition (les matchs de plusieurs ligues s'y mêlent)
 function ptSt(g, day) {
@@ -7764,37 +7776,41 @@ function ptClub(c) {
   const title = `<span class="ptch">${logo(T.logo, T.abbr, 'ptlg')}<span>${esc(T.name)}</span></span>`;
   return bx('ptc-' + c.k, title, `<button class="bxp" data-act="pt-club" data-k="${c.k}" aria-label="Toutes les actus : ${esc(T.name)}"><span>Tout voir</span>${chevSvg()}</button>`, `<div class="ptcl">${c.items.map(lhRow).join('')}</div>`, 'ptclub');
 }
-// demande n° 34 : les boîtes des clubs réunies en une seule, un carrousel de 5 panneaux au plus (un par club), points dessous
+// demande n° 34 : les boîtes des clubs réunies en une seule, un carrousel de 5 panneaux au plus (un par club) ; depuis l'audit du
+// 29 décembre 2026, les clubs sont nommés au-dessus : on sait ce que contient le carrousel sans le faire défiler
 function ptCar(cs) {
-  if (!cs.length) return '';
-  const i0 = Math.max(0, cs.findIndex(c => c.k === UI.ptCar));
-  const pane = (c, i) => { const T = TEAMS[c.k];
-    return `<div class="ptpn" data-k="${c.k}" role="group" aria-roledescription="diapositive" aria-label="${esc(T.name)}, ${i + 1} sur ${cs.length}"><div class="bxh"><h2><span class="ptch">${logo(T.logo, T.abbr, 'ptlg')}<span>${esc(T.name)}</span></span></h2><button class="bxp" data-act="pt-club" data-k="${c.k}" aria-label="Toutes les actus : ${esc(T.name)}"><span>Tout voir</span>${chevSvg()}</button></div><div class="ptcl">${c.items.map(lhRow).join('')}</div></div>`; };
-  const dots = cs.length > 1 ? `<div class="ptdots">${cs.map((c, i) => `<button data-act="ptcar-go" data-k="${c.k}" class="${i === i0 ? 'on' : ''}" aria-label="${esc(TEAMS[c.k].name)}" aria-pressed="${i === i0}"></button>`).join('')}</div>` : '';
-  return `<section class="lbx ptclub ptcar" aria-label="Actus de tes clubs"><div class="ptrk" data-i0="${i0}">${cs.map(pane).join('')}</div>${dots}</section>`;
+  if (!cs.length) return ''; if (cs.length === 1) return ptClub(cs[0]);
+  const i0 = Math.max(0, cs.findIndex(c => c.k === UI.ptCar)), nm = k => esc(TEAMS[k].name);
+  const nav = `<div class="ptsg"><div class="lhseg ptlk" role="group" aria-label="Tes clubs">${cs.map((c, i) => `<button data-act="ptcar-go" data-k="${c.k}" class="${i === i0 ? 'on' : ''}" aria-pressed="${i === i0}">${logo(TEAMS[c.k].logo, TEAMS[c.k].abbr)}<span>${nm(c.k)}</span></button>`).join('')}</div></div>`;
+  // un club qui a moins d'actus que les autres montre son prochain match : aucun vide au bas de son panneau
+  const mx = Math.max(...cs.map(c => c.items.length)), nxt = k => { const g = clubGames(k).find(x => x.state !== 'post' && x.date > now() - 3 * HOUR); return g ? `<div class="ptnx"><div class="wkh">Prochain match</div>${ptLines([g], true)}</div>` : ''; };
+  const pane = (c, i) => `<div class="ptpn" data-k="${c.k}" role="group" aria-roledescription="diapositive" aria-label="${nm(c.k)}, ${i + 1} sur ${cs.length}"><div class="ptcl">${c.items.map(lhRow).join('')}</div>${c.items.length < mx ? nxt(c.k) : ''}</div>`;
+  return `<section class="lbx ptclub ptcar" aria-labelledby="ptcl"><div class="bxh"><h2 id="ptcl">Actus de tes clubs</h2><button class="bxp" data-act="pt-club" data-k="${cs[i0].k}" aria-label="Toutes les actus : ${nm(cs[i0].k)}"><span>Tout voir</span>${chevSvg()}</button></div>${nav}<div class="ptrk" data-i0="${i0}">${cs.map(pane).join('')}</div></section>`;
 }
 // le carrousel garde le panneau affiché d'un rendu à l'autre ; les points suivent le défilement
-function ptCarRestore() { const r = $('#v-home .ptrk'); if (!r) return; const i = +r.dataset.i0 || 0; if (i) r.scrollLeft = r.children[i].offsetLeft - r.children[0].offsetLeft; }
+function ptCarRestore() { const r = $('#v-home .ptrk'); if (!r) return; const i = +r.dataset.i0 || 0; if (i) r.scrollLeft = r.children[i].offsetLeft - r.children[0].offsetLeft; const b = $('#v-home .ptlk .on'); if (b) ptSee(b); }
 document.addEventListener('scroll', e => { const r = e.target; if (!r.classList || !r.classList.contains('ptrk')) return;
-  const w = r.clientWidth || 1; const i = Math.round(r.scrollLeft / w); const pn = r.children[i]; if (!pn) return; UI[r.classList.contains('wkrk') ? 'wkCar' : 'ptCar'] = pn.dataset.k;
-  $$('.ptdots button', r.parentNode).forEach((b, j) => { b.classList.toggle('on', j === i); b.setAttribute('aria-pressed', j === i); }); }, { capture: true, passive: true });
-// Vidéos : les résumés, actions et réactions des derniers matchs de tes clubs, une grande vignette puis trois lignes
+  const w = r.clientWidth || 1; const i = Math.round(r.scrollLeft / w); const pn = r.children[i]; if (!pn) return; if (UI.ptCar === pn.dataset.k && !r.parentNode.querySelector('.ptlk .on')) return; UI.ptCar = pn.dataset.k;
+  $$('.ptlk button', r.parentNode).forEach((b, j) => { if (b.classList.contains('on') === (j === i)) return; b.classList.toggle('on', j === i); b.setAttribute('aria-pressed', j === i); if (j === i) ptSee(b); });
+  const go = r.parentNode.querySelector('.bxh .bxp'), T = TEAMS[pn.dataset.k]; if (go && T && go.dataset.k !== pn.dataset.k) { go.dataset.k = pn.dataset.k; go.setAttribute('aria-label', 'Toutes les actus : ' + T.name); } }, { capture: true, passive: true });
+// le nom du club affiché reste visible dans sa barre
+function ptSee(b) { const n = b.closest('.ptsg'); if (!n) return; const r = b.getBoundingClientRect(), q = n.getBoundingClientRect(), d = r.left < q.left + 24 ? r.left - q.left - 24 : r.right > q.right - 24 ? r.right - q.right + 24 : 0; if (d) n.scrollLeft += d; }
+// Vidéos : les résumés, actions et réactions des derniers matchs de tes clubs, huit au plus, dans le carrousel des Temps forts d'une compétition
 function ptVids() {
   const hv = D.hvs || {}; const seen = new Set();
   // les résumés officiels YouTube d'abord (trois au plus), puis les vidéos ESPN
   // un seul résumé par match : celui de YouTube remplace celui d'ESPN
   const yv = ytItems(vidGames()).sort((a, b) => b.t - a.t).slice(0, 3); const yg = new Set(yv.map(x => x.gid));
   const all = yv.concat([].concat(...vidGames().map(g => ((hv[g.id] || {}).v || []).map(x => ({ ...x, c: vCat(x.h) }))))
-    .filter(x => !(x.c === 'res' && yg.has(x.gid)) && !seen.has(x.id || x.src) && seen.add(x.id || x.src)).sort((a, b) => b.t - a.t)).slice(0, 4);
+    .filter(x => !(x.c === 'res' && yg.has(x.gid)) && !seen.has(x.id || x.src) && seen.add(x.id || x.src)).sort((a, b) => b.t - a.t)).slice(0, 8);
   D.hv = all; if (!all.length) return '';
   const dur = s => s ? `${Math.floor(s / 60)}:${pad(s % 60)}` : '';
   const lab = x => (VCAT.find(c => c[0] === x.c) || VCAT[3])[2];
   const play = `<span class="pl">${svg('<path d="M8.5 5.8v12.4L19 12z"/>', '')}</span>`;
-  const meta = x => { const g = findGame(x.gid); const L = g && LEAGUES[g.lk]; return `<span class="mt">${[lab(x), L && L.name, x.yt ? 'YouTube' : dur(x.d)].filter(Boolean).map(esc).join(' · ')}</span>`; };
-  const [a, ...rest] = all;
-  let h = `<button class="ptvh" data-act="hv-vid" data-i="0"><span class="th">${a.th ? `<img src="${esc(a.th)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}${play}</span><span class="in"><span class="tt">${esc(a.h)}</span>${meta(a)}</span></button>`;
-  if (rest.length) h += `<div class="lht2">${rest.map((x, i) => `<button class="dzr ptvr" data-act="hv-vid" data-i="${i + 1}"><span class="tx"><span class="tt">${esc(x.h)}</span>${meta(x)}</span><span class="th">${x.th ? `<img src="${esc(x.th)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}${play}</span></button>`).join('')}</div>`;
-  return bx('ptw', 'Vidéos', '', h, 'ptvid');
+  const meta = x => { const g = findGame(x.gid); const L = g && LEAGUES[g.lk]; return `<span class="ytc">${[lab(x), L && L.name, x.yt ? 'YouTube' : dur(x.d)].filter(Boolean).map(esc).join(' · ')}</span>`; };
+  const two = x => { const g = findGame(x.gid); return g ? `<span class="fb">${logo(g.home.logo, g.home.abbr)}${logo(g.away.logo, g.away.abbr)}</span>` : ''; };
+  const h = `<div class="lhvid hx" role="group" aria-roledescription="carrousel" aria-label="Vidéos, ${all.length} vidéo${all.length > 1 ? 's' : ''}">${all.map((x, i) => `<button class="lhvc" data-act="hv-vid" data-i="${i}"><span class="th">${two(x)}${x.th ? `<img src="${esc(x.th)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}${play}</span><span class="tt">${esc(x.h)}</span>${meta(x)}</button>`).join('')}</div>`;
+  return bx('ptw', 'Vidéos', `<span class="bxn">${all.length > 1 ? all.length + ' vidéos' : ''}</span>`, h, 'vid');
 }
 // Classement : pour chaque ligue de tes clubs (pas les coupes), tes clubs et leurs deux voisins ; un segment par ligue
 function ptLeagues() { return [...new Set(S.clubs.map(k => TEAMS[k] && TEAMS[k].espn && TEAMS[k].l).filter(lk => lk && LEAGUES[lk] && !LEAGUES[lk].cup && !LEAGUES[lk].race && !LEAGUES[lk].ten && !LEAGUES[lk].mma))]; }
@@ -7825,7 +7841,7 @@ function ptTable() {
       rows += `<button class="lhr ${mine.has(id) ? 'me' : ''} ${rk === 1 ? 'ld' : ''}" data-act="page-team" data-lk="${lk}" data-id="${esc(id)}" data-n="${esc(t.displayName || '')}" data-abbr="${esc(t.abbreviation || '')}" data-logo="${esc(lgo || '')}"><span class="z ${z}"></span><span class="p">${rk}</span>${tbl === 'soccer' ? `<span class="mv ${mv > 0 ? 'up' : mv < 0 ? 'dn' : ''}" aria-label="${mv > 0 ? 'Gagne ' + mv + ' place' + (mv > 1 ? 's' : '') : mv < 0 ? 'Perd ' + -mv + ' place' + (mv < -1 ? 's' : '') : 'Même place'}">${mv > 0 ? svg('up', '') : mv < 0 ? svg('down', '') : ''}</span>` : ''}<span class="n">${logo(lgo, t.abbreviation)}<span>${esc(t.shortDisplayName || t.displayName || '')}</span></span>${cols.map(c => `<span class="c ${c[2] || ''}">${esc(stv(e, c[1]))}</span>`).join('')}</button>`; });
   });
   if (!rows) return '';
-  const seg = lks.length > 1 ? `<div class="lhseg" role="group" aria-label="Compétition">${lks.map(x => `<button data-act="pt-lg" data-k="${x}" class="${x === lk ? 'on' : ''}" aria-pressed="${x === lk}">${esc(LEAGUES[x].name)}</button>`).join('')}</div>` : `<p class="bxsub">${esc(L.name)}</p>`;
+  const seg = lks.length > 1 ? `<div class="ptsg"><div class="lhseg" role="group" aria-label="Compétition">${lks.map(x => `<button data-act="pt-lg" data-k="${x}" class="${x === lk ? 'on' : ''}" aria-pressed="${x === lk}">${esc(LEAGUES[x].name)}</button>`).join('')}</div></div>` : `<p class="bxsub">${esc(L.name)}</p>`;
   return bx('ptt', 'Classement', rgL(lk) ? '' : bxPill('lh-table', lk, 'Tout voir', `aria-label="Tout le classement : ${esc(L.name)}"`), rgL(lk) ? seg + rgStd(rgL(lk), lk) : `${seg}<div class="lhtab ${tbl}" data-k="${lk}">${head}${rows}</div>${zoneLeg(pzs)}${ruNote(lk)}`, 'tab pttab');
 }
 /* ---------- onglet Matchs : tes favoris, puis chaque compétition dans sa boîte ---------- */
@@ -7899,12 +7915,14 @@ function renderHome() {
     main += all.length ? bx('ptd', 'Les matchs', ptGo('games', 'Tous les matchs'), ptLines(all), 'ptday') : `<div class="empty"><b>Aucun match pour ce filtre</b><span>Élargis la recherche ou retire le filtre.</span>${f ? '<button class="btn s" data-act="filter-clear">Retirer le filtre</button>' : ''}</div>`;
   } else if (day) {
     const rg = new Set(rgOpen().map(e => e.id)); const ng = nightGames().filter(g => !rg.has(g.id)); const P = ptPlan(); // un match gardé pour plus tard est dans sa boîte
-    main += yrBox() + wkBox() + ptToday(mine.filter(g => !rg.has(g.id)), new Set(ng.map(g => g.id))) + rgBox() + ptAffiches() + f1Pt() + tnPt() + mmPt() + paPt() + ptNight(ng, (f1Followed() ? f1Night() : []).concat(tnNight(), mmNight(), paNight())) + cjBox() + ptNews(P) + ptCar(P.clubs);
-    side = ptVids() + ptTable();
+    // l'ordre de l'audit du 29 décembre 2026 : le jour, ta nuit, tes clubs, puis lire, comparer, et ce qu'on explore
+    const sp = ptSports(), wk = wkBox(), nw = ptNews(P), tb = ptTable(), cl = ptCar(P.clubs), af = ptAffiches(), vd = ptVids(), rd = ptRdv();
+    main += ptToday(mine.filter(g => !rg.has(g.id)), new Set(ng.map(g => g.id))) + ptNight(ng, (f1Followed() ? f1Night() : []).concat(tnNight(), mmNight(), paNight())) + rgBox() + (sp.lv ? sp.h + wk : wk + sp.h) + nw + (WIDE.matches ? af : tb + cl + af + vd + rd);
+    side = WIDE.matches ? tb + cl + vd + rd : ''; main = clFold(HM, main); side = clFold(HM, side);
   }
-  // sur grand écran, Vidéos et Classement passent dans la colonne de droite (comme les pages de compétition)
-  h += `<div class="lh pt"><div class="lhmain">${main}${WIDE.matches ? '' : side}</div>${WIDE.matches && side ? `<aside class="lhside">${side}</aside>` : ''}</div><div style="height:28px"></div></div>`;
-  const fix = fsPatch($('#v-home'), FS_WIN(), h, 'home'); fixLayout($('#v-home')); placeSportLens(prevLens); lhFit(); mlFit('#v-home'); ptCarRestore(); wkRestore(); fix(); // demande n° 61
+  // sur grand écran, à gauche ce qui se passe ; à droite ce qui situe : le classement, les actus des clubs, les vidéos, les rendez-vous
+  h += `<div class="lh pt clp"><div class="lhmain">${main}${WIDE.matches ? '' : side}</div>${WIDE.matches && side ? `<aside class="lhside">${side}</aside>` : ''}</div><div style="height:28px"></div></div>`;
+  const fix = fsPatch($('#v-home'), FS_WIN(), h, 'home'); fixLayout($('#v-home')); placeSportLens(prevLens); lhFit(); mlFit('#v-home'); ptCarRestore(); fix(); // demande n° 61
   const qi = $('#q'); if (qi && UI.searchOn && document.activeElement !== qi && UI._focusQ) { qi.focus(); UI._focusQ = false; qi.setSelectionRange(qi.value.length, qi.value.length); }
 }
 
@@ -11980,11 +11998,19 @@ function fsStick(sc, bar) {
 }
 // vues de la fenêtre (accueil, Actus, Matchs) : le début du contenu sous l'en-tête fixe replié
 const fsViewStart = () => { const s = document.body.style; return Math.max(0, Math.round((parseFloat(s.getPropertyValue('--fixh')) || 0) - (parseFloat(s.getPropertyValue('--fixc')) || 0))); };
+// la boîte en haut de l'écran quand on quitte une vue, et ce dont elle a bougé au retour : un résultat arrivé au-dessus d'elle ne décale pas ce qu'on lisait
+const fsAbs = e => { let y = 0; for (; e; e = e.offsetParent) y += e.offsetTop; return y; }; // sans l'animation d'entrée, qui décale de quelques px
+function fsMark(host) {
+  if (!host || !(scrollY > 0)) return null; const s = fsStuck(FS_WIN());
+  for (const e of host.querySelectorAll('.lbx[aria-labelledby]')) { const r = e.getBoundingClientRect(); if (r.height && r.bottom > s + 1) return { b: e.getAttribute('aria-labelledby'), t: fsAbs(e) }; }
+  return null;
+}
+function fsDrift(host, m) { const e = m && host.querySelector(`.lbx[aria-labelledby="${CSS.escape(m.b)}"]`); return e && e.offsetHeight ? fsAbs(e) - m.t : 0; }
 /* change le contenu d'une vue sans laisser la page sauter : à la place gardée (y), sinon à son début sous l'en-tête replié, sinon là où on est */
-function fsGo(host, render, y) {
+function fsGo(host, render, y, m) {
   const y0 = scrollY, prev = FS_TAP; FS_TAP = false;
   try { render(); } finally { FS_TAP = prev; }
-  const to = y != null ? y : Math.min(y0, fsViewStart());
+  const to = y ? y + fsDrift(host, m) : y === 0 ? 0 : Math.min(y0, fsViewStart());
   host.style.minHeight = to ? (to + innerHeight) + 'px' : ''; // un contenu court laisse cette place atteignable
   window.scrollTo(0, to);
 }
@@ -14284,8 +14310,8 @@ function knBack(fromPop) {
 }
 ['touchstart', 'mousedown', 'wheel', 'keydown'].forEach(e => addEventListener(e, () => { const p = pgTop(); if (p && p.ka) p.ka = ''; }, { passive: true, capture: true }));
 // « Calcul FanSight » reste écrit sous chaque boîte ; la méthode entière se déplie au toucher
-const clFold = (p, h) => h.replace(/(<section class="lbx[^>]*aria-labelledby="([^"]+)"[^>]*>)((?:(?!<\/section>)[\s\S])*?)<p class="bxs">((?:(?!<\/p>)[\s\S])*Calcul FanSight(?:(?!<\/p>)[\s\S])*)<\/p>/g, (m, a, id, x, t) => { const mk = p.tab + ':' + id, on = !!(p.mt && p.mt[mk]);
-  return `${a}${x}<div class="mth${on ? ' on' : ''}"><button data-act="mth" data-k="${mk}" aria-expanded="${on}"><span>Calcul FanSight, méthode</span>${chevSvg()}</button>${on ? `<p class="bxs">${t}</p>` : ''}</div>`; });
+const clFold = (p, h) => h.replace(/(<section class="lbx[^>]*aria-labelledby="([^"]+)"[^>]*>)((?:(?!<\/section>)[\s\S])*?)<p class="bxs">((?:(?!<\/p>)[\s\S])*(?:Calcul|Choix) FanSight(?:(?!<\/p>)[\s\S])*)<\/p>/g, (m, a, id, x, t) => { const mk = p.tab + ':' + id, on = !!(p.mt && p.mt[mk]);
+  return `${a}${x}<div class="mth${on ? ' on' : ''}"><button data-act="mth" data-k="${mk}" aria-expanded="${on}"><span>${/Calcul FanSight/.test(t) ? 'Calcul' : 'Choix'} FanSight, méthode</span>${chevSvg()}</button>${on ? `<p class="bxs">${t}</p>` : ''}</div>`; });
 // le classement autour du club : cinq lignes
 function clTable(p) {
   const cs = D.stand[p.lk], gr = cs && cs.groups.find(g => g.entries.some(x => x.team && String(x.team.id) === p.id)); if (!gr) return '';
@@ -14945,7 +14971,7 @@ const lhCfg = lk => LEAGUES[lk].win ? LH_WIN : LEAGUES[lk].cup === 'nat' ? LH_CU
 const lhOff = lk => { const s = D.sea[lk]; return !!(s && !LEAGUES[lk].cup && s.slots.length && s.slots[0].t > now()); };
 // la compétition à l'ouverture : Pour toi (par défaut), la dernière visitée ou une compétition fixe (S.compOpen)
 UI.comp = S.compOpen === 'last' && LEAGUES[S.comp] ? S.comp : LEAGUES[S.compOpen] ? S.compOpen : 'all';
-UI.compY = {}; UI.lhK = {}; UI.lhConf = {}; UI.lhOpen = {}; UI.lhPl = {};
+UI.compY = {}; UI.compM = {}; UI.lhK = {}; UI.lhConf = {}; UI.lhOpen = {}; UI.lhPl = {};
 const LHD = {}; // par compétition : actus ESPN (avec leur type), vidéos, joueurs, heure du chargement
 
 /* ---------- sélecteur ---------- */
@@ -14999,8 +15025,8 @@ addEventListener('resize', closeCompMenu);
 function pickComp(k) {
   if (k !== 'all' && !LEAGUES[k]) return;
   if (UI.comp === k) { window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); return; }
-  UI.compY[UI.comp] = window.scrollY; UI.comp = k; S.comp = k; save(); UI._swap = true; UI.filter = null; UI.railEdit = false;
-  fsGo($('#v-home'), renderHome, UI.compY[k]); // demande n° 61 : une compétition pas encore vue s'ouvre sous l'en-tête replié
+  UI.compY[UI.comp] = window.scrollY; UI.compM[UI.comp] = fsMark($('#v-home')); UI.comp = k; S.comp = k; save(); UI._swap = true; UI.filter = null; UI.railEdit = false;
+  fsGo($('#v-home'), renderHome, UI.compY[k], UI.compM[k]); // demande n° 61 : une compétition pas encore vue s'ouvre sous l'en-tête replié
 }
 
 /* ---------- données d'une compétition ---------- */
@@ -15981,13 +16007,14 @@ function f1Bio(id) {
 
 /* ---------- Pour toi, onglet Matchs, premiers pas ---------- */
 // Pour toi : le Grand Prix de la semaine (une séance dans les 7 jours) ou en cours, avec la prochaine séance de tes pilotes
-function f1Pt() {
+function f1Pt(raw) {
   if (!f1Followed()) return ''; f1Load(); const g = f1Cur(); if (!g) return '';
   const near = g.ses.some(s => (s.state === 'in') || (s.state === 'pre' && !s.cx && s.date - now() < 7 * DAY && s.date > now() - 4 * HOUR)); if (!near) return '';
   const today = g.ses.filter(s => !s.cx && (relDay(s.date) === 'Aujourd’hui' || s.state === 'in'));
   const list = today.length ? today : g.ses.filter(s => s.state !== 'post' && !s.cx).slice(0, 2);
   const c = f1Count(g);
-  return bx('ptf1', esc(g.name), bxPill('f1-gp', g.id, 'Le Grand Prix', `data-id="${g.id}"`), `<p class="bxsub">${c && c.lv ? '<span class="tag lv"><span class="dot"></span>En direct</span> · ' : ''}Formule 1 · ${esc(f1Span(g))}</p><div class="f1prog">${list.map(s => f1SesRow(g, s)).join('')}</div>`, 'f1box');
+  const o = { lv: !!(c && c.lv), t: esc(g.name), r: bxPill('f1-gp', g.id, 'Le Grand Prix', `data-id="${g.id}"`), sub: `${c && c.lv ? '<span class="tag lv"><span class="dot"></span>En direct</span> · ' : ''}Formule 1 · ${esc(f1Span(g))}`, h: `<div class="f1prog">${list.map(s => f1SesRow(g, s)).join('')}</div>` };
+  return raw ? o : bx('ptf1', o.t, o.r, `<p class="bxsub">${o.sub}</p>${o.h}`, 'f1box');
 }
 // Pendant ta nuit : la place de tes pilotes à l'arrivée d'une course ou d'un sprint terminé depuis ta visite (36 h au plus)
 function f1Night() {
@@ -16412,7 +16439,7 @@ function tnMPage(p) {
 
 /* ---------- Pour toi, onglet Matchs, premiers pas ---------- */
 // Pour toi : les matchs du jour de tes joueurs (sinon leur prochain match dans les 36 h)
-function tnPt() {
+function tnPt(raw) {
   const out = [];
   ['atp', 'wta'].forEach(lk => { const my = tnMy(lk); if (!my.size) return; tnLoad(lk);
     Object.values(TN[lk].ev).forEach(ev => ev.ms.forEach(m => { if (tnReal(m) && m.p.some(x => my.has(x.id))) out.push([m, ev]); })); });
@@ -16423,7 +16450,8 @@ function tnPt() {
   if (!list.length) return '';
   list.sort((a, c) => (c[0].state === 'in') - (a[0].state === 'in') || a[0].done - c[0].done || a[0].date - c[0].date);
   const lv = list.some(([m]) => m.state === 'in');
-  return bx('pttn', 'Tennis', '', `<p class="bxsub">${lv ? '<span class="tag lv"><span class="dot"></span>En direct</span> · ' : ''}${sub}</p><div class="tnl">${list.slice(0, 5).map(([m, ev]) => tnRow(m, ev, { ev: true })).join('')}</div>`, 'tnbox');
+  const o = { lv, t: 'Tennis', sub: `${lv ? '<span class="tag lv"><span class="dot"></span>En direct</span> · ' : ''}${sub}`, h: `<div class="tnl">${list.slice(0, 5).map(([m, ev]) => tnRow(m, ev, { ev: true })).join('')}</div>` };
+  return raw ? o : bx('pttn', o.t, '', `<p class="bxsub">${o.sub}</p>${o.h}`, 'tnbox');
 }
 // Pendant ta nuit : les matchs de tes joueurs terminés depuis ta visite (36 h au plus)
 function tnNight() {
@@ -16911,7 +16939,7 @@ setInterval(() => { if (document.hidden || !f1Live()) return; const p = pgTop();
 
 /* ---------- Pour toi, onglet Matchs, premiers pas ---------- */
 // Pour toi : les combats de tes combattants dans les sept jours (et le combat principal un soir de gala si tu suis l'UFC)
-function mmPt() {
+function mmPt(raw) {
   if (!mmFollowed()) return ''; mmLoad(); const my = mmMy(); const out = [];
   mmEvs().forEach(ev => { if (mmEvDone(ev) && now() - ev.date > 12 * HOUR) return; if (ev.date - now() > 7 * DAY) return;
     ev.bs.forEach(b => { if (b.p.some(x => my.has(x.id)) || (S.leagues.includes('ufc') && (b.main || mmBLive(b)) && (mmEvOn(ev) || ev.date - now() < 18 * HOUR))) out.push([b, ev]); }); });
@@ -16919,7 +16947,8 @@ function mmPt() {
   out.sort((a, c) => mmBLive(c[0]) - mmBLive(a[0]) || a[1].date - c[1].date || (c[0].pos - a[0].pos));
   const lv = out.some(([b]) => mmBLive(b)); const ev0 = out[0][1];
   const sub = mmEvOn(ev0) ? 'Ce soir' : mmDay(ev0.date);
-  return bx('ptmm', 'UFC', '', `<p class="bxsub">${lv ? '<span class="tag lv"><span class="dot"></span>En direct</span> · ' : ''}${esc(sub)}</p><div class="tnl">${out.slice(0, 5).map(([b, ev]) => mmRow(b, ev, { ev: true, day: !mmEvOn(ev) })).join('')}</div>`, 'tnbox');
+  const o = { lv, t: 'UFC', sub: `${lv ? '<span class="tag lv"><span class="dot"></span>En direct</span> · ' : ''}${esc(sub)}`, h: `<div class="tnl">${out.slice(0, 5).map(([b, ev]) => mmRow(b, ev, { ev: true, day: !mmEvOn(ev) })).join('')}</div>` };
+  return raw ? o : bx('ptmm', o.t, '', `<p class="bxsub">${o.sub}</p>${o.h}`, 'tnbox');
 }
 // Pendant ta nuit : les combats de tes combattants (et le combat principal si tu suis l'UFC) finis depuis ta visite (36 h au plus)
 function mmNight() {
@@ -17227,9 +17256,9 @@ function paRowPt(k, o = {}) {
   if (!last && !next) return '';
   return `<button class="f1sr" data-act="page-ath" data-lk="${esc(T.l)}" data-id="${esc(T.ath)}">${face(T.logo, T.name, 'xs')}<span class="tx"><b>${esc(T.name)}</b>${last ? `<small>${esc(last)}</small>` : ''}${rec ? `<small class="mqs">${esc(rec)}</small>` : ''}${next ? `<small>Prochain : ${esc(next)}</small>` : ''}</span></button>`;
 }
-function paPt() {
+function paPt(raw) {
   const ks = paMine(); if (!ks.length) return ''; const rows = ks.slice(0, 8).map(k => paRowPt(k)).filter(Boolean); if (!rows.length) return '';
-  return bx('ptpa', 'Tes joueurs', '', `<div class="tnl">${rows.join('')}</div>`, 'tnbox');
+  const h = `<div class="tnl">${rows.join('')}</div>`; return raw ? { t: 'Tes joueurs', h } : bx('ptpa', 'Tes joueurs', '', h, 'tnbox');
 }
 function paNight() { const from = Math.max(PREV_VISIT - 3 * HOUR, now() - 36 * HOUR); return paMine().map(k => paRowPt(k, { from })).filter(Boolean); }
 /* ---------- La semaine de ton club (demande n° 72, partie 7) ----------
@@ -17379,19 +17408,12 @@ function wkBody(lk, id, w, M, sh) {
     return `${h.slice(0, cut)}<div class="srr knf${open ? ' on' : ''}"><button class="srh" data-act="sr-o" data-k="${esc(ok)}" aria-expanded="${open}"><span class="srt"><b>La semaine en détail</b><small>${esc(tx)}</small></span>${chevSvg()}</button>${open ? h.slice(cut) + `<p class="bxs">${note}</p>` : ''}</div>`; }
   return (L.nat || L.rnat) && !w.gs.length ? h : h + `<p class="bxs">${note}</p>`; // une sélection sans match : aucun calcul à signer
 }
-// un panneau de Pour toi
-function wkPane(k, i, n) {
-  const T = TEAMS[k]; const lk = T.l, id = T.espn; const w = wkWeek(lk, id);
-  const head = `<div class="bxh"><h2><span class="ptch">${logo(T.logo, T.abbr, 'ptlg')}<span>${esc(T.name)}</span></span></h2><button class="bxp" data-act="wk-club" data-k="${k}" aria-label="La page : ${esc(T.name)}"><span>Sa page</span>${chevSvg()}</button></div>`;
-  const k2 = wkNat(lk, w); const body = w.wait ? '<div class="skel"></div><div class="skel"></div><div class="skel"></div>' : wkBody(k2 || lk, id, w, wkMove(k2, id, w));
-  return `<div class="ptpn wkpn" data-k="${k}" role="group" aria-roledescription="diapositive" aria-label="${esc(T.name)}, ${i + 1} sur ${n}">${head}${body}</div>`;
-}
 /* ---------- ce jour-là (n° 8 de la liste du 28 décembre 2026) ----------
    Dans Pour toi, un match d'un club suivi joué à la même date une année passée, depuis 2005-06, avec ses buteurs, son stade et son public.
    Les saisons passées ne changent plus : l'app lit les calendriers d'un club une seule fois (0,4 à 2 Mo compressés), garde sur l'appareil
    les trois matchs les plus marquants de chaque date (IndexedDB sifflet.jour), puis n'a plus rien à relire avant l'année suivante. Un club à la fois,
    deux au plus par ouverture, quelques secondes après l'accueil. Les matchs amicaux et les erreurs connues d'ESPN sont écartés (RV_AM, tsClean). */
-const CJ = { db: null, op: null, day: '', sig: '', rows: [], n: 0, i: 0, ok: false, on: false, busy: false, left: 2, p: null, fr: true };
+const CJ = { db: null, op: null, day: '', sig: '', rows: [], n: 0, i: 0, ok: false, busy: false, left: 2, p: null, fr: true };
 const CJ_V = 1;
 const cjClubs = () => S.clubs.filter(k => TEAMS[k] && TEAMS[k].espn && !isSoloK(k) && LEAGUES[TEAMS[k].l] && rvOk(TEAMS[k].l));
 const cjMD = t => { const d = new Date(t); return String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -17495,7 +17517,6 @@ function cjWho(x, j) { // buteurs des deux équipes en football ; ailleurs, les 
 }
 function cjBox() {
   const x = CJ.rows[CJ.i]; if (!x || CJ.day !== cjMD(now()) || CJ.sig !== cjClubs().join(',')) return '';
-  if (!CJ.on) { if (window.scrollY > 80) return ''; CJ.on = true; } // la boîte n'arrive jamais au-dessus de ce que tu lis
   const g = x.g, L = LEAGUES[g.lk], d = new Date(g.date), n = new Date(now()).getFullYear() - d.getFullYear(); const [a, b] = awayFirst(g) ? [g.away, g.home] : [g.home, g.away];
   const S0 = D.summary[g.id], j = S0 && S0.j, gi = (j && j.gameInfo) || {}; const soc = g.sport === 'soccer';
   const lose = (y, z) => g.so ? +g.so[String(y.id)] < +g.so[String(z.id)] : +y.score < +z.score;
@@ -17506,11 +17527,12 @@ function cjBox() {
   const nc = CJ.sig.split(',').length, part = CJ.rd < nc ? ` (${CJ.rd} de tes ${nc} clubs lu${CJ.rd > 1 ? 's' : ''} pour l’instant)` : ''; // deux clubs lus par ouverture
   const say = g.cjt || '', fr = CJ.fr; CJ.fr = false; // une entrée animée pour chaque nouveau souvenir
   const day = frDay(g.date, { day: 'numeric', month: 'long' }).replace(/^1 /, '1er ');
-  return bx('cjb', 'Ce jour-là', CJ.rows.length > 1 ? `<button class="bxp cjnx" data-act="cj-next" aria-label="Un autre souvenir"><span>Un autre</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6"/></svg></button>` : '',
-    `<p class="bxsub" aria-live="polite">Il y a ${n} an${n > 1 ? 's' : ''}</p><div class="cjin"${fr ? ' data-fresh=""' : ''}><button class="cjgo" data-act="match" data-id="${esc(g.id)}" aria-label="${esc(`${day} ${d.getFullYear()}, ${cn} : ${a.name} ${a.score}, ${b.name} ${b.score}. Ouvrir le match`)}"><span class="cjy"><small>${esc(day)}</small><b>${d.getFullYear()}</b></span>`
+  const nxb = CJ.rows.length > 1 ? `<button class="bxp cjnx" data-act="cj-next" aria-label="Un autre souvenir"><span>Un autre</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6"/></svg></button>` : '';
+  const ago = `Il y a ${n} an${n > 1 ? 's' : ''}`, bd = `<div class="cjin"${fr ? ' data-fresh=""' : ''}><button class="cjgo" data-act="match" data-id="${esc(g.id)}" aria-label="${esc(`${day} ${d.getFullYear()}, ${cn} : ${a.name} ${a.score}, ${b.name} ${b.score}. Ouvrir le match`)}"><span class="cjy"><small>${esc(day)}</small><b>${d.getFullYear()}</b></span>`
     + `<span class="cjr">${side(a, b)}<span class="cjs"><b>${esc(a.score)} – ${esc(b.score)}</b>${pens ? `<small>${esc(pens)}</small>` : ''}</span>${side(b, a)}</span><span class="cjc">${esc(cn)}</span></button>`
     + (say ? `<p class="cjl">${esc(say)}</p>` : '') + (S0 ? cjWho(x, j) : '<div class="skel cjk"></div>') + (ve || at ? `<p class="cjv">${esc([ve, at].filter(Boolean).join(', '))}</p>` : '')
-    + `</div><p class="bxs">${CJ.n > 1 ? `Choisi par FanSight parmi ${CJ.n} matchs de tes clubs depuis ${TS_MIN}${part} : les finales d’abord, puis les victoires marquantes.` : `Le seul match de tes clubs ce jour-là depuis ${TS_MIN}${part}.`} Source : ESPN${ve ? ', qui donne aux stades leur nom actuel' : ''}.</p>`, 'cjbx');
+    + `</div><p class="bxs">${CJ.n > 1 ? `Choisi par FanSight parmi ${CJ.n} matchs de tes clubs depuis ${TS_MIN}${part} : les finales d’abord, puis les victoires marquantes.` : `Le seul match de tes clubs ce jour-là depuis ${TS_MIN}${part}.`} Source : ESPN${ve ? ', qui donne aux stades leur nom actuel' : ''}.</p>`;
+  return { y: d.getFullYear(), t: `${a.short || a.name} ${a.score}\u00a0–\u00a0${b.score} ${b.short || b.name}`, s: `Ce jour-là, ${ago.charAt(0).toLowerCase() + ago.slice(1)}`, h: `<div class="cjbx" aria-live="polite">${bd}${nxb}</div>` };
 }
 function cjNext() {
   if (CJ.rows.length < 2) return; CJ.i = (CJ.i + 1) % CJ.rows.length; CJ.fr = true; renderHome(); const i = CJ.i, g = CJ.rows[i].g, nx = CJ.rows[(i + 1) % CJ.rows.length].g;
@@ -17805,17 +17827,38 @@ function teamGoals(p, info, raw) {
     + `<p class="bxs">Calcul FanSight d’après les buts datés par ESPN, en championnat${R.out ? ` (${crPl(R.out, 'match', 'matchs')} sans le détail des buts, mis de côté)` : ''}. Le temps additionnel compte avec le quart d’heure qu’il prolonge. Touche un quart d’heure pour voir ses buteurs.</p>`, 'bubx');
 }
 
-/* Pour toi, le lundi et le mardi : « Ta semaine », un panneau par club suivi (ceux qui ont joué d'abord) */
+/* Pour toi, le lundi et le mardi : « Ta semaine », une ligne par club suivi (ceux qui ont joué d'abord) ; la toucher déplie sa semaine entière.
+   Depuis l'audit du 29 décembre 2026 : trois clubs se comparent d'un regard, sans glisser. */
 function wkBox() {
   if (!wkShow()) return ''; const cs = wkClubs(); if (!cs.length) return '';
   const [a, b] = wkBounds(); cs.forEach(k => { const T = TEAMS[k], x = LEAGUES[T.l].nat ? wkNat(T.l, wkWeek(T.l, T.espn)) : T.l; if (x) pgStand(x); });
   const played = k => { const w = wkWeek(TEAMS[k].l, TEAMS[k].espn); return w.wait ? 1 : w.gs.length ? 2 : 0; };
-  const ord = cs.map((k, i) => ({ k, i, p: played(k) })).sort((x, y) => y.p - x.p || x.i - y.i).map(x => x.k).slice(0, 8);
-  const i0 = Math.max(0, ord.indexOf(UI.wkCar));
-  const dots = ord.length > 1 ? `<div class="ptdots">${ord.map((k, i) => `<button data-act="wkcar-go" data-k="${k}" class="${i === i0 ? 'on' : ''}" aria-label="${esc(TEAMS[k].name)}" aria-pressed="${i === i0}"></button>`).join('')}</div>` : '';
-  return `<section class="lbx ptclub ptcar wkcar" aria-labelledby="wkt"><div class="bxh"><h2 id="wkt">Ta semaine</h2></div><p class="bxsub">${esc(wkLab(a, b))}</p><div class="ptrk wkrk" data-i0="${i0}">${ord.map((k, i) => wkPane(k, i, ord.length)).join('')}</div>${dots}</section>`;
+  const ord = cs.map((k, i) => ({ k, i, p: played(k) })).sort((x, y) => y.p - x.p || x.i - y.i).map(x => x.k);
+  return bx('wkt', 'Ta semaine', '', `<p class="bxsub">${esc(wkLab(a, b))}</p>${ptCut('wk', 5, ord).map(wkRow).join('')}${ptMore('wk', 5, ord.length)}`, 'wkls');
 }
-function wkRestore() { const r = $('#v-home .wkrk'); if (!r) return; const i = +r.dataset.i0 || 0; if (i && r.children[i]) r.scrollLeft = r.children[i].offsetLeft - r.children[0].offsetLeft; }
+function wkRow(k) {
+  const T = TEAMS[k], lk = T.l, id = T.espn, L = LEAGUES[lk], w = wkWeek(lk, id), k2 = wkNat(lk, w), M = wkMove(k2, id, w), on = HM.wk === k, hid = w.gs.some(masked);
+  const r = hid ? [] : w.gs.map(g => wkRes(g, id)).filter(Boolean), n = x => r.filter(y => y === x).length;
+  const say = [n('V') && wkPl(n('V'), 'victoire', 'victoires'), n('N') && wkPl(n('N'), 'nul', 'nuls'), n('D') && wkPl(n('D'), 'défaite', 'défaites')].filter(Boolean).join(', ');
+  const rk = !hid && k2 && M && M.R && !rgL(k2) ? ordFr(M.R.rk) + (M.R.grp ? ' ' + (ruIs(lk) ? 'de sa poule' : L.nat ? 'de son groupe' : wkDe(M.R.grp)) : '') : '', mv = rk && M.start && M.end ? M.start - M.end : 0;
+  const nx = w.nx, at = nx && wkSide(nx, id) === 'away', O = nx && nx[at ? 'home' : 'away'];
+  const s1 = w.wait ? '<span class="wks">Lecture de la semaine</span>' : `<span class="wks">${hid ? 'Résultats masqués' : r.length ? `<span class="wkc" role="img" aria-label="${esc(say)}">${r.map(x => `<i class="${x}" aria-hidden="true">${x}</i>`).join('')}</span>` : rk ? '' : 'Pas de match'}${rk ? `<span>${r.length || hid ? '' : 'Pas de match · '}${esc(rk)}</span>` : ''}${mv ? `<small class="wkmv ${mv > 0 ? 'up' : 'dn'}" aria-label="${mv > 0 ? 'gagne' : 'perd'} ${wkPl(Math.abs(mv), 'place', 'places')}">${svg(mv > 0 ? 'up' : 'down')}${Math.abs(mv)}</small>` : ''}</span>`;
+  const s2 = nx ? `<small>${esc(nx.state === 'in' ? 'En ce moment' : cap1(relDay(nx.date) || frDay(nx.date, { weekday: 'long', day: 'numeric', month: 'long' })) + ' ' + gT(nx))} · ${esc(O.short || O.name)}, ${at ? 'à l’extérieur' : 'à domicile'}</small>` : '';
+  return `<div class="srr wkr${on ? ' on' : ''}"><button class="srh" data-act="wk-o" data-k="${k}" aria-expanded="${on}"><span class="srn">${logo(T.logo, T.abbr)}</span><span class="srt"><b>${esc(T.name)}</b>${s1}${s2}</span>${chevSvg()}</button>`
+    + (on ? `<div class="wkin">${w.wait ? '<div class="skel"></div><div class="skel"></div>' : wkBody(k2 || lk, id, w, M)}<button class="btn s wkgo" data-act="wk-club" data-k="${k}">Sa page</button></div>` : '') + '</div>';
+}
+/* Tes sportifs : la Formule 1, le tennis, l'UFC et tes joueurs dans une seule boîte ; un seul sport garde la sienne. En direct, elle remonte. */
+function ptSports() {
+  const X = [f1Pt, tnPt, mmPt, paPt].map(f => ({ f, o: f(1) })).filter(x => x.o); if (!X.length) return { h: '', lv: false }; const lv = X.some(x => x.o.lv);
+  if (X.length === 1) return { h: X[0].f(), lv };
+  return { lv, h: bx('ptsp', 'Tes sportifs', '', X.map(({ o }) => `<div class="wkh sp"><span>${o.t}</span>${o.r || ''}</div>${o.sub ? `<p class="bxsub">${o.sub}</p>` : ''}${o.h}`).join(''), 'tnbox spbx') };
+}
+/* Tes rendez-vous : ce qu'on ouvre par plaisir, une fois. « Ton année » mène à ses cartes, « Ce jour-là » se déplie sur place. */
+function ptRdv() {
+  const y = yrBox(), c = cjBox(), on = !!HM.op.cj, row = (n, t, s, at, x) => `<div class="srr ${x == null ? 'knr' : 'knf' + (on ? ' on' : '')}"><button class="srh" ${at}><span class="srn w">${n}</span><span class="srt"><b>${esc(t)}</b><small>${esc(s)}</small></span>${chevSvg()}</button>${x || ''}</div>`;
+  const h = (y ? row(y.y, 'Ton année', y.s, 'data-act="yr-open"') : '') + (c ? row(c.y, c.t, c.s, `data-act="pt-o" data-k="cj" aria-expanded="${on}"`, on ? c.h : '') : '');
+  return h ? bx('ptrdv', 'Tes rendez-vous', '', h, 'knbx ptrd') : '';
+}
 /* l'Aperçu du club : « Sa semaine », toute la semaine */
 function teamWeek(p) {
   if (!p || !LEAGUES[p.lk] || isSoloK(p.ck || '') || LEAGUES[p.lk].nat && !p.id) return '';
@@ -18123,9 +18166,11 @@ function afPick(lk) {
 }
 const afNote = lks => { const soc = lks.some(lk => euSp(LEAGUES[lk].sport)), us = lks.some(lk => !euSp(LEAGUES[lk].sport));
   return `Choix FanSight d’après le classement ${lks.some(ruIs) ? 'du jour' : 'd’ESPN aujourd’hui'}, sur les ${AF_DAYS} prochains jours, cinq matchs au plus : deux ${soc ? 'clubs des 6 premiers' : ''}${soc && us ? ' (des 4 premiers de la conférence ailleurs)' : us ? 'équipes des 4 premières de la conférence' : ''} ; un duel de part et d’autre d’une place qui compte (fin d’une zone du classement, relégation), à moins de 3 ${soc && !us ? 'points' : 'points ou matchs'} d’écart ; le 1er en déplacement. Pas de derbys : ESPN ne les donne pas. Aucun pronostic.`; };
+// sur Pour toi, la raison tient en une ligne ; elle est entière sur l'accueil de la compétition
+const afOne = w => w.replace(/^Le choc du haut : l/, 'L').replace(/ \([^)]*\),/, ',');
 function afRows(ps, pt) {
   return `<div class="ptl">${ps.map(p => { const tv = TV_FR[p.lk];
-    return `<div class="ptr afr">${mline(p.g, pt ? { st: ptSt(p.g, true) } : {})}<p class="afw"><b>${esc(p.why)}</b>${tv ? `<span>${esc(tv)}</span>` : ''}</p></div>`; }).join('')}</div>`;
+    return `<div class="ptr afr">${mline(p.g, pt ? { st: ptSt(p.g, true) } : {})}<p class="afw"><b>${esc(pt ? afOne(p.why) : p.why)}</b>${tv ? `<span>${esc(tv)}</span>` : ''}</p></div>`; }).join('')}</div>`;
 }
 const afSort = ps => ps.sort((p, q) => q.w - p.w).slice(0, AF_N).sort((p, q) => p.g.date - q.g.date);
 // l'accueil d'une ligue
@@ -18145,7 +18190,7 @@ function ptAffiches() {
   lks.forEach(lk => { afLoad(lk, redraw); if (!D.stand[lk] || now() - D.stand[lk].at > 10 * MIN) { if (!AF['s' + lk]) AF['s' + lk] = pgStand(lk).finally(() => { AF['s' + lk] = null; redraw(); }); } });
   const ps = afSort([].concat(...lks.map(afPick)).filter(p => !afHid(p.g))); if (!ps.length) return '';
   const used = [...new Set(ps.map(p => p.lk))];
-  return bx('afb', 'Les affiches de la semaine', '', `<p class="bxsub">Les ${AF_DAYS} prochains jours dans tes ligues</p>${afRows(ps, true)}<p class="bxs">${esc(afNote(used))}</p>`, 'afbx');
+  return bx('afb', 'Les affiches de la semaine', '', `<p class="bxsub">Les ${AF_DAYS} prochains jours dans tes ligues</p>${afRows(ptCut('af', 3, ps), true)}${ptMore('af', 3, ps.length)}<p class="bxs">${esc(afNote(used))}</p>`, 'afbx');
 }
 /* ---------- la course au titre et au maintien (demande n° 73, partie 4) ----------
    Ce qui est mathématiquement décidé, d'après le classement d'ESPN : les points (ou les victoires) et les matchs restants.
@@ -19644,8 +19689,7 @@ function yrBox() {
   const tot = ready.reduce((s, o) => s + (o.n || 0), 0), vic = ready.reduce((s, o) => s + (o.V || 0), 0);
   const tit = os.filter(o => !o.wait && !yrHid(o.k)).reduce((s, o) => s + ((o.ti || []).filter(t => t.w).length) + (o.champ ? 1 : 0), 0);
   const line = os.some(o => o.wait) ? '' : tot ? `${yrPl(tot, 'match', 'matchs')}, ${yrPl(vic, 'victoire', 'victoires')}${tit ? `, ${yrPl(tit, 'titre', 'titres')}` : ''}` : '';
-  return `<section class="lbx yrbx" aria-labelledby="yrt"><button class="yrgo" data-act="yr-open" aria-label="Voir ton année ${y}"><span class="yrey" id="yrt">Ton année</span><b class="yrbig">${y}</b>`
-    + `<span class="yrlgs">${os.slice(0, 6).map(o => yrLogo(o.T)).join('')}</span><span class="yrbl">${line ? esc(line) : 'Tes clubs en cartes, de janvier à décembre'}</span><span class="yrcta">Voir ton année ${chevSvg()}</span></button></section>`;
+  return { y, s: line || 'Tes clubs en cartes, de janvier à décembre' };
 }
 function teamYear(p, T, info) {
   const y = yrYear(); if (!y || !p || !LEAGUES[p.lk] || ruIs(p.lk) || isSoloK(p.ck || '') || !p.id) return '';
@@ -20407,8 +20451,6 @@ document.addEventListener('click', e => {
     case 'filter': if (t.dataset.kind === 'club') { const T = TEAMS[k]; if (T && T.pa) openAth(T.l, T.ath); else if (T) openTeam(T.l, T.espn); } else openLeague(k); break;
     case 'ptcar-go': { const r = $('#v-home .ptrk'); const pn = r && [...r.children].find(x => x.dataset.k === k); if (!pn) break; UI.ptCar = k;
       r.scrollTo({ left: pn.offsetLeft - r.children[0].offsetLeft, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); break; }
-    case 'wkcar-go': { const r = $('#v-home .wkrk'); const pn = r && [...r.children].find(x => x.dataset.k === k); if (!pn) break; UI.wkCar = k;
-      r.scrollTo({ left: pn.offsetLeft - r.children[0].offsetLeft, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); break; }
     case 'wk-club': { const T = TEAMS[k]; if (T) openTeam(T.l, T.espn); break; }
     case 'ry-cmp': if (k) { RY.cmp[k] = t.dataset.v; renderPage(); } break;
     case 'ry-rev': if (k) RY.rev[k] = true; renderPage(); break;
@@ -20476,7 +20518,9 @@ document.addEventListener('click', e => {
     case 'page-league': e.stopPropagation(); openLeague(k); break;
     case 'pg-back': if (!knBack()) pgBack(); break;
     case 'kn': knGo(k, t.dataset.v); break;
-    case 'mth': { const p = pgTop(); if (!p) break; p.mt = p.mt || {}; p.mt[k] = !p.mt[k]; renderPage(); break; }
+    case 'mth': { const h = t.closest('#v-home'), p = h ? HM : pgTop(); if (!p) break; p.mt = p.mt || {}; p.mt[k] = !p.mt[k]; if (h) hmDraw(a, k); else renderPage(); break; }
+    case 'pt-o': HM.op[k] = !HM.op[k]; hmDraw(a, k); break;
+    case 'wk-o': HM.wk = HM.wk === k ? '' : k; hmDraw(a, k); break;
     case 'me-go': meOpen(t.dataset.k); break;
     case 'me-back': meBack(); break;
     case 'md-step': { const p = pgTop(); if (!p || t.disabled) break; mdStep(p, t.dataset.dir); break; }

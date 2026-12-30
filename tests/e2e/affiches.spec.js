@@ -8,27 +8,32 @@ const titles = page => page.locator('#v-home .lbx .bxh h2').allTextContents();
 const comp = async (page, lk) => { await page.evaluate(lk => pickComp(lk), lk); await expect(box(page)).toBeVisible({ timeout: 20000 }); };
 const reasons = page => box(page).locator('.afw b').allTextContents();
 
-test('Pour toi : cinq affiches des ligues suivies, rangées par date, après Aujourd’hui', async ({ page }) => {
+test('Pour toi : trois affiches des ligues suivies puis « Voir les 5 », la raison en une ligne, la méthode repliée', async ({ page }) => {
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   await boot(page); await homeReady(page);
   await expect(box(page)).toBeVisible({ timeout: 20000 });
-  await expect(box(page).locator('.afw')).toHaveCount(5, { timeout: 15000 });
+  const more = box(page).locator('[data-act="pt-o"][data-k="af"]');
+  await expect(more).toHaveText('Voir les 5', { timeout: 15000 }); await expect(box(page).locator('.afw')).toHaveCount(3);
   await expect(box(page).locator('.bxsub')).toHaveText('Les 7 prochains jours dans tes ligues');
+  await more.click(); await expect(more).toHaveText('Réduire'); await expect(more).toHaveAttribute('aria-expanded', 'true'); await expect(more).toBeFocused();
   expect(await reasons(page)).toEqual([
     'Le 1er de la NFC en déplacement',
-    'Le choc du haut : le 2e contre le 4e, 1 match d’écart',
-    'Duel pour la 6e place (Playoffs), 2 matchs d’écart',
-    'Duel pour la 8e place (Playoffs), 1 point d’écart',
-    'Duel pour la 8e place (Playoffs), 2 points d’écart']);
+    'Le 2e contre le 4e, 1 match d’écart',
+    'Duel pour la 6e place, 2 matchs d’écart',
+    'Duel pour la 8e place, 1 point d’écart',
+    'Duel pour la 8e place, 2 points d’écart']);
   // la ligue dans le statut, le diffuseur sous la raison
   await expect(box(page).locator('.mln .st').first()).toContainText('NFL');
   await expect(box(page).locator('.afw span').nth(1)).toHaveText('beIN Sports et NBA League Pass');
   await expect(box(page).locator('.afw span').nth(3)).toHaveText('NHL.tv');
-  // la méthode signée sous la boîte
+  // la méthode signée sous la boîte, dépliée au toucher
+  await expect(box(page).locator('.bxs')).toBeHidden(); await expect(box(page).locator('.mth > button')).toHaveText('Choix FanSight, méthode');
+  await box(page).locator('.mth > button').click();
   await expect(box(page).locator('.bxs')).toContainText('Choix FanSight d’après le classement d’ESPN aujourd’hui');
   await expect(box(page).locator('.bxs')).toContainText('Pas de derbys : ESPN ne les donne pas. Aucun pronostic.');
   const ts = await titles(page);
-  expect(ts.indexOf('Les affiches de la semaine')).toBe(ts.indexOf('Aujourd’hui') + 1);
+  expect(ts.indexOf('Les affiches de la semaine')).toBeGreaterThan(ts.indexOf('Classement'));
+  await more.click(); await expect(box(page).locator('.afw')).toHaveCount(3);
   // une affiche ouvre l'avant-match
   await box(page).locator('.mln').nth(1).click();
   await expect(page.locator('#match')).toBeVisible();

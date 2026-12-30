@@ -77,7 +77,7 @@ test('page club : la Forme ne fait pas bouger la page, un onglet s\'ouvre sous l
 // accueil, Actus et Matchs : la fenêtre défile ; changer de contenu amène à son début sous l'en-tête replié, jamais tout en haut
 const viewAct = (page, sel) => page.evaluate(async sel => {
   // la première boîte visible sous l'en-tête : son titre et sa place à l'écran (pour vérifier qu'au retour, rien n'a sauté)
-  const box = () => { const v = document.querySelector('.view.on') || document.body; const s = document.body.style; const top = parseFloat(s.getPropertyValue('--fixh')) || 0;
+  const box = () => { const v = document.querySelector('.view.on') || document.body; const s = document.body.style; const top = parseFloat(s.getPropertyValue(document.body.classList.contains('cmp') ? '--fixc' : '--fixh')) || 0; // l'en-tête, replié ou non
     const b = [...v.querySelectorAll('.lbx')].find(e => { const r = e.getBoundingClientRect(); return r.height && r.bottom > top + 1; }); return b ? { k: b.getAttribute('aria-labelledby'), t: Math.round(b.getBoundingClientRect().top) } : null; };
   window.scrollTo(0, 1200); await new Promise(f => setTimeout(f, 250)); const y0 = scrollY; const a0 = box();
   document.querySelector(sel).click(); await new Promise(f => setTimeout(f, 400));
@@ -94,8 +94,13 @@ test('accueil, Actus et Matchs : compétition, onglet, suivi et jour sans retour
   expect(Math.abs(pl.y - pl.st)).toBeLessThan(10); expect(pl.y).toBeGreaterThan(0); // l’en-tête de la compétition peut changer de quelques px à l’arrivée de ses données expect(pl.cmp).toBe(true);
   const back = await viewAct(page, '#v-home [data-act="comp"][data-k="all"]');
   // Pour toi retrouve sa place : la même boîte en haut de l'écran, à quelques px près (sur la CI, le retour a pu se faire 2 à 4 px plus haut, sur main aussi)
-  expect(pl.y0).toBe(1200); expect(Math.abs(back.y - pl.y0)).toBeLessThanOrEqual(4);
+  // « Depuis ta visite » est arrivée entre-temps juste sous Aujourd'hui : la page descend d'autant, la boîte qu'on lisait ne bouge pas
+  expect(pl.y0).toBe(1200); await expect(page.locator('#v-home .ptnight')).toBeVisible(); expect(back.y).toBeGreaterThan(1300);
   expect(back.a1 && back.a1.k).toBe(pl.a0 && pl.a0.k); expect(Math.abs(back.a1.t - pl.a0.t)).toBeLessThanOrEqual(4);
+  // pareil en passant par un autre onglet : la boîte partie d'au-dessus ne fait pas remonter la page
+  const tab = await page.evaluate(async () => { const attend = () => new Promise(r => setTimeout(r, 400)); await attend(); const m = fsMark($('#v-home')), top = () => Math.round(document.querySelector(`#v-home section[aria-labelledby="${m.b}"]`).getBoundingClientRect().top);
+    const a = top(), y = scrollY, f = nightGames; go('games'); nightGames = () => []; await attend(); go('home'); await attend(); const r = [Math.abs(a - top()) <= 4, document.querySelectorAll('#v-home .ptnight').length, scrollY < y - 100]; nightGames = f; return r; });
+  expect(tab).toEqual([true, 0, true]);
   await page.evaluate(() => go('news')); await expect(page.locator('#v-news [data-act="ntab"][data-k="rc"]')).toBeVisible();
   const rc = await viewAct(page, '#v-news [data-act="ntab"][data-k="rc"]');
   expect(rc.y).toBe(rc.st); expect(rc.y).toBeGreaterThan(0); expect(rc.cmp).toBe(true);
