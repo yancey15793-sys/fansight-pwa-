@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Politique de sécurité : seuls les scripts de cette page (reconnus à leur empreinte) s'exécutent, et la page n'appelle que ces adresses.
      Après toute modification du JS : node tests/csp.mjs, qui recalcule les empreintes ; une empreinte fausse empêche l'app de démarrer. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ZfaBpRKXSahO7mmwnXpdSH0O3pQu+aHw6l3TPg09xsg=' 'sha256-/BQMj3QApKtgeXGH0m9nngSFe3I6aRLVtdeyHyS+IfQ=' 'sha256-pYrjIXSrfcemD1+rROddoyyzHZQa/Q7jh3cXijEEmcg=' https://cdn.jsdelivr.net/npm/@mozilla/readability@0.5.0/Readability.js https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src https:; connect-src 'self' https://fansight-pwa.yancey15793.workers.dev https://site.api.espn.com https://a.espncdn.com https://api.open-meteo.com https://geocoding-api.open-meteo.com https://www.wikidata.org https://query.wikidata.org https://api.microlink.io https://api.dub.co https://corsproxy.io https://api.allorigins.win https://api.codetabs.com https://cors.eu.org https://lequipe.fr https://*.lequipe.fr https://bfmtv.com https://*.bfmtv.com https://bbci.co.uk https://*.bbci.co.uk https://bbc.co.uk https://*.bbc.co.uk https://bbc.com https://*.bbc.com https://theguardian.com https://*.theguardian.com https://basketusa.com https://*.basketusa.com https://basketsession.com https://*.basketsession.com https://footmercato.net https://*.footmercato.net https://nytimes.com https://*.nytimes.com https://espn.com https://*.espn.com https://onzemondial.com https://*.onzemondial.com https://foot01.com https://*.foot01.com https://sofoot.com https://*.sofoot.com https://feeds.feedburner.com https://*.feeds.feedburner.com https://feedproxy.google.com https://*.feedproxy.google.com https://topmercato.com https://*.topmercato.com https://youtube.com https://*.youtube.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ZfaBpRKXSahO7mmwnXpdSH0O3pQu+aHw6l3TPg09xsg=' 'sha256-/BQMj3QApKtgeXGH0m9nngSFe3I6aRLVtdeyHyS+IfQ=' 'sha256-oO//VfOTvcr5cNBR2g3rtR7qEhCZuegSsLgOl4mcFjE=' https://cdn.jsdelivr.net/npm/@mozilla/readability@0.5.0/Readability.js https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src https:; connect-src 'self' https://fansight-pwa.yancey15793.workers.dev https://site.api.espn.com https://a.espncdn.com https://api.open-meteo.com https://geocoding-api.open-meteo.com https://www.wikidata.org https://query.wikidata.org https://api.microlink.io https://api.dub.co https://corsproxy.io https://api.allorigins.win https://api.codetabs.com https://cors.eu.org https://lequipe.fr https://*.lequipe.fr https://bfmtv.com https://*.bfmtv.com https://bbci.co.uk https://*.bbci.co.uk https://bbc.co.uk https://*.bbc.co.uk https://bbc.com https://*.bbc.com https://theguardian.com https://*.theguardian.com https://basketusa.com https://*.basketusa.com https://basketsession.com https://*.basketsession.com https://footmercato.net https://*.footmercato.net https://nytimes.com https://*.nytimes.com https://espn.com https://*.espn.com https://onzemondial.com https://*.onzemondial.com https://foot01.com https://*.foot01.com https://sofoot.com https://*.sofoot.com https://feeds.feedburner.com https://*.feeds.feedburner.com https://feedproxy.google.com https://*.feedproxy.google.com https://topmercato.com https://*.topmercato.com https://youtube.com https://*.youtube.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#121315">
 <script>/* thème avant le premier affichage : Automatique suit le réglage de l'iPhone, Sombre ou Clair le forcent (préférence S.theme) */
 (function () { var t = 'auto'; try { t = (JSON.parse(localStorage.getItem('sifflet.v1')) || {}).theme || 'auto'; } catch (e) { }
@@ -7107,7 +7107,7 @@ const rgStub = e => { const t = x => ({ id: x.i, name: x.f || x.n, short: x.n, a
 function rgGo(id) { if (findGame(id)) return openMatch(id); const e = rgAll().find(x => x.id === id); if (!e) return; rgLoad(e).then(ok => { if (ok) openMatch(id); else toast('ESPN ne répond pas. Réessaie dans un moment.'); }); }
 // Pour toi : les matchs commencés ou finis que tu regardes plus tard, le plus récent d'abord, avec leur note de spectacle
 function rgBox() {
-  const es = rgOpen().sort((a, b) => b.d - a.d); if (!es.length) return ''; const home = () => { if (UI.view === 'home' && UI.comp === 'all') renderHome(); };
+  const es = rgOpen().sort((a, b) => b.d - a.d); if (!es.length) return ''; const home = () => { if (UI.view === 'home' && UI.comp === 'all') homeSoon(); };
   es.filter(rgNeed).forEach(e => rgLoad(e).then(ok => { if (ok) home(); }));
   const gs = es.map(e => findGame(e.id) || rgStub(e)), fin = gs.filter(g => g.state === 'post' && !g.stub);
   nsLoad(fin).then(() => { if (fin.some(g => nsGet(g) && !NS.vu[g.id])) { fin.forEach(g => { NS.vu[g.id] = 1; }); home(); } });
@@ -7432,7 +7432,10 @@ function newsFeed(p, d) {
 if (D.news.length && !D.newsDemo) arcPut(D.news);
 
 /* ---------- rapprochements, types, histoires ---------- */
-const norm = s => ' ' + String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9']+/g, ' ') + ' ';
+// le texte nettoyé est gardé : chaque dessin de l'accueil relit les mêmes 400 actus pour chaque suivi (30 décembre 2026)
+const NORM = new Map(), NORM_MAX = 6000;
+const norm = s => { s = String(s || ''); let v = NORM.get(s); if (v === undefined) { v = normOf(s); if (NORM.size >= NORM_MAX) NORM.clear(); NORM.set(s, v); } return v; };
+const normOf = s => ' ' + s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9']+/g, ' ') + ' ';
 const kwHit = (txt, kws) => kws.some(k => txt.includes(' ' + norm(k).trim() + ' '));
 const sameSport = (n, T) => !n.sport || n.sport === LEAGUES[T.l].sport;
 function newsFor(kind, k, list = D.news) {
@@ -7765,14 +7768,14 @@ function vidGames() {
   return out.sort((a, b) => b.date - a.date).slice(0, 6);
 }
 function vidLoad() {
-  ytLoad(vidGames(), () => { if (UI.view === 'home' && UI.comp === 'all') renderHome(); });
+  ytLoad(vidGames(), () => { if (UI.view === 'home' && UI.comp === 'all') homeSoon(); });
   D.hvs = D.hvs || {}; if (D.hvP) return;
   const need = vidGames().filter(g => { const c = D.hvs[g.id]; return !c || (!c.ok && now() - c.at > 10 * MIN); });
   if (!need.length) return;
   D.hvP = Promise.all(need.map(async g => { const L = LEAGUES[g.lk]; if (!L) return;
     try { const j = await getJSON(`${espnBase(L)}/summary?event=${g.id}`, { timeout: 8000 }); D.hvs[g.id] = { at: now(), ok: true, v: espnVids(j, g) }; }
     catch (er) { D.hvs[g.id] = { at: now(), ok: false, v: [] }; } }))
-    .finally(() => { D.hvP = null; if (UI.view === 'home' && UI.comp === 'all') renderHome(); });
+    .finally(() => { D.hvP = null; if (UI.view === 'home' && UI.comp === 'all') homeSoon(); });
 }
 const ordFrF = n => n === 1 ? '1re' : n + 'e';
 /* Depuis ta visite : les résultats de tes clubs depuis ta dernière visite (36 h au plus) */
@@ -7827,7 +7830,7 @@ function ptNightRow(g) {
 }
 function ptNight(gs, xs = []) {
   if (!gs.length && !xs.length) return '';
-  nsLoad(gs).then(() => { if (UI.view === 'home' && UI.comp === 'all' && gs.some(g => nsGet(g) && !NS.vu[g.id])) { gs.forEach(g => { NS.vu[g.id] = 1; }); renderHome(); } }); // « À voir ou pas ? » : la note de chaque résultat
+  nsLoad(gs).then(() => { if (UI.view === 'home' && UI.comp === 'all' && gs.some(g => nsGet(g) && !NS.vu[g.id])) { gs.forEach(g => { NS.vu[g.id] = 1; }); homeSoon(); } }); // « À voir ou pas ? » : la note de chaque résultat
   const rows = gs.map(g => ({ date: g.date, h: ptNightRow(g) }))
     .concat(xs).sort((a, b) => b.date - a.date).map(x => x.h).join('');
   const n = gs.length + xs.length;
@@ -7921,7 +7924,7 @@ function ptLeagues() { return [...new Set(S.clubs.map(k => TEAMS[k] && TEAMS[k].
 function ptStandLoad() {
   if (D.ptStP) return;
   const need = ptLeagues().filter(lk => !D.stand[lk] || now() - D.stand[lk].at > 10 * MIN);
-  if (need.length) D.ptStP = Promise.all(need.map(lk => pgStand(lk))).finally(() => { D.ptStP = null; if (UI.view === 'home' && UI.comp === 'all') renderHome(); });
+  if (need.length) D.ptStP = Promise.all(need.map(lk => pgStand(lk))).finally(() => { D.ptStP = null; if (UI.view === 'home' && UI.comp === 'all') homeSoon(); });
 }
 function ptTable() {
   const lks = ptLeagues().filter(lk => D.stand[lk] && D.stand[lk].groups.length); if (!lks.length) return '';
@@ -8018,7 +8021,15 @@ function renderGames() {
   h += `<div style="height:28px"></div></div>`;
   const fix = fsPatch($('#v-games'), FS_WIN(), h, 'games'); fixLayout($('#v-games')); fix(); // demande n° 61
 }
+/* L'accueil redessiné quand des données arrivent d'elles-mêmes : les réponses rapprochées ne donnent qu'un dessin, et l'écran
+   garde au moins trois fois le temps d'un dessin pour répondre au doigt. Un geste, lui, passe toujours par renderHome, tout de suite. */
+let HS_T = 0, HS_D = 0;
+function homeSoon() {
+  if (HS_T) return;
+  HS_T = setTimeout(() => { HS_T = 0; if (UI.view !== 'home') return; const t = performance.now(); renderHome(); HS_D = performance.now() - t; }, Math.min(900, Math.max(120, HS_D * 3)));
+}
 function renderHome() {
+  if (HS_T) { clearTimeout(HS_T); HS_T = 0; }
   if (UI.comp !== 'all' && LEAGUES[UI.comp]) return renderComp();
   const row0 = $('#v-home .sports'), ln0 = row0 && $('.slens', row0);
   const prevLens = row0 ? { sl: row0.scrollLeft, l: ln0 ? ln0.offsetLeft : 0, w: ln0 ? ln0.offsetWidth : 0 } : null;
@@ -8047,7 +8058,7 @@ function renderHome() {
   // Pour toi en boîtes (demande n° 31) : Aujourd'hui, Depuis ta visite, À la une, tes clubs, Vidéos et Classement
   const home = day && !day.off && !f && !q;
   if (home) { vidLoad(); ptStandLoad(); cjTick(); // ce jour-là
-    if (!D.nxP && S.clubs.some(k => TEAMS[k] && TEAMS[k].espn && !isSoloK(k) && (!D.nx[k] || now() - D.nx[k].at > 15 * MIN))) D.nxP = loadNext().finally(() => { D.nxP = null; if (UI.view === 'home' && UI.comp === 'all') renderHome(); }); }
+    if (!D.nxP && S.clubs.some(k => TEAMS[k] && TEAMS[k].espn && !isSoloK(k) && (!D.nx[k] || now() - D.nx[k].at > 15 * MIN))) D.nxP = loadNext().finally(() => { D.nxP = null; if (UI.view === 'home' && UI.comp === 'all') homeSoon(); }); }
   let main = '', side = '';
   if (!S.fav.length && !f && !q) main += `<div class="empty"><b>Tu ne suis encore rien</b><span>Choisis tes clubs, tes ligues, tes pilotes ou tes joueurs : ton accueil se remplira de leurs matchs et de leurs actus.</span><button class="btn s" data-act="ob-open">Choisir mes suivis</button></div>`;
   else if (day && day.off) main += offEmpty(false);
@@ -15319,7 +15330,7 @@ function plParse(L, j) {
 async function lhLoad(lk, force) {
   const d = LHD[lk] = LHD[lk] || { at: 0 }; if (d.p) return d.p;
   if (!force && d.at && now() - d.at < 2 * MIN) return;
-  const L = LEAGUES[lk]; const rr = () => { if (UI.view === 'home' && UI.comp === lk) renderHome(); };
+  const L = LEAGUES[lk]; const rr = () => { if (UI.view === 'home' && UI.comp === lk) homeSoon(); };
   d.p = (async () => {
     await Promise.all([
       L.race ? f1Load() : L.ten ? tnLoad(lk) : L.mma ? mmLoad() : seaInit(lk).then(rr).then(() => mdEnsure(lk, UI.lhK[lk] || mdCurrent(lk))).then(rr),
@@ -15975,7 +15986,7 @@ function f1Sync() {
   if (dirty) save();
 }
 function f1Paint() {
-  if (UI.view === 'home') { if (UI.comp === 'f1' || UI.comp === 'all') renderHome(); }
+  if (UI.view === 'home') { if (UI.comp === 'f1' || UI.comp === 'all') homeSoon(); }
   else if (UI.view === 'games') renderGames();
   const p = pgTop(); if (p && (isRace(p.lk) || p.kind === 'gp')) renderPage();
   if (OB.step === 1 && OB.tab === 'racing') obUpdate();
@@ -16459,7 +16470,7 @@ function tnSync() {
   if (dirty) save();
 }
 function tnPaint() {
-  if (UI.view === 'home') { if (isTen(UI.comp) || UI.comp === 'all') renderHome(); }
+  if (UI.view === 'home') { if (isTen(UI.comp) || UI.comp === 'all') homeSoon(); }
   else if (UI.view === 'games') renderGames();
   const p = pgTop(); if (p && (isTen(p.lk) || p.kind === 'tnev')) renderPage();
   if (OB.step === 1 && OB.tab === 'tennis') obUpdate();
@@ -16868,7 +16879,7 @@ function mmVs(b, ev) {
   return `<div class="mmvs">${side(b.p[0])}<span class="mmx">vs</span>${side(b.p[1])}</div><p class="mmwc">${esc([mmWc(b.wc), b.rds + ' rounds'].filter(Boolean).join(' · '))}</p>${r ? mmResC(b, r) : ''}${hide ? `<div class="mmrv">${mmRev(b)}</div>` : ''}`;
 }
 function mmPaint() {
-  if (UI.view === 'home') { if (UI.comp === 'ufc' || UI.comp === 'all') renderHome(); }
+  if (UI.view === 'home') { if (UI.comp === 'ufc' || UI.comp === 'all') homeSoon(); }
   else if (UI.view === 'games') renderGames();
   const p = pgTop(); if (p && (isMma(p.lk) || p.kind === 'mmev')) renderPage();
   if (OB.step === 1 && OB.tab === 'mma') obUpdate();
@@ -17722,7 +17733,7 @@ function wkMove(lk, id, w) {
   const e = l.find(x => x[1] >= t2 && x[1] < t3);
   return { R, start: s ? s[0] : 0, end: since ? (e ? e[0] : 0) : R.rk, since };
 }
-function wkRedraw() { clearTimeout(WK.t); WK.t = setTimeout(() => { if (UI.view === 'home' && UI.comp === 'all') renderHome(); const p = pgTop(); if (p && p.kind === 'team' && ['res', 'matchs', 'stats'].includes(p.tab || 'res')) renderPage(); }, 60); }
+function wkRedraw() { clearTimeout(WK.t); WK.t = setTimeout(() => { if (UI.view === 'home' && UI.comp === 'all') homeSoon(); const p = pgTop(); if (p && p.kind === 'team' && ['res', 'matchs', 'stats'].includes(p.tab || 'res')) renderPage(); }, 60); }
 function wkSum(g) { const c = D.summary[g.id]; if (c) return c.j; D.wkP = D.wkP || new Set(); if (!D.wkP.has(g.id)) { D.wkP.add(g.id); loadSummary(g).finally(() => { D.wkP.delete(g.id); wkRedraw(); }); } return undefined; }
 const wkPl = (n, one, many) => `${n} ${n > 1 ? many : one}`;
 const wkOf = lk => (/^(Top|Tournoi)/.test(LEAGUES[lk].name) ? ' du ' : ' de ') + LEAGUES[lk].name; // du Top 14, de Ligue 1
@@ -17869,7 +17880,7 @@ async function cjLoad() {
     const one = [], two = []; rows.forEach(x => (one.some(y => y.c === x.c) ? two : one).push(x));
     Object.assign(CJ, { day, sig, rd, n: ids.size, rows: one.concat(two).slice(0, 6), i: 0, fr: true }); CJ.rows.forEach(x => { if (!findGame(x.g.id)) D.extra[x.g.id] = x.g; });
     if (CJ.rows.length) await cjSum(CJ.rows[0].g);
-  })().catch(() => { }).finally(() => { CJ.p = null; CJ.ok = true; if (CJ.rows.length && cjHome()) renderHome(); });
+  })().catch(() => { }).finally(() => { CJ.p = null; CJ.ok = true; if (CJ.rows.length && cjHome()) homeSoon(); });
   return CJ.p;
 }
 // le résumé d'ESPN du match montré : ses buteurs ou ses meilleurs joueurs, son stade, son public
@@ -18561,7 +18572,7 @@ function lhAffiches(lk) {
 // Pour toi : tes ligues ; une ligue masquée n'y met rien
 function ptAffiches() {
   const lks = afLeagues(); if (!lks.length) return '';
-  const redraw = () => { if (UI.view === 'home' && UI.comp === 'all') renderHome(); };
+  const redraw = () => { if (UI.view === 'home' && UI.comp === 'all') homeSoon(); };
   lks.forEach(lk => { afLoad(lk, redraw); if (!D.stand[lk] || now() - D.stand[lk].at > 10 * MIN) { if (!AF['s' + lk]) AF['s' + lk] = pgStand(lk).finally(() => { AF['s' + lk] = null; redraw(); }); } });
   const ps = afSort([].concat(...lks.map(afPick)).filter(p => !afHid(p.g))); if (!ps.length) return '';
   const used = [...new Set(ps.map(p => p.lk))];
