@@ -11,11 +11,20 @@ const start = async (page, x = {}, o = {}) => {
   await boot(page, { store: { onboarded: true, spo0: 1, fav: ['C:liv', 'L:pl', 'C:nyk', 'L:nba', 'L:l1'], ...x } }); await homeReady(page);
   await page.locator('#v-home .comps .spt[data-k="nba"]').click(); await expect(page.locator('#v-home .stn')).toBeVisible({ timeout: 15000 }); return sums; };
 const box = page => page.locator('#v-home .stn');
+// les compétitions, rangées (30 décembre 2026) : un carrousel de cartes, et « Voir la liste » pour tout voir d'un coup
+const card = (page, i) => box(page).locator('.stcd').nth(i);
+const list = async page => { const b = box(page).locator('.crlb .ptmr'); await expect(b).toHaveText('Voir la liste'); await b.click(); await expect(b).toHaveAttribute('aria-expanded', 'true'); await expect(b).toHaveText('Réduire'); };
 
 test('la nuit du 16 décembre : cinq joueurs dans l’ordre d’ESPN, la ligne complète, les plus hauts totaux', async ({ page }) => {
   const sums = await start(page); const b = box(page);
   await expect(b.locator('h2')).toHaveText('Les stars de la nuit');
   await expect(b.locator('.bxsub')).toHaveText('Mercredi 16 décembre · 13 matchs');
+  // les cartes : cinq joueurs, le rang écrit, puis les plus hauts totaux
+  await expect(b.locator('.stcd .nm b')).toHaveText(['Cooper Flagg', 'Victor Wembanyama', 'Anthony Davis', 'Austin Reaves', 'Devin Booker']);
+  await expect(b.locator('.stcd .nm small:first-child')).toHaveText(['1re note de la nuit', '2e note de la nuit', '3e note de la nuit', '4e note de la nuit', '5e note de la nuit']);
+  await expect(card(page, 0).locator('.sts')).toHaveText('13 sur 22 aux tirs, 2 sur 5 à trois points'); await expect(card(page, 5)).toContainText('Les plus hauts totaux');
+  await expect(b.locator('.crln')).toHaveText('1 sur 6'); const hs = await b.locator('.stcd').evaluateAll(l => l.map(e => e.offsetHeight)); expect(new Set(hs).size).toBe(1);
+  await list(page);
   await expect(b.locator('.stn1 .nm b')).toHaveText('Cooper Flagg');
   await expect(b.locator('.stn1 .nm small')).toHaveText(/^Mavericks 124 – \d+ Nets$/);
   await expect(b.locator('.sts')).toHaveText('13 sur 22 aux tirs, 2 sur 5 à trois points');
@@ -34,17 +43,17 @@ test('la nuit du 16 décembre : cinq joueurs dans l’ordre d’ESPN, la ligne c
 });
 
 test('toucher un joueur ouvre sa page', async ({ page }) => {
-  await start(page); await box(page).locator('.stnl .plr').nth(1).click();
+  await start(page); await card(page, 2).click();
   await expect(page.locator('#page')).toContainText('Anthony Davis'); expect(await page.evaluate(() => [pgTop().kind, pgTop().id, pgTop().lk])).toEqual(['ath', '6583', 'nba']);
 });
 
 test('feuille du match absente : les chiffres d’ESPN restent, sans ligne de tirs vide', async ({ page }) => {
-  await start(page, {}, { bad: true }); const b = box(page);
+  await start(page, {}, { bad: true }); const b = box(page); await expect(card(page, 0).locator('.stc > span')).toHaveText(['35points', '7rebonds', '13passes déc.', '4interceptions']); await expect(card(page, 0).locator('.sts')).toHaveText(''); await list(page);
   await expect(b.locator('.stc > span')).toHaveText(['35points', '7rebonds', '13passes déc.', '4interceptions']); await expect(b.locator('.sts')).toHaveCount(0, { timeout: 15000 });
 });
 
 test('un résumé lu pendant le match est relu une fois le match fini', async ({ page }) => {
-  const sums = await start(page); const b = box(page); await expect(b.locator('.sts')).toHaveText(/^13 sur 22/); const n = sums.filter(x => x === '401910122').length;
+  const sums = await start(page); const b = card(page, 0); await expect(b.locator('.sts')).toHaveText(/^13 sur 22/); const n = sums.filter(x => x === '401910122').length;
   await page.evaluate(() => { const c = D.summary['401910122']; c.at = now() - 5 * MIN; c.j = JSON.parse(JSON.stringify(c.j)); c.j.header = { competitions: [{ status: { type: { state: 'in' } } }] }; c.j.boxscore.players[0].statistics[0].athletes[0].stats[1] = '20'; renderHome(); });
   await expect.poll(() => sums.filter(x => x === '401910122').length).toBe(n + 1); await expect(b.locator('.stc > span').first()).toHaveText('35points');
 });
@@ -62,7 +71,7 @@ test('pendant la soirée : la nuit d’avant reste jusqu’à la moitié des mat
 });
 
 test('mode sans spoiler : les matchs masqués sortent de la liste et des totaux, Révéler les rend', async ({ page }) => {
-  await start(page, { fav: ['C:nyk', 'L:nba', 'C:bos', 'C:lal'], spoiler: { bos: true, lal: true } }); const b = box(page);
+  await start(page, { fav: ['C:nyk', 'L:nba', 'C:bos', 'C:lal'], spoiler: { bos: true, lal: true } }); const b = box(page); await list(page);
   await expect(b.locator('.stnl .nm b').first()).toHaveText('Victor Wembanyama'); const t = await b.innerText(); for (const n of ['Anthony Davis', 'Austin Reaves', 'Luka Doncic', 'Jayson Tatum', 'Celtics', 'Lakers']) expect(t).not.toContain(n);
   await expect(b.locator('.stnr')).toContainText('2 matchs masqués, mode sans spoiler'); await b.locator('.stnr [data-act="wk-rev"]').click();
   await expect(b.locator('.stnr')).toHaveCount(0); await expect(b.locator('.stnm > div').first()).toHaveText('Points42Luka Doncic');
@@ -70,8 +79,8 @@ test('mode sans spoiler : les matchs masqués sortent de la liste et des totaux,
 
 test('toute la NBA masquée : ni nom ni chiffre', async ({ page }) => {
   await start(page, { spoiler: { nba: true } }); const b = box(page);
-  await expect(b.locator('.lhempty')).toContainText('Chiffres masqués'); await expect(b.locator('.stn1, .plr, .stnm')).toHaveCount(0);
-  await b.locator('[data-act="wk-rev"]').click(); await expect(b.locator('.stn1 .nm b')).toHaveText('Cooper Flagg');
+  await expect(b.locator('.lhempty')).toContainText('Chiffres masqués'); await expect(b.locator('.stcd, .stn1, .plr, .stnm')).toHaveCount(0);
+  await b.locator('[data-act="wk-rev"]').click(); await expect(card(page, 0).locator('.nm b')).toHaveText('Cooper Flagg');
 });
 
 test('la boîte n’existe qu’en NBA et en WNBA', async ({ page }) => {
@@ -80,7 +89,8 @@ test('la boîte n’existe qu’en NBA et en WNBA', async ({ page }) => {
 });
 
 for (const [w, h] of [[320, 640], [360, 780], [375, 667], [390, 844], [1180, 820]]) test(`${w} px : aucun nom coupé, rien ne déborde`, async ({ page }) => {
-  await page.setViewportSize({ width: w, height: h }); await start(page); await expect(box(page).locator('.sts')).toHaveText(/aux tirs/);
+  await page.setViewportSize({ width: w, height: h }); await start(page); await expect(card(page, 0).locator('.sts')).toHaveText(/aux tirs/);
+  for (const m of [0, 1]) { if (m) await list(page);
   const bad = await box(page).evaluate(e => [...e.querySelectorAll('b,small,span,h2,h3,p')].filter(x => !x.closest('.pt') && (x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).display !== 'inline' || getComputedStyle(x).textOverflow === 'ellipsis')).map(x => x.textContent.slice(0, 40)));
-  expect(bad).toEqual([]); expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  expect(bad).toEqual([]); expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true); }
 });

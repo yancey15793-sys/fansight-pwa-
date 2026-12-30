@@ -34,8 +34,11 @@ test('la page de la Formule 1 : prochain Grand Prix et son programme, dernier po
   await expect(d.locator('.lhr:not(.hd)')).toHaveCount(6);
   await expect(d.locator('.lhr:not(.hd)').first()).toContainText('Kimi Antonelli');
   await expect(d.locator('.lhr.me')).toContainText('Max Verstappen');
-  await expect(box(page, 'f1c').locator('.f1ct')).toHaveCount(11);
-  await expect(box(page, 'f1c').locator('.f1ct.me')).toContainText('McLaren');
+  // une seule boîte à deux boutons (30 décembre 2026)
+  await expect(d.locator('h2')).toHaveText('Classement'); await expect(d.locator('.lhseg button')).toHaveText(['Pilotes', 'Constructeurs']);
+  await d.locator('.lhseg button', { hasText: 'Constructeurs' }).click(); await expect(d.locator('.lhseg .on')).toHaveText('Constructeurs');
+  await expect(d.locator('.f1ct')).toHaveCount(11); await expect(d.locator('.lhr')).toHaveCount(0);
+  await expect(d.locator('.f1ct.me')).toContainText('McLaren'); await expect(d.locator('.bxsub')).toHaveText('Saison 2026, classement final');
   await expect(box(page, 'f1n').locator('.f1sr')).toHaveCount(3);
   // aucune course dans les journées de l'accueil
   expect(await page.evaluate(() => dayLeagues().includes('f1'))).toBe(false);

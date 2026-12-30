@@ -955,12 +955,9 @@ body.cmp .gmain>.days{top:var(--fixc,var(--fixh,0px))}
 .lhhero .im{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px;background:var(--s2)}
 .lhhero .in{display:flex;flex-direction:column;gap:8px;padding-top:16px}
 .lhhero .tt{font-size:19px;font-weight:700;line-height:1.25;letter-spacing:-.015em;text-wrap:pretty;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
-.lhhero.read .tt,.dzh.read .tt,.dzr.read .tt{color:var(--tx2)}
+.lhhero.read .tt,.dzr.read .tt{color:var(--tx2)}
 .lhhero+.lht2{margin-top:20px}
 .lht2 .dzr:first-child{border-top:1px solid var(--line2)}
-.dzh{display:block;width:100%;text-align:left;padding-bottom:4px}
-.dzh .im{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px;background:var(--s2)}
-.dzh .tt{display:block;margin:16px 0 8px;font-size:17px;font-weight:700;line-height:1.25;letter-spacing:-.01em;text-wrap:pretty}
 .dzr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;width:100%;padding:16px 0;border-top:1px solid var(--line2);text-align:left}
 .dzr:last-child{padding-bottom:0}
 .dzr .tx{display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -1034,14 +1031,14 @@ body.cmp .gmain>.days{top:var(--fixc,var(--fixh,0px))}
 .lhln{margin-top:16px}.lhln .srr{border-top:1px solid var(--line)}.lhln .srh{min-height:64px}.lhln+.bxs{margin-top:8px}.lhln{margin-bottom:-10px}
 .srn.ic .lg{width:32px;height:32px;border-radius:0;background:transparent}.srn.ic .lg img{width:100%;height:100%;object-fit:contain}
 .crlt{display:flex;gap:12px;margin:0 -24px;padding:0 24px;scroll-snap-type:x mandatory;scroll-padding:0 24px;overscroll-behavior-x:contain;outline-offset:-2px}
-.crlc{flex:none;display:flex;width:min(300px,80%);scroll-snap-align:start}
+.crlc{flex:none;display:flex;width:min(300px,86%);scroll-snap-align:start}
 .stcd{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px;padding:16px;border-radius:18px;background:var(--s1);cursor:pointer}.stcd.tot{cursor:default}
 .sth{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;align-items:center}
 .sth .pt{position:relative;width:72px;height:72px;border-radius:16px;overflow:hidden;background:var(--s2);display:flex;align-items:center;justify-content:center}
 .sth .pt .lg{width:44px;height:44px;border-radius:0;background:transparent}.sth .pt .lg img{width:100%;height:100%;object-fit:contain}
 .sth .pt .ph{position:absolute;inset:0;width:100%;height:100%;border-radius:0;background:transparent;font-size:20px;color:#fff}.sth .pt .ph img{border-radius:0;object-fit:cover;object-position:50% 15%}
 .sth .nm{display:flex;flex-direction:column;gap:3px;min-width:0}.sth .nm b{font-size:16px;font-weight:700;line-height:1.2;text-wrap:balance}.sth .nm small{font-size:12px;line-height:1.35;color:var(--mu)}
-.stcd .stc{gap:4px}.stcd .stc>span{padding:0;background:none;justify-content:flex-start}.stcd .stc b{font-size:26px}
+.stcd .stc{gap:4px}.stcd .stc>span{flex:1 1 auto;min-width:max-content;padding:0;background:none;justify-content:flex-start}.stcd .stc b{font-size:26px}
 .stcd .sts{margin:auto 0 0;min-height:17px;font-size:12px}
 .stcd .stnh{margin:0}.stcd .stnm{grid-template-columns:minmax(0,1fr);gap:12px;margin:auto 0}.stcd .stnm>div{display:grid;grid-template-columns:72px 36px minmax(0,1fr);gap:8px;align-items:baseline}
 .crlb{display:flex;align-items:center;gap:4px;min-height:44px;margin:8px 0 -10px}.crlb .ptmr{width:auto;margin:0 auto 0 0}
@@ -1053,7 +1050,7 @@ body.cmp .gmain>.days{top:var(--fixc,var(--fixh,0px))}
 .vth .pl{position:absolute;left:6px;bottom:6px;width:24px;height:24px;border-radius:50%;background:rgba(20,21,23,.6);display:grid;place-items:center}.vth .pl svg{width:11px;height:11px;fill:#fff;stroke:none;margin-left:1px}
 .stn .crlb+.stnr{margin-top:20px}.stn .crlb+.bxs{margin-top:18px}
 .dzc .dzr{min-height:76px;padding:12px 0}.dzc .dzr:first-of-type{border-top:0;padding-top:0}.dzc .dzr:last-child{padding-bottom:0}.dzc .dzr .th{width:64px;height:64px}
-@media (max-width:359px){.crlt{margin:0 -20px;padding:0 20px;scroll-padding:0 20px}.sth{grid-template-columns:60px minmax(0,1fr);gap:12px}.sth .pt{width:60px;height:60px}.stcd{padding:14px}}
+@media (max-width:359px){.crlt{margin:0 -20px;padding:0 20px;scroll-padding:0 20px}.sth{grid-template-columns:52px minmax(0,1fr);gap:10px}.sth .pt{width:52px;height:52px}.sth .nm b{font-size:15px}.stcd{padding:14px}.stcd .stnm{gap:8px}.stcd .stnm>div{grid-template-columns:minmax(0,1fr) auto;gap:0 8px}.stcd .stnm>div span{grid-column:1/-1}}
 @media (prefers-reduced-motion:reduce){.crlt{scroll-snap-type:none}}
 /* « Avec ou sans lui » : deux colonnes, trois lignes comparées, les matchs manqués */
 .slc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.slc>div{min-width:0;padding:12px 14px 14px;border-radius:12px;background:var(--s1)}.slc small{display:block;font-size:13px;font-weight:600;color:var(--tx)}.slc b{display:block;margin-top:8px;font-size:28px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}.slc span,.slc em{display:block;font-size:12px;line-height:1.4;font-style:normal;color:var(--mu)}
@@ -2504,9 +2501,9 @@ button.koc:active{transform:scale(.97)}
 .cst,.csr{transition:opacity .16s ease}button.cst:active,.csr:active{opacity:.6}
 .cshd{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:20px 0 8px}.cshd.first{margin-top:0}.cshd b{font-size:13px;font-weight:600}.cshd span{font-size:12px;color:var(--mu);text-align:right}
 .csr{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 0;border:0;border-top:1px solid var(--line2);background:none;color:inherit;font:inherit;font-size:13px;text-align:left;-webkit-tap-highlight-color:transparent}
-.csg{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-variant-numeric:tabular-nums}.csg b{font-weight:600}.csg small{font-size:11px;color:var(--mu)}
+.csr .kn{min-width:min-content}.csg{display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right;font-variant-numeric:tabular-nums}.csg b{font-weight:600}.csg small{font-size:11px;color:var(--mu)}
 @container (max-width:289px){.csq2{gap:0 8px}.cst{gap:5px;font-size:12px}.cst i{width:12px;font-size:10px}.csbx .cst .svtl,.csbx .cst .svtl .lg.rt{width:22px;height:22px;border-radius:6px}}
-@container (max-width:239px){.csq2{grid-template-columns:1fr;padding:4px 0}.csq2+.csq2{border-top:1px solid var(--line)}.csq:has(.wc) .csq2 .cst>i{width:26px}.cst{min-height:40px;font-size:13px;gap:8px}.cst i{width:16px;font-size:11px}}
+@container (max-width:249px){.csq2{grid-template-columns:1fr;padding:4px 0}.csq2+.csq2{border-top:1px solid var(--line)}.csq:has(.wc) .csq2 .cst>i{width:26px}.cst{min-height:40px;font-size:13px;gap:8px}.cst i{width:16px;font-size:11px}}
 @media (prefers-reduced-motion:reduce){.cst,.csr{transition:none}}
 /* L'enjeu du match : la place de chaque équipe après une victoire, un nul ou une défaite */
 .ejr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
@@ -2599,7 +2596,7 @@ html.lgx-drag nav.main button[data-hv]{color:var(--tx);font-weight:600}html.lgx-
 .gll{margin:0}.gli{padding:10px 0;border-top:1px solid var(--line2)}.gli:first-child{border-top:0;padding-top:0}
 .gli dt{font-weight:600;font-size:15px}.gli dt small{font-weight:400;color:var(--mu);font-size:12px}.gli dd{margin:2px 0 0;font-size:14px;color:var(--tx2);line-height:1.4}
 .gli.on dt{text-decoration:underline;text-underline-offset:3px}
-.glbx .btn{margin-top:12px}
+
 /* Alertes (Mon espace et cloche du centre de match) */
 .alc{margin-top:6px;padding:16px;border-radius:18px;background:var(--s1)}
 .alc b{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600}
@@ -6941,7 +6938,7 @@ function dayRetry(key) {
 async function loadSummary(g) {
   const L = LEAGUES[g.lk];
   try { const j = await getJSON(`${espnBase(L)}/summary?event=${g.id}`, { timeout: 8000 }); D.summary[g.id] = { at: now(), j }; }
-  catch (e) { D.summary[g.id] = { at: now(), j: null }; }
+  catch (e) { const o = D.summary[g.id]; D.summary[g.id] = { at: now(), j: o ? o.j : null }; } // une réponse manquée ne vide pas la page : le dernier résumé reste jusqu'au prochain essai
   return D.summary[g.id];
 }
 
@@ -8437,11 +8434,6 @@ function glGo(sp, k) {
   glClose(); if (!GLX[sp]) return; // la page du lexique s'ouvre par-dessus le match : le retour y ramène
   pgPush({ kind: 'gl', sp, k: k || '' });
   if (k) requestAnimationFrame(() => { const x = document.getElementById('gl-' + k); if (x) { const pg = $('#page'); pg.scrollTop = Math.max(0, x.getBoundingClientRect().top + pg.scrollTop - 120); } });
-}
-// sur l'accueil d'une compétition : trois termes et le lien vers le lexique
-function glBox(sp) {
-  sp = glSp(sp); if (!sp) return ''; const es = GLX[sp].th.flatMap(([, es]) => es).slice(0, 3);
-  return bx('gl-c-' + sp, 'Comprendre ' + esc(GLX[sp].n), '', `<dl class="gll">${es.map(([k, t, , d]) => `<div class="gli"><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl><button class="btn s line" data-act="gl-page" data-sp="${sp}">Tout le lexique</button>`, 'glbx');
 }
 
 /* ---------- ALERTES (notifications web) ----------
@@ -15049,7 +15041,6 @@ function koChamp(lk, V) {
   const c = koWin(V); if (!c) return '';
   return `<div class="kochamp">${logo(c.w.logo, c.w.abbr)}<div><span class="eyebrow">${c.lab}</span><b>${esc(c.w.name)}</b><small>${esc(c.rd + ' · ' + c.det)}</small></div></div>`;
 }
-const koBody = (lk, V) => (V.tree.length ? koTree(lk, V) : V.pre.length ? koList(lk, V.pre[V.pre.length - 1].ties, 'p' + (V.pre.length - 1)) : koTree(lk, V)) + koRev(lk, V) + `<button class="more" data-act="ko-all" data-k="${lk}"><span>Le tableau complet</span><svg class="chev" viewBox="0 0 24 24">${I.chev}</svg></button>`;
 // la boîte de l'accueil d'une compétition : l'arbre et « Le tableau complet »
 function lhKo(lk) {
   if (!koOk(lk)) return ''; const K = KO[lk]; if (!K || !K.done) { koLoad(lk); return LEAGUES[lk].cup === 'nat' ? bx('lhko', 'Tableau', '', '<div class="skel"></div><div class="skel"></div>') : ''; }
@@ -17158,6 +17149,7 @@ function lhMore(lk) {
 }
 // l'onglet Classement de la page complète : le tableau, puis les deux boîtes entières (côte à côte sur grand écran)
 function lhDeep(p) {
+  if (rgL(p.lk)) return ''; // « Je le regarde plus tard » : le classement masqué au-dessus suffit, le révéler ramène les deux boîtes
   const a = lhRace(p.lk), b = lhSoon(p.lk); if (!a && !b) return ''; return `<div class="pgcols lhdp"><div class="pgc1">${clFold(p, a)}</div><div class="pgc2">${clFold(p, b)}</div></div>`;
 }
 // toucher une des deux lignes : la page complète s'ouvre sur sa boîte ; le retour ramène à l'accueil, où on l'avait laissé
@@ -17166,6 +17158,7 @@ function lhGo(lk, b) { openLeague(lk, 'table'); const p = pgTop(); if (!p || p.l
    il ne bouge jamais seul, il garde sa position, et la liste entière est toujours à un geste */
 const CRL = {};
 function crlBar(k, n, more) {
+  if (n < 2 && !HM.op[k]) return ''; // une seule carte : ni liste ni compteur
   const list = !!HM.op[k], i = Math.min(CRL[k] || 0, Math.max(0, n - 1)), ar = (d, lab, off) => `<button class="crla" data-act="crl" data-k="${k}" data-d="${d}" aria-label="${lab}"${off ? ' disabled' : ''}><svg class="chev${d < 0 ? ' b' : ''}" viewBox="0 0 24 24" aria-hidden="true">${I.chev}</svg></button>`;
   return `<div class="crlb"><button class="ptmr" data-act="pt-o" data-k="${k}" aria-expanded="${list}"><span>${list ? 'Réduire' : more || 'Voir la liste'}</span>${chevSvg()}</button>${list || n < 2 ? '' : `<span class="crln" aria-live="polite">${i + 1} sur ${n}</span>${ar(-1, 'Carte précédente', !i)}${ar(1, 'Carte suivante', i === n - 1)}`}</div>`;
 }
@@ -20577,7 +20570,7 @@ function duAthPage(p) {
   return head + `<div class="pgbody"><div class="duw">${duQuiz(q)}${sec.join('')}</div></div>`;
 }
 const duPage = p => p.w === 'p' ? duAthPage(p) : duTeamsPage(p);
-function renderPage() { const p = pgTop(); if (!p) return; const fix = fsPatch($('#page-in'), $('#page'), p.kind === 'ath' ? paPage(p) : p.kind === 'duel' ? duPage(p) : p.kind === 'riv' ? rvPage(p) : p.kind === 'mpx' ? mpPage(p) : p.kind === 'ns' ? nsPage(p) : p.kind === 'gr' ? grPage(p) : p.kind === 'mn' ? mnPage(p) : p.kind === 'gl' ? glPage(p) : p.kind === 'sea' ? ssPage(p) : p.kind === 'gp' ? f1GpPage(p) : p.kind === 'tnev' ? tnEvPage(p) : p.kind === 'tnm' ? tnMPage(p) : p.kind === 'mmev' ? mmEvPage(p) : p.kind === 'mmb' ? mmBPage(p) : p.kind === 'team' ? (isRace(p.lk) ? f1Person(p) : isTen(p.lk) ? tnPerson(p) : isMma(p.lk) ? mmPerson(p) : teamPage(p)) : isRace(p.lk) ? f1League(p) : isTen(p.lk) ? tnLeague(p) : isMma(p.lk) ? mmLeague(p) : leaguePage(p), p); seaAfterRender(p); mlFit('#page'); fix(); tmPlace(p); if (p.kn || p.kf) knFoc(p); if (p.ka) { knAim(p); requestAnimationFrame(() => requestAnimationFrame(() => { if (pgTop() === p && p.ka) knAim(p); })); } if (p.kind === 'gp' || p.kind === 'tnm' || p.kind === 'mmb') shXPrep(p); }
+function renderPage() { const p = pgTop(); if (!p) return; const fix = fsPatch($('#page-in'), $('#page'), p.kind === 'ath' ? paPage(p) : p.kind === 'duel' ? duPage(p) : p.kind === 'riv' ? rvPage(p) : p.kind === 'mpx' ? mpPage(p) : p.kind === 'ns' ? nsPage(p) : p.kind === 'gr' ? grPage(p) : p.kind === 'mn' ? mnPage(p) : p.kind === 'gl' ? glPage(p) : p.kind === 'sea' ? ssPage(p) : p.kind === 'gp' ? f1GpPage(p) : p.kind === 'tnev' ? tnEvPage(p) : p.kind === 'tnm' ? tnMPage(p) : p.kind === 'mmev' ? mmEvPage(p) : p.kind === 'mmb' ? mmBPage(p) : p.kind === 'team' ? (isRace(p.lk) ? f1Person(p) : isTen(p.lk) ? tnPerson(p) : isMma(p.lk) ? mmPerson(p) : teamPage(p)) : isRace(p.lk) ? f1League(p) : isTen(p.lk) ? tnLeague(p) : isMma(p.lk) ? mmLeague(p) : leaguePage(p), p); seaAfterRender(p); mlFit('#page'); if ($('#page .svw')) svFade(); /* avant fix() : sinon l'indice du tableau change de hauteur après coup et la page glisse */ fix(); tmPlace(p); if (p.kn || p.kf) knFoc(p); if (p.ka) { knAim(p); requestAnimationFrame(() => requestAnimationFrame(() => { if (pgTop() === p && p.ka) knAim(p); })); } if (p.kind === 'gp' || p.kind === 'tnm' || p.kind === 'mmb') shXPrep(p); }
 
 /* =========================================================
    RANGEMENT AU DOIGT (rail, Mon espace, premiers pas)

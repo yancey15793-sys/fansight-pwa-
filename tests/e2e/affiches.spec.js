@@ -42,13 +42,14 @@ test('Pour toi : trois affiches des ligues suivies puis « Voir les 5 », la rai
 
 test('Accueil d’une ligue : ses affiches après les matchs du jour, le premier match d’une paire seulement', async ({ page }) => {
   await boot(page); await homeReady(page); await comp(page, 'nba');
-  await expect(box(page).locator('.bxsub')).toHaveText('NBA · les 7 prochains jours');
+  await expect(box(page).locator('.bxsub')).toHaveText('Les 7 prochains jours · beIN Sports et NBA League Pass'); // le diffuseur, dit une fois
+  await expect(box(page).locator('.afw span')).toHaveCount(0);
   expect(await reasons(page)).toEqual([
     'Le choc du haut : le 2e contre le 4e, 1 match d’écart',
     'Duel pour la 6e place (Playoffs), 2 matchs d’écart',
     'Le 1er en déplacement, chez le 12e']);
   const ts = await titles(page);
-  expect(ts.indexOf('Les affiches de la semaine')).toBe(1);
+  expect(ts.indexOf('Les affiches de la semaine')).toBe(ts.indexOf('Classement') + 1); // rangée le 30 décembre 2026
   // une paire qui se rejoue ne sort qu'une fois, le 1er en déplacement une fois par semaine
   const n = await page.evaluate(() => { const ps = afPick('nba'); const k = ps.map(p => [p.g.home.id, p.g.away.id].sort().join('-')); return [k.length, new Set(k).size, ps.filter(p => p.k === 'lead').length]; });
   expect(n[0]).toBe(n[1]); expect(n[2]).toBeLessThanOrEqual(2);
@@ -57,7 +58,7 @@ test('Accueil d’une ligue : ses affiches après les matchs du jour, le premier
     'Le 1er de la Conférence Est en déplacement',
     'Duel pour la 8e place (Playoffs), 1 point d’écart',
     'Duel pour la 8e place (Playoffs), 2 points d’écart']);
-  await expect(box(page).locator('.afw span').first()).toHaveText('NHL.tv');
+  await expect(box(page).locator('.bxsub')).toHaveText('Les 7 prochains jours · NHL.tv');
 });
 
 test('Règles du football, sur le classement de la Premier League', async ({ page }) => {

@@ -10,13 +10,15 @@ const DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'fixtu
 const rd = f => JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')); const UCL = rd('ucl.json'), UECL = rd('uecl.json');
 const NHL_E = ['1 Hurricanes – WC2 Sabres', '2 Devils – 3 Islanders', '1 Senators – WC1 Canadiens', '2 Panthers – 3 Lightning'];
 const NHL_O = ['1 Oilers – WC2 Stars', '2 Golden Knights – 3 Sharks', '1 Wild – WC1 Mammoth', '2 Avalanche – 3 Predators'];
-const home = page => page.locator('#v-home section[aria-labelledby="csb"]');
+// les compétitions, rangées (30 décembre 2026) : une ligne sous le classement de l'accueil, la boîte dans l'onglet Classement de la page complète
+const line = page => page.locator('#v-home section[aria-labelledby="lht"] [data-act="lh-go"][data-v="csb"]');
+const home = page => page.locator('#page .lhdp section[aria-labelledby="csb"]');
 const pg = page => page.locator('#page section[aria-labelledby="csb"]');
 const open = async (page, fav = [], spoiler = {}) => {
   await page.route(/uefa\.champions\/standings$/, r => r.fulfill({ json: UCL })); await page.route(/uefa\.europa\.conf\/standings$/, r => r.fulfill({ json: UECL }));
   await boot(page, { store: { onboarded: true, spo0: 1, spoiler, fav: [...FAVS, ...fav] } }); await homeReady(page);
 };
-const comp = async (page, lk) => { await page.evaluate(lk => pickComp(lk), lk); await expect(home(page)).toBeVisible({ timeout: 20000 }); };
+const comp = async (page, lk) => { await page.evaluate(lk => { if (pgTop()) pgBack(); pickComp(lk); }, lk); await expect(line(page)).toBeVisible({ timeout: 20000 }); await line(page).click(); await expect(home(page)).toBeVisible({ timeout: 20000 }); };
 const club = async (page, lk, id) => { await page.evaluate(([lk, id]) => openTeam(lk, id), [lk, id]); await clubTab(page, 'table'); await expect(pg(page)).toBeVisible({ timeout: 20000 }); };
 // les affiches : « 4 Hawks – 5 Pistons », une par ligne de deux ; une équipe qui attend : « 1 Bills – Exempté du 1er tour »
 const pairs = box => box.locator('.csq2').evaluateAll(l => l.map(q => [...q.children].map(c => [...c.querySelectorAll('.cst')].map(b => [b.querySelector('i'), b.querySelector('.kn')].filter(Boolean).map(x => x.textContent).join(' ')).join(' / ')).join(' – ')));
@@ -38,16 +40,17 @@ test('Ligue des champions : quatre chemins, le barrage puis les deux clubs qui a
   await expect(home(page).locator('.cshd').last()).toHaveText('Les premiers éliminésRetard sur le 24e');
   await expect(home(page).locator('.csr .kn')).toHaveText(['Napoli', 'RB Leipzig', 'Lille']);
   await expect(home(page).locator('.csr .csg')).toHaveText(['À égalité', 'À égalité', 'À égalité']);
-  await expect(home(page).locator('.bxs')).toContainText('Calcul FanSight d’après le classement d’ESPN du 17 décembre à 18:18. Les 8 premiers vont en huitièmes');
+  await expect(line(page)).toContainText('PSG et Liverpool : directement en huitièmes');
+  await method(home(page)); await expect(home(page).locator('.bxs')).toContainText('Calcul FanSight d’après le classement d’ESPN du 17 décembre à 18:18. Les 8 premiers vont en huitièmes');
   await expect(home(page).locator('.bxs')).toContainText('Aucune projection.');
-  // après le classement et avant le tableau ; toucher un club ouvre sa page
-  const ts = await page.locator('#v-home .lbx .bxh h2').allTextContents(); expect(ts.indexOf('Si ça s’arrêtait ce soir')).toBeGreaterThan(-1);
+  // plus de boîte dans l'accueil ; toucher un club ouvre sa page
+  await expect(page.locator('#v-home section[aria-labelledby="csb"]')).toHaveCount(0);
   await home(page).locator('.cst', { hasText: 'Aston Villa' }).click(); await expect(page.locator('#page')).toContainText('Aston Villa');
   expect(errs).toEqual([]);
 });
 
 test('NBA : le 1er tour, le play-in, et la conférence du club suivi d’abord', async ({ page }) => {
-  await open(page, ['L:nba', 'C:nyk']); await comp(page, 'nba');
+  await open(page, ['L:nba', 'C:nyk']); await comp(page, 'nba'); await expect(line(page).locator('small')).toHaveText('Knicks : au 1er tour, contre le Heat (3e)');
   await expect(home(page).locator('.lhseg button')).toHaveText(['Est', 'Ouest']);
   await expect(home(page).locator('.lhseg .on')).toHaveText('Est');
   expect(await pairs(home(page))).toEqual(['1 Celtics – Dernier qualifié du play-in', '4 Hawks – 5 Pistons', '2 76ers – Vainqueur de Magic–Bulls', '3 Heat – 6 Knicks', '7 Magic – 8 Bulls', '9 Pacers – 10 Cavaliers']);
@@ -61,7 +64,7 @@ test('NBA : le 1er tour, le play-in, et la conférence du club suivi d’abord',
 });
 
 test('NFL : le premier exempté, puis 2-7, 3-6 et 4-5 ; aucune équipe déjà éliminée parmi les suivantes', async ({ page }) => {
-  await open(page, ['L:nfl']); await comp(page, 'nfl');
+  await open(page, ['L:nfl']); await comp(page, 'nfl'); await expect(line(page).locator('small')).toHaveText('Les affiches du 1er tour'); // aucun club suivi
   expect(await pairs(home(page))).toEqual(['1 Bills – Exempté du 1er tour', '2 Broncos – 7 Patriots', '3 Jaguars – 6 Steelers', '4 Bengals – 5 Chiefs']);
   await expect(home(page).locator('.csr .kn').first()).toHaveText('Browns');
   const out = await page.evaluate(() => D.stand.nfl.groups[0].entries.filter(e => /e/.test(stv(e, ['clincher']))).map(e => e.team.shortDisplayName));
@@ -110,18 +113,19 @@ test('la page d’un club : son affiche, sa place au play-in, ou ce qui lui manq
 
 test('la boîte disparaît : trop tôt, vrai tableau connu, saison finie ; un club sans coupe d’Europe ne lit pas ces classements', async ({ page }) => {
   await open(page, ['L:ucl', 'L:uecl']); await comp(page, 'ucl');
-  await page.evaluate(() => { KO.ucl = { at: now(), done: true, v: { past: false, cup: true, tree: [], pre: [], base: {} } }; renderHome(); });
-  await expect(home(page)).toHaveCount(0); // le vrai tableau existe
-  await page.evaluate(() => { KO.ucl.v.past = true; renderHome(); }); await expect(home(page)).toHaveCount(1);
+  const gone = async () => { await expect(line(page)).toHaveCount(0); await expect(home(page)).toHaveCount(0); }, back = async () => { await expect(line(page)).toHaveCount(1); await expect(home(page)).toHaveCount(1); };
+  await page.evaluate(() => { KO.ucl = { at: now(), done: true, v: { past: false, cup: true, tree: [], pre: [], base: {} } }; renderHome(); renderPage(); });
+  await gone(); // le vrai tableau existe
+  await page.evaluate(() => { KO.ucl.v.past = true; renderHome(); renderPage(); }); await back();
   // moins de trois matchs joués par un club
-  await page.evaluate(() => { const s = D.stand.ucl.groups[0].entries[0].stats.find(x => x.name === 'gamesPlayed'); s._o = s.displayValue; s.displayValue = '2'; renderHome(); }); await expect(home(page)).toHaveCount(0);
-  await page.evaluate(() => { const s = D.stand.ucl.groups[0].entries[0].stats.find(x => x.name === 'gamesPlayed'); s.displayValue = s._o; D.stand.ucl.dyear = 2025; renderHome(); }); await expect(home(page)).toHaveCount(0); // la saison passée
-  await page.evaluate(() => { D.stand.ucl.dyear = 2026; renderHome(); }); await expect(home(page)).toHaveCount(1);
+  await page.evaluate(() => { const s = D.stand.ucl.groups[0].entries[0].stats.find(x => x.name === 'gamesPlayed'); s._o = s.displayValue; s.displayValue = '2'; renderHome(); renderPage(); }); await gone();
+  await page.evaluate(() => { const s = D.stand.ucl.groups[0].entries[0].stats.find(x => x.name === 'gamesPlayed'); s.displayValue = s._o; D.stand.ucl.dyear = 2025; renderHome(); renderPage(); }); await gone(); // la saison passée
+  await page.evaluate(() => { D.stand.ucl.dyear = 2026; renderHome(); renderPage(); }); await back();
   // une journée en cours : certains clubs ont un match de moins à jouer
-  await page.evaluate(() => { D.stand.ucl.groups[0].entries[3].stats.find(x => x.name === 'gamesPlayed').displayValue = '7'; renderHome(); }); await expect(home(page).locator('.bxsub')).toContainText('il reste 1 ou 2 matchs à chaque club');
+  await page.evaluate(() => { D.stand.ucl.groups[0].entries[3].stats.find(x => x.name === 'gamesPlayed').displayValue = '7'; renderHome(); renderPage(); }); await expect(home(page).locator('.bxsub')).toContainText('il reste 1 ou 2 matchs à chaque club');
   // Ligue Conférence : les six journées sont jouées, le tirage reste à faire
   await page.evaluate(() => { KO.uecl = { at: now() + 1e9, done: true, v: null, err: false }; }); await comp(page, 'uecl');
-  await expect(home(page).locator('h2')).toHaveText('Les barrages, avant le tirage');
+  await expect(home(page).locator('h2')).toHaveText('Les barrages, avant le tirage'); await expect(line(page).locator('b')).toHaveText('Les barrages, avant le tirage');
   await expect(home(page).locator('.csq')).toHaveCount(4); await expect(home(page).locator('.csr')).toHaveCount(0);
   // un club de MLS : aucune des trois coupes
   expect(await page.evaluate(() => { const n = CS_EU.map(k => D.stand[k] && D.stand[k].at); delete D.stand.uel; const r = csCup({ lk: 'mls', id: '20232' }); return [r, !!csEuP, n.length]; })).toEqual(['', false, 3]);
@@ -129,7 +133,7 @@ test('la boîte disparaît : trop tôt, vrai tableau connu, saison finie ; un cl
 
 test('mode sans spoiler : les affiches attendent « Révéler », dans l’accueil et la page du club', async ({ page }) => {
   await open(page, ['L:nba'], { nba: true }); await comp(page, 'nba');
-  await expect(home(page)).toContainText('Affiches masquées'); await expect(home(page).locator('.cst')).toHaveCount(0);
+  await expect(line(page).locator('small')).toHaveText('Affiches masquées, mode sans spoiler'); await expect(home(page)).toContainText('Affiches masquées'); await expect(home(page).locator('.cst')).toHaveCount(0);
   await home(page).locator('.btn').click(); await expect(home(page).locator('.cst').first()).toBeVisible();
   await club(page, 'nba', '18'); await expect(pg(page)).toContainText('Affiches masquées');
   await pg(page).locator('.btn').click(); await expect(pg(page).locator('.cqln')).toHaveText('Au 1er tour, contre le Heat (3e)');
