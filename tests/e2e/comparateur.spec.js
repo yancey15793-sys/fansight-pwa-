@@ -86,8 +86,8 @@ test('le jeu « Devine qui est devant » : les « ? », la coche ou la croix, le
 test('deux joueurs : un club puis son effectif, la saison avec le rang, la carrière et la fiche', async ({ page }) => {
   await boot(page, { store: store(['C:nyk', 'L:nba']) }); await homeReady(page);
   await page.evaluate(() => openAth('nba', '3934672'));
-  const go = page.locator('#page .dugo');
-  await expect(go).toHaveText('Comparer avec un autre joueur', { timeout: 15000 });
+  const go = box(page, 'plb').locator('[data-act="du-pick"]');
+  await expect(go).toHaveText('Le comparerAvec un autre joueur', { timeout: 15000 });
   await go.click();
   const sh = page.locator('#sheet');
   await expect(sh).toContainText('Choisis son club, puis le joueur.');

@@ -1,4 +1,4 @@
-import { test, expect, boot, homeReady } from '../support/fixtures.js';
+import { test, expect, boot, homeReady, clubTab, fiche } from '../support/fixtures.js';
 
 // La page d'un joueur (demande n° 72, partie 1) : la fiche, l'aperçu et les matchs de la saison chez ESPN (common/v3 athletes).
 // Elle s'ouvre depuis l'effectif, les joueurs clés, les meilleurs joueurs, les compositions et la feuille de match. Un joueur suivi
@@ -7,7 +7,7 @@ const JK = 'xpabasketballn3112335', FW = 'xpasoccern303748';
 const page$ = page => page.locator('#page');
 const box = (page, id) => page.locator(`#page section[aria-labelledby="${id}"]`);
 const home = (page, id) => page.locator(`#v-home section[aria-labelledby="${id}"]`);
-const openAthP = async (page, lk, id) => { await page.evaluate(([lk, id]) => openAth(lk, id), [lk, id]); await expect(page$(page).locator('.pgid h1, .pgid h2').first()).not.toHaveText(''); await expect(box(page, 'pafi')).toBeVisible({ timeout: 10000 }); };
+const openAthP = async (page, lk, id) => { await page.evaluate(([lk, id]) => openAth(lk, id), [lk, id]); await expect(page$(page).locator('.pgid h1, .pgid h2').first()).not.toHaveText(''); await expect(box(page, 'plb')).toBeVisible({ timeout: 10000 }); };
 
 test('depuis l’effectif du club : la vignette s’ouvre (au doigt et au clavier) sur la page du joueur', async ({ page }) => {
   await boot(page); await homeReady(page);
@@ -17,15 +17,15 @@ test('depuis l’effectif du club : la vignette s’ouvre (au doigt et au clavie
   await expect(row).toBeVisible({ timeout: 10000 });
   expect(await page.locator('#page .sqrow:not([data-act="page-ath"])').count()).toBe(0);
   await row.click();
-  await expect(box(page, 'pafi')).toBeVisible({ timeout: 10000 });
+  await expect(box(page, 'plb')).toBeVisible({ timeout: 10000 });
   await expect(page$(page).locator('.pgid')).toContainText('Florian Wirtz');
   await expect(page$(page).locator('.pgid')).toContainText('Milieu · Allemagne · Liverpool');
-  await expect(page$(page).locator('nav.tabs [data-act="pg-tab"]')).toHaveText(['Aperçu', 'Matchs', 'Actus']);
+  await expect(page$(page).locator('nav.tabs [data-act="pg-tab"]')).toHaveText(['Aperçu', 'Matchs', 'Stats', 'Actus']);
   // au clavier : Entrée sur la vignette
   await page.evaluate(() => pgBack());
   await expect(row).toBeVisible();
   await row.focus(); await page.keyboard.press('Enter');
-  await expect(box(page, 'pafi')).toBeVisible({ timeout: 10000 });
+  await expect(box(page, 'plb')).toBeVisible({ timeout: 10000 });
 });
 
 test('un footballeur : saison du championnat, derniers matchs, statistiques par compétition en français, fiche convertie', async ({ page }) => {
@@ -36,13 +36,14 @@ test('un footballeur : saison du championnat, derniers matchs, statistiques par 
   await expect(box(page, 'pals').locator('tbody tr')).toHaveCount(5);
   await expect(box(page, 'pals').locator('thead th')).toContainText(['Adv.', 'Rés.', 'RÔLE']);
   await expect(box(page, 'pals').locator('tbody tr').first()).toContainText(/Titulaire|Entré/);
-  const comp = box(page, 'pasp').locator('tbody td:first-child');
-  await expect(comp).toContainText(['Ligue des champions', 'Premier League', 'Coupe de la Ligue anglaise', 'Matchs amicaux internationaux']);
-  await expect(box(page, 'pasp').locator('.zlnote')).toContainText('TIT. titularisations');
-  const fi = box(page, 'pafi');
+  const fi = await fiche(page);
   await expect(fi).toContainText('Né le'); await expect(fi).toContainText('3 mai 2003');
   await expect(fi).toContainText('175 cm'); await expect(fi).toContainText(/\d+ kg/);
   await expect(fi).toContainText('Allemagne');
+  // Stats : par compétition
+  await clubTab(page, 'car'); const comp = box(page, 'pasp').locator('tbody td:first-child');
+  await expect(comp).toContainText(['Ligue des champions', 'Premier League', 'Coupe de la Ligue anglaise', 'Matchs amicaux internationaux']);
+  await expect(box(page, 'pasp').locator('.zlnote')).toContainText('TIT. titularisations');
   await expect(box(page, 'paaw')).toHaveCount(0); // ESPN ne donne pas de distinctions en football : pas de boîte vide
   // Matchs : la saison du championnat, avec la note d'ESPN
   await page.evaluate(() => { pgTop().tab = 'games'; renderPage(); });
@@ -57,13 +58,14 @@ test('un joueur NBA : rangs de la ligue, distinctions traduites, draft et taille
   await expect(box(page, 'pasu').locator('.pasts b').first()).toHaveText(/^\d+,\d$/);
   await expect(box(page, 'pasu').locator('.pasts i').first()).toHaveText(/^(ex aequo, )?\d+e$/);
   await expect(box(page, 'pasu')).toContainText('Rang dans la ligue, d’après ESPN.');
+  const fi = await fiche(page);
+  await expect(fi).toContainText('2014, 2e tour, 41e choix (DEN)'); await expect(fi).toContainText('211 cm');
+  await expect(fi).toContainText('Sombor, Serbie'); await expect(fi).toContainText('12e saison');
+  await clubTab(page, 'car');
   await expect(box(page, 'pasp').locator('tbody td:first-child')).toHaveText(['Saison régulière', 'Carrière']);
   const aw = box(page, 'paaw');
   await expect(aw).toContainText('Meilleur joueur de la saison (MVP)'); await expect(aw).toContainText('MVP des finales');
   await expect(aw).toContainText('Équipe type de la NBA (1re)'); await expect(aw).toContainText('D’après ESPN.');
-  const fi = box(page, 'pafi');
-  await expect(fi).toContainText('2014, 2e tour, 41e choix (DEN)'); await expect(fi).toContainText('211 cm');
-  await expect(fi).toContainText('Sombor, Serbie'); await expect(fi).toContainText('12e saison');
   await page.evaluate(() => { pgTop().tab = 'games'; renderPage(); });
   await expect(page.locator('#page section .pagl').first()).toBeVisible({ timeout: 10000 });
   await expect(page.locator('#page .pgbody h2').first()).toHaveText(/Saison régulière|Playoffs/);
@@ -85,7 +87,7 @@ test('suivre un joueur : rail, Pour toi (Tes joueurs), jamais pris pour un club,
   await tile.click();
   await expect.poll(() => page.evaluate(() => { const p = pgTop(); return p && p.kind + ':' + p.id + ':' + p.ck; })).toBe(`ath:3112335:${JK}`);
   // ne plus suivre
-  await expect(box(page, 'pafi')).toBeVisible({ timeout: 10000 });
+  await expect(box(page, 'plb')).toBeVisible({ timeout: 10000 });
   await page.click('#page [data-act="pg-follow"]');
   const after = await page.evaluate(k => ({ fav: S.fav.includes('C:' + k), x: !!S.xteams[k] }), JK);
   expect(after).toEqual({ fav: false, x: false });
@@ -101,7 +103,7 @@ test('un joueur suivi reste suivi après un rechargement, et sa boîte de Pour t
   await page.reload(); await homeReady(page);
   expect(await page.evaluate(k => S.fav.includes('C:' + k) && TEAMS[k].pa === 1 && TEAMS[k].ath === '303748', FW)).toBe(true);
   await row.click();
-  await expect(box(page, 'pafi')).toBeVisible({ timeout: 10000 });
+  await expect(box(page, 'plb')).toBeVisible({ timeout: 10000 });
 });
 
 test('mode sans spoiler : les résultats de moins de 7 jours sont masqués jusqu’au bouton Révéler', async ({ page }) => {

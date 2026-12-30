@@ -1,6 +1,6 @@
-import { test, expect, boot, homeReady, FAVS } from '../support/fixtures.js';
+import { test, expect, boot, homeReady, clubTab, FAVS } from '../support/fixtures.js';
 
-// N° 7 de la liste du 29 décembre 2026 au soir : « Ses records » (fonctions `mq…`), sur la page d'un joueur et dans Pour toi.
+// N° 7 de la liste du 29 décembre 2026 au soir : « Ses records » (fonctions `mq…`), dans l'onglet Carrière d'un joueur (Stats en football) et dans Pour toi.
 // Heure figée : 17 décembre 2026, 18 h 18 en Guadeloupe. Fiche, aperçu et carnets sont servis par ce fichier, dans la forme exacte
 // d'ESPN (relevée le 29 décembre 2026) ; le joueur et ses matchs sont inventés.
 const box = page => page.locator('#page section[aria-labelledby="pamq"]');
@@ -18,7 +18,7 @@ async function serve(page, logs, ovLast) {
     return r.fulfill({ json: { athlete: { id: ID, displayName: 'Tom Curtis', team: { id: '18', displayName: 'New York Knicks' }, position: { abbreviation: 'G' }, age: 27 } } }); }); return seen;
 }
 const start = async (page, store = {}, ls) => { await boot(page, { store: { onboarded: true, spo0: 1, spoiler: {}, fav: FAVS, ...store }, ls }); await homeReady(page); };
-const ouvre = page => page.evaluate(id => openAth('nba', id), ID);
+const ouvre = async (page, lk = 'nba') => { await page.evaluate(([lk, id]) => openAth(lk, id), [lk, ID]); await clubTab(page, 'car'); };
 const rows = page => box(page).locator('.mqr').evaluateAll(l => l.map(x => [x.querySelector('h3').textContent, ...[...x.querySelectorAll('.mqb')].map(c => [...c.querySelectorAll('b,em,small')].map(v => v.textContent.replace(/\u00a0/g, ' ')).join(' | '))]));
 
 // cette saison : douze matchs ordinaires, une pointe à 38, puis le dernier (le 16 décembre au soir en Guadeloupe) à 40 ; un All-Star et une présaison à écarter
@@ -54,7 +54,7 @@ test('une saison illisible, un débutant, ESPN muet, un stockage abîmé', async
 });
 
 test('football : la compétition du carnet, sans record en carrière', async ({ page }) => {
-  const N = ['totalGoals', 'goalAssists'], j = log(2026, [2026, 2025], [['8001', '2026-09-10', [3, 0]], ['8002', '2026-10-10', [1, 1]]], { names: N, lg: 'esp.1' }); const seen = await serve(page, { cur: j }); await start(page); await page.evaluate(id => openAth('pl', id), ID); await expect(box(page).locator('.bxsub')).toHaveText('Liga, 2026‑27', { timeout: 15000 });
+  const N = ['totalGoals', 'goalAssists'], j = log(2026, [2026, 2025], [['8001', '2026-09-10', [3, 0]], ['8002', '2026-10-10', [1, 1]]], { names: N, lg: 'esp.1' }); const seen = await serve(page, { cur: j }); await start(page); await ouvre(page, 'pl'); await expect(box(page).locator('.bxsub')).toHaveText('Liga, 2026‑27', { timeout: 15000 });
   expect((await rows(page)).map(r => [r[0], r.length, r[1].slice(0, 2)])).toEqual([['Buts', 2, '3 ']]); await expect(box(page).locator('.zlnote')).toContainText('pas de record en carrière'); expect(seen).toEqual(['cur']); expect(await page.evaluate(() => findGame('8001').lk)).toBe('ll');
 });
 

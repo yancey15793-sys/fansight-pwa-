@@ -1901,7 +1901,8 @@ button.hrow.ssr{width:100%;text-align:left;color:inherit;grid-template-columns:m
 .bkpw .ptable.pagl td,.bkpw .ptable.pagl th{white-space:nowrap}.bkpw .ptable.pagl td:first-child,.bkpw .ptable.pagl th:first-child{min-width:64px}
 .pao{display:inline-flex;align-items:center;gap:6px}.pao .lg{width:20px;height:20px}
 .par{display:inline-block;min-width:16px;font-weight:700}.par.D{color:var(--mu)}
-.paay{margin:-6px 0 4px;font-size:12px;color:var(--mu);text-align:right}
+.paay{margin:-8px 0 0;padding-bottom:10px;border-bottom:1px solid var(--line2);font-size:12px;color:var(--mu);text-align:right}.paaw span:has(+.paay){border-bottom:0}.paay:last-child{border-bottom:0}.paaw b{white-space:nowrap}
+@media (max-width:340px){.pasts{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:14px}}
 .panl{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;padding:6px 0}.pans{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:13px}.pans .lg{width:40px;height:40px}.pav{color:var(--mu)}
 .ptr>.f1sr{border-bottom:0;padding:0}
 .gbl.f1prog .f1sr{padding:8px 16px}
@@ -2649,6 +2650,7 @@ html.lgx-drag nav.main button[data-hv]{color:var(--tx);font-weight:600}html.lgx-
   .mdcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;align-items:start}.mdc1,.mdc2{min-width:0}.mdi{display:flow-root}.mdcols.st>.mdc1{position:sticky;top:calc(56px + var(--safe-t))}
   .pgc1,.pgc2{display:block;min-width:0}
   .pgc2>.pgsec:first-child{margin-top:8px}
+  .pgbody>.pgcols>.pgc2>.lbx:first-child{margin-top:20px} /* les deux colonnes partent de la même ligne */
   .ncs2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;align-items:start}
   .ncs2>:not(.ncard){grid-column:1/-1}
   .tmcal:not(:has(.tmgrid)){column-count:2;column-gap:56px}
@@ -7719,6 +7721,8 @@ const nightWord = gs => gs.some(g => { const h = new Date(g.date).getHours(); re
 const HM = { tab: 'home', mt: {}, op: {}, wk: '' }; // ce qui est déplié sur l'accueil, le temps de la visite
 // redessiner l'accueil sans perdre le bouton touché (clavier, lecteur d'écran)
 function hmDraw(act, k) { renderHome(); const b = [...$$('#v-home [data-act="' + act + '"]')].find(x => x.dataset.k === k); if (b && document.activeElement !== b) b.focus({ preventScroll: true }); }
+// la même chose sur une page ou un match : une ligne ou une méthode qui se déplie garde le focus
+function fdDraw(t, act, k) { const m = t.closest('#match-in'); if (m) renderMatch(); else renderPage(); const b = [...$$((m ? '#match-in' : '#page-in') + ' [data-act="' + act + '"]')].find(x => x.dataset.k === k); if (b && document.activeElement !== b) b.focus({ preventScroll: true }); }
 const ptMore = (key, n, tot) => tot > n + 1 ? `<button class="ptmr" data-act="pt-o" data-k="${key}" aria-expanded="${!!HM.op[key]}"><span>${HM.op[key] ? 'Réduire' : 'Voir les ' + tot}</span>${chevSvg()}</button>` : '';
 const ptCut = (key, n, a) => HM.op[key] || a.length <= n + 1 ? a : a.slice(0, n);
 const ptGo = (v, label) => `<button class="bxp" data-act="go" data-v="${v}"><span>${esc(label)}</span>${chevSvg()}</button>`;
@@ -14311,7 +14315,7 @@ function teamPage(p) {
   if (p.tab === 'palm') b = teamPalm(p, palN);
   else if (!d) b = pgSkel();
   else if (rg && ['table', 'stats', 'sea'].includes(p.tab)) b = rgGate(rg);
-  else if (rg && p.tab === 'res') b = duBtn('t', p) + teamNext(p, LEAGUES[p.lk].nat ? tmGames(p, d) : d.games) + rgGate(rg) + teamYt(p, tmGames(p, d));
+  else if (rg && p.tab === 'res') b = duBtn(p) + teamNext(p, LEAGUES[p.lk].nat ? tmGames(p, d) : d.games) + rgGate(rg) + teamYt(p, tmGames(p, d));
   else if (p.tab === 'res') b = teamOverview(p, d, T, info);
   else if (p.tab === 'matchs') b = teamCal(p, d); else if (p.tab === 'sea') b = teamSeaTab(p, d); else if (p.tab === 'stats') b = teamStats(p, d); else if (p.tab === 'table') b = standTab(p, p.id);
   else if (p.tab === 'squad') b = teamSquad(p, d, hc);
@@ -14344,7 +14348,7 @@ function teamOverview(p, d, T, info) {
   const se = nt ? NI && NI.gp ? NI.e : null : ruIs(p.lk) && !+stv(standEntry(p.lk, p.id) || {}, ['gamesPlayed']) ? null : standEntry(p.lk, p.id); const cs = nt ? NI ? NI.st : null : D.stand[p.lk], clk = (NC && NC.lk) || p.lk;
   const soc = euSp(L.sport), ru = ruIs(p.lk), pts = soc || L.sport === 'hockey';
   if (L.nat) tcupLoad(p); // prochain match et forme sur toutes ses compétitions
-  const gs = LEAGUES[p.lk].nat ? tmGames(p, d) : d.games; let b = duBtn('t', p) + teamNext(p, gs) + ntBox(p, nt) + teamWeek(p) + teamAhead(p) + teamYear(p, T, info) + teamRhythm(p, info) + teamRace(p) + teamSoon(p) + teamForm(p, gs) + teamStreaks(p) + teamGoals(p, info);
+  const gs = LEAGUES[p.lk].nat ? tmGames(p, d) : d.games; let b = duBtn(p) + teamNext(p, gs) + ntBox(p, nt) + teamWeek(p) + teamAhead(p) + teamYear(p, T, info) + teamRhythm(p, info) + teamRace(p) + teamSoon(p) + teamForm(p, gs) + teamStreaks(p) + teamGoals(p, info);
   b += teamYt(p, tmGames(p, d)); // résumés vidéo officiels des derniers matchs
   // demande n° 34 : les joueurs clés de la saison, puis la dernière composition (avec les matchs de coupe déjà chargés)
   const ag = tmGames(p, d); if (!ru) b += teamKeys(p, ag) + teamCaps(p, d) + teamXI(p, ag, d) + teamClose(p);
@@ -14411,9 +14415,10 @@ function knRy(p) {
   const y = pv.ln[n - 1], dv = v - (pts ? y.v : y.w), a = Math.abs(dv);
   return dv ? { n: String(a), bad: dv < 0, t: `${u(a)} ${dv > 0 ? 'de plus' : 'de moins'} qu’il y a un an`, s: now2 } : { n: '=', t: 'Autant qu’il y a un an', s: now2 };
 }
-function knBox(p, d, info) {
-  const R = knRows(p, d, info); if (!R.length) return '';
-  return bx('knb', 'À savoir', '', R.map(x => x.wait ? '<div class="srr knw" aria-hidden="true"><div class="skel"></div></div>' : `<div class="srr knr${x.bad ? ' bad' : ''}"><button class="srh" data-act="kn" data-k="${x.tab}" data-v="${x.b}"><span class="srn${x.n.length > 3 ? ' w' : ''}">${esc(x.n)}</span><span class="srt"><b>${x.t}</b><small>${x.s}</small></span>${chevSvg()}</button></div>`).join(''), 'knbx');
+const knBox = (p, d, info) => knList(knRows(p, d, info));
+function knList(R) {
+  if (!R.length) return '';
+  return bx('knb', 'À savoir', '', R.map(x => x.wait ? '<div class="srr knw" aria-hidden="true"><div class="skel"></div></div>' : `<div class="srr knr${x.bad ? ' bad' : ''}"><button class="srh" data-act="kn" data-k="${x.tab}" data-v="${x.b}">${x.ic ? `<span class="srn ic">${svg(x.ic)}</span>` : `<span class="srn${x.n.length > 3 ? ' w' : ''}">${esc(x.n)}</span>`}<span class="srt"><b>${x.t}</b><small>${x.s}</small></span>${chevSvg()}</button></div>`).join(''), 'knbx');
 }
 // toucher une ligne : l'onglet, puis sa boîte sous la barre ; la page la garde en place pendant que les données arrivent, tant qu'on ne défile pas
 function knGo(tab, b) {
@@ -17374,12 +17379,61 @@ const paCty = s => { const v = String(s || ''); const i = v.lastIndexOf(', '); i
 const paDraft = s => { const m = /^(\d{4}): Rd (\d+), Pk (\d+)(?: \((\w+)\))?$/.exec(s || ''); return m ? `${m[1]}, ${mmOrd(+m[2])} tour, ${mmOrd(+m[3])} choix${m[4] ? ' (' + m[4] + ')' : ''}` : ''; };
 const PA_BT = { Left: 'à gauche', Right: 'à droite', Switch: 'des deux côtés', Both: 'des deux côtés' };
 const paBt = s => { const m = /^(\w+)\/(\w+)$/.exec(s || ''); return m && PA_BT[m[1]] && PA_BT[m[2]] ? `Frappe ${PA_BT[m[1]]}, lance ${PA_BT[m[2]]}` : ''; };
-function paFiche(a, sp) {
+function paFiche(a, sp, p) {
   const exp = /^(\d+)(st|nd|rd|th) Season$/.exec(a.displayExperience || ''); const cit = a.citizenship || (a.flag && a.flag.alt) || '';
-  const rows = [['Poste', amPos(sp, a.position)], ['Numéro', a.jersey ? 'n° ' + a.jersey : ''], ['Nationalité', COUNTRY_FR[cit] || cit], ['Né le', paDob(a.displayDOB)], ['À', a.displayBirthPlace ? paCty(a.displayBirthPlace) : ''],
+  return [['Poste', amPos(sp, a.position)], ['Numéro', a.jersey ? 'n° ' + a.jersey : ''], ['Nationalité', COUNTRY_FR[cit] || cit], [p.lk === 'wnba' ? 'Née le' : 'Né le', paDob(a.displayDOB)], ['À', a.displayBirthPlace ? paCty(a.displayBirthPlace) : ''],
     ['Âge', a.age ? a.age + ' ans' : ''], ['Taille', paCm(a.displayHeight)], ['Poids', paKg(a.displayWeight)], ['Au bâton et au lancer', paBt(a.displayBatsThrows)], ['Draft', paDraft(a.displayDraft)],
     ['Université', (a.college && a.college.name) || ''], ['Expérience', exp ? mmOrd(+exp[1]) + ' saison' : '']].filter(x => x[1]);
-  return rows.length ? bx('pafi', 'Fiche', '', `<div class="f1fi">${rows.map(([k, v]) => `<span><small>${esc(k)}</small><b>${esc(v)}</b></span>`).join('')}</div>`, 'f1box') : '';
+}
+/* ---------- la page d'un joueur, rangée (audit du 29 décembre 2026) ----------
+   L'Aperçu dit le présent : prochain match, saison, trois conclusions (« À savoir »), derniers matchs, actus. Le reste est à un toucher :
+   « Carrière » (« Stats » en football, où ESPN ne donne que la saison) reçoit records, caps, statistiques, distinctions et « Avec ou sans lui » ;
+   la fiche se déplie dans « Pour aller plus loin ». Rien n'est retiré, rien n'est calculé deux fois. */
+const paEl = p => p.lk === 'wnba' ? 'elle' : 'lui';
+function paKn(p, a) {
+  const out = [], add = (b, x) => { if (x) out.push(Object.assign({ tab: 'car', b }, x)); }; add('slb', paKnSl(p, a)); add('pamq', paKnMq(p)); add('pacb', paKnCa(p, a)); return out;
+}
+function paKnSl(p, a) {
+  const x = slSplit(p, a), el = paEl(p), t = `Avec ou sans ${el}`; if (!x) return ''; if (x.wait) return { wait: 1 };
+  if (x.ask) return { ic: 'duel', t, s: `À calculer, ${x.ask} compositions à lire` }; if (x.w.length < SL_MIN || x.o.length < SL_MIN) return '';
+  if (caHid(p.lk, x.tid) || x.w.concat(x.o).some(masked) && !SR.rev['c:' + p.lk + ':' + x.tid]) return { ic: 'eye', t, s: 'Bilan masqué, mode sans spoiler' };
+  const pc = l => { const r = slSum(l, x.tid); return Math.round(r.V / r.n * 100); }, w = pc(x.w), o = pc(x.o);
+  return { n: w + '\u00a0%', bad: w < o, t: `de victoires avec ${el}`, s: `${o}\u00a0% sans ${el}, sur ${x.o.length} matchs` };
+}
+// sa marque de la saison, ou celle que son dernier match vient de battre ; sa carrière à côté dès qu'elle est lue
+function paKnMq(p) {
+  if (!mqOk(p.lk)) return ''; const e = mqLoad(p.lk, p.id, true); if (!e.at || !e.G && e.p) return e.err ? '' : { wait: 1 }; if (!e.G) return '';
+  const l = e.l.filter(x => !paHide(p, x[0][1] * 1000)), car = e.done && e.ys.length > 1, R = (e.P || {}).r || {}, u = (q, v) => esc(mqTxt(q, v).slice(pjSh(v, q[4]).length + 1)), day = (r, y) => frDay(r[1] * 1000, y ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' });
+  const nw = mqNew(e, l)[0]; if (nw) return { n: pjSh(nw.v, nw.q[4]), t: `${u(nw.q, nw.v)}, record ${nw.car ? 'en carrière' : 'de la saison'}`, s: esc(`Battu le ${day(nw.r)}, ${pjSh(nw.old, nw.q[4])} jusque-là`) };
+  // « contre Dallas », « contre West Ham » : la ville en Amérique du Nord, où le surnom demanderait un article
+  const on = r => { const g = mqGame(r, e.lk, l.some(x => x[0] === r) ? e.cy : 0, e.cy), o = r[2] ? g.away : g.home, n = String(o.name || ''), c = o.short && o.short !== n && n.endsWith(' ' + o.short) && LEAGUES[p.lk].sport !== 'soccer' ? n.slice(0, -o.short.length - 1) : o.short || n; return 'Contre ' + c; };
+  for (let i = 0; i < e.G.length; i++) { const q = e.G[i], b = mqBest(l, i), c = car ? mqMax(R[q[0]], b) : null, eq = c && c[0] === b[0]; if (b && b[0] >= q[3]) return { n: pjSh(b[0], q[4]), t: `${u(q, b[0])}, record ${eq ? 'en carrière' : 'de la saison'}`, s: esc(c && !eq ? `${on(b[2])} · ${pjSh(c[0], q[4])} en carrière` : `${on(b[2])}, ${day(b[2])}`) }; }
+  for (let i = 0; car && i < e.G.length; i++) { const q = e.G[i], c = mqMax(R[q[0]], mqBest(l, i)); if (c && c[0] >= q[3]) return { n: pjSh(c[0], q[4]), t: `${u(q, c[0])}, record en carrière`, s: esc(`${on(c[2])}, ${day(c[2], 1)}`) }; }
+  return '';
+}
+function paKnCa(p, a) {
+  if (!caOk(p.lk)) return ''; const c = caLoad(p.lk, p.id); if (!c.l) return { wait: 1 }; const x = c.l[0]; if (!x) return '';
+  if (caHid(p.lk, String(((a || {}).team || {}).id || ''))) return { ic: 'eye', t: 'Ses prochains caps', s: 'Chiffres masqués, mode sans spoiler' };
+  return { n: srFmt(x.gap), t: `${esc(x.gap > 1 ? x.many : x.one)} avant les ${srFmt(x.m)}`, s: `${srFmt(x.t)} en carrière` };
+}
+// Pour aller plus loin : le duel, et la fiche dépliée sur place
+function paMore(p, a, sp) {
+  const rows = [], F = paFiche(a, sp, p), ok = 'fp:' + p.lk + ':' + p.id, on = !!SR.op[ok], el = p.lk === 'wnba', dob = paDob(a.displayDOB);
+  if (duOk(p.lk)) rows.push(`<div class="srr knr"><button class="srh" data-act="du-pick" data-w="p" data-lk="${esc(p.lk)}" data-id="${esc(p.id)}"><span class="srn ic">${svg('duel')}</span><span class="srt"><b>${el ? 'La' : 'Le'} comparer</b><small>Avec ${el ? 'une autre joueuse' : 'un autre joueur'}</small></span>${chevSvg()}</button></div>`);
+  if (F.length) rows.push(`<div class="srr knf${on ? ' on' : ''}"><button class="srh" data-act="sr-o" data-k="${esc(ok)}" aria-expanded="${on}"><span class="srn ic">${svg('info')}</span><span class="srt"><b>${el ? 'Fiche de la joueuse' : 'Fiche du joueur'}</b>${dob ? `<small>${el ? 'Née' : 'Né'} le ${esc(dob)}</small>` : ''}</span>${chevSvg()}</button>${on ? F.map(([k, v]) => `<div class="frow2"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('') : ''}</div>`);
+  return rows.length ? bx('plb', 'Pour aller plus loin', '', rows.join(''), 'knbx') : '';
+}
+const paDuo = (x, y) => x && y ? `<div class="pgcols"><div class="pgc1">${x}</div><div class="pgc2">${y}</div></div>` : x + y;
+function paOver(p, c, sp, rg) {
+  const a = c.a, nx = paNext(p, c.ov), pl = paMore(p, a, sp);
+  const ns = teamNews(p, { info: { name: a.displayName || '' } }).concat(rgNews(paNews(p))).sort((x, y) => (y.date || 0) - (x.date || 0)).filter((n, i, l) => (!rg || UI.rgNw || (n.date || 0) <= rg.d) && l.findIndex(m => norm(m.title) === norm(n.title)) === i).slice(0, 3);
+  const nw = ns.length ? bx('paan', 'Dernières actus', clMore('pg-tab', 'news', 'Tout voir'), `<div class="lht2">${ns.map(lhRow).join('')}</div>`, 'news') : '';
+  if (rg) return paDuo(nx + rgGate(rg), nw + pl); const su = paSum(a, sp), kn = knList(paKn(p, a)), la = paLast(p, c.ov, sp);
+  if (!DUO.matches) return nx + su + kn + la + nw + pl; return nx ? paDuo(nx + su + la, kn + nw + pl) : paDuo(su + la + pl, kn + nw); // sans prochain match, la gauche prend la dernière boîte : les deux colonnes finissent ensemble
+}
+function paCar(p, c, sp) {
+  const a = c.a, mq = mqBox(p), ca = paCaps(p, a), sl = slBox(p, a), st = paSplits(c.ov), aw = paAwards(c.ov);
+  return clFold(p, DUO.matches ? (ca || aw ? paDuo(mq + sl, ca + aw) : paDuo(mq, sl)) + st : sp === 'soccer' ? mq + st + sl : mq + ca + sl + st + aw);
 }
 // les actus ESPN du joueur (en anglais), ajoutées à celles des flux qui le nomment
 function paNews(p) {
@@ -17411,17 +17465,12 @@ function paPage(p) {
   const sub = [amPos(sp, a.position), COUNTRY_FR[cit] || cit].filter(Boolean).map(esc).join(' · ');
   const stats = [a.jersey ? ['n° ' + a.jersey, 'numéro'] : null, a.age ? [String(a.age), 'ans'] : null, paCm(a.displayHeight) ? [paCm(a.displayHeight), 'taille'] : null].filter(Boolean);
   const h = pgHeader(p, { hc: col, tile: '#ffffff', logo: paHs(a), abbr: initials(name), name, sub: sub + (sub && club ? ' · ' : '') + club, stats,
-    followable: !!name, spoOk: false, fol, folLab: p.lk === 'wnba' ? 'Suivie' : 'Suivi', tabs: [['res', 'Aperçu'], ['games', 'Matchs'], ['news', 'Actus']] });
+    followable: !!name, spoOk: false, fol, folLab: p.lk === 'wnba' ? 'Suivie' : 'Suivi', tabs: [['res', 'Aperçu'], ['games', 'Matchs'], ['car', sp === 'soccer' ? 'Stats' : 'Carrière'], ['news', 'Actus']] });
   let b = ''; if (c.a) paSch(p.lk, p.id);
   if (!c.a && (c.p || !c.at)) b = pgSkel();
   else if (p.tab === 'news') { const rg = !UI.rgNw && rgAth(p); b = (rg ? rgNwBox(rg) : '') + newsFeed(p, { info: { name }, more: paNews(p) }); }
   else if (p.tab === 'games') b = paGames(p, sp);
-  else if (c.a) {
-    const rg = rgAth(p); // un match de son club est gardé pour plus tard
-    b = rg ? duBtn('p', p) + paNext(p, c.ov) + rgGate(rg) + paFiche(a, sp) : duBtn('p', p) + paNext(p, c.ov) + paSum(a, sp) + slBox(p, a) + mqBox(p) + paCaps(p, a) + paLast(p, c.ov, sp) + paSplits(c.ov) + paAwards(c.ov) + paFiche(a, sp);
-    const ns = teamNews(p, { info: { name } }).concat(rgNews(paNews(p))).sort((x, y) => (y.date || 0) - (x.date || 0)).filter((n, i, l) => (!rg || UI.rgNw || (n.date || 0) <= rg.d) && l.findIndex(m => norm(m.title) === norm(n.title)) === i).slice(0, 3);
-    if (ns.length) b += bx('paan', 'Dernières actus', `<button class="bxp" data-act="pg-tab" data-k="news"><span>Tout voir</span>${chevSvg()}</button>`, `<div class="lht2">${ns.map(lhRow).join('')}</div>`, 'news');
-  }
+  else if (c.a) { const rg = rgAth(p); b = p.tab === 'car' ? rg ? rgGate(rg) : paCar(p, c, sp) : paOver(p, c, sp, rg); } // rg : un match de son club est gardé pour plus tard
   return h + `<div class="pgbody">${b || pgEmpty()}</div>`;
 }
 /* Pour toi : tes joueurs suivis, leur dernier match (leurs chiffres et le score, masqués en mode sans spoiler) et le prochain ;
@@ -19220,7 +19269,7 @@ function caPump() {
     o.p = getJSON(paApi(lk, id, 'stats'), { timeout: 8000 }).then(j => { o.l = caParse(lk, j); o.at = now(); }).catch(() => { o.at = now() - 5 * HOUR; o.l = o.l || []; })
       .finally(() => { o.p = null; SR.n--; caPump(); srRedraw(); }); }
 }
-function srRedraw() { clearTimeout(SR.t); SR.t = setTimeout(() => { const p = pgTop(); if (p && (p.kind === 'team' || p.kind === 'ath') && ['res', 'squad'].includes(p.tab || 'res')) renderPage(); }, 80); }
+function srRedraw() { clearTimeout(SR.t); SR.t = setTimeout(() => { const p = pgTop(); if (p && (p.kind === 'team' || p.kind === 'ath') && ['res', 'squad', 'car'].includes(p.tab || 'res')) renderPage(); }, 80); }
 const caHid = (lk, tid) => { if (SR.rev['c:' + lk + ':' + tid]) return false; const k = catClub(lk, String(tid || '')); return !!rgT(lk, tid) || !!S.spoiler[lk] || !!(k && S.spoiler[k]); };
 function caRow(a, x, tap) {
   const pc = Math.max(4, Math.min(100, Math.round((x.t - x.from) / (x.m - x.from) * 100)));
@@ -19294,7 +19343,7 @@ function slBox(p, a) {
   const x = slSplit(p, a); if (!x) return ''; const el = p.lk === 'wnba', T = `Avec ou sans ${el ? 'elle' : 'lui'}`;
   if (x.wait) return bx('slb', T, '', x.n ? `<p class="bxs slw" aria-live="polite">Lecture des compositions : ${x.i} sur ${x.n}</p><div class="skel"></div>` : '<div class="skel"></div>', 'slbx');
   const tn = (a.team || {}).displayName || ''; if (x.ask) return bx('slb', T, '', `<p class="bxs">Pour comparer, FanSight doit lire ${x.ask} compositions d’équipe (environ ${(x.ask * SL_KO / 1000).toFixed(1).replace('.', ',')} Mo), une seule fois pour tout l’effectif.</p><button class="btn s slgo" data-act="sl-go" data-k="soccer:${esc(x.tid)}">Comparer</button>`, 'slbx');
-  if (x.w.length < SL_MIN || x.o.length < SL_MIN) return '';
+  if (x.w.length < SL_MIN || x.o.length < SL_MIN) return SL.go['soccer:' + x.tid] ? bx('slb', T, '', `<p class="bxs">Compositions lues : ${x.o.length ? `${mxPl(x.o.length, 'match', 'matchs')} sans ${el ? 'elle' : 'lui'}, ${mxPl(x.w.length, 'match', 'matchs')} avec` : `aucun match sans ${el ? 'elle' : 'lui'}`}. Il en faut au moins ${SL_MIN} de chaque pour comparer.</p>`, 'slbx') : ''; // demandé au bouton : la réponse, même quand il n’y a rien à comparer
   if (caHid(p.lk, x.tid) || x.w.concat(x.o).some(masked) && !SR.rev['c:' + p.lk + ':' + x.tid]) return bx('slb', T, '', `<div class="lhempty"><b>Bilan masqué</b><span>Mode sans spoiler : les victoires et les défaites restent cachées.</span><button class="btn s" data-act="sr-rev" data-k="${esc('c:' + p.lk + ':' + x.tid)}">${svg('eye')}Révéler</button></div>`, 'slbx');
   const L = LEAGUES[p.lk], soc = !!x.soc, W = slSum(x.w, x.tid), O = slSum(x.o, x.tid), nul = soc || W.N + O.N > 0, dec = v => v.toFixed(1).replace('.', ','); const pct = r => Math.round(r.V / r.n * 100);
   const col = (lab, r) => `<div><small>${lab}</small><b>${pct(r)}\u00a0%</b><span>de victoires</span><i style="--p:${pct(r)}%"></i><em>${r.n} matchs</em></div>`;
@@ -19899,11 +19948,11 @@ const duTk = s => s.lk + ':' + s.id;
 const duNum = v => { if (v == null || v === '') return NaN; if (typeof v === 'number') return v; const m = /-?\d+(?:[.,]\d+)?/.exec(String(v).replace(/\u202f/g, '')); return m ? parseFloat(m[0].replace(',', '.')) : NaN; };
 const duFix = (v, n) => isFinite(v) ? v.toFixed(n).replace('.', ',') : '';
 const duFmt = v => { const r = String(v == null ? '' : v); const pl = /^\+/.test(r); const t = paNum(r.replace(/^\+/, '')).replace(/^(-?),/, '$10,'); return (pl ? '+' : '') + t; };
-// le bouton de la page d'un club ou d'un joueur
-function duBtn(w, p) {
+// le bouton de la page d'une sélection ; un club et un joueur ont leur ligne dans « Pour aller plus loin »
+function duBtn(p) {
   if (!duOk(p.lk)) return ''; const L = LEAGUES[p.lk];
-  const what = w === 'p' ? (p.lk === 'wnba' ? 'une autre joueuse' : 'un autre joueur') : L.nat ? 'une autre sélection' : L.sport === 'soccer' ? 'un autre club' : 'une autre équipe';
-  return `<button class="dugo" data-act="du-pick" data-w="${w}" data-lk="${esc(p.lk)}" data-id="${esc(p.id)}">${svg('duel')}<span>Comparer avec ${what}</span>${chevSvg()}</button>`;
+  const what = L.nat ? 'une autre sélection' : L.sport === 'soccer' ? 'un autre club' : 'une autre équipe';
+  return `<button class="dugo" data-act="du-pick" data-w="t" data-lk="${esc(p.lk)}" data-id="${esc(p.id)}">${svg('duel')}<span>Comparer avec ${what}</span>${chevSvg()}</button>`;
 }
 /* ---------- le choix du second côté : une feuille, tes clubs d'abord, puis ceux de la ligue ; pour un joueur, un club puis son effectif ---------- */
 function duClubs(u) {
@@ -20663,7 +20712,7 @@ document.addEventListener('click', e => {
     case 'cr-rev': if (k) CR.rev[k] = true; if (UI.view === 'home' && t.closest('#v-home')) renderHome(); else renderPage(); break;
     case 'hs-go': HS.go[k] = 1; renderPage(); break; // lire les saisons passées du club
     case 'sl-go': SL.go[k] = 1; renderPage(); break; // « Avec ou sans lui » : lire les compositions du club
-    case 'sr-o': if (k) SR.op[k] = !SR.op[k]; if (t.closest('#match-in')) renderMatch(); else renderPage(); break;
+    case 'sr-o': if (k) SR.op[k] = !SR.op[k]; fdDraw(t, a, k); break;
     case 'sr-rev': if (k) SR.rev[k] = true; if (t.closest('#match-in')) renderMatch(); else renderPage(); break;
     case 'ry-m': { const id = t.dataset.id; if (id && findGame(id)) openMatch(id); break; }
     case 'yr-open': yrOpen(k || ''); break;
@@ -20703,7 +20752,7 @@ document.addEventListener('click', e => {
     case 'page-league': e.stopPropagation(); openLeague(k); break;
     case 'pg-back': if (!knBack()) pgBack(); break;
     case 'kn': knGo(k, t.dataset.v); break;
-    case 'mth': { const h = t.closest('#v-home'), m = t.closest('#match-in'), p = h ? HM : m ? MD : pgTop(); if (!p) break; p.mt = p.mt || {}; p.mt[k] = !p.mt[k]; if (h) hmDraw(a, k); else if (m) renderMatch(); else renderPage(); break; }
+    case 'mth': { const h = t.closest('#v-home'), m = t.closest('#match-in'), p = h ? HM : m ? MD : pgTop(); if (!p) break; p.mt = p.mt || {}; p.mt[k] = !p.mt[k]; if (h) hmDraw(a, k); else fdDraw(t, a, k); break; }
     case 'md-c': UI.mdc = k; renderMatch(); break;
     case 'md-h': { const g = findGame(UI.match), key = 'h2:' + k; SR.op[key] = !SR.op[key]; if (g && SR.op[key]) amH2HLoad(g, { id: k }); renderMatch(); break; }
     case 'pt-o': HM.op[k] = !HM.op[k]; hmDraw(a, k); break;
