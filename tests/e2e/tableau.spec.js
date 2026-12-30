@@ -119,22 +119,21 @@ test('l’historique : les saisons d’avant, leur champion et leur tableau, pui
   await expect(page.locator('#page')).toContainText('Édition 2024-25');
 });
 
-// demande du 27 décembre 2026 : un tableau d'une saison passée quitte sa place pour « La saison passée », à la fin de l'accueil
-test('accueil de la NBA : « La saison passée » à la fin, le champion en tête, et « Le tableau complet »', async ({ page }) => {
+// demande du 27 décembre 2026 : un tableau d'une saison passée quitte sa place pour « La saison passée », à la fin de l'accueil ;
+// depuis le 30 décembre 2026, une ligne de « Pour aller plus loin », qui ouvre le tableau complet
+test('accueil de la NBA : « La saison passée » à la fin, le champion en tête, et le tableau complet', async ({ page }) => {
   await boot(page, { store: store() }); await homeReady(page);
   await page.locator('#v-home .comps .spt[data-k="nba"]').click();
-  const box = page.locator('#v-home .lbx', { has: page.locator('.kot') });
-  await expect(box).toHaveCount(1, { timeout: 20000 });
-  await expect(box.locator('.bxh h2')).toHaveText('La saison passée');
-  await expect(box).toContainText('Playoffs 2026');
-  await expect(box.locator('.kochamp')).toContainText('Champion');
-  await expect(box.locator('.kochamp b')).toHaveText('New York Knicks');
-  await expect(box.locator('.kochamp small')).toHaveText('Finale NBA · 4 victoires à 1 contre Spurs');
-  // elle vient après le dossier, les joueurs et les clubs restent en dessous
+  const box = page.locator('#v-home section[aria-labelledby="lhpl"]'), l = box.locator('[data-act="ko-all"]');
+  await expect(l).toBeVisible({ timeout: 20000 });
+  await expect(l.locator('b')).toHaveText('La saison passée');
+  await expect(l.locator('small')).toHaveText('New York Knicks, champion. 4 victoires à 1 contre Spurs');
+  // la dernière boîte de la page, sans tableau dans l'accueil
   const hs = await page.locator('#v-home .lbx .bxh h2').allTextContents();
-  expect(hs).not.toContain('Tableau');
-  expect(hs.indexOf('La saison passée')).toBeGreaterThan(hs.indexOf('Classement'));
-  await box.locator('[data-act="ko-all"]').click();
+  expect(hs).not.toContain('Tableau'); expect(hs[hs.length - 1]).toBe('Pour aller plus loin');
+  await l.click();
+  await expect(page.locator('#page .kochamp b')).toHaveText('New York Knicks');
+  await expect(page.locator('#page .kochamp small')).toHaveText('Finale NBA · 4 victoires à 1 contre Spurs');
   await expect(page.locator('#page .kocol .kohd').first()).toHaveText('1er tour');
 });
 

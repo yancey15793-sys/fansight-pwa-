@@ -61,7 +61,8 @@ test('les pages : club, ligue et match suivant attendent aussi, puis tout revien
 });
 
 test('le classement se révèle seul, sans révéler le match', async ({ page }) => {
-  await start(page, { later: KEPT }); await page.evaluate(() => openLeague('nba', 'table')); const p = page.locator('#page'); await p.locator('[data-act="rg-std"]').click();
+  await start(page, { later: KEPT }); await page.evaluate(() => openLeague('nba', 'table')); const p = page.locator('#page'); await expect(p.locator('.lhempty')).toHaveCount(1); await expect(p.locator('.lhdp')).toHaveCount(0); // une seule boîte masquée
+  await p.locator('[data-act="rg-std"]').click(); await expect(p.locator('.lhdp h2')).toHaveText(['La course', 'Si ça s’arrêtait ce soir']);
   await expect(p.locator('.lhempty')).toHaveCount(0); await expect(p).toContainText('Knicks'); expect(await page.evaluate(id => [Object.keys(S.later), masked(findGame(id))], FIN)).toEqual([[FIN], true]);
 });
 
