@@ -67,7 +67,7 @@ test.describe('iPad couché', () => {
     await expect(page.locator('#v-games .gbx').nth(1)).toBeVisible();
     const v = await page.locator('#v-games').boundingBox();
     expect(v.width).toBeGreaterThan(1366 - 96 - 30); // toute la largeur à droite de la navigation
-    expect(await cols(page, '#v-games .gbx')).toBe(2);
+    expect(await cols(page, '#v-games .gbx .mrow')).toBe(2);
     await go(page, 'news');
     await page.locator('[data-act="ntab"][data-k="rc"]').click();
     await expect(page.locator('#v-news .tbucket').first()).toBeVisible();
@@ -108,7 +108,7 @@ test.describe('iPad debout', () => {
     await homeReady(page);
     await go(page, 'games');
     await expect(page.locator('#v-games .gbx').nth(1)).toBeVisible();
-    expect(await cols(page, '#v-games .gbx')).toBe(2);
+    expect(await cols(page, '#v-games .gbx .mrow')).toBe(2);
     expect(await noOverflow(page)).toBeLessThanOrEqual(0);
   });
 });
@@ -120,7 +120,7 @@ test.describe('ordinateur', () => {
     await homeReady(page);
     await go(page, 'games');
     await expect(page.locator('#v-games .gbx').nth(2)).toBeVisible();
-    expect(await cols(page, '#v-games .gbx')).toBe(3);
+    expect(await cols(page, '#v-games .gbx .mrow')).toBe(3);
     await go(page, 'me');
     await expect(page.locator('#v-me')).toHaveCSS('column-count', '3');
     expect(await noOverflow(page)).toBeLessThanOrEqual(0);

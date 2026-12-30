@@ -27,7 +27,8 @@ for (const width of [320, 390]) {
         const out = { rows: 0, over: [], split: [], wide: 0, boxes: 0 };
         for (const off of [-1, 0, 1]) {
           await loadDay(ymd(dayOf(off))); UI.day = off; renderGames();
-          out.boxes = Math.max(out.boxes, document.querySelectorAll('#v-games .gbx').length);
+          document.querySelectorAll('#v-games [data-act="gm-o"][aria-expanded="false"]').forEach(b => b.click()); // les lignes des autres compétitions (C97)
+          out.boxes = Math.max(out.boxes, document.querySelectorAll('#v-games .gbh').length);
           document.querySelectorAll('#v-games .mrow').forEach(row => {
             out.rows++; if (row.scrollWidth > row.clientWidth + 1) out.over.push(row.textContent.trim().slice(0, 60));
             row.querySelectorAll('.tline .nm').forEach(s => { const lh = parseFloat(getComputedStyle(s).lineHeight) || 20.8;

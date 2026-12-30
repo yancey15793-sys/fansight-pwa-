@@ -2642,14 +2642,13 @@ html.lgx-drag nav.main button[data-hv]{color:var(--tx);font-weight:600}html.lgx-
   .sql{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px 24px}
   .cgr{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
 }
+@media (min-width:1000px) and (max-width:1599px) and (min-height:500px){.gmain .gbl .mrow:nth-child(2n+1):nth-last-child(-n+2),.gmain .gbl .mrow:nth-child(2n+1):nth-last-child(-n+2)~.mrow{border-bottom:0}}
+@media (min-width:1600px) and (min-height:500px){.gmain .gbl .mrow:nth-child(3n+1):nth-last-child(-n+3),.gmain .gbl .mrow:nth-child(3n+1):nth-last-child(-n+3)~.mrow{border-bottom:0}}
 @media (min-width:1000px) and (min-height:500px){
-  /* Matchs : les boîtes des compétitions côte à côte, les titres et la barre des jours sur toute la largeur */
-  .gmain{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
-  .gmain>*{grid-column:1/-1}
-  .gmain .gbl:not(.f1prog){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px;align-items:start}
-  .gmain .gbl .mrow:nth-last-child(2):nth-child(odd){border-bottom:0}
+  /* Matchs : chaque boîte prend toute la largeur et range ses matchs en colonnes */
+  .gmain{display:grid;grid-template-columns:minmax(0,1fr);align-items:start}
+  .gmain .gbl:not(.f1prog),.gmain .tmlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px;align-items:start}
   .gmgo .mpbt{grid-template-columns:40px minmax(0,1fr) 16px;grid-template-rows:none;gap:12px;align-items:center;padding:12px 16px;border-radius:24px}.gmgo .mpbt .chev{display:block}
-  .gmain .tmlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}
   /* Actus : L'édition en deux colonnes de boîtes (la une, les carrousels et le mercato sur toute la largeur), Le fil en grille */
   .ned{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
   .ned>*{grid-column:1/-1}
@@ -2684,7 +2683,7 @@ html.lgx-drag nav.main button[data-hv]{color:var(--tx);font-weight:600}html.lgx-
   #match .mtabs+div:has(>div>.ptable){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;align-items:start}
 }
 @media (min-width:1600px) and (min-height:500px){
-  .gmain,.mdbody:has(>.mdday+.mdday){grid-template-columns:repeat(3,minmax(0,1fr))}
+  .gmain .gbl:not(.f1prog),.gmain .tmlist,.mdbody:has(>.mdday+.mdday){grid-template-columns:repeat(3,minmax(0,1fr))}
   #v-news .tbucket+div,.ncs2{grid-template-columns:repeat(3,minmax(0,1fr))}
   #v-me.on{column-count:3}
 }
@@ -7559,10 +7558,10 @@ function tline(t, g, hide) {
 // `o.box` : dans la boîte de sa compétition, dont l'en-tête dit déjà le nom et le diffuseur
 function mrow(g, o = {}) {
   const hide = masked(g), s = gStatus(g), lv = g.state === 'in', pre = g.state === 'pre', e = enjeu(g), late = S.later[g.id], tv = TV_FR[g.lk];
-  const eye = hide ? `<span class="lk">${svg('eye')}${late ? 'À REGARDER PLUS TARD' : 'SANS SPOILER'}</span>` : '', nm = o.box ? '' : `<span>${esc(LEAGUES[g.lk].name + (pre && tv ? ' · ' + tv : ''))}</span>`;
+  const eye = hide && !lv ? `<span class="lk">${svg('eye')}${late ? 'À REGARDER PLUS TARD' : 'SANS SPOILER'}</span>` : '', nm = o.box ? '' : `<span>${esc(LEAGUES[g.lk].name + (pre && tv ? ' · ' + tv : ''))}</span>`;
   // sous l'heure : « Dans 2 h » quand ça approche, le diffuseur s'il n'est pas dit plus haut, le stade. Un match fini : « Fin » suffit, le jour est dans la barre
   const sub = pre ? [s.sub === g.tv ? (tv ? '' : g.tv) : s.sub === 'À venir' ? '' : s.sub, g.venue].filter(Boolean) : lv ? [s.sub].filter(Boolean) : [];
-  const st = hide ? `<div class="st"><small>Score masqué</small>${late ? '' : `<span class="btn s ghost" data-act="reveal" data-id="${g.id}" role="button">Révéler</span>`}</div>`
+  const st = hide ? `<div class="st">${lv ? '<b class="lv"><span class="dot"></span><span class="sr">En </span>Direct</b>' : ''}<small>Score masqué</small>${late ? '' : `<span class="btn s ghost" data-act="reveal" data-id="${g.id}" role="button">Révéler</span>`}</div>`
     : `<div class="st"><b class="${s.cls}">${lv ? '<span class="dot"></span><span class="sr">En direct, </span>' : ''}${esc(s.top)}</b>${sub.map(x => `<small>${esc(x)}</small>`).join('')}</div>`;
   const [a, b] = awayFirst(g) ? [g.away, g.home] : [g.home, g.away];
   return `<button class="mrow" data-act="match" data-id="${g.id}">${eye || nm ? `<span class="meta">${eye}${nm}</span>` : ''}<div class="teams">${tline(a, g, hide)}${tline(b, g, hide)}</div>${st}<svg class="chev" viewBox="0 0 24 24">${I.chev}</svg>${e ? `<span class="enj">${esc(e)}</span>` : ''}</button>`;
@@ -7914,7 +7913,7 @@ function gmBox(k, lv, sm, rows, cls = '', fold) {
   if (!fold) return `<section class="gbx" aria-labelledby="gl-${k}"><button class="gbh" data-act="g-league" data-k="${k}">${hd}</button><div class="gbl${cls}">${rows}</div></section>`;
   return `<div class="gmr${on ? ' on' : ''}"><button class="gbh" data-act="gm-o" data-k="${k}" aria-expanded="${on}">${hd}</button>${on ? `<div class="gbl${cls}">${rows}</div><button class="gmlk" data-act="g-league" data-k="${k}"><span>Voir la page ${esc(L.name)}</span>${chevSvg()}</button>` : ''}</div>`;
 }
-const gmRest = (rows, n, seul) => rows ? `<div class="gsec"><span class="eyebrow">${seul ? 'Toutes les compétitions' : 'Les autres compétitions'}</span></div><section class="gbx gmrs" aria-label="${seul ? 'Toutes les compétitions' : 'Les autres compétitions'}">${rows}</section>` : '';
+const gmRest = (rows, seul) => rows ? `<div class="gsec"><span class="eyebrow">${seul ? 'Toutes les compétitions' : 'Les autres compétitions'}</span></div><section class="gbx gmrs" aria-label="${seul ? 'Toutes les compétitions' : 'Les autres compétitions'}">${rows}</section>` : '';
 // le prochain match de tes clubs, quand le jour choisi n'en a pas ; le calendrier de chaque club est celui de Pour toi (loadNext)
 function gmNext() {
   const ks = S.clubs.filter(k => TEAMS[k] && TEAMS[k].espn && !isSoloK(k)); if (!ks.length) return '';
@@ -7939,25 +7938,26 @@ function renderGames() {
   const mineL = S.leagues.filter(k => byLg[k]);
   const rest = LEAGUE_ORDER.filter(k => byLg[k] && !mineL.includes(k)).sort((x, y) => SPORT_ORDER.indexOf(LEAGUES[x].sport) - SPORT_ORDER.indexOf(LEAGUES[y].sport));
   // Formule 1 : les séances du jour (chargées quand on la suit, ou déjà là)
-  if (f1Followed()) f1Load(); const f1b = f1GamesBox(key, !f1Followed());
+  if (f1Followed()) f1Load();
   // les sports sans journées (Formule 1, tennis) : leurs boîtes du jour, avec tes compétitions si tu les suis
   if (mmFollowed()) mmLoad();
-  const sb = [[f1b, f1Followed()]].concat(['atp', 'wta'].map(lk => { if (tnFollowed(lk)) tnLoad(lk); return [tnGamesBox(lk, key, !tnFollowed(lk)), tnFollowed(lk)]; }), [[mmGamesBox(key, !mmFollowed()), mmFollowed()]]).filter(x => x[0]);
-  const sbM = sb.filter(x => x[1]).map(x => x[0]).join(''), sbR = sb.filter(x => !x[1]).map(x => x[0]).join('');
+  ['atp', 'wta'].forEach(lk => { if (tnFollowed(lk)) tnLoad(lk); });
+  const solo = [['f1', f1Followed(), f => f1GamesBox(key, f)], ['atp', tnFollowed('atp'), f => tnGamesBox('atp', key, f)], ['wta', tnFollowed('wta'), f => tnGamesBox('wta', key, f)], ['ufc', mmFollowed(), f => mmGamesBox(key, f)]].filter(x => x[2](!x[1]));
+  const sbM = solo.filter(x => x[1]).map(x => x[2]()).join(''), soloR = solo.filter(x => !x[1]);
+  // rien à toi ce jour-là : la première des autres s'ouvre seule, la page montre toujours un match
+  GM.auto = !fav.length && !mineL.length && !sbM ? rest[0] || (soloR[0] || [''])[0] : '';
+  const sbR = soloR.map(x => x[2](true)).join(''), nx = fav.length ? '' : gmNext();
   const box = (k, fold) => { const gs = byLg[k].slice().sort(byT); return gmBox(k, gs.filter(g => g.state === 'in').length, fold ? gmSum(gs) : gmN(gs.length) + gmTv(k, gs), gs.map(g => mrow(g, { box: 1 })).join(''), '', fold); };
   let h = `<div class="vfix"><div class="vin"><header class="top"><div class="brand"><h1>Matchs</h1>${day && day.demo ? '<span class="pill">Démo</span>' : ''}</div></header></div></div><div class="vspace"></div><div class="gmain">` + daysStrip() + gmGo();
   if (day && !day.demo && !day.off && day.ko && day.ko.length) h += staleLine(day);
   if (!day) h += `<div class="sec">${'<div class="skel"></div>'.repeat(6)}</div>`;
   else if (day.off) h += offEmpty(false);
-  else if (!games.length && !sb.length) h += `<div class="empty"><b>Aucun match ce jour-là</b><span>Choisis un autre jour dans la barre au-dessus.</span></div>${gmNext()}`;
-  else if (!games.length) h += `<div class="gsec"><span class="eyebrow">${esc(lab)}</span></div>${sbM}${gmRest(sbR)}`;
+  else if (!games.length && !solo.length) h += `<div class="empty"><b>Aucun match ce jour-là</b><span>Choisis un autre jour dans la barre au-dessus.</span></div>${nx}`;
+  else if (!games.length && !nx) h += `<div class="gsec"><span class="eyebrow">${esc(lab)}</span></div>${sbM}${gmRest(sbR, !sbM)}`;
   else {
-    const nx = fav.length ? '' : gmNext();
     h += `<section class="sec" aria-labelledby="gf"><div class="sechead"><div><span class="eyebrow">${esc(lab)}</span><h2 class="h2" id="gf">Tes favoris</h2></div><span class="count">${fav.length ? gmN(fav.length) : nx ? 'Aucun match' : ''}</span></div>${fav.length ? `<div class="tmlist">${fav.map(g => mrow(g)).join('')}</div>` : nx || (S.fav.length ? '<p class="gnone">Aucun match de tes clubs ce jour-là.</p>' : '<p class="gnone">Tu ne suis encore aucun club ni aucune ligue.</p>')}</section>`;
     if (mineL.length || sbM) h += `<div class="gsec"><span class="eyebrow">Tes compétitions</span></div>${mineL.map(k => box(k)).join('')}${sbM}`;
-    // rien à toi ce jour-là : la première des autres s'ouvre seule, la page montre toujours un match
-    GM.auto = !fav.length && !mineL.length && !sbM ? rest[0] || '' : '';
-    h += gmRest(rest.map(k => box(k, true)).join('') + sbR, rest.length + sb.filter(x => !x[1]).length, !mineL.length && !sbM);
+    h += gmRest(rest.map(k => box(k, true)).join('') + sbR, !mineL.length && !sbM);
   }
   h += `<div style="height:28px"></div></div>`;
   const fix = fsPatch($('#v-games'), FS_WIN(), h, 'games'); fixLayout($('#v-games')); fix(); // demande n° 61
