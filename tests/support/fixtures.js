@@ -67,4 +67,12 @@ export async function method(box) {
   await expect(b).toHaveAttribute('aria-expanded', 'true');
   await expect(box.locator('.bxs')).toBeVisible();
 }
+// la fiche d'un joueur se déplie dans « Pour aller plus loin » (C96)
+export async function fiche(page) {
+  const l = page.locator('#page section[aria-labelledby="plb"] .knf'), b = l.locator('.srh');
+  await expect(b).toBeVisible({ timeout: 15000 });
+  if (await b.getAttribute('aria-expanded') === 'false') await b.click();
+  await expect(b).toHaveAttribute('aria-expanded', 'true');
+  return l;
+}
 export { expect };

@@ -7721,6 +7721,8 @@ const nightWord = gs => gs.some(g => { const h = new Date(g.date).getHours(); re
 const HM = { tab: 'home', mt: {}, op: {}, wk: '' }; // ce qui est déplié sur l'accueil, le temps de la visite
 // redessiner l'accueil sans perdre le bouton touché (clavier, lecteur d'écran)
 function hmDraw(act, k) { renderHome(); const b = [...$$('#v-home [data-act="' + act + '"]')].find(x => x.dataset.k === k); if (b && document.activeElement !== b) b.focus({ preventScroll: true }); }
+// la même chose sur une page ou un match : une ligne ou une méthode qui se déplie garde le focus
+function fdDraw(t, act, k) { const m = t.closest('#match-in'); if (m) renderMatch(); else renderPage(); const b = [...$$((m ? '#match-in' : '#page-in') + ' [data-act="' + act + '"]')].find(x => x.dataset.k === k); if (b && document.activeElement !== b) b.focus({ preventScroll: true }); }
 const ptMore = (key, n, tot) => tot > n + 1 ? `<button class="ptmr" data-act="pt-o" data-k="${key}" aria-expanded="${!!HM.op[key]}"><span>${HM.op[key] ? 'Réduire' : 'Voir les ' + tot}</span>${chevSvg()}</button>` : '';
 const ptCut = (key, n, a) => HM.op[key] || a.length <= n + 1 ? a : a.slice(0, n);
 const ptGo = (v, label) => `<button class="bxp" data-act="go" data-v="${v}"><span>${esc(label)}</span>${chevSvg()}</button>`;
@@ -14313,7 +14315,7 @@ function teamPage(p) {
   if (p.tab === 'palm') b = teamPalm(p, palN);
   else if (!d) b = pgSkel();
   else if (rg && ['table', 'stats', 'sea'].includes(p.tab)) b = rgGate(rg);
-  else if (rg && p.tab === 'res') b = duBtn('t', p) + teamNext(p, LEAGUES[p.lk].nat ? tmGames(p, d) : d.games) + rgGate(rg) + teamYt(p, tmGames(p, d));
+  else if (rg && p.tab === 'res') b = duBtn(p) + teamNext(p, LEAGUES[p.lk].nat ? tmGames(p, d) : d.games) + rgGate(rg) + teamYt(p, tmGames(p, d));
   else if (p.tab === 'res') b = teamOverview(p, d, T, info);
   else if (p.tab === 'matchs') b = teamCal(p, d); else if (p.tab === 'sea') b = teamSeaTab(p, d); else if (p.tab === 'stats') b = teamStats(p, d); else if (p.tab === 'table') b = standTab(p, p.id);
   else if (p.tab === 'squad') b = teamSquad(p, d, hc);
@@ -14346,7 +14348,7 @@ function teamOverview(p, d, T, info) {
   const se = nt ? NI && NI.gp ? NI.e : null : ruIs(p.lk) && !+stv(standEntry(p.lk, p.id) || {}, ['gamesPlayed']) ? null : standEntry(p.lk, p.id); const cs = nt ? NI ? NI.st : null : D.stand[p.lk], clk = (NC && NC.lk) || p.lk;
   const soc = euSp(L.sport), ru = ruIs(p.lk), pts = soc || L.sport === 'hockey';
   if (L.nat) tcupLoad(p); // prochain match et forme sur toutes ses compétitions
-  const gs = LEAGUES[p.lk].nat ? tmGames(p, d) : d.games; let b = duBtn('t', p) + teamNext(p, gs) + ntBox(p, nt) + teamWeek(p) + teamAhead(p) + teamYear(p, T, info) + teamRhythm(p, info) + teamRace(p) + teamSoon(p) + teamForm(p, gs) + teamStreaks(p) + teamGoals(p, info);
+  const gs = LEAGUES[p.lk].nat ? tmGames(p, d) : d.games; let b = duBtn(p) + teamNext(p, gs) + ntBox(p, nt) + teamWeek(p) + teamAhead(p) + teamYear(p, T, info) + teamRhythm(p, info) + teamRace(p) + teamSoon(p) + teamForm(p, gs) + teamStreaks(p) + teamGoals(p, info);
   b += teamYt(p, tmGames(p, d)); // résumés vidéo officiels des derniers matchs
   // demande n° 34 : les joueurs clés de la saison, puis la dernière composition (avec les matchs de coupe déjà chargés)
   const ag = tmGames(p, d); if (!ru) b += teamKeys(p, ag) + teamCaps(p, d) + teamXI(p, ag, d) + teamClose(p);
@@ -19946,11 +19948,11 @@ const duTk = s => s.lk + ':' + s.id;
 const duNum = v => { if (v == null || v === '') return NaN; if (typeof v === 'number') return v; const m = /-?\d+(?:[.,]\d+)?/.exec(String(v).replace(/\u202f/g, '')); return m ? parseFloat(m[0].replace(',', '.')) : NaN; };
 const duFix = (v, n) => isFinite(v) ? v.toFixed(n).replace('.', ',') : '';
 const duFmt = v => { const r = String(v == null ? '' : v); const pl = /^\+/.test(r); const t = paNum(r.replace(/^\+/, '')).replace(/^(-?),/, '$10,'); return (pl ? '+' : '') + t; };
-// le bouton de la page d'un club ou d'un joueur
-function duBtn(w, p) {
+// le bouton de la page d'une sélection ; un club et un joueur ont leur ligne dans « Pour aller plus loin »
+function duBtn(p) {
   if (!duOk(p.lk)) return ''; const L = LEAGUES[p.lk];
-  const what = w === 'p' ? (p.lk === 'wnba' ? 'une autre joueuse' : 'un autre joueur') : L.nat ? 'une autre sélection' : L.sport === 'soccer' ? 'un autre club' : 'une autre équipe';
-  return `<button class="dugo" data-act="du-pick" data-w="${w}" data-lk="${esc(p.lk)}" data-id="${esc(p.id)}">${svg('duel')}<span>Comparer avec ${what}</span>${chevSvg()}</button>`;
+  const what = L.nat ? 'une autre sélection' : L.sport === 'soccer' ? 'un autre club' : 'une autre équipe';
+  return `<button class="dugo" data-act="du-pick" data-w="t" data-lk="${esc(p.lk)}" data-id="${esc(p.id)}">${svg('duel')}<span>Comparer avec ${what}</span>${chevSvg()}</button>`;
 }
 /* ---------- le choix du second côté : une feuille, tes clubs d'abord, puis ceux de la ligue ; pour un joueur, un club puis son effectif ---------- */
 function duClubs(u) {
@@ -20710,7 +20712,7 @@ document.addEventListener('click', e => {
     case 'cr-rev': if (k) CR.rev[k] = true; if (UI.view === 'home' && t.closest('#v-home')) renderHome(); else renderPage(); break;
     case 'hs-go': HS.go[k] = 1; renderPage(); break; // lire les saisons passées du club
     case 'sl-go': SL.go[k] = 1; renderPage(); break; // « Avec ou sans lui » : lire les compositions du club
-    case 'sr-o': if (k) SR.op[k] = !SR.op[k]; if (t.closest('#match-in')) renderMatch(); else renderPage(); break;
+    case 'sr-o': if (k) SR.op[k] = !SR.op[k]; fdDraw(t, a, k); break;
     case 'sr-rev': if (k) SR.rev[k] = true; if (t.closest('#match-in')) renderMatch(); else renderPage(); break;
     case 'ry-m': { const id = t.dataset.id; if (id && findGame(id)) openMatch(id); break; }
     case 'yr-open': yrOpen(k || ''); break;
@@ -20750,7 +20752,7 @@ document.addEventListener('click', e => {
     case 'page-league': e.stopPropagation(); openLeague(k); break;
     case 'pg-back': if (!knBack()) pgBack(); break;
     case 'kn': knGo(k, t.dataset.v); break;
-    case 'mth': { const h = t.closest('#v-home'), m = t.closest('#match-in'), p = h ? HM : m ? MD : pgTop(); if (!p) break; p.mt = p.mt || {}; p.mt[k] = !p.mt[k]; if (h) hmDraw(a, k); else if (m) renderMatch(); else renderPage(); break; }
+    case 'mth': { const h = t.closest('#v-home'), m = t.closest('#match-in'), p = h ? HM : m ? MD : pgTop(); if (!p) break; p.mt = p.mt || {}; p.mt[k] = !p.mt[k]; if (h) hmDraw(a, k); else fdDraw(t, a, k); break; }
     case 'md-c': UI.mdc = k; renderMatch(); break;
     case 'md-h': { const g = findGame(UI.match), key = 'h2:' + k; SR.op[key] = !SR.op[key]; if (g && SR.op[key]) amH2HLoad(g, { id: k }); renderMatch(); break; }
     case 'pt-o': HM.op[k] = !HM.op[k]; hmDraw(a, k); break;

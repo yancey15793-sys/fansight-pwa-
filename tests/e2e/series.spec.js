@@ -67,7 +67,7 @@ test('l’avant-match, « À savoir » : une ligne par équipe, dans l’ordre d
 
 test('la page d’un joueur : ses trois prochains caps, les plus proches d’abord', async ({ page }) => {
   await boot(page); await homeReady(page);
-  await page.evaluate(() => openAth('nba', '3934672'));
+  await page.evaluate(() => openAth('nba', '3934672')); await clubTab(page, 'car');
   const b = page.locator('#page section[aria-labelledby="pacb"]');
   await expect(b.locator('.car')).toHaveCount(3, { timeout: 20000 });
   await expect(b.locator('.cat b')).toHaveText(['600 matchs en saison régulière', '12 000 points', '2 000 rebonds']);
