@@ -60,6 +60,7 @@ for (const width of [320, 390]) {
       const g = page.locator('#v-home [data-g="lire"]'); await expect(g.locator('.pfl0 b')).toHaveText('À lire');
       const r = await g.evaluate(e => [...e.querySelectorAll('.pfc')].map(c => ({ k: c.querySelector('.pfch').dataset.k, ids: [...c.querySelectorAll('.pfa')].map(a => a.dataset.id), im: c.querySelectorAll('.pfa img').length })));
       expect(r.length).toBeGreaterThan(0); expect(r.length).toBeLessThanOrEqual(3); expect(r.reduce((n, c) => n + c.im, 0)).toBeLessThanOrEqual(1);
+      expect(await page.evaluate(() => { const a = [...document.querySelectorAll('#v-home .pfa')].map(e => e.dataset.id), n = D.news.find(x => x.id === a[0]); n.pv = 1; renderHome(); return [...document.querySelectorAll('#v-home .pfa')].some(e => e.dataset.id === a[0]) || delete n.pv && renderHome(); })).toBeFalsy(); // une annonce automatique d'ESPN n'y est pas
       const top = await page.locator('#v-home .pfhe').getAttribute('data-id'), ids = r.flatMap(c => c.ids); expect(new Set(ids).size).toBe(ids.length); expect(ids).not.toContain(top);
       // chaque actu parle bien de ce club, et un sujet repris par plusieurs médias ne sert qu'une fois
       for (const c of r) { expect(c.ids.length).toBeGreaterThan(0); expect(c.ids.length).toBeLessThanOrEqual(2); expect(await page.evaluate(([k, l]) => l.every(id => newsFor('club', k).some(n => n.id === id)), [c.k, c.ids])).toBe(true); }
