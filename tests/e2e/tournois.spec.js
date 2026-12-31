@@ -31,7 +31,8 @@ test('Coupe du monde féminine : 2027, huit groupes, noms en français ; l’acc
   await expect(page.locator('#lhm')).toHaveText('Phase de groupes', { timeout: 15000 });
   await expect(table(page).locator('.lhseg button')).toHaveText(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'], { timeout: 15000 });
   await expect(page.locator('#v-home .lbx', { hasText: 'Sélections' }).last()).toContainText('Allemagne');
-  const r = await page.locator('#v-home .lhh h1').evaluate(h => parseFloat(getComputedStyle(h).lineHeight) / parseFloat(getComputedStyle(h).fontSize));
+  // trouver et mesurer le titre d'un seul coup : si la page se redessine entre les deux, un titre retiré n'a plus de style (NaN)
+  const r = await page.evaluate(() => { const c = getComputedStyle(document.querySelector('#v-home .lhh h1')); return parseFloat(c.lineHeight) / parseFloat(c.fontSize); });
   expect(r).toBeGreaterThan(1.1);
 });
 
