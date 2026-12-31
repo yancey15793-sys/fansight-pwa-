@@ -1,7 +1,7 @@
 import { test, expect, boot, homeReady, FAVS } from '../support/fixtures.js';
 
 // Demande n° 73, partie 1 (prototype validé le 26 décembre 2026, « Oui ») : Ton année FanSight (fonctions `yr…`).
-// L'année civile des clubs suivis en cartes plein écran, la ligne « Ton année » de « Tes rendez-vous » dans Pour toi du 26 décembre au 10 janvier (une boîte en tête jusqu'à l'audit du 29 décembre 2026), « Son année » dans l'Aperçu du club.
+// L'année civile des clubs suivis en cartes plein écran, la ligne « Ton année » de « Souvenirs » dans Pour toi du 26 décembre au 10 janvier (une boîte en tête jusqu'à l'audit du 29 décembre 2026), « Son année » dans l'Aperçu du club.
 // L'horloge des tests est au jeudi 17 décembre 2026, hors de la période : `UI.yrForce` la force. L'année est comptée jusqu'au 17 décembre.
 // Réponses ESPN enregistrées le 26 décembre 2026 (calendriers des deux saisons qui touchent 2026, classement final de la saison 2025-26 ; Hull City, hors du catalogue ; les Yankees et leurs matchs reportés).
 const force = page => page.evaluate(() => { UI.yrForce = 2026; renderHome(); });
@@ -18,12 +18,12 @@ test('la période : du 26 décembre au 10 janvier, l’année qui finit ; rien h
   expect(ys).toEqual([0, 2026, 2026, 2026, 0]);
 });
 
-test('Pour toi : une ligne de Tes rendez-vous, en bas de la page, puis les cartes de Liverpool, des Knicks et du Real Madrid', async ({ page }) => {
+test('Pour toi : une ligne de Souvenirs, en bas de la page, puis les cartes de Liverpool, des Knicks et du Real Madrid', async ({ page }) => {
   await boot(page); await homeReady(page); await force(page); await ready(page);
   await expect(line(page)).toContainText('2026Ton année204 matchs');
   expect((await line(page).boundingBox()).height).toBeGreaterThanOrEqual(44);
-  // la dernière boîte de Pour toi, plus rien au-dessus d'Aujourd'hui
-  const T = await page.locator('#v-home .lbx h2').allTextContents(); expect([T[0], T[T.length - 1]]).toEqual(['Aujourd’hui', 'Tes rendez-vous']);
+  // tout en bas de Pour toi
+  const T = await page.locator('#v-home .lbx h2').allTextContents(); expect(T[T.length - 1]).toBe('Souvenirs');
   await line(page).click();
   await expect(page.locator('#yr')).toBeVisible();
   await expect(page.locator('#yr .yrbars i')).toHaveCount(11);

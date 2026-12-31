@@ -120,7 +120,7 @@ test('mode sans spoiler : le dernier gala masqué, puis révélé ; page complè
 test('Pour toi et Matchs : le gala de tes combattants (UFC 335 daté d\'aujourd\'hui pour le test)', async ({ page }) => {
   await boot(page, { store: store(['C:xmm4881999', 'L:ufc', 'C:liv', 'L:pl']) }); await homeReady(page); await open(page);
   await page.evaluate(() => { const e = mmEvs().find(x => x.t === 'UFC 335'); e.date = Date.now() - 3 * 3600e3; e.bs.forEach(b => { b.date = e.date; }); pickComp('all'); });
-  const nt = box(page, 'ptv');
+  const nt = page.locator('#v-home [data-g="nuit"]');
   await expect(nt).toContainText('UFC 335 · Combat principal');
   await expect(nt).toContainText('Lopes bat Oliveira · KO/TKO');
   const pt = box(page, 'ptmm');

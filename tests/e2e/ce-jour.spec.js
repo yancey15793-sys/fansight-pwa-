@@ -16,7 +16,7 @@ async function net(page, { bad = false } = {}) {
   await page.route(/\/summary\?event=(\d+)/, r => { const j = F.sum[/event=(\d+)/.exec(decodeURIComponent(r.request().url()))[1]]; return j ? r.fulfill({ status: 200, headers: CORS, body: JSON.stringify(j) }) : r.fallback(); });
   return o;
 }
-// une ligne de « Tes rendez-vous » depuis l'audit du 29 décembre 2026 : l'année et le score, le souvenir entier d'un geste
+// une ligne de « Souvenirs » depuis l'audit du 29 décembre 2026 : l'année et le score, le souvenir entier d'un geste
 const line = page => page.locator('#v-home section[aria-labelledby="ptrdv"] [data-act="pt-o"][data-k="cj"]');
 const box = page => page.locator('#v-home section[aria-labelledby="ptrdv"] .knf');
 const open = async (page, t = 5000) => { await expect(line(page)).toBeVisible({ timeout: t }); if (await line(page).getAttribute('aria-expanded') === 'false') await line(page).click(); await expect(line(page)).toHaveAttribute('aria-expanded', 'true'); };

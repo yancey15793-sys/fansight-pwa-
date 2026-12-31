@@ -130,10 +130,10 @@ test('Pour toi et Matchs : les matchs de tes joueurs (un vrai match daté d\'auj
   // la finale du Next Gen, jouée il y a deux heures par un joueur que l'on suit
   await page.evaluate(() => { const e = tnLastEvs('atp')[0]; const f = tnFinal(e); f.date = Date.now() - 2 * 3600e3;
     const w = f.p.find(x => x.w); const k = tnKey(w.id, 'atp', { name: w.name }); addXTeam(k, XT[k] || TEAMS[k]); setFav(S.fav.concat('C:' + k)); pickComp('all'); });
-  const nt = box(page, 'ptv');
+  const nt = page.locator('#v-home [data-g="nuit"]');
   await expect(nt).toContainText('Next Gen ATP Finals · Finale');
   await expect(nt).toContainText('Landaluce bat Blanch 4-0 4-2 3-4 (4) 4-2');
-  await expect(nt.locator('.bxsub')).toContainText('de tes suivis');
+  await expect(nt.locator('.pfl0 b')).toHaveText('Depuis ta visite');
   await expect(box(page, 'pttn').locator('.tnm')).toHaveCount(1);
   await page.evaluate(() => go('games'));
   const g = page.locator('#v-games section[aria-labelledby="gl-atp"]');
