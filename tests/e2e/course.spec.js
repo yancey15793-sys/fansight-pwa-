@@ -125,6 +125,8 @@ test('le calcul : une égalité compte comme une menace, une saison qui ne colle
 
 test('mode sans spoiler, et pas de boîte en MLS ni en coupe', async ({ page }) => {
   await boot(page, { store: { onboarded: true, spo0: 1, fav: FAVS, spoiler: { pl: true } } }); await homeReady(page);
+  // un match de moins de deux jours est masqué : le classement attend d'abord son propre « Révéler »
+  await page.evaluate(() => pickComp('pl')); await page.locator('#v-home [data-act="rg-std"]').click();
   await comp(page, 'pl', 'Classement masqué, mode sans spoiler');
   await expect(home(page).locator('.lhempty b')).toHaveText('Classement masqué');
   await expect(home(page).locator('.cqq')).toHaveCount(0);
