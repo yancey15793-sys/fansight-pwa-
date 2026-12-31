@@ -90,13 +90,17 @@ const viewAct = (page, sel) => page.evaluate(async sel => {
 // la page glisse de 6 px en 0,18 s quand on change de compétition ; des données arrivées pendant ce temps la redessinaient, et elle remontait d'autant
 test('Pour toi redessiné pendant l’animation du retour : la page ne bouge pas d’un pixel', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await boot(page); await homeReady(page); await page.addStyleTag({ content: '*{overflow-anchor:none!important}' }); await page.waitForTimeout(1000);
+  await boot(page); await homeReady(page); await page.addStyleTag({ content: '*{overflow-anchor:none!important}#v-home .swap{animation-duration:2s!important}' }); await page.waitForTimeout(1000);
   await viewAct(page, '#v-home [data-act="comp"][data-k="pl"]');
   const r = await page.evaluate(async () => {
     document.querySelector('#v-home [data-act="comp"][data-k="all"]').click(); await new Promise(requestAnimationFrame);
-    const an = document.getAnimations().some(a => a.animationName === 'spswap' && a.playState === 'running'), y = scrollY; renderHome(); return { an, y, bouge: scrollY - y };
+    const an = document.getAnimations().some(a => a.animationName === 'spswap' && a.playState === 'running'), y = scrollY;
+    // ce qu'on voit : la boîte en haut de l'écran reste à sa place. Pas le défilement : une boîte arrivée au-dessus entre les deux dessins (Vidéos) le décale à raison
+    const haut = parseFloat(document.body.style.getPropertyValue(document.body.classList.contains('cmp') ? '--fixc' : '--fixh')) || 0;
+    const b = [...document.querySelectorAll('#v-home .lbx')].find(e => { const r = e.getBoundingClientRect(); return r.height && r.bottom > haut + 1; }), k = b.getAttribute('aria-labelledby'), t = fsTop(b);
+    renderHome(); return { an, y, k, bouge: Math.abs(Math.round(fsTop(document.querySelector(`#v-home .lbx[aria-labelledby="${k}"]`)) - t)) };
   });
-  expect(r.an, 'l’animation était en cours').toBe(true); expect(r.y).toBeGreaterThan(1000); expect(r.bouge).toBe(0);
+  expect(r.an, 'l’animation était en cours').toBe(true); expect(r.y).toBeGreaterThan(1000); expect(r.k).toBeTruthy(); expect(r.bouge, r.k).toBe(0);
 });
 
 test('accueil, Actus et Matchs : compétition, onglet, suivi et jour sans retour tout en haut', async ({ page }) => {
