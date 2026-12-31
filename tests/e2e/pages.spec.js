@@ -84,7 +84,7 @@ test('un match ouvre le centre de match, et le retour le ferme', async ({ page }
 test('dans l\'en-tête du centre de match, le nom d\'une équipe ouvre la page du club', async ({ page }) => {
   await boot(page);
   await homeReady(page);
-  await page.locator('#v-home .ptday .mln').first().click(); // une ligne de la boîte Aujourd’hui : un match du tableau des scores
+  await page.locator('#v-home .pfb [data-id]').first().click(); // la bande : un match du tableau des scores
   await expect(page.locator('#match')).toHaveClass(/\bon\b/);
   const nm = page.locator('#match .score .nms .nm.b');
   const name = (await nm.evaluate(e => e.firstChild.textContent)).trim();

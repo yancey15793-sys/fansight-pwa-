@@ -6,7 +6,7 @@ const FAV = ['C:liv', 'C:nyk', 'C:rma', 'L:pl', 'L:ll', 'L:l1', 'L:nba', 'L:nfl'
 test('au démarrage, les réponses rapprochées ne redessinent pas l’accueil une par une', async ({ page }) => {
   await page.addInitScript(() => { addEventListener('DOMContentLoaded', () => { const f = window.renderHome; window.__n = 0; window.renderHome = function () { window.__n++; return f.apply(this, arguments); }; }); });
   await boot(page, { store: { onboarded: true, fav: FAV } }); await homeReady(page); await page.waitForTimeout(3000);
-  expect(await page.locator('#v-home .afbx').count(), 'les affiches, arrivées en dernier, sont là').toBe(1);
+  expect(await page.locator('#v-home .pfr.af').count(), 'les affiches, arrivées en dernier, sont là').toBeGreaterThan(0);
   expect(await page.evaluate(() => window.__n)).toBeLessThanOrEqual(14); // une trentaine avant la correction
 });
 

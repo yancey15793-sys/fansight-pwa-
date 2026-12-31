@@ -6,7 +6,7 @@ const FIN = '401910126', NEXT = '401910135', T0 = Date.UTC(2026, 11, 17, 1, 0);
 const KEPT = { [FIN]: { d: T0, at: T0 - 36e5, lk: 'nba', h: { i: '3', n: 'Pelicans', f: 'New Orleans Pelicans', b: 'NO', l: 'https://a.espncdn.com/i/teamlogos/nba/500/no.png' }, a: { i: '18', n: 'Knicks', f: 'New York Knicks', b: 'NY', l: 'https://a.espncdn.com/i/teamlogos/nba/500/ny.png' } } };
 const start = async (page, x = {}, o = {}) => { await boot(page, { store: { onboarded: true, spo0: 1, fav: FAVS, lastVisit: Date.UTC(2026, 11, 16, 12), ...x }, ...o }); await homeReady(page); };
 const kept = page => page.evaluate(() => Object.keys(S.later));
-const box = page => page.locator('#v-home .lbx', { has: page.locator('h2', { hasText: /^À regarder$/ }) });
+const box = page => page.locator('#v-home [data-g="tard"]');
 // « 114 – 113 », dans un sens ou dans l'autre, ou le bilan des Knicks après ce match
 const SCORE = /11[34]\s*[–-]\s*11[34]/;
 
@@ -30,9 +30,9 @@ test('pendant le match : le score se cache partout, sans bouton « Révéler » 
   await m.locator('.score [data-act="reveal"]').click(); await expect(m.locator('.score .big')).toHaveText('77-61'); expect(await kept(page)).toEqual([]); await expect(m.locator('[data-act="rg-on"]')).toBeVisible();
 });
 
-test('un match fini : « À regarder » dans Pour toi, et rien ailleurs ne donne le score', async ({ page }) => {
-  await start(page, { later: KEPT }); await expect(box(page)).toBeVisible(); await expect(box(page).locator('.mln')).toHaveCount(1); await expect(box(page)).toContainText('Score masqué'); await expect(box(page).locator('[data-act="reveal"]')).toHaveCount(0);
-  await expect(page.locator('#v-home .ptnight h2')).toHaveText(['À regarder']); // plus dans « Pendant ta nuit »
+test('un match fini : « À voir, plus tard » dans Pour toi, et rien ailleurs ne donne le score', async ({ page }) => {
+  await start(page, { later: KEPT }); await expect(box(page)).toBeVisible(); await expect(box(page).locator('.pfm')).toHaveCount(1); await expect(box(page)).toContainText('Score masqué'); await expect(box(page).locator('[data-act="reveal"]')).toHaveCount(0);
+  await expect(page.locator('#v-home [data-g="nuit"]')).toHaveCount(0); // plus dans « Pendant ta nuit »
   await expect(page.locator('#v-home')).not.toContainText(SCORE);
   await page.evaluate(() => { UI.comp = 'nba'; renderHome(); }); const t = page.locator('#v-home .lbx', { has: page.locator('h2', { hasText: /^Classement$/ }) });
   await expect(t.locator('.lhempty b')).toHaveText('Classement masqué'); await expect(t.locator('.lhr')).toHaveCount(0);
@@ -77,9 +77,9 @@ test('les actus des deux équipes parues depuis le début du match attendent', a
 
 test('un match dont le jour n’est plus chargé : sa ligne d’abord, puis relu chez ESPN', async ({ page }) => {
   // horloge : trois jours plus tard, le jour du match n'est plus dans l'app
-  await page.clock.setFixedTime(new Date('2026-12-20T22:18:00Z')); await start(page, { fav: ['L:pl'], later: KEPT }); await expect(box(page).locator('.mln')).toHaveCount(1);
+  await page.clock.setFixedTime(new Date('2026-12-20T22:18:00Z')); await start(page, { fav: ['L:pl'], later: KEPT }); await expect(box(page).locator('.pfm')).toHaveCount(1);
   await expect(box(page).locator('.nm')).toHaveText(['Knicks', 'Pelicans']); await expect.poll(() => page.evaluate(id => { const g = findGame(id); return g && g.home.score; }, FIN)).toBe('113'); await expect(box(page)).not.toContainText(SCORE);
-  await box(page).locator('.mln').click(); await expect(page.locator('#match .score')).toContainText('Révéler le score'); await expect(page.locator('#match .rgc')).toBeVisible();
+  await box(page).locator('.pfm').click(); await expect(page.locator('#match .score')).toContainText('Révéler le score'); await expect(page.locator('#match .rgc')).toBeVisible();
 });
 
 test('Mon espace : la liste, et retirer un match', async ({ page }) => {
@@ -99,7 +99,7 @@ test('un stockage abîmé est écarté, un match de plus de 30 jours est oublié
 for (const [w, h] of [[320, 640], [390, 844], [1024, 900]]) test(`rien ne dépasse à ${w} px`, async ({ page }) => {
   await page.setViewportSize({ width: w, height: h }); await start(page, { later: KEPT }); await expect(box(page)).toBeVisible();
   const over = s => page.evaluate(s => [document.documentElement.scrollWidth <= innerWidth, [...document.querySelectorAll(s)].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.right > innerWidth + 1; }).length], s);
-  expect(await over('#v-home .ptnight *')).toEqual([true, 0]); await page.evaluate(id => openMatch(id), FIN); await expect(page.locator('#match .rgc')).toBeVisible(); await expect.poll(() => over('#match .score *')).toEqual([true, 0]);
+  expect(await over('#v-home .pff *')).toEqual([true, 0]); await page.evaluate(id => openMatch(id), FIN); await expect(page.locator('#match .rgc')).toBeVisible(); await expect.poll(() => over('#match .score *')).toEqual([true, 0]);
 });
 
 /* ---------- le mode sans spoiler d'un club ou d'une ligue cache aussi ce qui trahirait ses matchs (31 décembre 2026) ----------
@@ -112,7 +112,7 @@ test('sans spoiler : classement, bilans et chiffres attendent, le résultat gard
   await start(page, SPO); const home = page.locator('#v-home'), p = page.locator('#page'), m = page.locator('#match');
   await expect.poll(() => page.evaluate(() => rgOpen().map(e => [e.id, e.sp]))).toEqual([[FIN, 1]]);
   // le match reste dans « Pendant ta nuit », pas dans « À regarder », réservé aux matchs gardés un par un
-  await expect(home.locator('.ptnight h2')).toHaveText(['Pendant ta nuit']); await expect(home.locator('.ptnight .mln')).toHaveCount(1); await expect(home.locator('.ptnight [data-act="reveal"]')).toHaveCount(1); await expect(home).not.toContainText(SCORE);
+  const nuit = home.locator('[data-g="nuit"]'); await expect(home.locator('[data-g="tard"]')).toHaveCount(0); await expect(nuit.locator('.pfm')).toHaveCount(1); await expect(nuit.locator('.pft b')).toHaveCount(0); await expect(nuit.locator('[data-act="reveal"]')).toHaveCount(1); await expect(home).not.toContainText(SCORE);
   await page.evaluate(() => openLeague('nba', 'table')); await expect(p.locator('.lhempty b')).toHaveText('Classement masqué'); await expect(p.locator('.lhempty span')).toHaveText(WHY + ', et ce classement peut déjà en donner le résultat.');
   await page.evaluate(() => openTeam('nba', '18', { name: 'New York Knicks' })); await expect(p.locator('h2', { hasText: 'Chiffres masqués' })).toBeVisible({ timeout: 15000 }); await expect(p).toContainText(WHY + '.'); await expect(p.locator('.pghd')).not.toContainText('au classement');
   // Matchs garde ses boîtes : le calendrier sans les rangs, les séries avec leur propre « Révéler »
@@ -127,7 +127,7 @@ test('sans spoiler : classement, bilans et chiffres attendent, le résultat gard
 
 test('sans spoiler : un score révélé le reste après un rechargement, et n’entre pas dans la sauvegarde', async ({ page }) => {
   await start(page, { ...SPO, vus: { x: 1, 12: 'hier', 13: Date.UTC(2026, 11, 1), [NEXT]: Date.UTC(2026, 11, 17, 12) } }); expect(await page.evaluate(() => Object.keys(S.vus))).toEqual([NEXT]); // abîmé ou plus vieux que quatre jours : écarté
-  await expect(page.locator('#v-home .ptnight .mln')).toHaveCount(1); await page.locator('#v-home .ptnight [data-act="reveal"]').click(); await expect(page.locator('#v-home .ptnight .sc')).toHaveText(SCORE);
+  const nuit = page.locator('#v-home [data-g="nuit"]'); await expect(nuit.locator('.pfm')).toHaveCount(1); await nuit.locator('[data-act="reveal"]').click(); await expect(nuit.locator('.pft b')).toHaveText(['114', '113']);
   await page.reload(); await homeReady(page); await page.evaluate(() => { go('games'); changeDay(-1); }); await expect(page.locator('#v-games .mrow', { hasText: 'Pelicans' }).first()).toContainText('114'); expect(await page.evaluate(id => [masked(findGame(id)), SV_SKIP.includes('vus')], FIN)).toEqual([false, true]);
   // « Je le regarde plus tard » le masque de nouveau
   expect(await page.evaluate(id => { const g = findGame(id); rgSet(g, true); return [masked(g), id in S.vus]; }, FIN)).toEqual([true, false]);

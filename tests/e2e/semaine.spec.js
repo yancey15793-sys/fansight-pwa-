@@ -86,21 +86,21 @@ test('Real Madrid : les buteurs de la semaine, un joueur sur une seule ligne, se
 test('Pour toi : « Ta semaine » seulement le lundi et le mardi, une ligne par club, le détail d’un geste', async ({ page }) => {
   await boot(page); await homeReady(page);
   // jeudi : pas de boîte ; les bornes de la semaine à l'heure de l'appareil
-  await expect(page.locator('#v-home section[aria-labelledby="wkt"]')).toHaveCount(0);
+  await expect(page.locator('#v-home [data-g="sem"]')).toHaveCount(0);
   const b = await page.evaluate(() => [wkBounds(Date.parse('2026-12-21T04:30:00Z')), wkBounds(Date.parse('2026-12-21T03:59:00Z')), wkLab(...wkBounds(Date.parse('2026-12-02T12:00:00Z')))]);
   expect(b[0]).toEqual([Date.parse('2026-12-14T04:00:00Z'), Date.parse('2026-12-21T04:00:00Z')]); // lundi 0 h 30
   expect(b[1]).toEqual([Date.parse('2026-12-07T04:00:00Z'), Date.parse('2026-12-14T04:00:00Z')]); // dimanche 23 h 59
   expect(b[2]).toBe('Du 23 au 29 novembre');
   await page.evaluate(() => { UI.wkForce = true; renderHome(); });
-  const box = page.locator('#v-home section[aria-labelledby="wkt"]'), row = k => box.locator('.wkr', { has: page.locator(`[data-k="${k}"][data-act="wk-o"]`) }), hd = k => row(k).locator('.srh');
-  await expect(box.locator('h2')).toHaveText('Ta semaine');
-  await expect(box.locator('.bxsub')).toHaveText('Du 7 au 13 décembre');
+  const box = page.locator('#v-home [data-g="sem"]'), row = k => box.locator('.wkr', { has: page.locator(`[data-k="${k}"][data-act="wk-o"]`) }), hd = k => row(k).locator('.srh');
+  await expect(box.locator('.pfl0 b')).toHaveText('Ta semaine');
+  await expect(box.locator('.pfl0 small')).toHaveText('Du 7 au 13 décembre');
   await expect(box.locator('.srt b')).toHaveText(['Liverpool', 'New York Knicks', 'Real Madrid']);
   // d'un coup d'œil : les résultats, le rang et le prochain match de chaque club
   await expect(hd('liv').locator('.wkc')).toHaveAttribute('aria-label', '1 nul, 1 défaite', { timeout: 15000 }); await expect(hd('liv')).toContainText('4e'); await expect(hd('liv').locator('small').last()).toContainText('à domicile');
   await expect(hd('nyk').locator('.wkc')).toHaveAttribute('aria-label', '1 victoire, 1 défaite'); await expect(hd('rma').locator('.wkc i')).toHaveText(['V', 'V']);
-  // juste après le jour
-  const T = await page.locator('#v-home .lbx h2').allTextContents(); expect([T[0], T[1]]).toEqual(['Aujourd’hui', 'Ta semaine']);
+  // au bas du fil
+  expect(await page.$$eval('#v-home .pff .pfg', a => a.at(-1).dataset.g)).toBe('sem');
   // un geste déplie la semaine du club, un seul à la fois, et le bouton touché garde sa place
   await expect(box.locator('.wkin')).toHaveCount(0);
   await hd('nyk').click(); await expect(hd('nyk')).toHaveAttribute('aria-expanded', 'true'); await expect(hd('nyk')).toBeFocused(); await expect(row('nyk').locator('.wkln')).toHaveText('1 victoire et 1 défaite.');
