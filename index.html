@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Politique de sécurité : seuls les scripts de cette page (reconnus à leur empreinte) s'exécutent, et la page n'appelle que ces adresses.
      Après toute modification du JS : node tests/csp.mjs, qui recalcule les empreintes ; une empreinte fausse empêche l'app de démarrer. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ZfaBpRKXSahO7mmwnXpdSH0O3pQu+aHw6l3TPg09xsg=' 'sha256-/BQMj3QApKtgeXGH0m9nngSFe3I6aRLVtdeyHyS+IfQ=' 'sha256-oO//VfOTvcr5cNBR2g3rtR7qEhCZuegSsLgOl4mcFjE=' https://cdn.jsdelivr.net/npm/@mozilla/readability@0.5.0/Readability.js https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src https:; connect-src 'self' https://fansight-pwa.yancey15793.workers.dev https://site.api.espn.com https://a.espncdn.com https://api.open-meteo.com https://geocoding-api.open-meteo.com https://www.wikidata.org https://query.wikidata.org https://api.microlink.io https://api.dub.co https://corsproxy.io https://api.allorigins.win https://api.codetabs.com https://cors.eu.org https://lequipe.fr https://*.lequipe.fr https://bfmtv.com https://*.bfmtv.com https://bbci.co.uk https://*.bbci.co.uk https://bbc.co.uk https://*.bbc.co.uk https://bbc.com https://*.bbc.com https://theguardian.com https://*.theguardian.com https://basketusa.com https://*.basketusa.com https://basketsession.com https://*.basketsession.com https://footmercato.net https://*.footmercato.net https://nytimes.com https://*.nytimes.com https://espn.com https://*.espn.com https://onzemondial.com https://*.onzemondial.com https://foot01.com https://*.foot01.com https://sofoot.com https://*.sofoot.com https://feeds.feedburner.com https://*.feeds.feedburner.com https://feedproxy.google.com https://*.feedproxy.google.com https://topmercato.com https://*.topmercato.com https://youtube.com https://*.youtube.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ZfaBpRKXSahO7mmwnXpdSH0O3pQu+aHw6l3TPg09xsg=' 'sha256-xAB1uDA8Vv85Vqq92amTvgyeUj0B2zJcCRK5q2wx/0s=' 'sha256-uBUobD25BpFhoohGbphFTVlZTFRDfpsxqx4V237RrdE=' https://cdn.jsdelivr.net/npm/@mozilla/readability@0.5.0/Readability.js https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src https:; connect-src 'self' https://fansight-pwa.yancey15793.workers.dev https://site.api.espn.com https://a.espncdn.com https://api.open-meteo.com https://geocoding-api.open-meteo.com https://www.wikidata.org https://query.wikidata.org https://api.microlink.io https://api.dub.co https://corsproxy.io https://api.allorigins.win https://api.codetabs.com https://cors.eu.org https://lequipe.fr https://*.lequipe.fr https://bfmtv.com https://*.bfmtv.com https://bbci.co.uk https://*.bbci.co.uk https://bbc.co.uk https://*.bbc.co.uk https://bbc.com https://*.bbc.com https://theguardian.com https://*.theguardian.com https://basketusa.com https://*.basketusa.com https://basketsession.com https://*.basketsession.com https://footmercato.net https://*.footmercato.net https://nytimes.com https://*.nytimes.com https://espn.com https://*.espn.com https://onzemondial.com https://*.onzemondial.com https://foot01.com https://*.foot01.com https://sofoot.com https://*.sofoot.com https://feeds.feedburner.com https://*.feeds.feedburner.com https://feedproxy.google.com https://*.feedproxy.google.com https://topmercato.com https://*.topmercato.com https://youtube.com https://*.youtube.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#121315">
 <script>/* thème avant le premier affichage : Automatique suit le réglage de l'iPhone, Sombre ou Clair le forcent (préférence S.theme) */
 (function () { var t = 'auto'; try { t = (JSON.parse(localStorage.getItem('sifflet.v1')) || {}).theme || 'auto'; } catch (e) { }
@@ -5058,7 +5058,34 @@ const createStage = () => {
     Object.assign(plate, { sharp: null, soft: null, wide: null, canvas: null, list: null });
   };
 
-  return { canvas, gl, ready, upload, uploadShape, soften, tone, draw, flush, isWaiting, sample, develop, release };
+  // FanSight (30 décembre 2026) : chaque programme dessine un point d'avance. La puce graphique ne les prépare vraiment qu'au premier
+  // dessin, et l'app l'attendait. Relire un pixel vers un tampon (comme sample) fait partir le travail tout de suite, sans attendre ;
+  // gl.flush() seul le laissait en file.
+  const warm = () => {
+    const plate = { canvas: newCanvas(8, 8), sharp: null, soft: null, wide: null };
+    plate.canvas.getContext('2d').fillRect(0, 0, 8, 8);
+    upload(plate, plate.canvas);
+    soften(plate, 2);
+    resize(swatch, MAX_PIECES, 1);
+    use(probe, { uSize: [1, 1], uSpot: spots, uLod: 0 });
+    bind(probe, 'uPlate', 0, plate.sharp);
+    paint(swatch.frame, 0, 0, MAX_PIECES, 1);
+    use(glass, { uSize: [1, 1], uScale: 1, uLive: 1, uPlateRect: [0, 0, 1, 1], uShapeRect: [1, 1, 0, 0], uDensity: 1, uZoom: 1 });
+    gl.uniform1i(glass.slots.get('uCount') || null, 1);
+    bind(glass, 'uPlate', 0, plate.sharp);
+    bind(glass, 'uFrosted', 1, plate.soft.texture);
+    bind(glass, 'uShape', 2, null);
+    bind(glass, 'uAmbient', 3, null);
+    paint(null, 0, 0, 1, 1);
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, pixels);
+    gl.bufferData(gl.PIXEL_PACK_BUFFER, 4, gl.STREAM_READ);
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, 0);
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+    release(plate);
+    gl.flush();
+  };
+
+  return { canvas, gl, ready, upload, uploadShape, soften, tone, draw, flush, isWaiting, sample, develop, release, warm };
 };
 const engine = {
   stage: null,
@@ -6089,6 +6116,18 @@ const holdPiece = (piece, event) => {
 
 // Enveloppe FSR (FanSight) : une surface de verre posée dans host, réglages lus à chaque image.
 window.FSR = {
+  // prépare le verre avant de le montrer (pendant le splash) ; sans effet s'il est déjà là ou impossible
+  warm() {
+    if (engine.failed || engine.stage) return;
+    const stage = engine.stage = openStage();
+    if (!stage) { engine.failed = true; return; }
+    const look = () => {
+      if (engine.stage !== stage || engine.sheets.size) return; // contexte perdu, ou le verre se dessine déjà
+      const state = stage.ready();
+      if (state === true) stage.warm(); else if (!state) setTimeout(look, 60);
+    };
+    setTimeout(look, 60);
+  },
   mount(host, opts) {
     let o = { ...opts };
     const stage = document.createElement('div');
@@ -21249,6 +21288,8 @@ function lgxInit() {
   mo.observe(document.body, { childList: true });
   document.addEventListener('transitionend', e => { if (e.target instanceof Element && /^(match|page|reader|sheet|onb|splash)$/.test(e.target.id)) lgxSync(); });
   lgxSync();
+  // préparé pendant le splash, une fois le logo et la signature posés : au premier toucher, l'app répond
+  setTimeout(() => { if (!LGX.cap && !LGX.dead && S.glass !== false && $('#splash')) window.FSR.warm(); }, 2600);
 }
 
 /* =========================================================

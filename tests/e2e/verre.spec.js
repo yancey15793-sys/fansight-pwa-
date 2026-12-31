@@ -131,3 +131,41 @@ test.describe('iPhone 320 px', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   });
 });
+
+// Démarrage (30 décembre 2026) : le premier dessin du verre fait attendre l'app (0,6 à 0,9 s mesurés) ; il est fait d'avance, pendant
+// le splash, et son résultat n'est jamais attendu. Compte les dessins WebGL et note où en était le splash au premier.
+const spyGl = (page, more = {}) => page.addInitScript(([key, val]) => {
+  if (window !== top) return;
+  localStorage.setItem(key, val);
+  window.__gl = { ctx: 0, draws: 0, first: '', asked: 0 };
+  const get = HTMLCanvasElement.prototype.getContext, seen = new WeakSet();
+  HTMLCanvasElement.prototype.getContext = function (kind, ...a) {
+    const gl = get.call(this, kind, ...a);
+    if (kind === 'webgl2' && gl && !seen.has(gl)) {
+      seen.add(gl); __gl.ctx++;
+      const draw = gl.drawArrays.bind(gl), read = gl.readPixels.bind(gl);
+      gl.drawArrays = (...x) => { if (!__gl.draws++) { const s = document.getElementById('splash'); __gl.first = !s ? 'retiré' : s.classList.contains('out') ? 'sortie' : 'affiché'; } draw(...x); };
+      gl.readPixels = (...x) => { if (typeof x[6] === 'number') __gl.asked++; read(...x); }; // vers un tampon : l'app n'attend pas
+    }
+    return gl;
+  };
+}, [STORE, JSON.stringify({ onboarded: true, fav: ['C:liv', 'C:nyk', 'L:pl', 'L:nba'], ...more })]);
+
+test('le verre se prépare pendant le splash, avant que la barre soit visible, avec un seul contexte WebGL', async ({ page }) => {
+  await spyGl(page);
+  await page.goto('/', { waitUntil: 'commit' });
+  await page.waitForFunction(() => window.__gl && __gl.asked > 0, null, { timeout: 4800 });
+  const g = await page.evaluate(() => ({ ...__gl, bar: document.documentElement.classList.contains('lgx'), cap: !!document.getElementById('lgxc') }));
+  expect(g.first).toBe('affiché'); expect(g.bar).toBe(false); expect(g.cap).toBe(false);
+  await expect(page.locator('#splash')).toHaveCount(0, { timeout: 8000 });
+  await lgx(page); // la barre se sert du même contexte
+  expect(await page.evaluate(() => __gl.ctx)).toBe(1);
+});
+
+test('« Verre animé » coupé : rien ne se prépare pendant le splash', async ({ page }) => {
+  await spyGl(page, { glass: false });
+  await page.goto('/', { waitUntil: 'commit' });
+  await expect(page.locator('#splash')).toHaveCount(0, { timeout: 9000 });
+  expect(await page.evaluate(() => __gl.ctx)).toBe(0);
+  await noLgx(page);
+});
