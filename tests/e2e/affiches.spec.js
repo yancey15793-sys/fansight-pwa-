@@ -89,3 +89,15 @@ test('Mode sans spoiler : la ligue masquée ne met rien dans Pour toi, « Classe
   await box(page).getByRole('button', { name: 'Révéler' }).click();
   await expect(box(page).locator('.afw')).toHaveCount(3);
 });
+
+test('Toutes les affiches s’ouvrent au toucher, même celles des jours pas encore chargés', async ({ page }) => {
+  await boot(page); await homeReady(page);
+  await box(page).locator('[data-act="pt-o"][data-k="af"]').click({ timeout: 20000 });
+  await expect(box(page).locator('.mln')).toHaveCount(5);
+  for (let i = 0; i < 5; i++) {
+    const nom = await box(page).locator('.mln .nm').nth(2 * i).textContent();
+    await box(page).locator('.mln').nth(i).click();
+    await expect(page.locator('#match')).toHaveClass(/\bon\b/); await expect(page.locator('#match-in')).toContainText(nom);
+    await page.goBack(); await expect(page.locator('#match')).not.toHaveClass(/\bon\b/);
+  }
+});
