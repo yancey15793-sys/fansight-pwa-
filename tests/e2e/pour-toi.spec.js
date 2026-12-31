@@ -64,16 +64,16 @@ for (const [w, h, fav] of [[320, 640, FAVS], [390, 844, FAVS], [820, 1180, FAVS]
   await page.setViewportSize({ width: w, height: h }); await boot(page, { store: { onboarded: true, fav } }); await homeReady(page);
   await page.evaluate(() => { UI.wkForce = true; UI.yrForce = 2026; renderHome(); });
   await expect(page.locator('#v-home [data-g="sem"] .wks').first()).not.toHaveText('Lecture de la semaine', { timeout: 15000 });
-  if (fav === FAVS) await expect(page.locator('#v-home .pfto')).toBeVisible({ timeout: 20000 }); await expect(box(page, 'ptrdv')).toBeVisible();
-  if (fav === FAVS) await page.locator('#v-home .pfto').click(); await page.locator('#v-home [data-g="sem"] [data-act="wk-o"]').first().click();
+  if (fav === FAVS) await expect(page.locator('#v-home .pfto[data-k="fil"]')).toBeVisible({ timeout: 20000 }); await expect(box(page, 'ptrdv')).toBeVisible();
+  if (fav === FAVS) await page.locator('#v-home .pfto[data-k="fil"]').click(); await page.locator('#v-home [data-g="sem"] [data-act="wk-o"]').first().click();
   const r = await page.evaluate(() => { const out = { cut: [], over: [], small: [] }, vw = innerWidth;
     for (const e of document.querySelectorAll('#v-home .lh.pt .lbx *')) { const q = e.getBoundingClientRect(); if (!q.width || !q.height) continue; const slide = e.closest('.ptrk, .lhvid, .ptsg');
       if (!slide && (q.right > vw + 1 || q.left < -1)) out.over.push(e.className || e.tagName);
       if (!e.children.length && e.textContent.trim() && getComputedStyle(e).overflow === 'hidden' && getComputedStyle(e).textOverflow === 'ellipsis' && e.scrollWidth > e.clientWidth + 1) out.cut.push(e.textContent); }
-    for (const b of document.querySelectorAll('#v-home .pfbt, #v-home .lh.pt :is(.srh, .ptmr, .mln, .pfm, .pfal, .pfto, .ptrv, .mpbt, .mth > button)')) { const q = b.getBoundingClientRect(), x = getComputedStyle(b, '::after'); const more = x.content !== 'none' && x.position === 'absolute' ? -parseFloat(x.top) - parseFloat(x.bottom) : 0; if (q.height && q.height + (more > 0 ? more : 0) < 43.5) out.small.push(b.className + ' ' + q.height); }
+    for (const b of document.querySelectorAll('#v-home .pfbt, #v-home .lh.pt :is(.srh, .ptmr, .mln, .pfm, .pfa, .pfch, .pfal, .pfto, .ptrv, .mpbt, .mth > button)')) { const q = b.getBoundingClientRect(), x = getComputedStyle(b, '::after'); const more = x.content !== 'none' && x.position === 'absolute' ? -parseFloat(x.top) - parseFloat(x.bottom) : 0; if (q.height && q.height + (more > 0 ? more : 0) < 43.5) out.small.push(b.className + ' ' + q.height); }
     return Object.assign(out, { page: document.scrollingElement.scrollWidth - vw }); });
   expect(r).toEqual({ cut: [], over: [], small: [], page: 0 });
-  // iPad : à gauche la photo, les vidéos et les souvenirs, à droite tes matchs
-  const cols = await page.evaluate(() => ['.lhmain', '.lhside'].map(s => [...document.querySelectorAll('#v-home ' + s + ' .lbx')].map(e => e.getAttribute('aria-labelledby'))));
-  expect(cols[0].at(-1)).toBe('ptrdv'); if (w >= 768) { expect(cols[1]).toContain('ptf'); expect(cols[0]).not.toContain('ptf'); } else { expect(cols[1]).toEqual([]); expect(cols[0]).toContain('ptf'); }
+  // iPad : à gauche la photo et de quoi lire, à droite tes matchs, les vidéos et les souvenirs dessous ; debout, « À lire » dessous
+  const cols = await page.evaluate(() => ['.lhmain', '.lhside', '.lhall'].map(s => [...document.querySelectorAll('#v-home ' + s + ' .lbx')].map(e => e.getAttribute('aria-labelledby'))));
+  expect(cols[w >= 1000 ? 2 : 0].at(-1)).toBe('ptrdv'); if (w >= 768) expect(cols[w >= 1000 ? 0 : 2]).toContain('ptl'); if (w >= 768) { expect(cols[1]).toContain('ptf'); expect(cols[0]).not.toContain('ptf'); } else { expect(cols[1]).toEqual([]); expect(cols[0]).toContain('ptf'); }
 });

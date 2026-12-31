@@ -55,6 +55,20 @@ for (const width of [320, 390]) {
       await expect(page.locator('#v-games h1')).toHaveText('Matchs');
     });
 
+    test('À lire : deux actus par club suivi, la première en photo, sans répéter la une ni deux fois le même sujet ; le nom du club ouvre ses actus', async ({ page }) => {
+      await onlyCache(page); await boot(page, { ls: NEWS }); await ready(page);
+      const g = page.locator('#v-home [data-g="lire"]'); await expect(g.locator('.pfl0 b')).toHaveText('À lire');
+      const r = await g.evaluate(e => [...e.querySelectorAll('.pfc')].map(c => ({ k: c.querySelector('.pfch').dataset.k, ids: [...c.querySelectorAll('.pfa')].map(a => a.dataset.id), im: c.querySelectorAll('.pfa img').length })));
+      expect(r.length).toBeGreaterThan(0); expect(r.length).toBeLessThanOrEqual(3); expect(r.reduce((n, c) => n + c.im, 0)).toBeLessThanOrEqual(1);
+      const top = await page.locator('#v-home .pfhe').getAttribute('data-id'), ids = r.flatMap(c => c.ids); expect(new Set(ids).size).toBe(ids.length); expect(ids).not.toContain(top);
+      // chaque actu parle bien de ce club, et un sujet repris par plusieurs médias ne sert qu'une fois
+      for (const c of r) { expect(c.ids.length).toBeGreaterThan(0); expect(c.ids.length).toBeLessThanOrEqual(2); expect(await page.evaluate(([k, l]) => l.every(id => newsFor('club', k).some(n => n.id === id)), [c.k, c.ids])).toBe(true); }
+      expect(await page.evaluate(l => stories(ptPool()).every(s => s.items.filter(n => l.includes(n.id)).length < 2), ids.concat(top))).toBe(true);
+      expect(await page.evaluate(() => document.scrollingElement.scrollWidth)).toBeLessThanOrEqual(width);
+      expect((await g.locator('.pfch').evaluateAll(a => a.map(b => b.offsetHeight))).every(h => h >= 44)).toBe(true);
+      await g.locator('.pfch').first().click(); await expect(page.locator('#page nav.tabs .on')).toHaveText(/Actus/);
+    });
+
     test('À la une : une seule photo, le sujet repris par le plus de médias, en Inter ; les actus d’un club à une touche du rail', async ({ page }) => {
       await onlyCache(page); await boot(page, { ls: NEWS });
       await ready(page);
@@ -62,7 +76,7 @@ for (const width of [320, 390]) {
       await expect(une.locator('.pfhe .tt')).toContainText('Salah');
       await expect(une.locator('.pfhe .mt')).toHaveText(/^3 médias · /);
       expect(await une.locator('.pfhe .tt').evaluate(e => getComputedStyle(e).fontFamily)).toMatch(/^Inter/);
-      await expect(page.locator('#v-home [data-act="read"]')).toHaveCount(1);
+      await expect(page.locator('#v-home .pfu [data-act="read"]')).toHaveCount(1);
       // la photo prend toute la largeur ; « Toutes les actus » ne passe pas sur la source
       const im = await une.locator('.pfhe .im').boundingBox(); expect([Math.round(im.x), Math.round(im.width)]).toEqual([0, width]);
       expect(await une.evaluate(u => { const r = document.createRange(); r.selectNodeContents(u.querySelector('.mt')); return [...r.getClientRects()].every(q => q.right <= u.querySelector('.pfal').getBoundingClientRect().left + 1); })).toBe(true);
@@ -81,7 +95,14 @@ for (const width of [320, 390]) {
       const r = await page.$$eval('#v-home .pff .pfm[data-id]', a => a.flatMap(b => { const g = findGame(b.dataset.id) || clubGames(S.clubs.find(k => clubGames(k).some(x => x.id === b.dataset.id))).find(x => x.id === b.dataset.id), T = awayFirst(g) ? [g.away, g.home] : [g.home, g.away];
         return [...b.querySelectorAll('.pft')].map((p, i) => { const sm = p.querySelector('.nm small'); if (!sm) return null; const gr = D.stand[g.lk].groups.find(x => x.entries.some(e => String(e.team.id) === String(T[i].id))); return { pre: g.state === 'pre', got: sm.textContent, want: ordFr(sortEntries(gr.entries).findIndex(e => String(e.team.id) === String(T[i].id)) + 1) }; }).filter(Boolean); }));
       expect(r.length).toBeGreaterThan(2); r.forEach(x => { expect(x.pre).toBe(true); expect(x.got).toBe(x.want); });
-      await expect(page.locator('#v-home .pfr.big .pfp')).toHaveText(/(place|avance|égalité)/);
+      const big = page.locator('#v-home .pfr.big'); await expect(big.locator('.pfp')).toHaveText(/(place|avance|égalité)/);
+      // les informations du match : le bilan de chaque équipe d'après le classement, et la série de ton club d'après son calendrier
+      const inf = () => page.evaluate(() => { const e = document.querySelector('#v-home .pfr.big'), id = e.querySelector('.pfm').dataset.id, g = findGame(id) || S.clubs.flatMap(clubGames).find(x => x.id === id), T = awayFirst(g) ? [g.away, g.home] : [g.home, g.away];
+        const want = T.map(t => { const x = D.stand[g.lk].groups.flatMap(q => q.entries).find(q => String(q.team.id) === String(t.id)), v = n => +(x.stats.find(s => s.name === n) || {}).value || 0; return { v: v('wins'), d: v('losses') }; });
+        const got = [...e.querySelectorAll('.pft i')].map(i => ({ v: +/(\d+) V/.exec(i.textContent)[1], d: +/(\d+) D/.exec(i.textContent)[1] })); const me = flMe(g), l = srGames(g.lk, me.t.id).gs.map(x => wkRes(x, me.t.id)); let n = 0; while (l[n] && l[n] === l[0]) n++;
+        return { want, got, n, r: l[0], say: flSer(g), txt: e.querySelector('.pfp').textContent }; });
+      await expect.poll(async () => (await inf()).n, { timeout: 15000 }).toBeGreaterThan(0); const q = await inf(); expect(q.got).toEqual(q.want);
+      if (q.n > 1) { expect(q.say.toLowerCase()).toContain(`${['', '', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix'][q.n] || q.n} ${{ V: 'victoires', N: 'nuls', D: 'défaites' }[q.r]} de suite`); await expect(big.locator('.pfp')).toContainText(q.say); }
       expect(await page.evaluate(() => document.scrollingElement.scrollWidth)).toBeLessThanOrEqual(width);
       await page.evaluate(() => pickComp('nba')); await expect(page.locator('#v-home section[aria-labelledby="lht"] .lhr').first()).toBeVisible({ timeout: 15000 });
     });
@@ -109,6 +130,8 @@ test('Pendant ta nuit : les résultats de tes clubs en tête du fil, une seule f
   await expect(box.locator('[data-act="reveal"]')).toHaveCount(0);
   // sans spoiler : score caché, sans le perdant en gris ; « Révéler » le montre
   await page.evaluate(() => { S.spoiler.nyk = true; renderHome(); });
+  // ni bilan, ni série : ils diraient le résultat de la nuit
+  expect(await page.evaluate(() => clubGames('nyk').filter(g => g.state === 'pre').slice(0, 1).map(g => [flSer(g), flRec(g, flMe(g).t)]))).toEqual([['', '']]);
   await expect(ln.locator('.pft b, .pft.lose')).toHaveCount(0); await expect(ln).toHaveAttribute('aria-label', /score masqué/);
   await box.locator('[data-act="reveal"]').click();
   await expect(ln.locator('.pft b')).toHaveText(g); await expect(box.locator('[data-act="reveal"]')).toHaveCount(0);
@@ -158,7 +181,7 @@ test('sans classement, aucun rang ; sans actu de tes suivis, pas de photo', asyn
   // une seule actu, sans rapport avec les suivis (un cache vide ferait passer l'app sur ses actus de démonstration)
   await boot(page, { ls: { 'sifflet.news': { ...NEWS['sifflet.news'], items: [it('z1', 'Roland-Garros : le tirage au sort du tableau est connu', 'L’Équipe', 2, { sport: 'tennis' })] } } });
   await ready(page);
-  await expect(page.locator('#v-home .pft .nm small')).toHaveCount(0); await expect(page.locator('#v-home .pff')).toHaveCount(1);
+  await expect(page.locator('#v-home .pft .nm small')).toHaveCount(0); await expect(page.locator('#v-home .pft i')).toHaveCount(0); await expect(page.locator('#v-home .pff')).toHaveCount(1);
   await expect(page.locator('#v-home .pfu')).toHaveCount(0);
 });
 
