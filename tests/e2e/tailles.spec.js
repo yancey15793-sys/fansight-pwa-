@@ -50,8 +50,7 @@ test.describe('iPhone debout', () => {
     await expect(page.locator('#v-games .gbx').first()).toBeVisible();
     expect(await cols(page, '#v-games .gbx')).toBe(1);
     await page.evaluate(() => openTeam('pl', TEAMS.liv.espn));
-    await expect(page.locator('#page .pgcols')).toHaveCount(1);
-    await expect(page.locator('#page .pgcols')).toHaveCSS('display', 'contents');
+    await expect(page.locator('#page section[aria-labelledby="tnx"]')).toBeVisible(); expect(await cols(page, '#page .pfl.cg > .lbx')).toBe(1);
     expect(await noOverflow(page)).toBeLessThanOrEqual(0);
   });
 });
@@ -82,7 +81,7 @@ test.describe('iPad couché', () => {
     await expect(page.locator('#v-me .megp').first()).toBeVisible();
     await page.evaluate(() => openTeam('pl', TEAMS.liv.espn));
     await expect(page.locator('#page .pgc1 .lbx').first()).toBeVisible();
-    await expect(page.locator('#page .pgc2 section[aria-labelledby="tcl"] .strow.me')).toBeVisible(); // le classement autour du club en tête de la seconde colonne
+    await expect(page.locator('#page .pgc1 section[aria-labelledby="tcl"] .cgln.me')).toBeVisible(); await expect(page.locator('#page .pgc2 .lbx').first()).toBeVisible(); // le match, la forme et le classement à gauche ; ce qu'il y a à lire et à savoir à droite
     const [c1, c2] = await page.evaluate(() => ['#page .pgc1', '#page .pgc2'].map(s => { const b = document.querySelector(s).getBoundingClientRect(); return { x: b.left, y: b.top, width: b.width, d: getComputedStyle(document.querySelector(s)).display }; }));
     expect(c1.d).toBe('block');
     expect(c2.x).toBeGreaterThan(c1.x + c1.width - 1);
