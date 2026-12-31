@@ -132,7 +132,8 @@ test('la boîte disparaît : trop tôt, vrai tableau connu, saison finie ; un cl
 });
 
 test('mode sans spoiler : les affiches attendent « Révéler », dans l’accueil et la page du club', async ({ page }) => {
-  await open(page, ['L:nba'], { nba: true }); await comp(page, 'nba');
+  // un match de la veille est masqué : le classement attend d'abord son propre « Révéler »
+  await open(page, ['L:nba'], { nba: true }); await page.evaluate(() => pickComp('nba')); await page.locator('#v-home [data-act="rg-std"]').click(); await comp(page, 'nba');
   await expect(line(page).locator('small')).toHaveText('Affiches masquées, mode sans spoiler'); await expect(home(page)).toContainText('Affiches masquées'); await expect(home(page).locator('.cst')).toHaveCount(0);
   await home(page).locator('.btn').click(); await expect(home(page).locator('.cst').first()).toBeVisible();
   await club(page, 'nba', '18'); await expect(pg(page)).toContainText('Affiches masquées');

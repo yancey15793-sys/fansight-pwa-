@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Politique de sécurité : seuls les scripts de cette page (reconnus à leur empreinte) s'exécutent, et la page n'appelle que ces adresses.
      Après toute modification du JS : node tests/csp.mjs, qui recalcule les empreintes ; une empreinte fausse empêche l'app de démarrer. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ZfaBpRKXSahO7mmwnXpdSH0O3pQu+aHw6l3TPg09xsg=' 'sha256-xAB1uDA8Vv85Vqq92amTvgyeUj0B2zJcCRK5q2wx/0s=' 'sha256-uBUobD25BpFhoohGbphFTVlZTFRDfpsxqx4V237RrdE=' https://cdn.jsdelivr.net/npm/@mozilla/readability@0.5.0/Readability.js https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src https:; connect-src 'self' https://fansight-pwa.yancey15793.workers.dev https://site.api.espn.com https://a.espncdn.com https://api.open-meteo.com https://geocoding-api.open-meteo.com https://www.wikidata.org https://query.wikidata.org https://api.microlink.io https://api.dub.co https://corsproxy.io https://api.allorigins.win https://api.codetabs.com https://cors.eu.org https://lequipe.fr https://*.lequipe.fr https://bfmtv.com https://*.bfmtv.com https://bbci.co.uk https://*.bbci.co.uk https://bbc.co.uk https://*.bbc.co.uk https://bbc.com https://*.bbc.com https://theguardian.com https://*.theguardian.com https://basketusa.com https://*.basketusa.com https://basketsession.com https://*.basketsession.com https://footmercato.net https://*.footmercato.net https://nytimes.com https://*.nytimes.com https://espn.com https://*.espn.com https://onzemondial.com https://*.onzemondial.com https://foot01.com https://*.foot01.com https://sofoot.com https://*.sofoot.com https://feeds.feedburner.com https://*.feeds.feedburner.com https://feedproxy.google.com https://*.feedproxy.google.com https://topmercato.com https://*.topmercato.com https://youtube.com https://*.youtube.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ZfaBpRKXSahO7mmwnXpdSH0O3pQu+aHw6l3TPg09xsg=' 'sha256-xAB1uDA8Vv85Vqq92amTvgyeUj0B2zJcCRK5q2wx/0s=' 'sha256-aE3inRSmL7kvwMGlgJ1v0t5lgT84ZeMdr8/bw0Drdio=' https://cdn.jsdelivr.net/npm/@mozilla/readability@0.5.0/Readability.js https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src https:; connect-src 'self' https://fansight-pwa.yancey15793.workers.dev https://site.api.espn.com https://a.espncdn.com https://api.open-meteo.com https://geocoding-api.open-meteo.com https://www.wikidata.org https://query.wikidata.org https://api.microlink.io https://api.dub.co https://corsproxy.io https://api.allorigins.win https://api.codetabs.com https://cors.eu.org https://lequipe.fr https://*.lequipe.fr https://bfmtv.com https://*.bfmtv.com https://bbci.co.uk https://*.bbci.co.uk https://bbc.co.uk https://*.bbc.co.uk https://bbc.com https://*.bbc.com https://theguardian.com https://*.theguardian.com https://basketusa.com https://*.basketusa.com https://basketsession.com https://*.basketsession.com https://footmercato.net https://*.footmercato.net https://nytimes.com https://*.nytimes.com https://espn.com https://*.espn.com https://onzemondial.com https://*.onzemondial.com https://foot01.com https://*.foot01.com https://sofoot.com https://*.sofoot.com https://feeds.feedburner.com https://*.feeds.feedburner.com https://feedproxy.google.com https://*.feedproxy.google.com https://topmercato.com https://*.topmercato.com https://youtube.com https://*.youtube.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#121315">
 <script>/* thème avant le premier affichage : Automatique suit le réglage de l'iPhone, Sombre ou Clair le forcent (préférence S.theme) */
 (function () { var t = 'auto'; try { t = (JSON.parse(localStorage.getItem('sifflet.v1')) || {}).theme || 'auto'; } catch (e) { }
@@ -284,7 +284,9 @@ img{display:block}
 .rgb .btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
 .rgc{margin:16px auto 0;max-width:440px;padding:14px 16px;border-radius:18px;background:var(--s1);display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;line-height:1.5;color:var(--tx2);text-align:center}
 .rgc b{font-size:13px;font-weight:600;color:var(--tx)}.rgc .btn{margin-top:6px;background:var(--s2)}
-.rgst .btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
+.rgla{padding:0 20px}.rgla .rgln{margin-top:0;padding:14px 0;border-top:0;border-bottom:1px solid var(--line2)}
+.rgln{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding:16px 0 0;border-top:1px solid var(--line2);font-size:12px;line-height:1.4;color:var(--mu)}.rgln .btn{flex:none;position:relative}.rgln .btn::after{content:"";position:absolute;inset:-4px 0}
+.rgst .btn svg,.rgln .btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
 .rgn{min-width:0;text-align:left;display:flex;flex-direction:column;gap:4px;min-height:44px;justify-content:center}.rgn b{font-size:14px;font-weight:600}.rgn small{font-size:11px;color:var(--mu)}
 .lnt{width:100%;margin-top:18px;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums}
 .lnt th{font-weight:500;color:var(--mu);padding:8px 4px;text-align:center}
@@ -6713,6 +6715,7 @@ function normPrefs(v) {
     && typeof b.sp === 'string' && typeof b.lg === 'string' && typeof b.n === 'string' && typeof b.l === 'string')) : {};
   // « Je le regarde plus tard » : le match, son coup d'envoi et ses deux équipes, 30 jours au plus
   const rgS = t => isObj(t) && typeof t.i === 'string' && typeof t.n === 'string';
+  o.vus = isObj(o.vus) ? Object.fromEntries(Object.entries(o.vus).filter(([id, t]) => /^\d{1,12}$/.test(id) && Number.isFinite(t) && t > now() - 4 * DAY)) : {}; // scores révélés
   o.later = isObj(o.later) ? Object.fromEntries(Object.entries(o.later).filter(([id, e]) => /^\d{1,12}$/.test(id) && isObj(e) && Number.isFinite(e.d) && e.d > now() - 30 * DAY && typeof e.lk === 'string' && rgS(e.h) && rgS(e.a)).slice(0, 60)) : {};
   if ('push' in o && !(isObj(o.push) && typeof o.push.ep === 'string' && /^https:\/\//.test(o.push.ep) && typeof o.push.k === 'string')) delete o.push;
   ['comp', 'compOpen'].forEach(k => { if (k in o && typeof o[k] !== 'string') delete o[k]; }); // compétition vue en dernier, page à l'ouverture
@@ -7101,7 +7104,17 @@ function masked(g) {
    sigle, logo), pour la boîte « À regarder » de Pour toi quand le jour du match n'est plus chargé. Oublié après 30 jours. */
 const rgAll = () => Object.keys(S.later).filter(id => LEAGUES[S.later[id].lk]).map(id => Object.assign({ id }, S.later[id]));
 const rgOn = e => { const g = findGame(e.id); return g ? g.state !== 'pre' : now() >= e.d; };
-const rgOpen = () => Object.keys(S.later).length ? rgAll().filter(e => !UI.revealed[e.id] && rgOn(e)) : [];
+// le mode sans spoiler (un club, une ligue) cache aussi ce qui trahirait ses matchs, du coup d'envoi à « Révéler », deux jours au plus :
+// au-delà, le classement et les actus de toute une saison resteraient cachés (sp : 1, un match masqué par ce mode)
+const RG_SPO = 2 * DAY;
+function rgSpo() {
+  if (!Object.keys(S.spoiler).some(k => S.spoiler[k])) return []; const out = [], vu = new Set();
+  const add = g => { if (vu.has(g.id) || g.state === 'pre' || g.past || g.demo || S.later[g.id] || UI.revealed[g.id] || now() - g.date > RG_SPO || /POSTPONED|CANCEL/.test(g.stName || '')) return; vu.add(g.id);
+    if (S.spoiler[g.lk] || gameClubs(g).some(k => S.spoiler[k])) out.push({ id: g.id, d: g.date, lk: g.lk, h: rgSide(g.home), a: rgSide(g.away), sp: 1 }); };
+  Object.values(D.days).forEach(d => d.games.forEach(add)); Object.values(D.extra).forEach(add); return out.sort((a, b) => b.d - a.d);
+}
+let RGO = null; // la liste est relue à chaque ligne d'une page : gardée le temps d'un dessin
+const rgOpen = () => { if (!RGO) { RGO = (Object.keys(S.later).length ? rgAll().filter(e => !UI.revealed[e.id] && rgOn(e)) : []).concat(rgSpo()); Promise.resolve().then(() => { RGO = null; }); } return RGO; };
 const rgT = (lk, id) => id && rgOpen().find(e => famOf(e.lk) === famOf(lk) && (e.h.i === String(id) || e.a.i === String(id))) || null;
 const rgK = k => { const T = TEAMS[k]; return T && T.espn ? rgT(T.l, T.espn) : null; };
 const rgL = lk => (UI.rgS || {})[lk] ? null : rgOpen().find(e => e.lk === lk) || null;
@@ -7110,10 +7123,10 @@ const rgRec = (t, lk) => t.rec && !rgT(lk, t.id) ? t.rec : ''; // le bilan compt
 const rgNm = e => { const [a, b] = euSp(LEAGUES[e.lk].sport) ? [e.h, e.a] : [e.a, e.h]; return `${a.n} – ${b.n}`; };
 const rgSide = t => ({ i: String(t.id || ''), n: t.short || t.name || '', f: t.name || '', b: t.abbr || '', l: safe.url(t.logo) || '' });
 function rgSet(g, on) {
-  if (on) { S.later[g.id] = { d: g.date, at: now(), lk: g.lk, h: rgSide(g.home), a: rgSide(g.away) }; delete UI.revealed[g.id]; } else delete S.later[g.id];
-  save(); alQueue();
+  if (on) { S.later[g.id] = { d: g.date, at: now(), lk: g.lk, h: rgSide(g.home), a: rgSide(g.away) }; delete UI.revealed[g.id]; delete S.vus[g.id]; } else delete S.later[g.id];
+  RGO = null; save(); alQueue();
 }
-const rgSeen = id => { UI.revealed[id] = true; if (S.later[id]) { delete S.later[id]; save(); alQueue(); } };
+const rgSeen = id => { UI.revealed[id] = true; RGO = null; if (/^\d{1,12}$/.test(id)) S.vus[id] = now(); const l = S.later[id]; delete S.later[id]; save(); if (l) alQueue(); };
 // les actus des deux équipes parues depuis le coup d'envoi : leurs titres donnent souvent le score
 function rgNews(list) {
   const es = UI.rgNw ? [] : rgOpen(); if (!es.length || !Array.isArray(list)) return list;
@@ -7121,12 +7134,20 @@ function rgNews(list) {
   return list.filter(n => { const d = n.date || n.seen || 0; const x = X.filter(o => d > o.d && (!n.sport || n.sport === o.sp)); if (!x.length) return true;
     const tx = norm((n.title || '') + ' ' + (n.desc || '')); return !x.some(o => (n.teamKey && o.ks.includes(n.teamKey)) || kwHit(tx, o.kw)); });
 }
+// pourquoi c'est masqué : un match gardé pour plus tard, ou le mode sans spoiler (un match, ou plusieurs d'une même ligue)
+const rgWhy = e => { if (!e.sp) return `Tu regardes ${esc(rgNm(e))} plus tard`; const n = rgOpen().filter(x => x.sp && x.lk === e.lk).length;
+  return n > 1 ? `Mode sans spoiler : ${n} matchs masqués en ${esc(LEAGUES[e.lk].name)}` : `Mode sans spoiler : ${esc(rgNm(e))} est masqué`; };
 // à la place d'un classement, ou des chiffres d'une des deux équipes
-const rgStd = (e, lk) => `<div class="lhempty rgst"><b>Classement masqué</b><span>Tu regardes ${esc(rgNm(e))} plus tard, et ce classement peut déjà en donner le résultat.</span><button class="btn s" data-act="rg-std" data-k="${esc(lk)}">${svg('eye')}Révéler</button></div>`;
+const rgStd = (e, lk) => `<div class="lhempty rgst"><b>Classement masqué</b><span>${rgWhy(e)}, et ce classement peut déjà en donner le résultat.</span><button class="btn s" data-act="rg-std" data-k="${esc(lk)}">${svg('eye')}Révéler</button></div>`;
 // le match gardé du club d'un joueur
 const rgAth = p => rgT(p.lk, (((PA[paK(p.lk, p.id)] || {}).a || {}).team || {}).id);
-const rgNwBox = e => `<div class="lhempty rgst" style="padding:18px 0 4px"><b>Actus masquées</b><span>Tu regardes ${esc(rgNm(e))} plus tard : les actus des deux équipes parues depuis ${euSp(LEAGUES[e.lk].sport) ? 'le coup d’envoi' : 'le début du match'} attendent, leurs titres peuvent donner le score.</span><button class="btn s" data-act="rg-nw">${svg('eye')}Révéler</button></div>`;
-const rgGate = e => bx('rgg', 'Chiffres masqués', '', `<p class="bxsub">Tu regardes ${esc(rgNm(e))} plus tard. La place, la forme et les chiffres des deux équipes peuvent déjà en donner le résultat : ils reviennent quand tu l’auras révélé.</p><div class="lhempty rgst"><button class="btn s" data-act="match" data-id="${esc(e.id)}">Voir le match</button></div>`);
+const rgNwBox = e => `<div class="lhempty rgst" style="padding:18px 0 4px"><b>Actus masquées</b><span>${rgWhy(e)}. Les actus des deux équipes parues depuis ${euSp(LEAGUES[e.lk].sport) ? 'le coup d’envoi' : 'le début du match'} attendent, leurs titres peuvent donner le score.</span><button class="btn s" data-act="rg-nw">${svg('eye')}Révéler</button></div>`;
+// Pour toi et Actus : combien d'actus attendent, pour ne pas avoir à le deviner
+function rgLine(list) {
+  if (UI.rgNw || !Array.isArray(list) || !rgOpen().length) return ''; const L = list.filter(n => n.date && now() - n.date < RG_SPO); const n = L.length - rgNews(L).length; if (!n) return '';
+  return `<div class="rgln"><span>${n > 1 ? `${n} actus masquées : leurs titres peuvent` : '1 actu masquée : son titre peut'} donner un score</span><button class="btn s ghost" data-act="rg-nw">${svg('eye')}Révéler</button></div>`;
+}
+const rgGate = e => bx('rgg', 'Chiffres masqués', '', `<p class="bxsub">${rgWhy(e)}. La place, la forme et les chiffres des deux équipes peuvent déjà en donner le résultat : ils reviennent quand tu l’auras révélé.</p><div class="lhempty rgst"><button class="btn s" data-act="match" data-id="${esc(e.id)}">Voir le match</button></div>`);
 // sur la page du match : le bouton, puis ce qui se passe
 function rgBar(g) {
   if (g.demo || g.past || !/^\d{1,12}$/.test(String(g.id)) || /POSTPONED|CANCEL/.test(g.stName || '')) return '';
@@ -7146,7 +7167,7 @@ const rgStub = e => { const t = x => ({ id: x.i, name: x.f || x.n, short: x.n, a
 function rgGo(id) { if (findGame(id)) return openMatch(id); const e = rgAll().find(x => x.id === id); if (!e) return; rgLoad(e).then(ok => { if (ok) openMatch(id); else toast('ESPN ne répond pas. Réessaie dans un moment.'); }); }
 // Pour toi : les matchs commencés ou finis que tu regardes plus tard, le plus récent d'abord, avec leur note de spectacle
 function rgBox() {
-  const es = rgOpen().sort((a, b) => b.d - a.d); if (!es.length) return ''; const home = () => { if (UI.view === 'home' && UI.comp === 'all') homeSoon(); };
+  const es = rgOpen().filter(e => !e.sp).sort((a, b) => b.d - a.d); if (!es.length) return ''; const home = () => { if (UI.view === 'home' && UI.comp === 'all') homeSoon(); };
   es.filter(rgNeed).forEach(e => rgLoad(e).then(ok => { if (ok) home(); }));
   const gs = es.map(e => findGame(e.id) || rgStub(e)), fin = gs.filter(g => g.state === 'post' && !g.stub);
   nsLoad(fin).then(() => { if (fin.some(g => nsGet(g) && !NS.vu[g.id])) { fin.forEach(g => { NS.vu[g.id] = 1; }); home(); } });
@@ -7555,7 +7576,7 @@ function stories(pool) {
 /* =========================================================
    INTERFACE
    ========================================================= */
-const UI = { view: 'home', day: 0, filter: null, pf: null, layers: [], query: '', searchOn: false, open: {}, newsTab: 'ed', expand: {}, match: null, mtab: 'res', revealed: {}, item: null };
+const UI = { view: 'home', day: 0, filter: null, pf: null, layers: [], query: '', searchOn: false, open: {}, newsTab: 'ed', expand: {}, match: null, mtab: 'res', revealed: Object.fromEntries(Object.keys(S.vus).map(id => [id, true])), item: null };
 const VIEWS = { home: 'Accueil', games: 'Matchs', news: 'Actus', me: 'Mon espace' };
 const NAVI = { home: 'home', games: 'games', news: 'news', me: 'me' };
 
@@ -7913,7 +7934,7 @@ function ptNews(P) {
     h += `<button class="lhhero ${S.read[n.id] ? 'read' : ''}" data-act="read" data-id="${n.id}"><img class="im" src="${esc(n.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-nid="${esc(n.id)}" data-ld data-er="nrm"><span class="in">${k}<span class="tt">${esc(n.title)}</span>${lhMeta(n)}</span></button>`; }
   if (P.rows.length) h += `<div class="lht2">${P.rows.map(lhRow).join('')}</div>`;
   if (!h) return '';
-  return bx('ptn', 'À la une', ptGo('news', 'Tout voir'), h, 'news');
+  return bx('ptn', 'À la une', ptGo('news', 'Tout voir'), h + rgLine(D.news), 'news');
 }
 // une boîte par club suivi : son logo, son nom, « Tout voir » vers les actus de sa page, trois actus
 function ptClub(c) {
@@ -8106,7 +8127,7 @@ function renderHome() {
     const all = mine.concat(others).sort((a, b) => a.date - b.date);
     main += all.length ? bx('ptd', 'Les matchs', ptGo('games', 'Tous les matchs'), ptLines(all), 'ptday') : `<div class="empty"><b>Aucun match pour ce filtre</b><span>Élargis la recherche ou retire le filtre.</span>${f ? '<button class="btn s" data-act="filter-clear">Retirer le filtre</button>' : ''}</div>`;
   } else if (day) {
-    const rg = new Set(rgOpen().map(e => e.id)); const ng = nightGames().filter(g => !rg.has(g.id)); const P = ptPlan(); // un match gardé pour plus tard est dans sa boîte
+    const rg = new Set(rgOpen().filter(e => !e.sp).map(e => e.id)); const ng = nightGames().filter(g => !rg.has(g.id)); const P = ptPlan(); // un match gardé pour plus tard est dans sa boîte
     // l'ordre de l'audit du 29 décembre 2026 : le jour, ta nuit, tes clubs, puis lire, comparer, et ce qu'on explore
     const sp = ptSports(), wk = wkBox(), nw = ptNews(P), tb = ptTable(), cl = ptCar(P.clubs), af = ptAffiches(), vd = ptVids(), rd = ptRdv();
     main += ptToday(mine.filter(g => !rg.has(g.id)), new Set(ng.map(g => g.id))) + ptNight(ng, (f1Followed() ? f1Night() : []).concat(tnNight(), mmNight(), paNight())) + rgBox() + (sp.lv ? sp.h + wk : wk + sp.h) + nw + (WIDE.matches ? af : tb + cl + af + vd + rd);
@@ -8398,6 +8419,7 @@ function renderNews() {
   h += `<div class="syncline" data-sync>${syncLine()}</div>` + pillsRow();
   h += `<nav class="tabs" aria-label="Onglets des actus" style="margin-top:10px">${[['ed', 'L’édition', un(ED.edPool())], ['mc', 'Mercato', false], ['rc', 'Le fil', un(pfPool())]].map(([k, l, u]) => `<button data-act="ntab" data-k="${k}" class="${tab === k ? 'on' : ''}" aria-pressed="${tab === k}">${l}${u ? '<span class="ud" aria-label="non lues"></span>' : ''}</button>`).join('')}</nav></div></div><div class="vspace"></div>`;
   const rgE = !UI.rgNw && pf && pf.kind === 'club' ? rgK(pf.k) : null; if (rgE) h += `<div style="padding:0 20px">${rgNwBox(rgE)}</div>`; // « Je le regarde plus tard »
+  if (!pf) { const l = rgLine(D.news); if (l) h += `<div class="rgla">${l}</div>`; }
   if (!pfPool().length) h += rgE ? '' : D.newsOff ? offEmpty(true) : `<div class="empty"><b>Aucune actu ${pf ? 'sur ' + esc(pfName()) + ' ' : ''}pour l’instant</b><span>Aucune source n’a encore répondu.</span><button class="btn" data-act="sync">Synchroniser</button></div>`;
   else if (tab === 'ed') h += ED.edition();
   else if (tab === 'mc') h += ED.mercato();
@@ -8838,7 +8860,7 @@ const sw = (key, on, label, sub, act = 'sw', dis = false) => `<button class="sw"
    Le code est « FANSIGHT1. » suivi des réglages en JSON (base64 url) : les suivis, l'ordre des favoris, le mode sans spoiler,
    les choix d'alertes et les préférences. Pas l'abonnement aux alertes (propre à l'installation), ni les actus lues,
    ni la date de la dernière visite. Rien ne quitte l'appareil : le code est relu sans confiance (normPrefs). */
-const SV_PRE = 'FANSIGHT1.', SV_MAX = 200000, SV_SKIP = ['push', 'read', 'lastVisit', 'svAt', 'name'];
+const SV_PRE = 'FANSIGHT1.', SV_MAX = 200000, SV_SKIP = ['push', 'read', 'lastVisit', 'svAt', 'name', 'vus'];
 const svB64 = s => { const b = new TextEncoder().encode(s); let t = ''; for (let i = 0; i < b.length; i += 0x8000) t += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const svUn64 = s => { const t = atob(s.replace(/-/g, '+').replace(/_/g, '/')); return new TextDecoder().decode(Uint8Array.from(t, c => c.charCodeAt(0))); };
 function svCode(skip = SV_SKIP) { const s = {}; Object.keys(S).forEach(k => { if (!skip.includes(k)) s[k] = S[k]; }); return SV_PRE + svB64(JSON.stringify({ v: 1, at: now(), s })); }
@@ -8952,7 +8974,7 @@ function renderMe() {
   const P = {}; let h = `<div class="vfix"><div class="vin"><header class="top"><div class="brand"><h1>Mon espace</h1></div></header></div></div><div class="vspace"></div>`;
   const prof = `<section class="prof"><div class="av">${svg('me')}</div><div style="min-width:0"><b>Ton espace</b><small>${S.clubs.length} club${S.clubs.length > 1 ? 's' : ''} · ${S.leagues.length} ligue${S.leagues.length > 1 ? 's' : ''} suivis</small><small style="color:var(--mu)">Tes réglages restent sur cet appareil.</small></div></section>`;
   P.fav = `<section class="sec"><div class="shead"><span class="eyebrow">Dans cet ordre partout</span><h2 class="h2">Mes favoris</h2><p>Glisse la poignée pour mélanger clubs et ligues comme tu veux. Cet ordre range le rail de l’accueil, les pilules et Le tour de tes clubs d’Actus. Sur l’accueil, un appui long sur une tuile permet aussi de ranger.</p></div>${favRows()}<button class="addl" data-act="sheet" data-kind="club"><span>${svg('plus')}</span>Suivre un club</button><button class="addl" data-act="sheet" data-kind="league"><span>${svg('plus')}</span>Suivre une ligue</button></section>`;
-  P.spo = `<section class="sec" style="padding-top:28px"><div class="shead"><span class="eyebrow">Pour regarder en différé</span><h2 class="h2">Mode sans spoiler</h2><p>Les scores restent masqués jusqu’à ce que tu les révèles. Pour un seul match, ouvre-le et touche « Je le regarde plus tard ».</p></div>${S.clubs.map(k => sw(k, S.spoiler[k], esc(TEAMS[k].name), '', 'spo')).join('')}${S.leagues.map(k => sw(k, S.spoiler[k], esc(LEAGUES[k].name), 'Toute la ligue, même hors de tes clubs', 'spo')).join('')}</section>` + rgList();
+  P.spo = `<section class="sec" style="padding-top:28px"><div class="shead"><span class="eyebrow">Pour regarder en différé</span><h2 class="h2">Mode sans spoiler</h2><p>Les scores restent masqués jusqu’à ce que tu les révèles. Le classement, les bilans et les actus qui les trahiraient attendent aussi, deux jours au plus. Pour un seul match, ouvre-le et touche « Je le regarde plus tard ».</p></div>${S.clubs.map(k => sw(k, S.spoiler[k], esc(TEAMS[k].name), '', 'spo')).join('')}${S.leagues.map(k => sw(k, S.spoiler[k], esc(LEAGUES[k].name), 'Toute la ligue, même hors de tes clubs', 'spo')).join('')}</section>` + rgList();
   P.src = `<section class="sec" style="padding-top:28px"><div class="shead"><span class="eyebrow">Synchronisées en continu</span><h2 class="h2">Sources de lecture</h2><p>Flux publics des médias, relus toutes les 10 minutes. Une source qui ne répond pas est simplement ignorée.</p></div>`;
   P.src += srcs.map(s => { const st = D.src[s.id] || {}; const off = !!S.off[s.id]; const cls = off ? 'wait' : st.state === 'ok' ? 'ok' : st.state === 'ko' ? 'ko' : 'wait';
     const txt = off ? 'Désactivée' : st.state === 'ok' ? `${st.n} articles · ${ago(st.at)}` : st.state === 'ko' ? 'Ne répond pas' : D.syncing ? 'Synchronisation…' : 'En attente';
@@ -9808,7 +9830,7 @@ function amKeyNba(g, j) {
 /* ---------- autres sports (NFL, MLB, NHL, et ce qui viendra) ---------- */
 function preHTML(g, j) {
   if (!j) return '';
-  { const e = rgG(g); if (e) return mdInfo(g, j) + rgGate(e); } // une des deux équipes a un match gardé pour plus tard
+  { const e = rgG(g); if (e && !(e.sp && (S.spoiler[g.lk] || gameClubs(g).some(k => S.spoiler[k])))) return mdInfo(g, j) + rgGate(e); } // une des deux équipes a un match gardé pour plus tard
   return mdPre(g, j);
 }
 
@@ -12798,7 +12820,7 @@ function mdPers(g, rows, list, name, row, H) {
 /* ---------- avant le match ---------- */
 function mdPre(g, j) {
   const eu = euSp(g.sport), bk = g.sport === 'basketball';
-  return mdCols([[mdInfo(g, j), 1], [ejBox(g, j), 1], [eu ? '' : amRec(g, j), 1], [bk ? '' : amForm(g, j), 1], [bk ? amKeyNba(g, j) : mdKeys(g, j), 2], [amInj(g, j), 2], [mdKnowPre(g, j), 2], [eu ? amH2H(g, j) : amLast(g, j), 1]]);
+  return mdCols([[mdInfo(g, j), 1], [ejBox(g, j), 1], [rgG(g) ? rgGate(rgG(g)) : eu ? '' : amRec(g, j), 1], [bk ? '' : amForm(g, j), 1], [bk ? amKeyNba(g, j) : mdKeys(g, j), 2], [amInj(g, j), 2], [mdKnowPre(g, j), 2], [eu ? amH2H(g, j) : amLast(g, j), 1]]);
 }
 // ce que l'affiche ne dit pas : la compétition, la chaîne, le stade ; le temps qui reste à droite du titre
 function mdInfo(g, j) {
@@ -13770,8 +13792,8 @@ function ssSum(p, st) {
 function teamSeasons(p, d) {
   const c = tsCur(p, d); if (!c) return pgSkel();
   const ys = tsYears(c); const n = Math.min(p.ssN || 8, ys.length); const L = LEAGUES[p.lk];
-  const rows = ys.slice(0, n).map(y => { const st = ssStand(p, y); const s = st.at ? ssSum(p, st) : null; const lab = tsLab(c, y);
-    const mid = !st.at ? '<span class="skel ssk0"></span>' : s ? `<b>${esc(ordFr(s.pos))}${s.div ? ' · ' + esc(s.div) : ''}${s.grp ? ' · ' + esc(s.grp) : ''}</b>` : '<b class="ssna">Classement non donné par ESPN</b>';
+  const rows = ys.slice(0, n).map(y => { const st = ssStand(p, y); const hid = y === c.y && rgT(p.lk, p.id), s = st.at && !hid ? ssSum(p, st) : null; const lab = tsLab(c, y);
+    const mid = !st.at ? '<span class="skel ssk0"></span>' : s ? `<b>${esc(ordFr(s.pos))}${s.div ? ' · ' + esc(s.div) : ''}${s.grp ? ' · ' + esc(s.grp) : ''}</b>` : `<b class="ssna">${hid ? 'Classement masqué' : 'Classement non donné par ESPN'}</b>`;
     return `<button class="hrow ssr" data-act="ss-open" data-k="${y}" aria-label="${esc('Saison ' + lab)}"><span>${esc(lab)}${y === c.y ? '<i>En cours</i>' : ''}</span>${mid}<small>${s ? esc(s.right) : ''}${chevSvg()}</small></button>`; }).join('');
   const more = n < ys.length ? `<button class="more" data-act="ss-more"><span>Saisons plus anciennes</span>${chevSvg()}</button>` : '';
   return bx('ssl', 'Les saisons', '', `<p class="bxsub">${L.sport === 'soccer' ? 'Le classement final en championnat, toutes les saisons depuis 2005-06' : 'Le classement de la saison régulière, toutes les saisons depuis 2005-06'}. Touche une saison pour la raconter.</p>${rows}${more}`, 'ssbx');
@@ -14483,7 +14505,9 @@ function teamPage(p) {
   const nul = (L.nat || L.rnat) && /^0(-0)+$/.test(rec || '0-0-0'); // pas encore de match dans la compétition : la ligne disparaît
   const gk = L.nat && L.grp && se && +stv(se, ['gamesPlayed']) ? +stv(se, ['rank']) : 0; // une sélection : son rang dans son groupe (ESPN donne un rang tous groupes confondus)
   const nt = ntView(p); // une sélection : sa compétition en cours
-  const rg = rgT(p.lk, p.id); // un de ses matchs est gardé pour plus tard
+  const rg = rgT(p.lk, p.id); // un de ses matchs est gardé pour plus tard, ou masqué par le mode sans spoiler
+  // mode sans spoiler : les boîtes d'un club se masquent elles-mêmes, chacune avec son « Révéler » ; seuls partent les chiffres qui trahiraient le match (clOver, clSix, teamSeasons)
+  const rgF = rg && !(rg.sp && clOk(p)) ? rg : null;
   const stats = rg ? [] : nt ? nt.wait ? [] : ntStats(p, nt) : [L.nat && L.grp ? (gk ? [ordFr(gk), 'du groupe'] : null) : clOk(p) && clRank(p) ? clRank(p) : pos ? [ordFr(+pos[1]), 'au classement'] : null, rec && !nul ? [rec, recLab] : null, (euSp(L.sport) || L.sport === 'hockey') && pts && !nul ? [pts, 'points'] : null].filter(Boolean);
   // demande n° 70 : le palmarès a son onglet, montré une fois les titres lus sur Wikidata (lecture lancée à l'ouverture de la page)
   const palN = (info && info.displayName) || (T && T.name) || ''; const pc = ruIs(p.lk) ? null : palGet(p, palN); const pal = !!(pc && !pc.miss && pc.rows && pc.rows.length);
@@ -14494,13 +14518,13 @@ function teamPage(p) {
   let b = '';
   if (p.tab === 'palm') b = teamPalm(p, palN);
   else if (!d) b = pgSkel();
-  else if (rg && ['table', 'stats', 'sea'].includes(p.tab)) b = rgGate(rg);
-  else if (rg && p.tab === 'res') b = duBtn(p) + teamNext(p, LEAGUES[p.lk].nat ? tmGames(p, d) : d.games) + rgGate(rg) + teamYt(p, tmGames(p, d));
+  else if (rgF && ['table', 'stats', 'sea'].includes(p.tab) || rg && p.tab === 'stats') b = rgGate(rg);
+  else if (rgF && p.tab === 'res') b = duBtn(p) + teamNext(p, LEAGUES[p.lk].nat ? tmGames(p, d) : d.games) + rgGate(rg) + teamYt(p, tmGames(p, d));
   else if (p.tab === 'res') b = teamOverview(p, d, T, info);
   else if (p.tab === 'matchs') b = teamCal(p, d); else if (p.tab === 'sea') b = teamSeaTab(p, d); else if (p.tab === 'stats') b = teamStats(p, d); else if (p.tab === 'table') b = standTab(p, p.id);
   else if (p.tab === 'squad') b = teamSquad(p, d, hc);
   else b = (rg && !UI.rgNw ? rgNwBox(rg) : '') + newsFeed(p, d);
-  if (d && clOk(p) && !rg) b = clFold(p, clTab(p, d, T, info, b)); // audit du 29 décembre 2026 : chaque analyse dans l'onglet qu'elle prolonge, la méthode au toucher
+  if (d && clOk(p) && (!rgF || ['matchs', 'squad'].includes(p.tab))) b = clFold(p, clTab(p, d, T, info, b)); // audit du 29 décembre 2026 : chaque analyse dans l'onglet qu'elle prolonge, la méthode au toucher
   return h + `<div class="pgbody${clOk(p) ? ' clp' : ''}">${b || pgEmpty()}</div>`;
 }
 function leaguePage(p) {
@@ -14631,6 +14655,7 @@ function clTable(p) {
 }
 // la saison en six chiffres, en tête de Stats
 function clSix(p) {
+  if (rgT(p.lk, p.id)) return '';
   const L = LEAGUES[p.lk], ru = ruIs(p.lk), soc = euSp(L.sport), se = standEntry(p.lk, p.id); if (!se || (ru && !+stv(se, ['gamesPlayed']))) return ''; const v = ks => stv(se, ks), rk = v(['rank']), w = v(['wins', 'W']), l = v(['losses', 'L']), t = v(['ties', 'T']);
   const cells = [clRank(p) || [rk ? ordFr(+rk) : '', 'au classement'], soc || L.sport === 'hockey' ? [v(['points', 'PTS', 'P']), 'points'] : [v(['winPercent', 'PCT']), '% de victoires'], [v(['gamesPlayed', 'GP']), 'matchs joués'],
     [w && l ? (soc ? `${w}-${t || 0}-${l}` : t && +t ? `${w}-${l}-${t}` : `${w}-${l}`) : '', soc ? 'V-N-D' : 'V-D'], [v(['pointsFor', 'PF']) && v(['pointsAgainst', 'PA']) ? `${v(['pointsFor', 'PF'])}:${v(['pointsAgainst', 'PA'])}` : '', soc && !ru ? 'buts pour et contre' : 'points pour et contre'],
@@ -14658,7 +14683,7 @@ function clMoreBox(p, d, T, info, gs) {
 }
 function clOver(p, d, T, info) {
   const gs = d.games, ag = tmGames(p, d), ns = teamNews(p, d).slice(0, 3); if (ns.length) setTimeout(() => ogQueue(ns), 0);
-  const nx = teamNext(p, gs), wk = teamWeek(p), tb = clTable(p), fo = teamForm(p, gs), nw = ns.length ? bx('tnw', 'Dernières actus', clMore('pg-tab', 'news', 'Tout voir'), `<div class="lht2">${ns.map(lhRow).join('')}</div>`, 'news') : '';
+  const nx = teamNext(p, gs), wk = teamWeek(p), rg = rgT(p.lk, p.id), tb = (rgL(p.lk) ? '' : clTable(p)) + (rg ? rgGate(rg) : ''), fo = teamForm(p, gs), nw = ns.length ? bx('tnw', 'Dernières actus', clMore('pg-tab', 'news', 'Tout voir'), `<div class="lht2">${ns.map(lhRow).join('')}</div>`, 'news') : '';
   const kn = knBox(p, d, info), yt = teamYt(p, ag), ky = ruIs(p.lk) ? '' : teamKeys(p, ag), pl = clMoreBox(p, d, T, info, gs);
   return DUO.matches ? `<div class="pgcols"><div class="pgc1">${nx + wk + fo + nw + yt}</div><div class="pgc2">${tb + kn + ky + pl}</div></div>` : `<div class="pgcols"><div class="pgc1">${nx + wk + tb + fo + nw + kn + yt + ky + pl}</div></div>`;
 }
@@ -15618,12 +15643,13 @@ function lhTable(lk) {
 // E. Temps forts : les vidéos ESPN des derniers matchs
 function lhVideo(lk) {
   // les résumés officiels YouTube des matchs joués ces 4 derniers jours viennent en tête (six au plus)
-  const s = D.sea[lk]; const done = s ? [].concat(...Object.values(s.got)).filter(g => g.state === 'post' && now() - g.date < 4 * DAY).sort((a, b) => b.date - a.date).slice(0, 12) : [];
+  const s = D.sea[lk], all = s ? [].concat(...Object.values(s.got)) : []; const done = all.filter(g => g.state === 'post' && now() - g.date < 4 * DAY && !masked(g)).sort((a, b) => b.date - a.date).slice(0, 12);
+  const hid = new Set(all.filter(masked).map(g => g.id)); // le titre d'une vidéo donne souvent le score
   if (done.length) ytLoad(done, () => { if (UI.view === 'home' && UI.comp === lk) renderHome(); });
   const yv = ytItems(done).slice(0, 6);
   // un seul résumé par match : celui de YouTube remplace celui d'ESPN (les autres vidéos ESPN restent)
   const yg = new Set(yv.map(x => x.gid));
-  const v = ((LHD[lk] || {}).vids || []).map((x, i) => ({ x, i })).filter(o => !S.later[o.x.gid] && !(vCat(o.x.h) === 'res' && yg.has(o.x.gid))); if (!v.length && !yv.length) return '';
+  const v = ((LHD[lk] || {}).vids || []).map((x, i) => ({ x, i })).filter(o => !hid.has(o.x.gid) && !S.later[o.x.gid] && !(vCat(o.x.h) === 'res' && yg.has(o.x.gid))); if (!v.length && !yv.length) return '';
   const dur = s => s ? `${Math.floor(s / 60)}:${pad(s % 60)}` : '';
   const two = x => { const g = findGame(x.gid); return g ? `<span class="fb">${logo(g.home.logo, g.home.abbr)}${logo(g.away.logo, g.away.abbr)}</span>` : ''; };
   const X = yv.map(x => ({ at: `data-act="yt-vid" data-v="${esc(x.yt)}"`, th: `<img src="${esc(x.th)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-er="rm">`, t: x.h, m: ytChan(x) }))
@@ -17607,7 +17633,7 @@ function paOver(p, c, sp, rg) {
   const a = c.a, nx = paNext(p, c.ov), pl = paMore(p, a, sp);
   const ns = teamNews(p, { info: { name: a.displayName || '' } }).concat(rgNews(paNews(p))).sort((x, y) => (y.date || 0) - (x.date || 0)).filter((n, i, l) => (!rg || UI.rgNw || (n.date || 0) <= rg.d) && l.findIndex(m => norm(m.title) === norm(n.title)) === i).slice(0, 3);
   const nw = ns.length ? bx('paan', 'Dernières actus', clMore('pg-tab', 'news', 'Tout voir'), `<div class="lht2">${ns.map(lhRow).join('')}</div>`, 'news') : '';
-  if (rg) return paDuo(nx + rgGate(rg), nw + pl); const su = paSum(a, sp), kn = knList(paKn(p, a)), la = paLast(p, c.ov, sp);
+  if (rg && !rg.sp) return paDuo(nx + rgGate(rg), nw + pl); const su = paSum(a, sp), kn = knList(paKn(p, a)), la = paLast(p, c.ov, sp);
   if (!DUO.matches) return nx + su + kn + la + nw + pl; return nx ? paDuo(nx + su + la, kn + nw + pl) : paDuo(su + la + pl, kn + nw); // sans prochain match, la gauche prend la dernière boîte : les deux colonnes finissent ensemble
 }
 function paCar(p, c, sp) {
@@ -17649,7 +17675,7 @@ function paPage(p) {
   if (!c.a && (c.p || !c.at)) b = pgSkel();
   else if (p.tab === 'news') { const rg = !UI.rgNw && rgAth(p); b = (rg ? rgNwBox(rg) : '') + newsFeed(p, { info: { name }, more: paNews(p) }); }
   else if (p.tab === 'games') b = paGames(p, sp);
-  else if (c.a) { const rg = rgAth(p); b = p.tab === 'car' ? rg ? rgGate(rg) : paCar(p, c, sp) : paOver(p, c, sp, rg); } // rg : un match de son club est gardé pour plus tard
+  else if (c.a) { const rg = rgAth(p); b = p.tab === 'car' ? rg && !rg.sp ? rgGate(rg) : paCar(p, c, sp) : paOver(p, c, sp, rg); } // rg : un match de son club est gardé pour plus tard
   return h + `<div class="pgbody">${b || pgEmpty()}</div>`;
 }
 /* Pour toi : tes joueurs suivis, leur dernier match (leurs chiffres et le score, masqués en mode sans spoiler) et le prochain ;
@@ -18605,7 +18631,7 @@ function lhAffiches(lk) {
   afLoad(lk, () => { if (UI.view === 'home' && UI.comp === lk) renderHome(); });
   const ps = afSort(afPick(lk)); if (!ps.length) return '';
   const key = 'l:' + lk, qs = ps.filter(p => !afHid(p.g) || AF.rev[key]);
-  if (S.spoiler[lk] && !AF.rev[key]) return bx('afb', 'Les affiches de la semaine', '', `<div class="lhempty"><b>Classement masqué</b><span>Mode sans spoiler : les affiches disent le classement.</span><button class="btn s" data-act="af-rev" data-k="${esc(key)}">${svg('eye')}Révéler</button></div>`, 'afbx');
+  if ((S.spoiler[lk] || rgL(lk)) && !AF.rev[key]) return bx('afb', 'Les affiches de la semaine', '', `<div class="lhempty"><b>Classement masqué</b><span>Mode sans spoiler : les affiches disent le classement.</span><button class="btn s" data-act="af-rev" data-k="${esc(key)}">${svg('eye')}Révéler</button></div>`, 'afbx');
   return bx('afb', 'Les affiches de la semaine', '', `<p class="bxsub">Les ${AF_DAYS} prochains jours${TV_FR[lk] ? ' · ' + esc(TV_FR[lk]) : ''}</p>${afRows(ptCut('af:' + lk, 3, qs), false)}${ptMore('af:' + lk, 3, qs.length)}<p class="bxs">${esc(afNote([lk]))}</p>`, 'afbx');
 }
 // Pour toi : tes ligues ; une ligue masquée n'y met rien
@@ -18613,7 +18639,8 @@ function ptAffiches() {
   const lks = afLeagues(); if (!lks.length) return '';
   const redraw = () => { if (UI.view === 'home' && UI.comp === 'all') homeSoon(); };
   lks.forEach(lk => { afLoad(lk, redraw); if (!D.stand[lk] || now() - D.stand[lk].at > 10 * MIN) { if (!AF['s' + lk]) AF['s' + lk] = pgStand(lk).finally(() => { AF['s' + lk] = null; redraw(); }); } });
-  const ps = afSort([].concat(...lks.map(afPick)).filter(p => !afHid(p.g))); if (!ps.length) return '';
+  const ps = afSort([].concat(...lks.filter(lk => !rgL(lk)).map(afPick)).filter(p => !afHid(p.g))); // un classement masqué : ses affiches disent les places
+  if (!ps.length) return '';
   const used = [...new Set(ps.map(p => p.lk))];
   return bx('afb', 'Les affiches de la semaine', '', `<p class="bxsub">Les ${AF_DAYS} prochains jours dans tes ligues</p>${afRows(ptCut('af', 3, ps), true)}${ptMore('af', 3, ps.length)}<p class="bxs">${esc(afNote(used))}</p>`, 'afbx');
 }
@@ -21303,7 +21330,7 @@ function lgxInit() {
   let gone = false; const hide = () => { if (gone) return; gone = true; splash.classList.add('out'); setTimeout(() => splash.remove(), 950); };
   splash.addEventListener('click', hide);
   const minT = matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 5000;
-  loadDay(TODAY()).then(() => { renderHome(); setTimeout(hide, Math.max(0, minT - (now() - t0))); [-1, 1].forEach(o => loadDay(ymd(dayOf(o))).then(() => { reDay(); })); });
+  loadDay(TODAY()).then(() => { renderHome(); setTimeout(hide, Math.max(0, minT - (now() - t0))); [-1, 1].concat(Object.values(S.spoiler).some(Boolean) ? [-2] : []).forEach(o => loadDay(ymd(dayOf(o))).then(() => { reDay(); })); }); // sans spoiler : avant-hier aussi (RG_SPO)
   setTimeout(hide, 5000);
   syncNews();
   alBoot(); calBoot();

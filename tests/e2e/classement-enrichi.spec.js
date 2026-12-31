@@ -149,7 +149,7 @@ test('en direct : le match fini compte jusqu’à la mise à jour d’ESPN, une 
 
 test('mode sans spoiler : ni forme, ni score en cours, Domicile masqué', async ({ page }) => {
   await openTable(page, 'pl', { before: () => { S.spoiler.pl = true; S.svFo = true; } });
-  await putLive(page, live67()); await page.evaluate(() => renderPage());
+  await putLive(page, live67()); await page.evaluate(() => renderPage()); await page.locator('#page [data-act="rg-std"]').click();
   await expect(page.locator('#page .cdh, #page .svt .cdsc, #page .svt .cdmv, #page .svt .svf')).toHaveCount(0);
   expect(await txt(page, 'Brighton')).toBe('3 Brighton & Hove Albion 15 +17 27');
   await expect(page.locator('#page .svmask')).toContainText('Forme masquée, mode sans spoiler.');
