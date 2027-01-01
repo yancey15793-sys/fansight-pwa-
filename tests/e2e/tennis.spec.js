@@ -15,18 +15,18 @@ const cut = (page, sel) => page.evaluate(sel => [...document.querySelectorAll(se
 
 test('la page de l\'ATP : prochains tournois et leur tenant du titre, dernier vainqueur, classement avec tes joueurs', async ({ page }) => {
   await boot(page, { store: store() }); await homeReady(page); await open(page, 'atp');
-  await expect(page.locator('#v-home .lhh')).toContainText('Tennis, circuit masculin, saison 2027');
-  await expect(page.locator('#v-home .lcs')).toHaveText(/^Alexander Zverev est premier avec 2.400 points d’avance sur Jannik Sinner\.$/);
+  await expect(page.locator('#v-home .lhh')).toContainText('Tennis · Circuit masculin');
+  await expect(page.locator('#v-home .lhh')).toContainText('Saison 2027');
   const g = box(page, 'tng');
   await expect(g.locator('h2')).toHaveText('Prochains tournois');
-  await expect(g.locator('.pfh')).toHaveText(/Dans \d+ jours/);
-  await expect(g.locator('.lcnm')).toHaveText('Brisbane International'); // sans « presented by ANZ »
-  await expect(g.locator('.pfp')).toHaveText('Brisbane, Australie. Tenant du titre : Daniil Medvedev.');
-  await expect(g.locator('.lcdt')).toHaveCount(2); await expect(g.locator('.lcdt').first()).toContainText('Tenant du titre : Jakub Mensik');
+  await expect(g.locator('.f1cd')).toHaveText(/Dans \d+ jours/);
+  await expect(g.locator('.tneh b').first()).toHaveText('Brisbane International'); // sans « presented by ANZ »
+  await expect(g.locator('.tnev').first()).toContainText('Brisbane, Australie');
+  await expect(g.locator('.tnpv').first()).toContainText('Tenant du titre : Daniil Medvedev');
   const l = box(page, 'tnl');
   await expect(l.locator('.tnw b')).toHaveText('Martin Landaluce');
   await expect(l.locator('.tnw')).toContainText('Next Gen ATP Finals');
-  await expect(l.locator('.tnw')).toContainText(/Finale contre Darwin Blanch : 4.0 4.2 3.4 \(4\) 4.2/); // le jeu décisif perdu par le vainqueur
+  await expect(l.locator('.tnw')).toContainText('Finale contre Darwin Blanch : 4-0 4-2 3-4 (4) 4-2'); // le jeu décisif perdu par le vainqueur
   const r = box(page, 'tnr');
   await expect(r.locator('.lhr:not(.hd)')).toHaveCount(10);
   await expect(r.locator('.lhr:not(.hd)').first()).toContainText('Alexander Zverev');
@@ -35,7 +35,7 @@ test('la page de l\'ATP : prochains tournois et leur tenant du titre, dernier va
   await expect(r.locator('.bxsub')).toContainText('Classement du');
   const n = box(page, 'tnn');
   await expect(n.locator('h2')).toHaveText('À venir');
-  await expect(n.locator('.lcdt').filter({ hasText: 'Open d’Australie' }).locator('small')).toHaveText('Melbourne, Australie. Grand Chelem');
+  await expect(n.locator('.f1sr').filter({ hasText: 'Open d’Australie' }).locator('.tngc')).toHaveText('Grand Chelem');
   // le tennis n'entre pas dans les journées de l'accueil
   expect(await page.evaluate(() => dayLeagues().filter(k => LEAGUES[k].ten))).toEqual([]);
 });
@@ -54,7 +54,7 @@ test('une seule bulle Tennis pour les deux circuits, avec sa boîte de choix', a
   await m.locator('[data-k="wta"]').click();
   await tnReady(page, 'wta');
   await expect(page.locator('#v-home .lhh h1')).toHaveText('WTA');
-  await expect(box(page, 'tng').locator('.pfp')).toContainText('Tenante du titre : Aryna Sabalenka');
+  await expect(box(page, 'tng').locator('.tnpv').first()).toContainText('Tenante du titre : Aryna Sabalenka');
   await expect(box(page, 'tnr').locator('.lhr.me')).toContainText('Aryna Sabalenka');
 });
 
@@ -130,10 +130,10 @@ test('Pour toi et Matchs : les matchs de tes joueurs (un vrai match daté d\'auj
   // la finale du Next Gen, jouée il y a deux heures par un joueur que l'on suit
   await page.evaluate(() => { const e = tnLastEvs('atp')[0]; const f = tnFinal(e); f.date = Date.now() - 2 * 3600e3;
     const w = f.p.find(x => x.w); const k = tnKey(w.id, 'atp', { name: w.name }); addXTeam(k, XT[k] || TEAMS[k]); setFav(S.fav.concat('C:' + k)); pickComp('all'); });
-  const nt = page.locator('#v-home [data-g="nuit"]');
+  const nt = box(page, 'ptv');
   await expect(nt).toContainText('Next Gen ATP Finals · Finale');
   await expect(nt).toContainText('Landaluce bat Blanch 4-0 4-2 3-4 (4) 4-2');
-  await expect(nt.locator('.pfl0 b')).toHaveText('Depuis ta visite');
+  await expect(nt.locator('.bxsub')).toContainText('de tes suivis');
   await expect(box(page, 'pttn').locator('.tnm')).toHaveCount(1);
   await page.evaluate(() => go('games'));
   const g = page.locator('#v-games section[aria-labelledby="gl-atp"]');

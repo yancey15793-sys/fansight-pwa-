@@ -50,18 +50,15 @@ test('MLB terminé : probabilité de victoire, lecture à règles fixes, chiffre
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   await open(page, FIN);
   await expect(tabs(page)).toHaveText(['Match', 'Stats', 'Joueurs', 'Lancer par lancer', 'Classement']);
-  expect(await boxes(page)).toEqual(['L’histoire du match', 'Les points', 'Les lanceurs du match', 'En chiffres', 'Probabilité de victoire', 'À savoir', 'Avant ce match']);
+  expect((await boxes(page)).slice(0, 5)).toEqual(['Probabilité de victoire', 'Lecture FanSight', 'En chiffres', 'Les lanceurs du match', 'Les points']);
   await expect(page.locator('#match .amb', { hasText: 'En ce moment' })).toHaveCount(0); // seulement pendant le match
   const w = box(page, 'Probabilité de victoire');
   await expect(w.locator('.bktk span')).toHaveCount(9);
   await expect(w.locator('svg .now')).toHaveCount(0);
-  await expect(box(page, 'L’histoire du match').locator('.mxrd')).toHaveText(['Le point de la victoire est venu au haut de la 5e manche : Hamilton frappe un simple au champ droit, Pratt marque, Mitchell avance au deuxième but.']);
+  await expect(box(page, 'Lecture FanSight').locator('.mxrd')).toHaveText(['Le point de la victoire est venu au haut de la 5e manche : Hamilton frappe un simple au champ droit, Pratt marque, Mitchell avance au deuxième but.']);
   const k = box(page, 'En chiffres');
   await expect(k).toContainText('Coups sûrs');
   await expect(k).toContainText('Coureurs laissés sur les buts');
-  await expect(box(page, 'Les lanceurs du match').locator('.cgp>b')).toHaveText(['Jacob Misiorowski', 'Drew Rasmussen']); await expect(box(page, 'Les lanceurs du match').locator('.cgi span').first()).toHaveText('5,2manches');
-  await expect(box(page, 'Les lanceurs du match').locator('.crla').first()).toBeHidden(); // deux cartes, toutes visibles : pas de flèches
-  await box(page, 'Les lanceurs du match').locator('.ptmr').click();
   const l = box(page, 'Les lanceurs du match');
   await expect(l.locator('.amkt b')).toHaveText(['Jacob Misiorowski', 'Drew Rasmussen']);
   await expect(l.locator('.amkt em')).toHaveText(['Lanceur gagnant', 'Lanceur perdant']);
@@ -136,8 +133,7 @@ test('MLB en 12 manches : douze colonnes, la lecture en manche supplémentaire e
   await open(page, XTRA);
   await expect(box(page, 'Probabilité de victoire').locator('.bktk span')).toHaveCount(12);
   await expect(box(page, 'Probabilité de victoire')).toContainText('Au plus bas, Tampa Bay n’avait que 16 % de chances de gagner selon ESPN, au haut de la 12e manche.');
-  await expect(box(page, 'L’histoire du match').locator('.mxrd').last()).toContainText('Le point de la victoire est venu au bas de la 12e manche, en manche supplémentaire : Williamson frappe un simple au champ droit, Fortes marque');
-  await box(page, 'Les lanceurs du match').locator('.ptmr').click();
+  await expect(box(page, 'Lecture FanSight').locator('.mxrd').last()).toContainText('Le point de la victoire est venu au bas de la 12e manche, en manche supplémentaire : Williamson frappe un simple au champ droit, Fortes marque');
   const l = box(page, 'Les lanceurs du match');
   await expect(l.locator('.amkt b').first()).toHaveText('Ian Seymour');
   await expect(l.locator('.amkt small').first()).toContainText('Releveur');
@@ -149,7 +145,7 @@ test('MLB en direct (simulation) : la demi-manche, les retraits, le compte, les 
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   await open(page, LIVE);
   await expect(tabs(page)).toHaveText(['Match', 'Stats', 'Lancer par lancer', 'Classement']);
-  expect(await boxes(page)).toEqual(['En ce moment', 'L’histoire du match', 'Les points', 'En chiffres', 'Probabilité de victoire', 'Avant ce match']);
+  expect((await boxes(page)).slice(0, 2)).toEqual(['En ce moment', 'Probabilité de victoire']);
   const s = box(page, 'En ce moment');
   await expect(s.locator('.nfsh b')).toHaveText('Haut de la 6e manche');
   await expect(s.locator('.nfsh small')).toHaveText('Milwaukee au bâton · 0 retrait · compte 3-2');

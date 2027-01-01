@@ -50,7 +50,8 @@ test.describe('iPhone debout', () => {
     await expect(page.locator('#v-games .gbx').first()).toBeVisible();
     expect(await cols(page, '#v-games .gbx')).toBe(1);
     await page.evaluate(() => openTeam('pl', TEAMS.liv.espn));
-    await expect(page.locator('#page section[aria-labelledby="tnx"]')).toBeVisible(); expect(await cols(page, '#page .pfl.cg > .lbx')).toBe(1);
+    await expect(page.locator('#page .pgcols')).toHaveCount(1);
+    await expect(page.locator('#page .pgcols')).toHaveCSS('display', 'contents');
     expect(await noOverflow(page)).toBeLessThanOrEqual(0);
   });
 });
@@ -66,11 +67,11 @@ test.describe('iPad couché', () => {
     await expect(page.locator('#v-games .gbx').nth(1)).toBeVisible();
     const v = await page.locator('#v-games').boundingBox();
     expect(v.width).toBeGreaterThan(1366 - 96 - 30); // toute la largeur à droite de la navigation
-    expect(await cols(page, '#v-games .gbx .mrow')).toBe(2);
+    expect(await cols(page, '#v-games .gbx')).toBe(2);
     await go(page, 'news');
-    await page.locator('#v-news .tabs [data-k="rc"]').click();
-    await expect(page.locator('#v-news .nafs').first()).toBeVisible();
-    expect(await cols(page, '#v-news .nafs>div>.nfr')).toBe(2);
+    await page.locator('[data-act="ntab"][data-k="rc"]').click();
+    await expect(page.locator('#v-news .tbucket').first()).toBeVisible();
+    expect(await cols(page, '#v-news .tbucket+div>.nrow')).toBe(2);
     await go(page, 'me');
     await expect(page.locator('#v-me')).toHaveCSS('column-count', '2');
     // les boîtes des réglages sur deux colonnes (demande n° 65) ; le style vaut déjà avant que la vue soit affichée : attendre la mise en page
@@ -81,7 +82,7 @@ test.describe('iPad couché', () => {
     await expect(page.locator('#v-me .megp').first()).toBeVisible();
     await page.evaluate(() => openTeam('pl', TEAMS.liv.espn));
     await expect(page.locator('#page .pgc1 .lbx').first()).toBeVisible();
-    await expect(page.locator('#page .pgc1 section[aria-labelledby="tcl"] .cgln.me')).toBeVisible(); await expect(page.locator('#page .pgc2 .lbx').first()).toBeVisible(); // le match, la forme et le classement à gauche ; ce qu'il y a à lire et à savoir à droite
+    await expect(page.locator('#page .pgc2 .sgrid')).toBeVisible();
     const [c1, c2] = await page.evaluate(() => ['#page .pgc1', '#page .pgc2'].map(s => { const b = document.querySelector(s).getBoundingClientRect(); return { x: b.left, y: b.top, width: b.width, d: getComputedStyle(document.querySelector(s)).display }; }));
     expect(c1.d).toBe('block');
     expect(c2.x).toBeGreaterThan(c1.x + c1.width - 1);
@@ -92,9 +93,9 @@ test.describe('iPad couché', () => {
     await page.evaluate(() => { while (PG.stack.length) pgBack(); });
     const id = await page.evaluate(() => { for (const k in D.days) for (const g of D.days[k].games) if (g.state === 'post' && g.sport === 'basketball') return g.id; });
     await page.evaluate(id => openMatch(id), id);
-    await expect(page.locator('#match .mfc .cgp').first()).toBeVisible();
-    // les deux équipes côte à côte, chacune sur sa colonne (largeur lue dans la page : la boîte de Playwright est nulle pendant le glissement de la couche)
-    const tw = await page.evaluate(() => [...document.querySelectorAll('#match .mft')].map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.left), Math.round(r.width)]; })); expect(tw).toHaveLength(2); expect(tw[0][0]).toBe(tw[1][0]); expect(tw[1][1]).toBeGreaterThan(tw[0][1] + tw[0][2]); expect(tw[0][2]).toBeLessThanOrEqual(761);
+    await expect(page.locator('#match .amkp').first()).toBeVisible();
+    // le score reste groupé au centre (largeur lue dans la page : la boîte de Playwright est nulle pendant le glissement de la couche)
+    expect(await page.evaluate(() => document.querySelector('#match .score .g').getBoundingClientRect().width)).toBeLessThanOrEqual(761);
     expect(await cols(page, '#match .lbx.amb')).toBe(2); // demande n° 59 : les boîtes du centre de match basket côte à côte
     expect(await noOverflow(page)).toBeLessThanOrEqual(0);
   });
@@ -107,7 +108,7 @@ test.describe('iPad debout', () => {
     await homeReady(page);
     await go(page, 'games');
     await expect(page.locator('#v-games .gbx').nth(1)).toBeVisible();
-    expect(await cols(page, '#v-games .gbx .mrow')).toBe(2);
+    expect(await cols(page, '#v-games .gbx')).toBe(2);
     expect(await noOverflow(page)).toBeLessThanOrEqual(0);
   });
 });
@@ -119,7 +120,7 @@ test.describe('ordinateur', () => {
     await homeReady(page);
     await go(page, 'games');
     await expect(page.locator('#v-games .gbx').nth(2)).toBeVisible();
-    expect(await cols(page, '#v-games .gbx .mrow')).toBe(3);
+    expect(await cols(page, '#v-games .gbx')).toBe(3);
     await go(page, 'me');
     await expect(page.locator('#v-me')).toHaveCSS('column-count', '3');
     expect(await noOverflow(page)).toBeLessThanOrEqual(0);

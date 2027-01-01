@@ -1,30 +1,31 @@
 import { test, expect, boot, homeReady, FAVS } from '../support/fixtures.js';
 
 // Demande n° 73, partie 1 (prototype validé le 26 décembre 2026, « Oui ») : Ton année FanSight (fonctions `yr…`).
-// L'année civile des clubs suivis en cartes plein écran, la ligne « Ton année » de « Souvenirs » dans Pour toi du 26 décembre au 10 janvier (une boîte en tête jusqu'à l'audit du 29 décembre 2026), « Son année » dans l'Aperçu du club.
+// L'année civile des clubs suivis en cartes plein écran, la boîte de Pour toi du 26 décembre au 10 janvier, « Son année » dans l'Aperçu du club.
 // L'horloge des tests est au jeudi 17 décembre 2026, hors de la période : `UI.yrForce` la force. L'année est comptée jusqu'au 17 décembre.
 // Réponses ESPN enregistrées le 26 décembre 2026 (calendriers des deux saisons qui touchent 2026, classement final de la saison 2025-26 ; Hull City, hors du catalogue ; les Yankees et leurs matchs reportés).
 const force = page => page.evaluate(() => { UI.yrForce = 2026; renderHome(); });
-const line = page => page.locator('#v-home section[aria-labelledby="ptrdv"] [data-act="yr-open"]');
-const ready = page => expect(line(page).locator('small')).toHaveText('204 matchs, 127 victoires, 1 titre', { timeout: 20000 });
+const ready = page => expect(page.locator('#v-home .yrbx .yrbl')).toHaveText('204 matchs, 127 victoires, 1 titre', { timeout: 20000 });
 const card = page => page.locator('#yr .yrc');
 const next = page => page.locator('#yr .yrtap.n').click();
 const num = (page, lab) => card(page).locator('.yrn', { hasText: lab }).locator('b').getAttribute('data-n');
 
 test('la période : du 26 décembre au 10 janvier, l’année qui finit ; rien hors de la période', async ({ page }) => {
   await boot(page); await homeReady(page);
-  await expect(line(page)).toHaveCount(0);
+  await expect(page.locator('#v-home .yrbx')).toHaveCount(0);
   const ys = await page.evaluate(() => ['2026-12-25T12:00', '2026-12-26T00:30', '2026-12-31T23:00', '2027-01-10T22:00', '2027-01-11T08:00'].map(t => yrYear(Date.parse(t))));
   expect(ys).toEqual([0, 2026, 2026, 2026, 0]);
 });
 
-test('Pour toi : une ligne de Souvenirs, en bas de la page, puis les cartes de Liverpool, des Knicks et du Real Madrid', async ({ page }) => {
+test('Pour toi : la boîte avant Ta semaine et Aujourd’hui, puis les cartes de Liverpool, des Knicks et du Real Madrid', async ({ page }) => {
   await boot(page); await homeReady(page); await force(page); await ready(page);
-  await expect(line(page)).toContainText('2026Ton année204 matchs');
-  expect((await line(page).boundingBox()).height).toBeGreaterThanOrEqual(44);
-  // tout en bas de Pour toi
-  const T = await page.locator('#v-home .lbx h2').allTextContents(); expect(T[T.length - 1]).toBe('Souvenirs');
-  await line(page).click();
+  const box = page.locator('#v-home .yrbx');
+  await expect(box.locator('.yrbig')).toHaveText('2026');
+  await expect(box.locator('.yrlgs .yrlg')).toHaveCount(3);
+  // en tête de Pour toi
+  const first = await page.evaluate(() => document.querySelector('#v-home .lbx') === document.querySelector('#v-home .yrbx'));
+  expect(first).toBe(true);
+  await box.locator('.yrgo').click();
   await expect(page.locator('#yr')).toBeVisible();
   await expect(page.locator('#yr .yrbars i')).toHaveCount(11);
   await expect(card(page)).toContainText('204 matchs de tes clubs, 127 victoires, 1 titre.');
@@ -75,28 +76,30 @@ test('Pour toi : une ligne de Souvenirs, en bas de la page, puis les cartes de L
 
 test('les gestes : flèches du clavier, Échap ; un moment ouvre son match', async ({ page }) => {
   await boot(page); await homeReady(page); await force(page); await ready(page);
-  await line(page).click();
+  await page.locator('#v-home .yrgo').click();
   await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight');
   await expect(card(page).locator('.yrhd p')).toHaveText('Les moments de l’année');
   await page.keyboard.press('ArrowLeft');
   await expect(card(page)).toContainText('54 matchs joués');
   await page.keyboard.press('Escape');
   await expect(page.locator('#yr')).toBeHidden();
-  await line(page).click(); await next(page); await next(page);
+  await page.locator('#v-home .yrgo').click(); await next(page); await next(page);
   await card(page).locator('button.yrmo').first().click();
   await expect(page.locator('#yr')).toBeHidden();
   await expect(page.locator('#match')).toBeVisible();
   await expect(page.locator('#match')).toContainText('Qarabag');
 });
 
-test('l’Aperçu du club : Son année dans Pour aller plus loin, ses seules cartes', async ({ page }) => {
+test('l’Aperçu du club : Son année après Sa semaine, ses seules cartes', async ({ page }) => {
   await boot(page); await homeReady(page); await force(page); await ready(page);
   await page.evaluate(() => openTeam('nba', '18'));
-  const b = page.locator('#page section[aria-labelledby="plb"] [data-act="yr-open"]');
-  await expect(b).toHaveText('Son année 202695 matchs · 61 V · 34 D · Champion NBA', { timeout: 15000 });
-  // la dernière boîte de l'Aperçu (la page d'un club rangée, 29 décembre 2026)
-  expect((await page.locator('#page .lbx h2').allTextContents()).pop()).toBe('Pour aller plus loin');
-  await b.click();
+  const b = page.locator('#page section[aria-labelledby="yrb"]');
+  await expect(b.locator('.yrln')).toHaveText('95 matchs · 61 V · 34 D · Champion NBA', { timeout: 15000 });
+  await expect(b.locator('.yrfr i')).toHaveCount(95);
+  const titles = await page.locator('#page .lbx h2').allTextContents();
+  // « Le calendrier qui l'attend » (idée D de la liste du 29 décembre 2026) s'est glissé entre les deux
+  expect(titles.slice(titles.indexOf('Son année 2026') - 2, titles.indexOf('Son année 2026'))).toEqual(['Sa semaine', 'Le calendrier qui l’attend']);
+  await b.locator('[data-act="yr-open"]').click();
   await expect(page.locator('#yr .yrbars i')).toHaveCount(4); // trois cartes et le bilan, sans ouverture
   await expect(card(page).locator('h2')).toHaveText('New York Knicks');
 });
@@ -105,24 +108,24 @@ test('un club hors du catalogue : son année dans son Aperçu, même après que 
   await boot(page); await homeReady(page); await force(page); await ready(page);
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   await page.evaluate(() => openTeam('pl', '306')); // Hull City
-  const b = page.locator('#page section[aria-labelledby="plb"] [data-act="yr-open"]');
-  await expect(b).toHaveText('Son année 202644 matchs · 17 V · 14 N · 13 D', { timeout: 15000 });
-  await b.click();
+  const b = page.locator('#page section[aria-labelledby="yrb"]');
+  await expect(b.locator('.yrln')).toHaveText('44 matchs · 17 V · 14 N · 13 D', { timeout: 15000 });
+  await b.locator('[data-act="yr-open"]').click();
   await expect(card(page).locator('h2')).toHaveText('Hull City');
   expect(errs).toEqual([]);
 });
 
 test('un match reporté ne compte pas : les Yankees, quatre reports en 2026 que l’ESPN marque terminés sur 0–0', async ({ page }) => {
   await boot(page, { store: { onboarded: true, fav: ['C:nyy', 'L:mlb'] } }); await homeReady(page); await force(page);
-  const box = line(page).locator('small');
+  const box = page.locator('#v-home .yrbx .yrbl');
   await expect(box).toHaveText('166 matchs, 95 victoires', { timeout: 20000 }); // saison régulière et playoffs
   expect(await page.evaluate(() => { const r = yrClub('nyy', 2026); return [r.n, r.V, r.N, r.D]; })).toEqual([166, 95, 0, 71]);
 });
 
 test('mode sans spoiler : le club masqué n’a que « Révéler », et sort du total', async ({ page }) => {
   await boot(page, { store: { onboarded: true, fav: FAVS, spo0: 1, spoiler: { rma: true } } }); await homeReady(page); await force(page);
-  await expect(line(page).locator('small')).toHaveText('149 matchs, 87 victoires, 1 titre', { timeout: 20000 });
-  await line(page).click();
+  await expect(page.locator('#v-home .yrbx .yrbl')).toHaveText('149 matchs, 87 victoires, 1 titre', { timeout: 20000 });
+  await page.locator('#v-home .yrgo').click();
   await expect(page.locator('#yr .yrbars i')).toHaveCount(9);
   for (let i = 0; i < 7; i++) await next(page);
   await expect(card(page)).toContainText('Résultats masqués');
@@ -136,7 +139,7 @@ test('l’image à partager : 1080 × 1350, et l’aperçu quand le système ne 
   await boot(page); await homeReady(page); await force(page); await ready(page);
   const sz = await page.evaluate(async () => { const y = yrYear(); const bl = await yrDraw(yrItems().map(k => yrOne(k, y)), y, false); const im = await createImageBitmap(bl); return [bl.type, im.width, im.height]; });
   expect(sz).toEqual(['image/png', 1080, 1350]);
-  await line(page).click();
+  await page.locator('#v-home .yrgo').click();
   for (let i = 0; i < 10; i++) await next(page);
   await card(page).locator('[data-act="yr-share"]').click();
   await expect(page.locator('#sheet')).toBeVisible();

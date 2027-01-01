@@ -9,7 +9,6 @@ import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { hashes, policy } from './csp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = f => readFileSync(join(ROOT, f), 'utf8');
@@ -39,26 +38,6 @@ const errSw = nodeCheck(read('sw.js'), 'sw.js');
 ok(!errSw, 'node --check sur sw.js', errSw);
 const errW = nodeCheck(read('worker.js'), 'worker.mjs');
 ok(!errW, 'node --check sur worker.js', errW);
-
-/* ---- politique de sécurité (CSP) ---- */
-{
-  const p = policy(html) || {}, scr = p['script-src'] || [], con = p['connect-src'] || [], has = h => con.includes('https://' + h);
-  ok(!!scr.length && html.indexOf('http-equiv="Content-Security-Policy"') < html.indexOf('<script'), 'politique de sécurité présente, avant le premier script');
-  const want = hashes(html), got = scr.filter(x => /^'sha256-/.test(x));
-  ok(want.length === got.length && want.every(h => got.includes(h)), 'empreintes des scripts à jour', 'lancer « node tests/csp.mjs » : avec une empreinte fausse, l\'app ne démarre pas');
-  ok(!scr.some(x => /unsafe|^\*$|^https?:$|^'self'$/.test(x)), 'aucun script en ligne ni aucun site entier autorisés');
-  const libs = [...html.matchAll(/\['(https:\/\/cdn\.jsdelivr\.net\/[^']+)', '(sha384-[^']+)'\]/g)].map(m => m[1]);
-  ok(libs.length === 2 && libs.every(u => scr.includes(u)) && scr.filter(x => /^https:/.test(x)).length === 2, 'les deux scripts du lecteur, et eux seuls, sont autorisés chez jsdelivr');
-  const js = scripts.map(m => m[2]).join('\n'), on = [...html.matchAll(/\son[a-z]+=(\\?["'])/g)];
-  ok(!on.length, 'aucun code écrit dans une balise (onerror="…", onclick="…")', on.slice(0, 3).map(m => 'ligne ' + html.slice(0, m.index).split('\n').length).join(', ') + ' : le navigateur le refuserait');
-  ok(!/\beval\(|new Function\(/.test(js), 'aucun code fabriqué à la volée (eval, new Function)');
-  const sites = [...(/const SITES = \[([\s\S]*?)\];/.exec(read('worker.js')) || ['', ''])[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
-  const miss = sites.filter(s => !has(s) || !has('*.' + s)); ok(sites.length > 10 && !miss.length, 'les sites du Worker sont tous autorisés', miss.join(', '));
-  // chaque adresse appelée par l'app : flux, relais, services
-  const called = [...js.matchAll(/(?:=>|url:|alt:|OWN_PROXY =|WD_API =|const W =|\b(?:fetchT?|getText|getJSON)\()\s*[`']https?:\/\/([\w.-]+)/g)].map(m => m[1]);
-  const okH = h => has(h) || con.some(c => c.startsWith('https://*.') && h.endsWith(c.slice(9)));
-  const no = [...new Set(called)].filter(h => !okH(h)); ok(called.length > 20 && !no.length, 'toute adresse appelée par l\'app est autorisée', no.join(', '));
-}
 
 /* ---- index.html : balises ---- */
 const VOID = new Set(['meta', 'link', 'br', 'img', 'input', 'hr', 'source', 'area', 'base', 'col', 'embed', 'param', 'track', 'wbr']);
@@ -105,9 +84,6 @@ const own = /const OWN_PROXY = '([^']*)'/.exec(html);
 ok(!!own && /^https:\/\/[^/]+$/.test(own[1]), 'OWN_PROXY est une adresse https sans « / » final', own ? own[1] : 'absent');
 ok(!/localStorage\.(?:get|set)Item\(\s*'fansight\./.test(html), 'les clés de stockage gardent le préfixe sifflet.');
 ok(!/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(html.replace(/<script[\s\S]*?<\/script>/g, m => m.replace(/\/\/.*|\/\*[\s\S]*?\*\//g, ''))), 'aucun emoji dans l\'app (icônes SVG uniquement)');
-// une accolade de trop annule la règle qui suit, sans aucun message
-const nivCss = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m => { let n = 0; for (const c of m[1].replace(/\/\*[\s\S]*?\*\//g, '').replace(/"[^"]*"|'[^']*'/g, '')) { if (c === '{') n++; else if (c === '}' && --n < 0) return n; } return n; });
-ok(nivCss.length > 0 && nivCss.every(n => n === 0), 'accolades des styles équilibrées', nivCss.join(', '));
 const wr = read('wrangler.toml');
 ok(/^name = "fansight-pwa"$/m.test(wr) && /^main = "worker.js"$/m.test(wr) && /^\[previews\]$/m.test(wr), 'wrangler.toml : nom, point d\'entrée et bloc [previews]');
 

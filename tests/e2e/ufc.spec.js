@@ -16,17 +16,18 @@ const ufc335 = page => page.evaluate(() => mmEvs().find(e => e.t === 'UFC 335').
 
 test('la page de l\'UFC : le prochain gala en affiche, le dernier gala et ses résultats, les galas à venir', async ({ page }) => {
   await boot(page, { store: store() }); await homeReady(page); await open(page);
-  await expect(page.locator('#v-home .lhh')).toContainText('MMA, Ultimate Fighting Championship');
+  await expect(page.locator('#v-home .lhh')).toContainText('MMA · Ultimate Fighting Championship');
   await expect(page.locator('#v-home .lhh')).toContainText(/\d+ galas à venir/);
   const g = box(page, 'mmg');
   await expect(g.locator('h2')).toHaveText('Prochain gala');
-  await expect(g.locator('.lcnm')).toHaveText('UFC Fight Night · Rodriguez vs Garcia');
-  await expect(g.locator('.pfp').first()).toHaveText(/^Dans \d+ jours\. American Airlines Center, Dallas, États-Unis\. Sur RMC Sport\.$/);
+  await expect(g.locator('.f1nm')).toHaveText('UFC Fight Night · Rodriguez vs Garcia');
+  await expect(g.locator('.f1pl')).toHaveText('American Airlines Center, Dallas, États-Unis');
+  await expect(g.locator('.f1cd')).toHaveText(/Dans \d+ jours/);
   await expect(g.locator('.mmvs .mmf b')).toHaveText(['Yair Rodriguez', 'Steve Garcia']);
   await expect(g.locator('.mmvs .mmf small').first()).toContainText('Mexique');
   await expect(g.locator('.mmwc')).toHaveText('Poids plumes · 5 rounds');
   await expect(g.locator('.mmrest .tnh').first()).toContainText('Combat co-principal · Poids mi-moyens');
-  await expect(g.locator('[data-act="mm-ev"]').last()).toHaveText('Toute la carte, 13 combats');
+  await expect(g.locator('.f1tv')).toHaveText('Diffuseur habituel en France : RMC Sport');
   const l = box(page, 'mml');
   await expect(l.locator('.tneh b')).toHaveText('UFC 335 · Oliveira vs Lopes');
   await expect(l.locator('.mmb').first()).toContainText('Combat principal · Poids légers · 5 rounds');
@@ -119,7 +120,7 @@ test('mode sans spoiler : le dernier gala masqué, puis révélé ; page complè
 test('Pour toi et Matchs : le gala de tes combattants (UFC 335 daté d\'aujourd\'hui pour le test)', async ({ page }) => {
   await boot(page, { store: store(['C:xmm4881999', 'L:ufc', 'C:liv', 'L:pl']) }); await homeReady(page); await open(page);
   await page.evaluate(() => { const e = mmEvs().find(x => x.t === 'UFC 335'); e.date = Date.now() - 3 * 3600e3; e.bs.forEach(b => { b.date = e.date; }); pickComp('all'); });
-  const nt = page.locator('#v-home [data-g="nuit"]');
+  const nt = box(page, 'ptv');
   await expect(nt).toContainText('UFC 335 · Combat principal');
   await expect(nt).toContainText('Lopes bat Oliveira · KO/TKO');
   const pt = box(page, 'ptmm');
