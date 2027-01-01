@@ -7,30 +7,30 @@ const CMP = ['L:pl', 'L:can', 'L:asc', 'L:gold', 'L:cnl', 'L:wwc'];
 const store = (fav = CMP) => ({ onboarded: true, spo0: 1, fav });
 const open = async (page, k) => { await page.evaluate(k => pickComp(k), k); await expect(page.locator('#v-home .lhh h1')).toBeVisible(); };
 const table = page => page.locator('section[aria-labelledby="lht"]');
-const aff = page => page.locator('#v-home .lbx.aff');
+const aff = page => page.locator('#v-home .lcf');
 const team = async (page, lk, id) => { await page.evaluate(([l, i]) => openTeam(l, i), [lk, id]); await expect(page.locator('#page .pgid h1')).toBeVisible(); };
 const notCut = (page, sel) => page.evaluate(sel => [...document.querySelectorAll(sel)].filter(e => e.offsetParent && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.trim()), sel);
 
 test('Ligue des nations de la Concacaf : trois ligues, la Guadeloupe deuxième de la Ligue B, groupe B', async ({ page }) => {
   await boot(page, { store: store() }); await homeReady(page); await open(page, 'cnl');
-  await expect(page.locator('#v-home .lhh')).toContainText('Édition 2026-27', { timeout: 15000 });
+  await expect(page.locator('#v-home .lhh')).toContainText(/édition 2026.27/, { timeout: 15000 });
   await expect(page.locator('#lhm')).toHaveText('Demi-finales', { timeout: 15000 });
-  await expect(aff(page).locator('.mln')).toContainText('Canada');
+  await expect(aff(page).locator('> .pfg .pfm')).toContainText('Canada');
   const tb = table(page);
   await expect(tb.locator('.lhseg').first().locator('button')).toHaveText(['Ligue A', 'Ligue B', 'Ligue C'], { timeout: 15000 });
   await tb.locator('.lhseg button', { hasText: 'Ligue B' }).click();
   await tb.locator('.lhseg').nth(1).locator('button', { hasText: /^B$/ }).click();
-  await expect(tb.locator('.lhr:not(.hd)')).toHaveCount(4);
-  await expect(tb.locator('.lhr:not(.hd)').nth(1)).toContainText('Guadeloupe');
-  await expect(tb.locator('.lhleg')).toContainText('Relégation en Ligue C');
+  await expect(tb.locator('.lcrw:not(.hd)')).toHaveCount(4);
+  await expect(tb.locator('.lcrw:not(.hd)').nth(1)).toContainText('Guadeloupe');
+  await expect(tb.locator('.cgz').filter({ hasText: 'Relégation en Ligue C' })).toHaveCount(1);
 });
 
 test('Coupe du monde féminine : 2027, huit groupes, noms en français ; l’accent du titre ne touche pas la ligne du dessus', async ({ page }) => {
   await boot(page, { store: store() }); await homeReady(page); await open(page, 'wwc');
-  await expect(page.locator('#v-home .lhh')).toContainText('Édition 2027', { timeout: 15000 });
+  await expect(page.locator('#v-home .lhh')).toContainText('édition 2027', { timeout: 15000 });
   await expect(page.locator('#lhm')).toHaveText('Phase de groupes', { timeout: 15000 });
-  await expect(table(page).locator('.lhseg button')).toHaveText(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'], { timeout: 15000 });
-  await expect(page.locator('#v-home .lbx', { hasText: 'Sélections' }).last()).toContainText('Allemagne');
+  await expect(table(page).locator('.lcsg button')).toHaveText(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'], { timeout: 15000 });
+  await expect(page.locator('section[aria-labelledby="lhc"]')).toContainText('Allemagne');
   // trouver et mesurer le titre d'un seul coup : si la page se redessine entre les deux, un titre retiré n'a plus de style (NaN)
   const r = await page.evaluate(() => { const c = getComputedStyle(document.querySelector('#v-home .lhh h1')); return parseFloat(c.lineHeight) / parseFloat(c.fontSize); });
   expect(r).toBeGreaterThan(1.1);
@@ -38,19 +38,19 @@ test('Coupe du monde féminine : 2027, huit groupes, noms en français ; l’acc
 
 test('Coupe d’Afrique et Gold Cup : l’édition 2025, une finale a un vainqueur', async ({ page }) => {
   await boot(page, { store: store() }); await homeReady(page); await open(page, 'can');
-  await expect(page.locator('#v-home .lhh')).toContainText('Édition 2025', { timeout: 15000 });
+  await expect(page.locator('#v-home .lhh')).toContainText('édition 2025', { timeout: 15000 });
   await expect(page.locator('#lhm')).toHaveText('Finale', { timeout: 15000 });
   await expect(aff(page)).toContainText('Sénégal vainqueur après prolongation');
-  await expect(table(page).locator('.lhseg button')).toHaveText(['A', 'B', 'C', 'D', 'E', 'F'], { timeout: 15000 });
+  await expect(table(page).locator('.lcsg button')).toHaveText(['A', 'B', 'C', 'D', 'E', 'F'], { timeout: 15000 });
   await open(page, 'gold');
   await expect(page.locator('#lhm')).toHaveText('Finale', { timeout: 15000 });
-  await expect(aff(page).locator('.mln')).toContainText('Mexique');
+  await expect(aff(page).locator('> .pfg .pfm')).toContainText('Mexique');
 });
 
 test('Coupe d’Asie : tout le tour est reporté, l’app le dit ; aucune sélection « À déterminer »', async ({ page }) => {
   await boot(page, { store: store() }); await homeReady(page); await open(page, 'asc');
   await expect(page.locator('#lhm')).toHaveText('Phase de groupes', { timeout: 15000 });
-  await expect(aff(page).locator('.bxsub')).toContainText('Reporté · prévu');
+  await expect(aff(page).locator('.lcj p')).toContainText('Reporté, prévu');
   await expect(aff(page)).toContainText('Tour reporté');
   await expect(aff(page)).toContainText('ESPN n’a pas encore les nouvelles dates.');
   const cl = page.locator('section[aria-labelledby="lhc"]');
@@ -119,8 +119,8 @@ for (const w of [320, 390]) test(`tournois à ${w} px : aucun nom coupé, rien n
   await page.setViewportSize({ width: w, height: 760 });
   await boot(page, { store: store() }); await homeReady(page);
   for (const k of ['cnl', 'wwc', 'asc', 'can', 'gold']) {
-    await open(page, k); await expect(table(page).locator('.lhr:not(.hd)').first()).toBeVisible({ timeout: 15000 });
-    expect(await notCut(page, '#v-home .lhh h1, #v-home .mln .nm, #v-home .lhr .n'), k).toEqual([]);
+    await open(page, k); await expect(table(page).locator('.lcrw:not(.hd)').first()).toBeVisible({ timeout: 15000 });
+    expect(await notCut(page, '#v-home .lhh h1, #v-home .lbx h2:not(.sr), #v-home .lc .nm, #v-home .lcnm, #v-home .lcrw b, #v-home .lhr .n > span:not(.lg)'), k).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth), k).toBeLessThanOrEqual(w);
   }
 });

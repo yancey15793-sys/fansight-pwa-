@@ -210,6 +210,7 @@ test('sans résumé ni Wikidata, les boîtes disparaissent ; en mode sans spoile
   await expect(none).toHaveCount(0);
   await clubTab(page, 'squad'); await expect(page.locator('#page .sqrow').first()).toBeVisible({ timeout: 15000 }); await expect(none).toHaveCount(0);
   await expect(page.locator('#page .tabs [data-k="palm"]')).toHaveCount(0);
+  await page.waitForFunction(() => !(D.tsP && D.tsP.size)); // un résumé vide encore en route arriverait après l'effacement et remplacerait le bon
   sum = LIVSUM;
   await page.evaluate(() => { S.spoiler.liv = true; Object.keys(D.summary).forEach(k => delete D.summary[k]); renderPage(); });
   const xi = page.locator('#page .lbx', { has: page.locator('.bxh h2', { hasText: 'Dernier onze' }) });

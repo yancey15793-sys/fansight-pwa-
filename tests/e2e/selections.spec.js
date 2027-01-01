@@ -10,7 +10,8 @@ const NAT = ['L:wc', 'L:wcqe', 'L:wcqs', 'L:wcqa', 'L:euro', 'L:euroq', 'L:unl',
 const store = (fav = ['C:xso478', 'C:xso202', 'L:pl', ...NAT]) => ({ onboarded: true, spo0: 1, fav, xteams: { xso478: FRA, xso202: ARG } });
 const open = async (page, k) => { await page.evaluate(k => pickComp(k), k); await expect(page.locator('#v-home .lhh h1')).toBeVisible(); };
 const table = page => page.locator('section[aria-labelledby="lht"]');
-const aff = page => page.locator('#v-home .lbx.aff');
+const aff = page => page.locator('#v-home .lcf');
+const zones = page => table(page).locator('.cgz').allTextContents().then(l => l.filter(Boolean));
 const notCut = (page, sel) => page.evaluate(sel => [...document.querySelectorAll(sel)].filter(e => e.offsetParent && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.trim()), sel);
 
 test('une seule bulle pour les sélections, avec sa boîte de choix ; seule, une compétition garde sa bulle simple', async ({ page }) => {
@@ -40,21 +41,19 @@ test('une seule compétition de sélections suivie : bulle simple, sans chevron'
 test('Ligue des nations : la ligue puis le groupe, zones lues pour la ligue du groupe', async ({ page }) => {
   await boot(page, { store: store() }); await homeReady(page);
   await open(page, 'unl');
-  await expect(page.locator('#v-home .lhh')).toContainText('Édition 2026-27', { timeout: 15000 });
+  await expect(page.locator('#v-home .lhh')).toContainText(/édition 2026.27/, { timeout: 15000 });
   await expect(page.locator('#lhm')).toHaveText('Quarts de finale', { timeout: 15000 });
-  await expect(aff(page).locator('.mln')).toContainText('Espagne');
+  await expect(aff(page)).toContainText('Espagne');
   const tb = table(page);
   await expect(tb.locator('.lhseg').first().locator('button')).toHaveText(['Ligue A', 'Ligue B', 'Ligue C', 'Ligue D'], { timeout: 15000 });
   await expect(tb.locator('.lhseg.unl2 button')).toHaveText(['A1', 'A2', 'A3', 'A4']);
   await expect(tb.locator('.bxsub')).toHaveText('Groupe A1'); // celui de la France
-  await expect(tb.locator('.lhr.me')).toContainText('France');
-  await expect(tb.locator('.lhleg')).toContainText('Quarts de finale');
-  await expect(tb.locator('.lhleg')).toContainText('Relégation');
+  await expect(tb.locator('.lcrw.me')).toContainText('France');
+  expect(await zones(page)).toEqual(['Quarts de finale', 'Barrage de relégation', 'Relégation']);
   await tb.locator('.lhseg button', { hasText: 'Ligue B' }).click();
   await expect(tb.locator('.lhseg.unl2 button')).toHaveText(['B1', 'B2', 'B3', 'B4']);
   await expect(tb.locator('.bxsub')).toHaveText('Groupe B1');
-  await expect(tb.locator('.lhleg')).toContainText('Montée');
-  await expect(tb.locator('.lhleg')).not.toContainText('Quarts de finale');
+  expect((await zones(page))[0]).toMatch(/^Montée/); expect(await zones(page)).not.toContain('Quarts de finale');
   await tb.locator('.lhseg button', { hasText: 'Ligue D' }).click();
   await expect(tb.locator('.lhseg.unl2 button')).toHaveText(['D1', 'D2']);
   const r = await page.evaluate(() => [unlNote('A: Qualifies for QFs; B-D: Promotion playoffs', 'C'), unlNote('A, B: Relegation; C: Relegation or playoffs', 'B'), unlNote('A, B: Relegation; C: Relegation or playoffs', 'D'), unlNote('Qualifies for World Cup', 'A')]);
@@ -64,12 +63,12 @@ test('Ligue des nations : la ligue puis le groupe, zones lues pour la ligue du g
 test('Copa América : édition 2024, la finale, quatre groupes', async ({ page }) => {
   await boot(page, { store: store() }); await homeReady(page);
   await open(page, 'copa');
-  await expect(page.locator('#v-home .lhh')).toContainText('Édition 2024', { timeout: 15000 });
+  await expect(page.locator('#v-home .lhh')).toContainText('édition 2024', { timeout: 15000 });
   await expect(page.locator('#lhm')).toHaveText('Finale', { timeout: 15000 });
-  await expect(aff(page).locator('.mln')).toContainText('Argentine');
-  await expect(aff(page).locator('.mln')).toContainText('Colombie');
+  await expect(aff(page).locator('> .pfg .pfm')).toContainText('Argentine');
+  await expect(aff(page).locator('> .pfg .pfm')).toContainText('Colombie');
   await expect(aff(page)).toContainText('Argentine vainqueur après prolongation');
-  await expect(table(page).locator('.lhseg button')).toHaveText(['A', 'B', 'C', 'D'], { timeout: 15000 });
+  await expect(table(page).locator('.lcsg button')).toHaveText(['A', 'B', 'C', 'D'], { timeout: 15000 });
 });
 
 test('matchs amicaux : une fenêtre par unité, tes sélections d\'abord, ni classement ni joueurs', async ({ page }) => {
@@ -81,13 +80,10 @@ test('matchs amicaux : une fenêtre par unité, tes sélections d\'abord, ni cla
   // décembre n'a qu'un match (reporté) : la fenêtre ne se déplie pas ; on remonte aux fenêtres précédentes
   for (let i = 0; i < 4 && (await page.locator('#lhm').textContent()) !== 'Novembre'; i++) { await page.evaluate(() => lhStep('amis', 'l')); await page.waitForTimeout(1500); }
   await expect(page.locator('#lhm')).toHaveText('Novembre', { timeout: 15000 });
-  await aff(page).locator('[data-act="lh-open"]').click();
-  const first = aff(page).locator('.mdday').first();
-  await expect(first.locator('.mdh b')).toHaveText('Tes sélections', { timeout: 15000 });
-  await expect(first.locator('.mdh small')).toHaveText('2 matchs');
-  await expect(first).toContainText('Uruguay'); await expect(first).toContainText('Costa Rica');
-  // les matchs de l'Argentine ne sont pas répétés dans les jours
-  expect(await aff(page).locator('.mdday:not(:first-child)').filter({ hasText: 'Argentine' }).count()).toBe(0);
+  // les tiennes d'abord : l'une en grand, l'autre en tête des petits matchs, chacune une seule fois
+  const big = aff(page).locator('> .pfg .pfm'), sm = aff(page).locator('.lcm'); await expect(big).toContainText(/France|Argentine/, { timeout: 15000 });
+  const own = [await big.textContent(), await sm.first().textContent()].join(' '); for (const n of ['Argentine', 'Uruguay', 'Costa Rica']) if (await aff(page).filter({ hasText: n }).count()) expect(own + await sm.nth(1).textContent()).toContain(n);
+  const ids = await aff(page).locator('[data-act="match"]').evaluateAll(l => l.map(e => e.dataset.id)); expect(new Set(ids).size).toBe(ids.length);
   // page complète : Matchs et Actus seulement
   await page.evaluate(() => openLeague('amis', 'matchs'));
   await expect(page.locator('#page nav.tabs [data-act="pg-tab"]')).toHaveText(['Matchs', 'Actus']);
@@ -96,13 +92,13 @@ test('matchs amicaux : une fenêtre par unité, tes sélections d\'abord, ni cla
 test('éliminatoires : EURO 2028 en douze groupes, Amérique du Sud en un seul tableau, groupes de l\'Afrique en français', async ({ page }) => {
   await boot(page, { store: store() }); await homeReady(page);
   await open(page, 'euroq');
-  await expect(page.locator('#v-home .lhh')).toContainText('Édition 2028', { timeout: 15000 });
+  await expect(page.locator('#v-home .lhh')).toContainText('édition 2028', { timeout: 15000 });
   await expect(page.locator('#lhm')).toHaveText('Phase de groupes', { timeout: 15000 });
-  await expect(table(page).locator('.lhseg button')).toHaveCount(12, { timeout: 15000 });
+  await expect(table(page).locator('.lcsg button')).toHaveCount(12, { timeout: 15000 });
   await open(page, 'wcqs');
-  await expect(table(page).locator('.lhr:not(.hd)').first()).toContainText('Argentine', { timeout: 15000 });
-  await expect(table(page).locator('.lhseg')).toHaveCount(0);
-  await expect(table(page).locator('.lhleg')).toContainText('Qualifié pour la Coupe du monde');
+  await expect(table(page).locator('.lcrw:not(.hd)').first()).toContainText('Argentine', { timeout: 15000 });
+  await expect(table(page).locator('.lhseg, .lcsg')).toHaveCount(0);
+  expect(await zones(page)).toContain('Qualifié pour la Coupe du monde');
   await open(page, 'wcqa');
   await expect(table(page).locator('.bxsub')).toHaveText('Groupe A', { timeout: 15000 });
   await expect(page.locator('#lhm')).toHaveText('Finale des barrages', { timeout: 15000 });
@@ -151,7 +147,7 @@ for (const w of [320, 390]) {
       await open(page, k);
       await expect(aff(page)).toBeVisible({ timeout: 15000 });
       await page.waitForTimeout(500);
-      expect(await notCut(page, '#v-home .lhh h1, #v-home .mln .nm, #v-home .lhr .nm, #v-home .bxh h2')).toEqual([]);
+      expect(await notCut(page, '#v-home .lhh h1, #v-home .lbx h2:not(.sr), #v-home .lc .nm, #v-home .lcnm, #v-home .lcrw b, #v-home .lhr .n > span:not(.lg)')).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
     }
     await page.locator('#v-home .comps .spt.mg.on .chv').click();

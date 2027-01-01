@@ -16,18 +16,17 @@ const ufc335 = page => page.evaluate(() => mmEvs().find(e => e.t === 'UFC 335').
 
 test('la page de l\'UFC : le prochain gala en affiche, le dernier gala et ses résultats, les galas à venir', async ({ page }) => {
   await boot(page, { store: store() }); await homeReady(page); await open(page);
-  await expect(page.locator('#v-home .lhh')).toContainText('MMA · Ultimate Fighting Championship');
+  await expect(page.locator('#v-home .lhh')).toContainText('MMA, Ultimate Fighting Championship');
   await expect(page.locator('#v-home .lhh')).toContainText(/\d+ galas à venir/);
   const g = box(page, 'mmg');
   await expect(g.locator('h2')).toHaveText('Prochain gala');
-  await expect(g.locator('.f1nm')).toHaveText('UFC Fight Night · Rodriguez vs Garcia');
-  await expect(g.locator('.f1pl')).toHaveText('American Airlines Center, Dallas, États-Unis');
-  await expect(g.locator('.f1cd')).toHaveText(/Dans \d+ jours/);
+  await expect(g.locator('.lcnm')).toHaveText('UFC Fight Night · Rodriguez vs Garcia');
+  await expect(g.locator('.pfp').first()).toHaveText(/^Dans \d+ jours\. American Airlines Center, Dallas, États-Unis\. Sur RMC Sport\.$/);
   await expect(g.locator('.mmvs .mmf b')).toHaveText(['Yair Rodriguez', 'Steve Garcia']);
   await expect(g.locator('.mmvs .mmf small').first()).toContainText('Mexique');
   await expect(g.locator('.mmwc')).toHaveText('Poids plumes · 5 rounds');
   await expect(g.locator('.mmrest .tnh').first()).toContainText('Combat co-principal · Poids mi-moyens');
-  await expect(g.locator('.f1tv')).toHaveText('Diffuseur habituel en France : RMC Sport');
+  await expect(g.locator('[data-act="mm-ev"]').last()).toHaveText('Toute la carte, 13 combats');
   const l = box(page, 'mml');
   await expect(l.locator('.tneh b')).toHaveText('UFC 335 · Oliveira vs Lopes');
   await expect(l.locator('.mmb').first()).toContainText('Combat principal · Poids légers · 5 rounds');

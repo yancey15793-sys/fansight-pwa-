@@ -4,9 +4,9 @@ import { test, expect, boot, homeReady, FAVS } from '../support/fixtures.js';
 // Cinq matchs au plus des sept jours à venir, choisis par des règles fixes sur le classement d'ESPN du jour : le choc du haut,
 // le duel de part et d'autre d'une place qui compte, le 1er en déplacement. Pas de derbys, aucun pronostic.
 const box = page => page.locator('#v-home section[aria-labelledby="afb"]');
-const titles = page => page.locator('#v-home .lbx .bxh h2').allTextContents();
+const titles = page => page.locator('#v-home .lbx h2').allTextContents();
 const comp = async (page, lk) => { await page.evaluate(lk => pickComp(lk), lk); await expect(box(page)).toBeVisible({ timeout: 20000 }); };
-const reasons = page => box(page).locator('.afw b').allTextContents();
+const reasons = page => box(page).locator('.pfr.af .pfn').allTextContents();
 
 test('Pour toi : les affiches de tes ligues à leur jour dans le fil, en plus discret, la méthode repliée', async ({ page }) => {
   await boot(page); await homeReady(page);
@@ -31,11 +31,10 @@ test('Pour toi : les affiches de tes ligues à leur jour dans le fil, en plus di
 
 test('Accueil d’une ligue : ses affiches après les matchs du jour, le premier match d’une paire seulement', async ({ page }) => {
   await boot(page); await homeReady(page); await comp(page, 'nba');
-  await expect(box(page).locator('.bxsub')).toHaveText('Les 7 prochains jours · beIN Sports et NBA League Pass'); // le diffuseur, dit une fois
-  await expect(box(page).locator('.afw span')).toHaveCount(0);
+  await expect(box(page).locator('.lcsu')).toHaveText('Les 7 prochains jours · beIN Sports et NBA League Pass'); // le diffuseur, dit une fois
   expect(await reasons(page)).toEqual([
-    'Le choc du haut : le 2e contre le 4e, 1 match d’écart',
-    'Duel pour la 6e place (Playoffs), 2 matchs d’écart',
+    'Le 2e contre le 4e, 1 match d’écart',
+    'Duel pour la 6e place, 2 matchs d’écart',
     'Le 1er en déplacement, chez le 12e']);
   const ts = await titles(page);
   expect(ts.indexOf('Les affiches de la semaine')).toBe(ts.indexOf('Classement') + 1); // rangée le 30 décembre 2026
@@ -45,9 +44,9 @@ test('Accueil d’une ligue : ses affiches après les matchs du jour, le premier
   await comp(page, 'nhl');
   expect(await reasons(page)).toEqual([
     'Le 1er de la Conférence Est en déplacement',
-    'Duel pour la 8e place (Playoffs), 1 point d’écart',
-    'Duel pour la 8e place (Playoffs), 2 points d’écart']);
-  await expect(box(page).locator('.bxsub')).toHaveText('Les 7 prochains jours · NHL.tv');
+    'Duel pour la 8e place, 1 point d’écart',
+    'Duel pour la 8e place, 2 points d’écart']);
+  await expect(box(page).locator('.lcsu')).toHaveText('Les 7 prochains jours · NHL.tv');
 });
 
 test('Règles du football, sur le classement de la Premier League', async ({ page }) => {
@@ -74,9 +73,9 @@ test('Mode sans spoiler : la ligue masquée ne met rien dans Pour toi, « Classe
   await expect(page.locator('#v-home .pfr.af')).toHaveCount(0); await expect(page.locator('#v-home .pff')).toHaveCount(1);
   await comp(page, 'nba');
   await expect(box(page)).toContainText('Classement masqué');
-  await expect(box(page).locator('.afw')).toHaveCount(0);
+  await expect(box(page).locator('.afw, .pfr.af')).toHaveCount(0);
   await box(page).getByRole('button', { name: 'Révéler' }).click();
-  await expect(box(page).locator('.afw')).toHaveCount(3);
+  await expect(box(page).locator('.pfr.af')).toHaveCount(3);
 });
 
 test('Toutes les affiches s’ouvrent au toucher, même celles des jours pas encore chargés', async ({ page }) => {

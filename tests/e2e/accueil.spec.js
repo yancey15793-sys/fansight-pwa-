@@ -105,7 +105,7 @@ for (const width of [320, 390]) {
       await expect.poll(async () => (await inf()).n, { timeout: 15000 }).toBeGreaterThan(0); const q = await inf(); expect(q.got).toEqual(q.want);
       if (q.n > 1) { expect(q.say.toLowerCase()).toContain(`${['', '', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix'][q.n] || q.n} ${{ V: 'victoires', N: 'nuls', D: 'défaites' }[q.r]} de suite`); await expect(big.locator('.pfp')).toContainText(q.say); }
       expect(await page.evaluate(() => document.scrollingElement.scrollWidth)).toBeLessThanOrEqual(width);
-      await page.evaluate(() => pickComp('nba')); await expect(page.locator('#v-home section[aria-labelledby="lht"] .lhr').first()).toBeVisible({ timeout: 15000 });
+      await page.evaluate(() => pickComp('nba')); await expect(page.locator('#v-home section[aria-labelledby="lht"] .lcrw:not(.hd)').first()).toBeVisible({ timeout: 15000 });
     });
   });
 }

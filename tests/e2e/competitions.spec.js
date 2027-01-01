@@ -24,32 +24,32 @@ test('Premier League : en-tête, la journée sur une ligne, À la une, classemen
   await pick(page, 'pl');
   await expect(page.locator('#v-home .lhh h1')).toHaveText('Premier League');
   await expect(page.locator('#v-home .lhh [data-act="comp-fol"]')).toHaveText(/Suivie/);
-  // matchs : la journée en titre de boîte, un match sur une ligne, puis toute la journée en dépliant
+  // matchs : la journée en titre, le match du moment en grand, les autres en petit dessous, puis toute la journée en dépliant
   await expect(page.locator('#lhm')).toHaveText(/journée/, { timeout: 15000 });
-  const one = page.locator('#v-home .lbx.aff .mln');
+  const one = page.locator('#v-home .lcf > .pfg .pfm');
   await expect(one).toHaveCount(1, { timeout: 15000 });
-  await expect(one.locator('.lg')).toHaveCount(2);
-  await page.locator('#v-home .lbx.aff .afx').click();
-  await expect(page.locator('#v-home .lbx.aff .afl .mdrow').first()).toBeVisible();
-  expect(await page.locator('#v-home .lbx.aff .afl .mdrow').count()).toBeGreaterThan(5);
-  await expect(page.locator('#v-home .lbx.aff .lhar .mdar')).toHaveCount(2);
-  await page.locator('#v-home .lbx.aff .afx').click();
+  await expect(one.locator('.pft')).toHaveCount(2); await expect(one.locator('.pft .lg')).toHaveCount(2);
+  await expect(page.locator('#v-home .lcf .lcm')).toHaveCount(9); // dix matchs : le premier en grand, les neuf autres sans rien déplier
+  await expect(page.locator('#v-home .lcf .lhar .mdar')).toHaveCount(2);
   // classement : le haut du tableau et les suivis, zones lues dans les notes d'ESPN
-  const tab = page.locator('#v-home .lhtab.soccer');
+  const tab = page.locator('#v-home .lct');
   await expect(tab).toBeVisible({ timeout: 15000 });
   await expect(tab.locator('.z.zc-cl').first()).toBeVisible(); // demande n° 34 : les zones en couleurs (vert pour la Ligue des champions)
-  const n = await tab.locator('.lhr:not(.hd)').count();
+  const n = await tab.locator('.lcrw:not(.hd)').count();
   expect(n).toBeGreaterThanOrEqual(6); expect(n).toBeLessThan(20);
   await expect(page.locator('#v-home section[aria-labelledby="lht"]')).toContainText('Ligue des champions');
-  // À la une : une photo et son titre en Inter gras (une seule police), puis trois lignes au plus
-  const tt = page.locator('#v-home .lhhero .tt');
+  // À la une : une photo et son titre en Inter gras (une seule police), puis trois lignes au plus, le reste d'un geste
+  const tt = page.locator('#v-home .lcr .pfa b').first();
   await expect(tt).toBeVisible({ timeout: 15000 });
-  expect(await tt.evaluate(e => getComputedStyle(e).fontFamily)).toMatch(/^Inter/);
-  expect(await page.locator('#v-home .lbx.news .lht2 .dzr').count()).toBeLessThanOrEqual(3);
-  // joueurs : les cinq meilleurs buteurs d'ESPN, chacun dans une tuile carrée
-  const pl = page.locator('#v-home section[aria-labelledby="lhj"] .plr');
-  await expect(pl).toHaveCount(5, { timeout: 15000 });
-  await expect(pl.first().locator('.pt')).toBeVisible();
+  await expect(tt).toHaveCSS('font-family', /^Inter/); // relu si la page se redessine : un titre retiré n'a plus de style
+  const arts = page.locator('#v-home .lcr .pfa'), n1 = await arts.count(); expect(n1).toBeLessThanOrEqual(4);
+  await page.locator('#v-home .lcr [data-act="pt-o"]').click(); expect(await arts.count()).toBeGreaterThan(n1);
+  // joueurs : le meilleur buteur et le meilleur passeur en grand, les quatre suivants dans une phrase, puis en liste d'un geste
+  const pl = page.locator('#v-home section[aria-labelledby="lhj"]');
+  await expect(pl.locator('.lcb')).toHaveCount(2, { timeout: 15000 });
+  await expect(pl.locator('.lcb small').filter({ hasText: /^(buts|passes décisives)$/ })).toHaveText(['buts', 'passes décisives']); await expect(pl.locator('.lcb .pt').first()).toBeVisible();
+  await expect(pl.locator('.lcbc > p').first()).toHaveText(/^Puis .+\s\d+, .+\s\d+, .+\s\d+, .+\s\d+$/);
+  await pl.locator('[data-act="pt-o"]').click(); await expect(pl.locator('.cgln')).toHaveCount(8); await expect(pl.locator('.cgln').first().locator('span').first()).toHaveText('2');
   // la ligne du match ouvre le centre de match
   await one.click();
   await expect(page.locator("#match")).toHaveAttribute("aria-hidden", "false");
@@ -58,13 +58,13 @@ test('Premier League : en-tête, la journée sur une ligne, À la une, classemen
 test('NBA : classement par conférence, Est et Ouest', async ({ page }) => {
   await boot(page, { store: store() }); await homeReady(page);
   await pick(page, 'nba');
-  const seg = page.locator('#v-home section[aria-labelledby="lht"] .lhseg button');
+  const seg = page.locator('#v-home section[aria-labelledby="lht"] .lcsg button');
   await expect(seg).toHaveCount(2, { timeout: 15000 });
   await expect(seg).toHaveText(['Est', 'Ouest']);
-  const first = await page.locator('#v-home .lhtab.conf .lhr:not(.hd)').first().textContent();
+  const first = await page.locator('#v-home .lct .lcrw:not(.hd)').first().textContent();
   await seg.nth(1).click();
-  await expect(page.locator('#v-home section[aria-labelledby="lht"] .lhseg button').nth(1)).toHaveAttribute('aria-pressed', 'true');
-  expect(await page.locator('#v-home .lhtab.conf .lhr:not(.hd)').first().textContent()).not.toBe(first);
+  await expect(page.locator('#v-home section[aria-labelledby="lht"] .lcsg button').nth(1)).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.locator('#v-home .lct .lcrw:not(.hd)').first().textContent()).not.toBe(first);
 });
 
 test('la compétition vue revient à l\'ouverture avec « Dernière compétition vue »', async ({ page }) => {
@@ -93,7 +93,7 @@ test('par défaut, l\'app se rouvre sur Pour toi ; le réglage « À l’ouvertu
 test('chaque compétition garde sa position de défilement ; toucher la compétition choisie remonte en haut', async ({ page }) => {
   await boot(page, { store: store() }); await homeReady(page);
   await pick(page, 'pl');
-  await expect(page.locator('#v-home .lhtab')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('#v-home .lct .lcrw').first()).toBeVisible({ timeout: 15000 }); await expect(page.locator('#v-home .lcf .lcm').first()).toBeVisible({ timeout: 15000 }); // les matchs là : la page a sa hauteur
   // 400 px : une photo d'actu qui ne se charge pas (coupée dans les tests) est retirée et raccourcit la page de sa hauteur
   // (environ 180 px) ; à 700 px, le retour pouvait buter sur le bas de la page selon le moment où l'erreur arrive
   await page.evaluate(() => window.scrollTo(0, 400));
@@ -130,9 +130,9 @@ test('sans classement, le module disparaît : rien n\'est inventé', async ({ pa
   await page.route(/standings/, r => r.abort('failed'));
   await boot(page, { store: store() }); await homeReady(page);
   await pick(page, 'pl');
-  await expect(page.locator('#v-home .lbx.aff .mln')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('#v-home .lcf > .pfg .pfm')).toBeVisible({ timeout: 15000 });
   await expect.poll(() => page.evaluate(() => !LHD.pl || !LHD.pl.p), { timeout: 15000 }).toBe(true);
-  await expect(page.locator('#v-home .lhtab')).toHaveCount(0);
+  await expect(page.locator('#v-home .lct, #v-home .lhtab')).toHaveCount(0); await expect(page.locator('#v-home .lcs')).toHaveCount(0); // ni la phrase de l'en-tête, qui le résume
 });
 
 for (const w of [320, 390]) {
@@ -142,32 +142,25 @@ for (const w of [320, 390]) {
     for (const k of ['pl', 'nba']) {
       await pick(page, k); // tout de suite (squelettes) puis une fois les données là
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
-      await expect(page.locator('#v-home .lhtab')).toBeVisible({ timeout: 15000 });
-      await expect(page.locator('#v-home .lbx.aff .mln')).toBeVisible({ timeout: 15000 });
-      await expect(page.locator('#v-home .plr').first()).toBeVisible({ timeout: 15000 });
+      await expect(page.locator('#v-home .lct .lcrw').first()).toBeVisible({ timeout: 15000 });
+      await expect(page.locator('#v-home .lcf > .pfg .pfm')).toBeVisible({ timeout: 15000 });
+      await expect(page.locator('#v-home .lcb').first()).toBeVisible({ timeout: 15000 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
-      const cut = await page.evaluate(() => [...document.querySelectorAll('#v-home .mln .nm, #v-home .lhr .n, #v-home .plr .nm b, #v-home .bxh h2, #v-home .lhcl .nm')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent));
+      const cut = await page.evaluate(() => [...document.querySelectorAll('#v-home .lhh h1, #v-home .lbx h2:not(.sr), #v-home .lc .nm, #v-home .lcnm, #v-home .lcrw b, #v-home .lhr .n > span:not(.lg), #v-home .lcs, #v-home .lcr b')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent));
       expect(cut).toEqual([]);
     }
   });
 }
 
-test('classement : le format dépend des noms de toute la ligue, pas des suivis ; toutes les colonnes quand elles tiennent', async ({ page }) => {
-  const cls = async () => { await expect(page.locator('#v-home .lhtab')).toBeVisible({ timeout: 15000 }); return page.locator('#v-home .lhtab').evaluate(e => e.classList.contains('nx')); };
-  await page.setViewportSize({ width: 320, height: 800 });
-  await boot(page, { store: store({ fav: ['L:pl', 'L:nba'] }) }); await homeReady(page); // aucun club suivi : « Bournemouth » n'est pas affiché
-  await pick(page, 'pl');
-  expect(await cls()).toBe(true);
-  await expect(page.locator('#v-home .lhtab .lhr.hd .c.x').first()).toBeHidden();
-  await pick(page, 'nba');
-  const est = await cls(); await page.locator('#v-home section[aria-labelledby="lht"] .lhseg button').nth(1).click();
-  expect(await cls()).toBe(est); // Est et Ouest gardent le même format
-  await page.setViewportSize({ width: 440, height: 800 });
-  await pick(page, 'pl');
-  await expect.poll(cls).toBe(false);
-  await expect(page.locator('#v-home .lhtab .lhr.hd .c.x').first()).toBeVisible();
-  const cut = await page.evaluate(() => [...document.querySelectorAll('#v-home .lhr .n')].filter(e => e.scrollWidth > e.clientWidth + 1).length);
-  expect(cut).toBe(0);
+test('classement : trois chiffres, toujours les mêmes ; chaque nom entier finit avant eux, de 320 à 440 px, à l’Est comme à l’Ouest', async ({ page }) => {
+  await boot(page, { store: store({ fav: ['L:pl', 'L:nba'] }) }); await homeReady(page);
+  const over = () => page.evaluate(() => [...document.querySelectorAll('#v-home .lcrw:not(.hd)')].filter(r => { const b = r.querySelector('b'), c = r.querySelector('.c'), x = document.createRange(); x.selectNodeContents(b); return x.getBoundingClientRect().right > c.getBoundingClientRect().left || b.scrollWidth > b.clientWidth + 1 || [...r.querySelectorAll('.c')].some(e => e.scrollWidth > e.clientWidth + 1 || !e.offsetParent); }).map(r => r.innerText));
+  for (const w of [320, 440]) {
+    await page.setViewportSize({ width: w, height: 800 });
+    await pick(page, 'pl'); await expect(page.locator('#v-home .lcrw.hd .c')).toHaveText(['J', 'Diff.', 'Pts'], { timeout: 15000 }); expect(await over()).toEqual([]);
+    await pick(page, 'nba'); await expect(page.locator('#v-home .lcrw.hd .c')).toHaveText(['V', 'D', '%'], { timeout: 15000 });
+    for (const i of [0, 1]) { await page.locator('#v-home .lct .lcsg button').nth(i).click(); expect(await over()).toEqual([]); }
+  }
 });
 
 for (const w of [320, 390]) {
