@@ -119,10 +119,10 @@ test('accueil, Actus et Matchs : compétition, onglet, suivi et jour sans retour
   const tab = await page.evaluate(async () => { const attend = () => new Promise(r => setTimeout(r, 400)); await attend(); const m = fsMark($('#v-home')), top = () => Math.round([...$('#v-home').querySelectorAll(FS_BOX)].find(e => fsBid(e) === m.b).getBoundingClientRect().top);
     const a = top(), y = scrollY, f = nightGames; go('games'); nightGames = () => []; await attend(); go('home'); await attend(); const r = [Math.abs(a - top()) <= 4, document.querySelectorAll('#v-home [data-g="nuit"]').length, scrollY < y - 100]; nightGames = f; return r; });
   expect(tab).toEqual([true, 0, true]);
-  await page.evaluate(() => go('news')); await expect(page.locator('#v-news [data-act="ntab"][data-k="rc"]')).toBeVisible();
-  const rc = await viewAct(page, '#v-news [data-act="ntab"][data-k="rc"]');
+  await page.evaluate(() => go('news')); await expect(page.locator('#v-news .tabs [data-act="ntab"][data-k="rc"]')).toBeVisible();
+  const rc = await viewAct(page, '#v-news .tabs [data-act="ntab"][data-k="rc"]');
   expect(rc.y).toBe(rc.st); expect(rc.y).toBeGreaterThan(0); expect(rc.cmp).toBe(true);
-  const ed = await viewAct(page, '#v-news [data-act="ntab"][data-k="ed"]');
+  const ed = await viewAct(page, '#v-news .tabs [data-act="ntab"][data-k="ed"]');
   expect(rc.y0).toBe(1200); expect(Math.abs(ed.y - rc.y0)).toBeLessThanOrEqual(4); // L'édition retrouve sa place, à quelques px près
   await page.evaluate(() => go('games')); await expect(page.locator('#v-games [data-act="day"][data-o="1"]')).toBeVisible();
   const d = await viewAct(page, '#v-games [data-act="day"][data-o="1"]');
