@@ -1,13 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { test, expect, boot, homeReady, FAVS, clubTab, method } from '../support/fixtures.js';
+import { test, expect, boot, homeReady, FAVS } from '../support/fixtures.js';
 
-// Liste du 29 décembre 2026, n° 3 : « Quand ton club marque » (fonctions `bu…`), dans l'onglet Stats d'un club de football.
+// Liste du 29 décembre 2026, n° 3 : « Quand ton club marque » (fonctions `bu…`), dans l'Aperçu d'un club de football.
 // Les valeurs attendues viennent d'un calcul indépendant (Python) sur les réponses ESPN figées de la Premier League (166 matchs).
 const box = page => page.locator('#page .bubx');
 const txt = l => l.innerText().then(t => t.replace(/\u00a0/g, ' ').replace(/\s*\n\s*/g, ' '));
-const open = async (page, lk, id, seed) => { await page.evaluate(([lk, id, seed]) => openTeam(lk, id, seed), [lk, id, seed]); await clubTab(page, 'stats'); };
+const open = async (page, lk, id, seed) => { await page.evaluate(([lk, id, seed]) => openTeam(lk, id, seed), [lk, id, seed]); };
 // les mois de la Premier League, déjà figés sous une adresse aux paramètres dans l'autre ordre (`dates=…&limit=300`)
 const NET = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'fixtures', 'net'), IX = JSON.parse(fs.readFileSync(path.join(NET, 'index.json'), 'utf8'));
 const month = m => { const f = IX[`https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=${m}&limit=300`]; return f ? JSON.parse(fs.readFileSync(path.join(NET, f.f), 'utf8')) : { events: [] }; }; // juin et juillet : aucun match
@@ -29,9 +29,10 @@ test('Liverpool : les six quarts d’heure, la phrase, les buteurs et les points
   await expect(box(page).locator('.srn')).toHaveText(['6', '10']); await expect(box(page).locator('.srt b')).toHaveText(['fois mené au score', 'fois devant au score']);
   expect(await txt(box(page).locator('.srt small').nth(0))).toBe('1 victoire, 2 nuls et 3 défaites · 5 points repris'); expect(await txt(box(page).locator('.srt small').nth(1))).toBe('8 victoires et 2 nuls · 4 points perdus');
   await expect(box(page).locator('.srt em')).toHaveCount(0); // hors des trois premiers du championnat
-  // la boîte vient après la saison en chiffres et son évolution, avant les matchs serrés
-  const h = await page.locator('#page .lbx').evaluateAll(l => l.map(s => s.getAttribute('aria-labelledby'))); expect(h).toEqual(['six', 'stb', 'ste', 'bub', 'msb']);
-  await method(box(page)); await expect(box(page).locator('.bxs')).toContainText('Calcul FanSight d’après les buts datés par ESPN, en championnat. Le temps additionnel'); expect(errs).toEqual([]);
+  // la boîte vient juste après « Les séries en cours », ou après la forme
+  const h = await page.locator('#page .lbx').evaluateAll(l => l.map(s => s.getAttribute('aria-labelledby'))); expect(h.indexOf('bub')).toBeGreaterThan(h.indexOf('ryb')); expect(h).toContain('tfm'); expect(h.indexOf('bub')).toBeGreaterThan(h.indexOf('tfm'));
+  if (h.includes('tkp')) expect(h.indexOf('tkp')).toBeGreaterThan(h.indexOf('bub')); // et avant les joueurs clés
+  await expect(box(page).locator('.bxs')).toContainText('Calcul FanSight d’après les buts datés par ESPN, en championnat. Le temps additionnel'); expect(errs).toEqual([]);
 });
 
 test('Mené au score : la ligne s’ouvre sur les matchs, avec le plus gros retard et la minute', async ({ page }) => {
@@ -71,7 +72,7 @@ test('Contre son camp, tirs au but, playoffs et match sans détail : ce qui comp
   await box(page).locator('.buq').nth(3).click(); expect(await txt(box(page).locator('.bus'))).toMatch(/1 but marqué \(contre son camp\), 0 but encaissé\.$/);
   expect(await txt(box(page).locator('.srt small').nth(0))).toBe('1 victoire et 1 défaite · 3 points repris'); expect(await txt(box(page).locator('.srt small').nth(1))).toBe('2 victoires et 1 nul · 2 points perdus');
   await expect(box(page).locator('.ryln')).toHaveCount(0); // moins de huit buts : pas de phrase
-  await method(box(page)); await expect(box(page).locator('.bxs')).toContainText('(1 match sans le détail des buts, mis de côté)');
+  await expect(box(page).locator('.bxs')).toContainText('(1 match sans le détail des buts, mis de côté)');
   // la première minute s'écrit « 1re »
   expect(await page.evaluate(() => buRead('l1').by.get('160').tr[0].at)).toEqual({ d: -1, s: '0-1', m: '1re' });
 });
@@ -79,7 +80,7 @@ test('Contre son camp, tirs au but, playoffs et match sans détail : ce qui comp
 test('Sans spoiler : rien avant « Révéler » ; pas de boîte hors championnat de football ni avant cinq matchs', async ({ page }) => {
   await start(page, { spoiler: { 'C:liv': true, liv: true, pl: true } }); await open(page, 'pl', '364'); await expect(box(page).locator('.lhempty')).toBeVisible({ timeout: 20000 });
   await expect(box(page).locator('.buc,.srr,.ryln')).toHaveCount(0); await box(page).getByRole('button', { name: 'Révéler' }).click(); await expect(box(page).locator('.buc')).toBeVisible();
-  await season(page, 'l1', [['160', '176', 1, 0, [[10, 0, '160', 'X', 0]]]]); await open(page, 'l1', '160'); await expect(page.locator('#page section[aria-labelledby="stb"]')).toBeVisible(); await expect(box(page)).toHaveCount(0);
+  await season(page, 'l1', [['160', '176', 1, 0, [[10, 0, '160', 'X', 0]]]]); await open(page, 'l1', '160'); await expect(page.locator('#page section[aria-labelledby="ryb"], #page .lbx').first()).toBeVisible(); await expect(box(page)).toHaveCount(0);
   expect(await page.evaluate(() => ['pl', 'mls', 'bsa', 'ucl', 'nba', 'nhl', 'cdf'].filter(k => LEAGUES[k] && buOk(k)))).toEqual(['pl', 'mls', 'bsa']);
 });
 

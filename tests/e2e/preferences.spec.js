@@ -7,7 +7,7 @@ const homeTimes = async page => {
   await page.click('#nav [data-act="go"][data-v="games"]'); await expect(page.locator('#v-games .mrow').first()).toBeVisible();
   const rows = await page.evaluate(() => [...document.querySelectorAll('#v-games .mrow .st b')].map(b => b.textContent.trim()).filter(t => /\d:\d\d/.test(t)));
   await page.click('#nav [data-act="go"][data-v="home"]');
-  const home = await page.evaluate(() => [...document.querySelectorAll('#v-home .pfbt small, #v-home .pfh')].map(e => e.textContent.trim()).filter(t => /^\d{1,2}:\d\d( [AP]M)?$/.test(t)));
+  const home = await page.evaluate(() => [...document.querySelectorAll('#v-home .ptday .mln .sc')].map(e => e.textContent.trim()).filter(t => /^\d{1,2}:\d\d( [AP]M)?$/.test(t)));
   return rows.concat(home);
 };
 const meSection = page => page.locator('#v-me .mesw section.sec');

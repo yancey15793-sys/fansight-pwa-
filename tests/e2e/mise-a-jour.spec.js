@@ -1,9 +1,8 @@
 import { test, expect, boot, skipSplash } from '../support/fixtures.js';
 import { readFileSync } from 'node:fs';
-import { stamp } from '../csp.mjs';
 
 const ORIG = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
-const NEW_CODE = stamp(ORIG.replace('const APP_SIG = codeSig(document);', 'const APP_SIG = codeSig(document); // version de test')); // avec l'empreinte du nouveau code
+const NEW_CODE = ORIG.replace('const APP_SIG = codeSig(document);', 'const APP_SIG = codeSig(document); // version de test');
 const NEW_TEXT = ORIG.replace('<title>FanSight</title>', '<title>FanSight</title><!-- texte seul -->');
 
 // sert une autre version d'index.html à la vérification (?fs-check) et, si demandé, aux rechargements

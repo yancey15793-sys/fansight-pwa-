@@ -10,7 +10,6 @@ const pick = async (page, k) => {
   await expect(page.locator('#v-home .lhh h1')).toBeVisible();
 };
 const table = page => page.locator('section[aria-labelledby="lht"]');
-const zones = page => table(page).locator('.cgz'); // les zones, en toutes lettres au-dessus des clubs qu'elles concernent
 
 test('feuille des compétitions : les neuf championnats après la Liga Portugal, les coupes après la Coupe d’Italie, la Recopa avec les supercoupes', async ({ page }) => {
   await boot(page, { store: store() }); await homeReady(page);
@@ -48,8 +47,9 @@ test('Ligue 2 : journée et classement avec la montée et le barrage de montée'
   await boot(page, { store: store() }); await homeReady(page);
   await pick(page, 'l2');
   await expect(page.locator('#lhm')).toHaveText(/journée/, { timeout: 15000 });
-  await expect(table(page).locator('.lcrw:not(.hd)').first()).toBeVisible({ timeout: 15000 });
-  await expect(zones(page).filter({ hasText: /\S/ })).toHaveText(['Montée', 'Barrage de montée']);
+  await expect(table(page).locator('.lhr:not(.hd)').first()).toBeVisible({ timeout: 15000 });
+  await expect(table(page).locator('.lhleg')).toContainText('Montée');
+  await expect(table(page).locator('.lhleg')).toContainText('Barrage de montée');
 });
 
 test('MLS : la finale de la MLS Cup en titre, le classement une conférence à la fois', async ({ page }) => {
@@ -57,12 +57,12 @@ test('MLS : la finale de la MLS Cup en titre, le classement une conférence à l
   await pick(page, 'mls');
   await expect(page.locator('#lhm')).toHaveText(/Finale de la MLS Cup/, { timeout: 15000 });
   const tb = table(page);
-  await expect(tb.locator('.lcsg button')).toHaveText(['Est', 'Ouest'], { timeout: 15000 });
-  const est = await tb.locator('.lcrw:not(.hd) b').allTextContents();
-  await tb.locator('.lcsg button', { hasText: 'Ouest' }).click();
-  await expect(tb.locator('.lcsg button[aria-pressed="true"]')).toHaveText('Ouest');
-  expect(await tb.locator('.lcrw:not(.hd) b').allTextContents()).not.toEqual(est);
-  await expect(zones(page).first()).toHaveText('Playoffs, 1er tour');
+  await expect(tb.locator('.lhseg button')).toHaveText(['Est', 'Ouest'], { timeout: 15000 });
+  const est = await tb.locator('.lhr:not(.hd) .n').allTextContents();
+  await tb.locator('.lhseg button', { hasText: 'Ouest' }).click();
+  await expect(tb.locator('.lhseg button.on')).toHaveText('Ouest');
+  expect(await tb.locator('.lhr:not(.hd) .n').allTextContents()).not.toEqual(est);
+  await expect(tb.locator('.lhleg')).toContainText('Playoffs, 1er tour');
 });
 
 for (const [lk, from, n] of [['bsa', 17, 20], ['spl', 16, 18]]) {

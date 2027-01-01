@@ -1,5 +1,4 @@
 import { test, expect, boot, homeReady } from '../support/fixtures.js';
-import { method, unfold, mLine } from '../support/match.js';
 
 // Avant-match (demande n° 30, 22 décembre 2026) : pour un match pas encore joué, l'onglet « Avant-match » remplace le Résumé.
 // Heure figée : 17 décembre 2026, 22:18 UTC (18:18 en Guadeloupe). Les résumés ESPN, les stats d'équipe, les fiches de joueurs,
@@ -105,7 +104,7 @@ async function openPre(page, id) {
   await page.waitForFunction(() => !Object.keys(AM.busy).length, null, { timeout: 15000 });
   await page.waitForTimeout(200);
 }
-const boxes = page => page.$$eval('#match .amb', a => a.map(e => (e.querySelector('.bxh h2') || {}).textContent || '?'));
+const boxes = page => page.$$eval('#match .amb', a => a.map(e => (e.querySelector('.bxh h2') || {}).textContent || (e.querySelector('.amk') ? 'compte' : '?')));
 const noOverflow = async (page, width) => expect(await page.evaluate(() => { const m = document.querySelector('#match'); return Math.max(document.scrollingElement.scrollWidth, m.scrollWidth); })).toBeLessThanOrEqual(width);
 
 async function setup(page) {
@@ -127,11 +126,18 @@ for (const width of [320, 390]) {
       await expect(tabs).toHaveText(['Avant-match', 'Classement']);
       await expect(tabs.first()).toHaveClass(/\bon\b/);
       await expect(page.locator('#match .ejbx')).toBeVisible({ timeout: 20000 }); // « L'enjeu du match » attend le classement et les matchs de la semaine
-      expect(await boxes(page)).toEqual(['Infos pratiques', 'L’enjeu du match', 'Bilans', 'Joueurs clés', 'Blessures', 'À savoir', 'Dernière confrontation']);
-      // l'affiche dit le jour et l'heure ; les infos pratiques, ce qu'elle ne dit pas : le temps qui reste, la compétition, la phase, la chaîne
-      await expect(page.locator('#match .score .stl')).toHaveText('Vendredi 18 décembre, demain'); await expect(page.locator('#match .mfh0')).toHaveText('20:00'); await expect(page.locator('#match .mhead .ct')).toContainText('NBA'); await expect(page.locator('#match .mhead .ct')).toContainText('Saison régulière');
+      expect(await boxes(page)).toEqual(['compte', 'L’enjeu du match', 'Bilans', 'Indices avancés', 'Joueurs clés', 'Blessures', 'L’aréna', 'Dernière confrontation']);
+      // compte à rebours en Anton, compétition, phase, début, diffuseur habituel
+      const k = page.locator('#match .amk');
+      await expect(k.locator('.n')).toHaveText('Demain');
+      await expect(k).toContainText('à 20:00');
+      expect(await k.locator('.n').evaluate(e => getComputedStyle(e).fontFamily)).toMatch(/^Anton/);
       const kb = page.locator('#match .amb').first();
-      const tv = kb.locator('.mdl', { hasText: 'Télé' }); await expect(tv).toHaveCount(1); await expect(tv).toContainText('beIN Sports et NBA League Pass'); await expect(tv).toContainText('Diffuseur habituel en France');
+      await expect(kb.locator('.amr').nth(0)).toContainText('NBA');
+      await expect(kb.locator('.amr').nth(1)).toContainText('Saison régulière');
+      await expect(kb.locator('.amr').nth(2)).toContainText('Vendredi 18 décembre · 20:00');
+      await expect(kb.locator('.amr').nth(3)).toContainText('beIN Sports et NBA League Pass');
+      await expect(kb.locator('.amr').nth(3)).toContainText('Diffuseur habituel en France');
       // bilans : général, domicile ou extérieur, 10 derniers, série
       const bil = page.locator('#match .amb', { has: page.locator('.bxh h2', { hasText: 'Bilans' }) });
       const st = bil.locator('.stat');
@@ -140,20 +146,14 @@ for (const width of [320, 390]) {
       await expect(st.nth(2)).toContainText('10 derniers matchs');
       await expect(st.nth(3)).toContainText('3 D'); await expect(st.nth(3)).toContainText('4 V');
       // indices avancés calculés : attaque des Knicks 116,8 (1re), défense des Wizards 119,8 (12e et dernière)
-      // rangés dans « À savoir » : la conclusion sur la ligne, les trois indices au toucher
-      await expect(mLine(page, 'attaque face à').locator('.srt b')).toHaveText('La meilleure attaque face à la 12e défense');
-      await expect(mLine(page, 'attaque face à').locator('.srt small')).toHaveText('Knicks contre Wizards, pour 100 possessions');
-      const adv = await unfold(page, 'attaque face à');
+      const adv = page.locator('#match .amb', { has: page.locator('.bxh h2', { hasText: 'Indices avancés' }) });
       const ar = adv.locator('.stat');
       await expect(ar.nth(0)).toContainText('116,8'); await expect(ar.nth(0)).toContainText('1er');
       await expect(ar.nth(1)).toContainText('119,8'); await expect(ar.nth(1)).toContainText('12e');
       await expect(ar.nth(2)).toContainText('Victoires pythagoriciennes');
-      await expect(await method(adv)).toContainText('Rang sur 12 équipes');
+      await expect(adv).toContainText('Rang sur 12 équipes');
       // joueurs clés : une équipe à la fois, cinq stats de la saison régulière
       const kp = page.locator('#match .amb', { has: page.locator('.bxh h2', { hasText: 'Joueurs clés' }) });
-      // d'abord les deux équipes en cartes, un joueur meneur de deux catégories n'en a qu'une (C103) ; puis la liste
-      await expect(kp.locator('.cgp').first()).toContainText('Jalen Moreau'); await expect(kp.locator('.cgp').first().locator('.cgi span')).toHaveText('27,9points'); await expect(kp.locator('.cgp>b', { hasText: 'Alex Durand' })).toHaveCount(1); await expect(kp.locator('.cgp>b', { hasText: 'Jalen Moreau' })).toHaveCount(1);
-      await kp.locator('.ptmr').click();
       // trois lignes, une par catégorie, même quand le même joueur en mène deux (demande n° 34)
       await expect(kp.locator('.amkp')).toHaveCount(3);
       await expect(kp.locator('.amkp .amkt em')).toHaveText(['Meilleur marqueur', 'Meilleur rebondeur', 'Meilleur passeur']);
@@ -184,9 +184,9 @@ for (const width of [320, 390]) {
       await expect(kp.locator('[data-act="am-t"][data-k="1"]')).toHaveClass(/\bon\b/); // chaque boîte garde son choix
       await inj.locator('[data-act="am-i"][data-k="1"]').click();
       // l'aréna : photo ESPN réduite, ville et pays ; jamais de météo en salle
-      const ven = await unfold(page, 'Capital One Arena');
+      const ven = page.locator('#match .amb', { has: page.locator('.bxh h2', { hasText: 'L’aréna' }) });
       await expect(ven.locator('img.amph')).toHaveAttribute('src', /combiner\/i\?img=\/i\/venues\/nba\/day\/3417\.jpg/);
-      await expect(ven.locator('.srt small')).toHaveText('Washington, États-Unis');
+      await expect(ven).toContainText('Capital One Arena'); await expect(ven).toContainText('Washington, États-Unis');
       await expect(ven).not.toContainText('Météo');
       // dernière confrontation : score, meilleurs marqueurs, série, prochaine rencontre
       const last = page.locator('#match .amb', { has: page.locator('.bxh h2', { hasText: 'Dernière confrontation' }) });
@@ -202,14 +202,15 @@ for (const width of [320, 390]) {
       const { soc, calls } = await setup(page);
       await openPre(page, BUN);
       await expect(page.locator('#match [data-act="mtab"]')).toHaveText(['Avant-match', 'Classement']);
-      expect(await boxes(page)).toEqual(['Infos pratiques', 'Forme', 'Joueurs clés', 'Face-à-face']);
-      await expect(page.locator('#match .score .stl')).toHaveText('Vendredi 18 décembre, demain'); await expect(page.locator('#match .mfh0')).toHaveText('15:30'); await expect(page.locator('#match .mhead .ct')).toContainText('15e journée');
+      expect(await boxes(page)).toEqual(['compte', 'Le stade', 'Forme', 'Joueurs clés', 'Face-à-face', 'Résumés des dernières rencontres']);
       const kb = page.locator('#match .amb').first();
-      // pas de diffuseur habituel connu en France pour cette ligue : seulement la chaîne américaine d'ESPN, dite comme telle
-      await expect(kb).not.toContainText('Diffuseur habituel'); await expect(kb.locator('.mdl', { hasText: 'Télé' })).toContainText('Aux États-Unis');
+      await expect(kb.locator('.amk .n')).toHaveText('Demain');
+      await expect(kb).toContainText('15e journée');
+      await expect(kb).toContainText('Coup d’envoi');
+      await expect(kb).not.toContainText('Diffusion'); // pas de diffuseur habituel connu pour cette ligue : la ligne est cachée
       // le stade : Wikidata pour la capacité et le terrain, Open-Meteo pour la météo au coup d'envoi
-      await expect(mLine(page, 'Allianz Arena').locator('.srt small')).toHaveText('Munich, Allemagne · 2 °C, couvert');
-      const ven = await unfold(page, 'Allianz Arena');
+      const ven = page.locator('#match .amb', { has: page.locator('.bxh h2', { hasText: 'Le stade' }) });
+      await expect(ven).toContainText('Munich, Allemagne');
       await expect(ven.locator('.amt').nth(0)).toContainText(/Capacité\s*75\D024 places/);
       await expect(ven.locator('.amt').nth(1)).toContainText('Gazon hybride');
       await expect(ven.locator('.amt.wx')).toContainText('2 °C');
@@ -221,21 +222,21 @@ for (const width of [320, 390]) {
       // forme : cinq cases par club, score du club d'abord, points sur 15
       const fo = page.locator('#match .amb', { has: page.locator('.bxh h2', { hasText: 'Forme' }) });
       await expect(fo.locator('.amfr')).toHaveCount(2);
-      await expect(fo.locator('.amfr').nth(0).locator('.cgf>span:not(.lg)')).toHaveText(['3-1', '2-2', '4-0', '1-0', '1-2']);
-      await expect(fo.locator('.amfr').nth(0).locator('.cgf')).toHaveClass([/V/, /N/, /V/, /V/, /D/]);
-      await expect(fo.locator('.amfr').nth(0).locator('.cgf').nth(1)).toHaveAttribute('aria-label', /à l’extérieur contre BVB, match nul 2-2$/); await expect(fo.locator('.amfr').nth(0).locator('.cgf').nth(1).locator('small').last()).toHaveText('ext.');
+      await expect(fo.locator('.amfr').nth(0).locator('.rs')).toHaveText(['3-1', '2-2', '4-0', '1-0', '1-2']);
+      await expect(fo.locator('.amfr').nth(0).locator('.rs')).toHaveClass([/V/, /N/, /V/, /V/, /D/]);
+      await expect(fo.locator('.amfr').nth(0).locator('.ab').nth(1)).toHaveText('BVB (E)');
       await expect(fo.locator('.amfr').nth(0).locator('em')).toHaveText('10 pts sur 15');
       await expect(fo.locator('.amfr').nth(1).locator('em')).toHaveText('7 pts sur 15');
       await fo.locator('[data-act="am-f"][data-k="u"]').click();
       await expect(fo).toContainText('Aucun autre match prévu pour l’instant.');
       // joueurs clés en duel : le buteur de chaque club, le passeur d'un seul (l'autre case reste vide)
       const kp = page.locator('#match .amb', { has: page.locator('.bxh h2', { hasText: 'Joueurs clés' }) });
-      await expect(kp.locator('.mddl')).toHaveText(['Meilleur buteur', 'Meilleur passeur']);
-      const by = kp.locator('.mdd').nth(0).locator('.mdp');
-      await expect(by.nth(0)).toContainText('Henri Kahn'); await expect(by.nth(0)).toContainText('n° 9 · Attaquant');
-      await expect(by.nth(0).locator('.v b')).toHaveText('17'); await expect(by.nth(0).locator('.v small')).toHaveText('butsen 14 matchs');
-      await expect(by.nth(1).locator('.v b')).toHaveText('1'); await expect(by.nth(1).locator('.v small')).toHaveText('buten 14 matchs');
-      await expect(kp.locator('.mdd').nth(1).locator('.mdp.none')).toHaveCount(1);
+      await expect(kp.locator('.amdl')).toHaveText(['Meilleur buteur', 'Meilleur passeur']);
+      await expect(kp.locator('.amd').nth(0).locator('.amp').nth(0)).toContainText('Henri Kahn');
+      await expect(kp.locator('.amd').nth(0).locator('.amp').nth(0).locator('.v')).toHaveText('17buts');
+      await expect(kp.locator('.amd').nth(0).locator('.amp').nth(1).locator('.v')).toHaveText('1but');
+      await expect(kp.locator('.amd').nth(0).locator('.amp').nth(0)).toContainText('en 14 matchs');
+      await expect(kp.locator('.amd').nth(1).locator('.amp.none')).toHaveCount(1);
       // face-à-face : 2 victoires du Bayern, 1 nul, 0 pour Brême ; puis les trois rencontres
       const h2h = page.locator('#match .amb', { has: page.locator('.bxh h2', { hasText: 'Face-à-face' }) });
       await expect(h2h.locator('.amtn b')).toHaveText(['2', '1', '0']);
@@ -244,20 +245,16 @@ for (const width of [320, 390]) {
       await expect(h2h.locator('.amh').first()).toContainText('Bundesliga');
       await expect(h2h.locator('.amh').first().locator('b')).toHaveText('0-5');
       // résumés : buts (avec le penalty) et carton rouge, en français, et l'affluence
-      // au toucher d'une rencontre, sous elle ; les deux dernières sont prêtes d'avance, les autres demandées au toucher
-      const past = () => calls.filter(c => /^summary 4018000/.test(c)).length; expect(past()).toBe(2);
-      const one = h2h.locator('.amhg').first(); await expect(one).toHaveCount(0);
-      await h2h.locator('.amh').first().click(); await expect(h2h.locator('.amh').first()).toHaveAttribute('aria-expanded', 'true');
+      const rc = page.locator('#match .amb', { has: page.locator('.bxh h2', { hasText: 'Résumés' }) });
+      await expect(rc.locator('.amrc')).toHaveCount(2);
+      const one = rc.locator('.amrc').first();
       await expect(one.locator('li')).toHaveCount(3);
       await expect(one.locator('li').nth(1)).toHaveClass(/red/);
       await expect(one.locator('li').nth(1)).toContainText('Carton rouge');
       await expect(one.locator('li').nth(2)).toContainText('Henri Kahn (pén.)');
       await expect(one).toContainText(/42\D100 spectateurs/);
-      await expect(h2h.locator('.amh').first().locator('img')).toHaveCount(2);
-      // un résumé vide chez ESPN : le 2-2 ne devient pas « Aucun but »
-      await h2h.locator('.amh').nth(1).click(); await expect(h2h.locator('.amhg')).toHaveCount(2);
-      await expect(h2h.locator('.amhg').nth(1)).toHaveText('Le détail des buts n’est pas disponible.');
-      expect(past()).toBe(2); await h2h.locator('.amh').nth(2).click(); await expect(h2h.locator('.amhg')).toHaveCount(3); await expect.poll(past).toBe(3);
+      await expect(one.locator('.amsl img')).toHaveCount(2);
+      expect(calls.filter(c => /^summary 4018000/.test(c)).length).toBe(2); // les deux dernières seulement
       await noOverflow(page, width);
     });
 
@@ -265,8 +262,9 @@ for (const width of [320, 390]) {
       const { calls } = await setup(page);
       await openPre(page, NHL);
       await expect(page.locator('#match .ejbx')).toBeVisible({ timeout: 20000 }); // « L'enjeu du match » attend le classement et les matchs de la semaine
-      expect(await boxes(page)).toEqual(['Infos pratiques', 'L’enjeu du match', 'Bilans', 'Forme', 'Joueurs clés']);
-      await expect(page.locator('#match .score .stl')).toHaveText(/^\S+ \d+ décembre, dans 1 h 42$/);
+      expect(await boxes(page)).toEqual(['compte', 'L’enjeu du match', 'Bilans', 'Forme', 'Joueurs clés', 'La patinoire']);
+      await expect(page.locator('#match .amk .n')).toHaveText('1 h 42');
+      await expect(page.locator('#match .amk')).toContainText('avant le début du match');
       // diffuseur habituel donné par Yancey le 22 décembre 2026
       await expect(page.locator('#match .amb').first()).toContainText('NHL.tv');
       await expect(page.locator('#match .amb').first()).toContainText('Diffuseur habituel en France');
@@ -275,12 +273,13 @@ for (const width of [320, 390]) {
       await expect(bil).toContainText('V-D-défaites en prolongation');
       const fo = page.locator('#match .amb', { has: page.locator('.bxh h2', { hasText: 'Forme' }) });
       await expect(fo.locator('.amfr')).toHaveCount(1); // une équipe sans matchs connus : la ligne est cachée
-      await expect(fo.locator('.cgf>span:not(.lg)')).toHaveText(['4-3', '1-2', '5-2', '3-1', '1-4']);
-      await expect(fo.locator('.cgf').nth(0)).toHaveAttribute('aria-label', /victoire 4-3 en prolongation$/);
-      await expect(fo.locator('.cgf').nth(1)).toHaveAttribute('aria-label', /défaite 1-2 aux tirs au but$/);
+      await expect(fo.locator('.rs')).toHaveText(['4-3', '1-2', '5-2', '3-1', '1-4']);
+      await expect(fo.locator('.fc').nth(0)).toHaveAttribute('aria-label', /victoire 4-3 en prolongation$/);
+      await expect(fo.locator('.fc').nth(1)).toHaveAttribute('aria-label', /défaite 1-2 aux tirs au but$/);
       await expect(fo.locator('em')).toHaveText('3 V · 2 D');
-      await expect(page.locator('#match .amb', { has: page.locator('.bxh h2', { hasText: 'Joueurs clés' }) }).locator('.mddl')).toHaveText(['Buts']);
-      const ven = mLine(page, 'TD Garden'); await expect(ven.locator('.srt small')).toHaveText('Boston, États-Unis'); await expect(ven.locator('button')).toHaveCount(0);
+      await expect(page.locator('#match .amb', { has: page.locator('.bxh h2', { hasText: 'Joueurs clés' }) }).locator('.amdl')).toHaveText(['Buts']);
+      const ven = page.locator('#match .amb', { has: page.locator('.bxh h2', { hasText: 'La patinoire' }) });
+      await expect(ven).toContainText('Boston, États-Unis');
       await expect(ven).not.toContainText('Météo');
       expect(calls.some(c => /^geo|forecast/.test(c))).toBe(false);
       await noOverflow(page, width);
@@ -294,8 +293,8 @@ test('Sans spoiler : les résultats récents d’un club masqué sont cachés da
   await openPre(page, BUN);
   const fo = page.locator('#match .amb', { has: page.locator('.bxh h2', { hasText: 'Forme' }) });
   // les matchs de moins de 7 jours (13 et 14 décembre) sont masqués, et le total des points avec
-  await expect(fo.locator('.amfr').nth(0).locator('.cgf>span:not(.lg)')).toHaveText(['3-1', '2-2', '4-0', '1-0', '–']);
-  await expect(fo.locator('.amfr').nth(0).locator('.cgf').nth(4)).toHaveClass(/\bH\b/);
+  await expect(fo.locator('.amfr').nth(0).locator('.rs')).toHaveText(['3-1', '2-2', '4-0', '1-0', '–']);
+  await expect(fo.locator('.amfr').nth(0).locator('.rs').nth(4)).toHaveClass(/\bH\b/);
   await expect(fo.locator('em')).toHaveCount(0);
   // le face-à-face est ancien : il reste visible
   await expect(page.locator('#match .amb', { has: page.locator('.bxh h2', { hasText: 'Face-à-face' }) }).locator('.amtn b')).toHaveText(['2', '1', '0']);
@@ -309,5 +308,5 @@ test('Un match terminé garde son Résumé', async ({ page }) => {
   // football : « Match » depuis la demande n° 58 ; autres sports : « Résumé »
   await expect(page.locator('#match [data-act="mtab"]').first()).toHaveText(/^(Résumé|Match)$/);
   await expect(page.locator('#match [data-act="mtab"][data-k="pre"]')).toHaveCount(0);
-  await expect(page.locator('#match .mdif')).toHaveCount(0); // plus d'infos pratiques une fois joué
+  await expect(page.locator('#match .amk')).toHaveCount(0);
 });

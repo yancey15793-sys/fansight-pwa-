@@ -5,9 +5,7 @@ import { test, expect, boot, homeReady, FAVS } from '../support/fixtures.js';
 // par ce fichier, dans la forme exacte d'ESPN (relevée le 29 décembre 2026).
 const NBA = '401910135'; // Wizards (27) - Knicks (18), demain
 const BUN = '401884700'; // Bayern (132) - Brême (134 ou autre, lu dans l'app), demain
-// depuis la page rangée (30 décembre 2026) : une ligne de « À savoir », avec le nombre et les noms ; le détail au toucher
-const box = page => page.locator('#match .mdkn .mdl', { has: page.locator('.srh[data-k$=":rt"]') });
-const see = async page => { const h = box(page).locator('.srh').first(); await expect(h).toBeVisible({ timeout: 15000 }); if (await h.getAttribute('aria-expanded') === 'false') await h.click(); await expect(h).toHaveAttribute('aria-expanded', 'true'); };
+const box = page => page.locator('#match section[aria-labelledby="am-rt"]');
 const ath = (id, name, pos) => ({ id: String(id), displayName: name, position: { abbreviation: pos }, headshot: { href: `https://a.espncdn.com/i/headshots/nba/players/full/${id}.png` } });
 // parcours : { club: 'saisons' }, comme ESPN les écrit
 const bio = h => ({ teamHistory: Object.entries(h).map(([id, seasons]) => ({ id, displayName: 'Club ' + id, seasons })) });
@@ -40,8 +38,7 @@ test('NBA : les joueurs des deux équipes, leurs saisons, leurs matchs et leurs 
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   const inj = { injuries: [{ team: { id: '27' }, injuries: [{ status: 'Out', athlete: ath(2001, 'Hugo Martin', 'F'), details: { type: 'Knee', fantasyStatus: { abbreviation: 'OUT' } } }] }] };
   const n = await serve(page, { ...KNICKS, summary: inj, sched: [played('501', '2026-11-20T00:00Z', '18', '5', 110, 100)] }); await start(page); await open(page, NBA);
-  await expect(box(page).locator('.srn')).toHaveText('3', { timeout: 15000 }); await expect(box(page).locator('.srt b')).toHaveText('joueurs retrouvent un ancien club');
-  await expect(box(page).locator('.srt small')).toHaveText('Alex Durand, Sam Nouveau, Hugo Martin'); await expect(box(page).locator('.amin')).toHaveCount(0); await see(page);
+  await expect(box(page).locator('h2')).toHaveText('Les retrouvailles', { timeout: 15000 }); await expect(box(page).locator('.bxsub')).toHaveText('3 joueurs retrouvent un ancien club');
   // l'équipe qui se déplace d'abord ; le plus de matchs d'abord ; la moyenne pèse chaque saison par ses matchs ; 1,2 reste au singulier
   await expect.poll(() => says(page)).toEqual([
     ['Alex Durand', 'Wizards de 2019-20 à 2024-25', '100 matchs, 16 points par match'],
@@ -49,15 +46,15 @@ test('NBA : les joueurs des deux équipes, leurs saisons, leurs matchs et leurs 
     ['Hugo Martin', 'Knicks en 2022-23', '1 match, 6,4 points par match']]);
   await expect(box(page).locator('.amfh')).toHaveText([/Knicks2$/, /Wizards1$/]); await expect(box(page).locator('.amst')).toHaveText(['OUT']); await expect(box(page).locator('.more')).toHaveCount(0);
   await expect(box(page).locator('.bxs')).toHaveText('Effectifs et parcours d’ESPN ; matchs de saison régulière avec ce club. Leur présence sur la feuille de match n’est pas assurée. OUT : absent, GTD : incertain.');
-  // « À savoir » suit les blessures ; les statistiques ne sont lues que pour les trois joueurs concernés
-  const h = await page.locator('#match .amb').evaluateAll(l => l.map(s => s.getAttribute('aria-labelledby'))); expect(h.indexOf('am-i')).toBeGreaterThan(-1); expect(h.indexOf('am-sr')).toBe(h.indexOf('am-i') + 1); expect(n).toEqual({ roster: 2, bio: 5, stats: 3 });
+  // entre les joueurs clés et les blessures ; les statistiques ne sont lues que pour les trois joueurs concernés
+  const h = await page.locator('#match .amb').evaluateAll(l => l.map(s => s.getAttribute('aria-labelledby'))); expect(h.indexOf('am-i')).toBe(h.indexOf('am-rt') + 1); expect(n).toEqual({ roster: 2, bio: 5, stats: 3 });
   // gardé sur l'appareil : le match rouvert ne relit rien
   await page.evaluate(() => { RT.m = null; renderMatch(); }); await expect(box(page).locator('.amin')).toHaveCount(3); expect(n.bio).toBe(5);
   await box(page).locator('.amin').first().click(); await expect.poll(() => page.evaluate(() => { const p = pgTop(); return p && [p.kind, p.lk, String(p.id)]; })).toEqual(['ath', 'nba', '1001']); expect(errs).toEqual([]);
 });
 
 test('« Première rencontre » : jamais si les deux clubs se sont déjà joués, ni sans les résultats du club', async ({ page }) => {
-  await serve(page, { ...KNICKS, sched: [played('502', '2026-11-20T00:00Z', '27', '18', 90, 100)] }); await start(page); await open(page, NBA); await see(page); await expect(box(page).locator('.amin')).toHaveCount(3, { timeout: 15000 });
+  await serve(page, { ...KNICKS, sched: [played('502', '2026-11-20T00:00Z', '27', '18', 90, 100)] }); await start(page); await open(page, NBA); await expect(box(page).locator('.amin')).toHaveCount(3, { timeout: 15000 });
   await expect.poll(() => page.evaluate(() => wkSched('nba', '18').at > 0 && wkSched('nba', '18').gs.length)).toBe(1); await page.evaluate(() => renderMatch()); await expect(box(page).locator('.rt1')).toHaveCount(0);
   await page.evaluate(() => { wkSched('nba', '18').gs = []; renderMatch(); }); await expect(box(page).locator('.rt1')).toHaveCount(0);
 });
@@ -66,7 +63,7 @@ test('football : pas de statistiques demandées, plus de six joueurs repliés, u
   await serve(page, { rosters: {}, bios: {} }); await start(page); const [h, a] = await page.evaluate(id => { const g = findGame(id); return [g.home.id, g.away.id]; }, BUN);
   const many = Array.from({ length: 7 }, (_, i) => 3001 + i); const n = await serve(page, { rosters: { [h]: { athletes: many.map(i => ath(i, 'Joueur ' + i, 'M')) }, [a]: { athletes: [ath(4001, 'Tim Weber', 'G')] } },
     bios: Object.fromEntries(many.map((i, k) => [i, bio({ [h]: '2025-CURRENT', [a]: k ? `20${10 + k}-20${12 + k}` : '2015-2016, 2016-2017, 2019-2020' })]).concat([[4001, bio({ [a]: '2026-CURRENT', [h]: '2020-2026' })]])) });
-  await open(page, BUN); await expect(box(page).locator('.srn')).toHaveText('8', { timeout: 15000 }); await expect(box(page).locator('.srt b')).toHaveText('joueurs retrouvent un ancien club'); await expect(box(page).locator('.srt small')).toContainText(' et 6 autres'); await see(page); await expect(box(page).locator('.amin')).toHaveCount(4); expect(n.stats).toBe(0);
+  await open(page, BUN); await expect(box(page).locator('.bxsub')).toHaveText('8 joueurs retrouvent un ancien club', { timeout: 15000 }); await expect(box(page).locator('.amin')).toHaveCount(4); expect(n.stats).toBe(0);
   await expect(box(page).locator('.more')).toHaveText('Voir les 8'); await box(page).locator('.more').click(); await expect(box(page).locator('.amin')).toHaveCount(8); await expect(box(page).locator('.more')).toHaveText('Réduire');
   const s = await says(page), t = await page.evaluate(id => { const g = findGame(id); return [g.home.short || g.home.name, g.away.short || g.away.name]; }, BUN);
   expect(s.find(x => x[0] === 'Joueur 3001')[1]).toBe(`${t[1]} de 2015-16 à 2016-17, puis en 2019-20`); expect(s.find(x => x[0] === 'Tim Weber')[1]).toBe(`${t[0]} de 2020-21 à 2025-26`); // deux périodes qui se suivent n'en font qu'une
@@ -86,7 +83,7 @@ test('un stockage abîmé est écarté, une réponse périmée aussi ; les séle
 
 for (const [w, theme] of [[320, 'light'], [390, 'dark']]) test(`${w} px, thème ${theme} : rien de coupé ni de débordant`, async ({ page }) => {
   await page.setViewportSize({ width: w, height: 844 }); const K = structuredClone(KNICKS); K.rosters[18].athletes[0].displayName = 'Shai Gilgeous-Alexander-Wembanyama'; K.bios[1001].teamHistory[1].seasons = '2012-2013, 2015*-2017, 2019*-2025*';
-  await serve(page, { ...K, summary: { injuries: [{ team: { id: '18' }, injuries: [{ status: 'Out', athlete: ath(1001, 'x', 'F'), details: { fantasyStatus: { abbreviation: 'GTD' } } }] }] } }); await start(page, { theme }); await open(page, NBA); const b = box(page); await see(page); await b.scrollIntoViewIfNeeded();
+  await serve(page, { ...K, summary: { injuries: [{ team: { id: '18' }, injuries: [{ status: 'Out', athlete: ath(1001, 'x', 'F'), details: { fantasyStatus: { abbreviation: 'GTD' } } }] }] } }); await start(page, { theme }); await open(page, NBA); const b = box(page); await expect(b).toBeVisible({ timeout: 15000 }); await b.scrollIntoViewIfNeeded();
   expect(await b.evaluate(b => [document.documentElement.scrollWidth <= innerWidth, [...b.querySelectorAll('*')].filter(x => x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).display !== 'inline' && !x.closest('svg')).map(x => x.className + ' ' + x.textContent.slice(0, 40))])).toEqual([true, []]);
   await expect(b).toContainText('Shai Gilgeous-Alexander-Wembanyama');
 });

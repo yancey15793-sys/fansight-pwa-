@@ -1,4 +1,4 @@
-import { test, expect, boot, homeReady, FAVS, method } from '../support/fixtures.js';
+import { test, expect, boot, homeReady, FAVS } from '../support/fixtures.js';
 
 // N° 2 de la liste du 29 décembre 2026 au soir : « Ce départ face aux autres » (fonctions `hs…`, `teamDebut`), en tête de l'onglet Saisons.
 // La saison en cours vient des calendriers du rythme (rythme.spec.js), au 17 décembre 2026 : Liverpool 26 points en 15 matchs, les Knicks 15-12.
@@ -28,7 +28,7 @@ test('Liverpool : le rang parmi ses saisons, les plus proches, une frise à parc
   // le clavier ou le doigt : la saison choisie est dite, et gardée
   const g = b.locator('.rvrg'); await g.focus(); await page.keyboard.press('ArrowLeft'); await expect(b.locator('.csc .hsr')).toHaveText(/^2025-2639\spts/); await expect(g).toHaveAttribute('aria-valuetext', '2025-26 : 39 points après 15 matchs');
   for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowLeft'); await expect(b.locator('.csc .hsr')).toHaveText(/^2022-23Incomplète chez ESPN/);
-  await method(b); await expect(b.locator('.bxs')).toHaveText('Calcul FanSight d’après les résultats d’ESPN, en championnat, au même nombre de matchs joués. Les points retirés par décision ne sont pas comptés. 1 saison n’a pas répondu et manque ici. Un départ proche ne dit pas comment celui-ci finira.');
+  await expect(b.locator('.bxs')).toHaveText('Calcul FanSight d’après les résultats d’ESPN, en championnat, au même nombre de matchs joués. Les points retirés par décision ne sont pas comptés. 1 saison n’a pas répondu et manque ici. Un départ proche ne dit pas comment celui-ci finira.');
   // gardé sur l'appareil : au retour, seule la saison sans réponse est redemandée
   expect(lus.length).toBe(21); const st = await page.evaluate(() => JSON.parse(localStorage.getItem('sifflet.histo'))); expect(Object.keys(st['pl:364'])).toHaveLength(20); expect(st['pl:364']['2018']).toBe(''); expect(st['pl:364']['2025']).toMatch(/^V300V301V302/);
   lus.length = 0; await page.evaluate(() => { HS.c = null; HS.bad = {}; renderPage(); }); await expect.poll(() => lus.join()).toBe('2017'); await expect(b.locator('.ryln')).toHaveText(/son 5e total en 7\ssaisons/);
@@ -53,7 +53,7 @@ test('Knicks non suivis : un bouton dit d’abord le poids ; mode sans spoiler :
   await boot(page, { store: { fav: ['liv'], onboarded: true, comp: 'all', spo0: 1 } }); await homeReady(page); await ouvre(page, 'nba', '18'); const b = box(page);
   await expect(b.locator('.slgo')).toHaveText('Comparer', { timeout: 15000 }); await expect(b.locator('.bxs')).toHaveText('Pour comparer, FanSight doit lire 21 saisons passées chez ESPN (environ 1,1 Mo), une seule fois.'); expect(lus).toEqual([]);
   await b.locator('.slgo').click(); await expect(b.locator('.ryln')).toHaveText('15 victoires et 12 défaites après 27 matchs : son 6e bilan en 22 saisons, à égalité avec 2020-21.', { timeout: 15000 }); expect(lus.length).toBe(21);
-  await expect(b.locator('.csh ~ .hsr > b')).toHaveText(['15‑12', '16‑11', '14‑13']); await method(b); await expect(b.locator('.bxs')).not.toContainText('points retirés');
+  await expect(b.locator('.csh ~ .hsr > b')).toHaveText(['15‑12', '16‑11', '14‑13']); await expect(b.locator('.bxs')).not.toContainText('points retirés');
   await page.evaluate(() => { S.spoiler = { nba: true }; save(); renderPage(); }); await expect(b.locator('.lhempty b')).toHaveText('Résultats masqués'); await expect(b).not.toContainText('victoires');
   await b.locator('[data-act="ry-rev"]').click(); await expect(b.locator('.ryln')).toHaveText(/son 6e bilan/);
 });

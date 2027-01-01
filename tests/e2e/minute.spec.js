@@ -46,7 +46,7 @@ test('football : le film se lance, le score monte, les moments arrivent un par u
   // à la fin, le bouton relance depuis le début ; le curseur revient n'importe où
   await expect(page.locator('#mnpl')).toHaveAttribute('aria-label', 'Revoir le film'); await page.locator('#mnpl').click(); await expect.poll(() => page.evaluate(() => MN.s)).toBeLessThan(5);
   await page.locator('#mnpl').click(); await page.locator('#mnr').evaluate(e => { e.value = e.max; e.dispatchEvent(new Event('input', { bubbles: true })); }); await expect(big(page)).toHaveText('3–1');
-  await page.locator('#page [data-act="pg-back"]').click(); await expect(page.locator('#match .mft>b')).toHaveText(['3', '1']);
+  await page.locator('#page [data-act="pg-back"]').click(); await expect(page.locator('#match .score .big')).toHaveText('3-1');
 });
 
 test('sans spoiler : le bouton ne dit rien, le film découvre le score, et le match n’est révélé qu’à la fin', async ({ page }) => {
@@ -56,10 +56,10 @@ test('sans spoiler : le bouton ne dit rien, le film découvre le score, et le ma
   // rien de la suite n'est écrit : ni un score, ni un buteur, ni la fin
   expect(await page.locator('#page-in').innerText()).not.toMatch(/Welbeck|Salah|Victoire|3–1/);
   await page.evaluate(() => mnSeek(0, true)); expect(await page.evaluate(() => masked(findGame('910001')))).toBe(true);
-  await page.locator('#page [data-act="pg-back"]').click(); await expect(page.locator('#match .score .ptrv')).toBeVisible(); // sorti en cours de film : toujours masqué
+  await page.locator('#page [data-act="pg-back"]').click(); await expect(page.locator('#match .vsb')).toBeVisible(); // sorti en cours de film : toujours masqué
   await page.locator('#match .mnbt').click(); await expect(page.locator('#page .mnct')).toBeVisible(); await page.evaluate(() => { mnPlay(false); const f = mnFilm(findGame('910001'), mnJ('910001')); mnSeek(f.D - .3); mnPlay(true); });
   await expect(page.locator('#mnck')).toHaveText('Terminé'); await expect.poll(() => page.evaluate(() => masked(findGame('910001')))).toBe(false);
-  await page.locator('#page [data-act="pg-back"]').click(); await expect(page.locator('#match .mft>b')).toHaveText(['3', '1']);
+  await page.locator('#page [data-act="pg-back"]').click(); await expect(page.locator('#match .score .big')).toHaveText('3-1');
 });
 
 test('animations réduites : le film passe d’un moment au suivant', async ({ page }) => {

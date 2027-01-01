@@ -91,8 +91,7 @@ test('un match fini sans direct suivi : le classement d\'ESPN, avec les logos', 
 });
 
 test('mode sans spoiler : aucun score en cours dans le classement', async ({ page }) => {
-  await open(page, LIVE, { spoil: true }); await page.locator('#match .mtabs [data-k="table"]').click();
-  await expect(page.locator('#match .lhempty b')).toHaveText('Classement masqué'); await page.locator('#match [data-act="rg-std"]').click(); await table(page);
+  await open(page, LIVE, { spoil: true }); await table(page);
   await expect(page.locator('#match .cdh, #match .cdt .cdsc, #match .cdt .cdmv')).toHaveCount(0);
   expect(await txt(page, 'Brighton')).toBe('3 Brighton & Hove Albion 15 +17 27');
   await expect(page.locator('#match .cdm')).toHaveText('Mode sans spoiler : le classement avant les matchs du jour, sans les scores en cours.');

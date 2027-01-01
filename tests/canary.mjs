@@ -7,7 +7,6 @@ import { readFileSync, writeFileSync, appendFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
-import { hashes, policy } from './csp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
@@ -203,8 +202,6 @@ await Promise.all(SOURCES.map(s => check('Actus', s.name, async () => {
 
 // 6. L'app en ligne
 await check('App', 'Page en ligne et Worker branché', async () => { const r = await get(APP, { origin: '' }); need(r.status === 200, 'statut ' + r.status); need(r.text.includes(`const OWN_PROXY = '${OWN}'`), 'la version en ligne n\'est pas celle du dépôt'); });
-// avec une empreinte fausse, le navigateur refuse les scripts de l'app : elle ne démarrerait pas
-await check('App', 'Politique de sécurité en ligne', async () => { const r = await get(APP, { origin: '' }); const p = policy(r.text); need(p && p['script-src'], 'politique absente'); const h = hashes(r.text); need(h.length > 0 && h.every(x => p['script-src'].includes(x)), 'une empreinte ne correspond plus au script : l\'app ne démarre pas'); return h.length + ' scripts reconnus'; });
 await Promise.all(['sw.js', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-192.png', 'icon-maskable-512.png'].map(f =>
   check('App', f, async () => { const r = await get(APP + f, { origin: '' }); need(r.status === 200, 'statut ' + r.status); })));
 

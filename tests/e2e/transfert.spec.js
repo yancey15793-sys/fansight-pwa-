@@ -24,7 +24,7 @@ const codeDe = async page => { await sec(page).locator('[data-act="xf-make"]').c
 test('de l’iPhone à l’iPad : suivis et réglages copiés, alertes et calendrier de chacun gardés ; le serveur ne voit ni le code ni les réglages', async ({ page, browser }) => {
   const srv = serveur(); await srv.brancher(page); await page.route(/\/cal\/set/, r => r.fulfill({ json: { ok: true } })); await boot(page, { store: A }); await meGo(page, 'xf'); await expect(blocs(page).first().locator('small')).toHaveText('2 suivis et 2 compétitions');
   const code = await codeDe(page); expect(code).toMatch(/^[2-9A-HJKMNP-Z]{4} [2-9A-HJKMNP-Z]{4}$/); await expect(sec(page).locator('#xf-t')).toHaveText(/^(10 min 00|9 min 5\d) s$/);
-  const depot = srv.lus[0][1]; expect(srv.lus[0][0]).toBe('/xfer/put'); expect(depot).not.toContain(code.replace(' ', '')); expect(depot).not.toContain('FANSIGHT1'); for (const v of srv.m.values()) expect(JSON.stringify(v)).not.toMatch(/C:psg|L:ucl/); // avec les deux-points : le dépôt chiffré est une suite de lettres au hasard, « psg » peut s'y trouver
+  const depot = srv.lus[0][1]; expect(srv.lus[0][0]).toBe('/xfer/put'); expect(depot).not.toContain(code.replace(' ', '')); expect(depot).not.toContain('FANSIGHT1'); for (const v of srv.m.values()) expect(JSON.stringify(v)).not.toContain('psg');
   // l'iPad, avec ses propres réglages ; le code tapé en minuscules, avec une espace, puis Entrée
   const ctx = await browser.newContext({ viewport: { width: 1194, height: 834 }, serviceWorkers: 'block', baseURL: new URL(page.url()).origin }); const pad = await ctx.newPage(); await srv.brancher(pad); await pad.route(/^https?:\/\/(?!localhost|fansight-pwa)/, r => r.abort()); await boot(pad, { store: B }); await meGo(pad, 'xf');
   await pad.locator('#xf-in').fill(code.toLowerCase()); await pad.locator('#xf-in').press('Enter'); await expect(sec(pad).locator('.svmsg')).toContainText('Code reconnu2 suivis et 2 compétitions.', { timeout: 10000 }); expect(await pad.evaluate(() => S.clubs)).toEqual(['liv']); // rien n'est remplacé sans accord
@@ -42,13 +42,6 @@ test('codes refusés : trop court, inconnu, expiré ; annuler ; serveur injoigna
   srv.plus = 601e3; await lire(code); await expect(bas.locator('.svmsg.ko')).toContainText('il a expiré', { timeout: 10000 });
   await page.evaluate(() => { UI.xf.end = now() - 1; }); await expect(blocs(page).first().locator('.svmsg.ko')).toHaveText('Ce code a expiré : crées-en un autre.', { timeout: 5000 }); await expect(sec(page).locator('.xfc')).toHaveCount(0);
   srv.panne = true; await sec(page).locator('[data-act="xf-make"]').click(); await expect(blocs(page).first().locator('.svmsg.ko')).toContainText('n’a pas pu joindre son serveur', { timeout: 10000 });
-});
-
-test('pendant qu’on tape, une synchronisation finie ne redessine pas la page : ni le champ, ni le curseur, ni une lettre ne se perdent', async ({ page }) => {
-  await boot(page, { store: B }); await meGo(page, 'xf'); const champ = page.locator('#xf-in'); await champ.click(); await page.keyboard.type('K7Q');
-  await page.evaluate(() => { window.xf0 = document.querySelector('#xf-in'); renderAll(); }); await page.keyboard.type('M 4X'); await page.evaluate(() => renderAll()); await page.keyboard.type('T0');
-  await expect(champ).toHaveValue('K7QM 4XT0'); expect(await page.evaluate(() => document.activeElement === window.xf0 && window.xf0.isConnected)).toBe(true);
-  await page.keyboard.press('Enter'); await expect(blocs(page).nth(1).locator('.svmsg.ko')).toContainText('sans 0, O, 1'); await expect(champ).toHaveValue('K7QM 4XT0'); // la réponse, elle, s'affiche
 });
 
 test('aux premiers pas : « J’ai un code d’un autre appareil » mène à la bonne page', async ({ page }) => {

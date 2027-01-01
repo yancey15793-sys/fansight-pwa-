@@ -4,7 +4,6 @@ import { test, expect, boot, FAVS, skipSplash } from '../support/fixtures.js';
 // pouvoir exécuter du code ni faire charger quoi que ce soit en passant par le texte, une couleur, un lien
 // ou un identifiant. Chaque piège incrémente window.__fsHit s'il s'exécute ; le compteur doit rester à 0.
 const HIT = 'window.__fsHit=(window.__fsHit||0)+1';
-test.use({ refus: true }); // ces pièges contiennent du code : la politique de sécurité (30 décembre 2026) le refuse aussi, et le navigateur l'écrit dans sa console
 const hits = page => page.evaluate(() => window.__fsHit || 0);
 
 const FEED = `<?xml version="1.0" encoding="UTF-8"?>

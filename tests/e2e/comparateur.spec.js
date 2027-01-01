@@ -10,10 +10,10 @@ const duel = async (page, w, la, a, lb, b) => {
   await expect(page.locator('#page .duhd')).toBeVisible({ timeout: 15000 });
 };
 
-test('depuis la page du club : la ligne, la feuille (tes clubs, puis la ligue) et la page face à face', async ({ page }) => {
+test('depuis la page du club : le bouton, la feuille (tes clubs, puis la ligue) et la page face à face', async ({ page }) => {
   await boot(page, { store: store(['C:liv', 'C:nyk', 'L:pl', 'L:nba']) }); await homeReady(page);
   await page.evaluate(() => openTeam('pl', '364'));
-  const go = page.locator('#page section[aria-labelledby="plb"] [data-act="du-pick"]'); // « Pour aller plus loin »
+  const go = page.locator('#page .dugo');
   await expect(go).toHaveText('Comparer avec un autre club', { timeout: 15000 });
   await go.click();
   const sh = page.locator('#sheet');
@@ -86,8 +86,8 @@ test('le jeu « Devine qui est devant » : les « ? », la coche ou la croix, le
 test('deux joueurs : un club puis son effectif, la saison avec le rang, la carrière et la fiche', async ({ page }) => {
   await boot(page, { store: store(['C:nyk', 'L:nba']) }); await homeReady(page);
   await page.evaluate(() => openAth('nba', '3934672'));
-  const go = box(page, 'plb').locator('[data-act="du-pick"]');
-  await expect(go).toHaveText('Le comparerAvec un autre joueur', { timeout: 15000 });
+  const go = page.locator('#page .dugo');
+  await expect(go).toHaveText('Comparer avec un autre joueur', { timeout: 15000 });
   await go.click();
   const sh = page.locator('#sheet');
   await expect(sh).toContainText('Choisis son club, puis le joueur.');

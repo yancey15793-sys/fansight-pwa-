@@ -8,7 +8,7 @@ test('une tuile du rail ouvre la page du club, avec ses onglets', async ({ page 
   await expect(page.locator('#page')).toHaveClass(/\bon\b/);
   await expect(page.locator('#page .pgbar')).toBeVisible();
   const tabs = await page.locator('#page .tabs [data-act="pg-tab"]').allTextContents();
-  expect(tabs).toEqual(['Aperçu', 'Actus', 'Matchs', 'Classement', 'Effectif', 'Stats', 'Saisons']); // Actus en deuxième depuis la demande n° 28, Saisons et Stats depuis la demande n° 74, cet ordre depuis l'audit du 29 décembre 2026
+  expect(tabs).toEqual(['Aperçu', 'Actus', 'Matchs', 'Saisons', 'Stats', 'Classement', 'Effectif']); // Actus en deuxième depuis la demande n° 28, Saisons et Stats depuis la demande n° 74
   await expect(page.locator('#page')).toContainText('Liverpool');
   await page.locator('#page .tabs [data-act="pg-tab"][data-k="table"]').click();
   await expect(page.locator('#page')).toContainText('Arsenal'); // le classement de Premier League est chargé
@@ -84,11 +84,11 @@ test('un match ouvre le centre de match, et le retour le ferme', async ({ page }
 test('dans l\'en-tête du centre de match, le nom d\'une équipe ouvre la page du club', async ({ page }) => {
   await boot(page);
   await homeReady(page);
-  await page.locator('#v-home .pfb [data-id]').first().click(); // la bande : un match du tableau des scores
+  await page.locator('#v-home .ptday .mln').first().click(); // une ligne de la boîte Aujourd’hui : un match du tableau des scores
   await expect(page.locator('#match')).toHaveClass(/\bon\b/);
-  const nm = page.locator('#match .mft').nth(1).locator('.nm');
+  const nm = page.locator('#match .score .nms .nm.b');
   const name = (await nm.evaluate(e => e.firstChild.textContent)).trim();
-  await expect(page.locator('#match .mft>.mfn[data-act="page-team"]')).toHaveCount(2); await expect(page.locator('#match .mfn .lg')).toHaveCount(2); // les logos aussi
+  await expect(page.locator('#match .score .tl[data-act="page-team"]')).toHaveCount(2); // les logos aussi
   await nm.click();
   await expect(page.locator('#page')).toHaveClass(/\bon\b/);
   await expect(page.locator('#page')).toContainText(name);

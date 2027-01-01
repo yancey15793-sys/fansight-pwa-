@@ -15,32 +15,28 @@ const cut = (page, sel) => page.evaluate(sel => [...document.querySelectorAll(se
 
 test('la page de la Formule 1 : prochain Grand Prix et son programme, dernier podium, pilotes et constructeurs', async ({ page }) => {
   await boot(page, { store: store() }); await homeReady(page); await open(page);
-  await expect(page.locator('#v-home .lhh')).toContainText('saison 2027');
-  await expect(page.locator('#v-home .lcs')).toHaveText('Kimi Antonelli, champion du monde 2026.');
+  await expect(page.locator('#v-home .lhh')).toContainText('Saison 2027');
   const g = box(page, 'f1g');
   await expect(g.locator('h2')).toHaveText('Prochain Grand Prix');
-  await expect(g.locator('.lcnm')).toHaveText('Grand Prix de Bahreïn'); // sans le sponsor (« Gulf Air Bahrain Grand Prix »)
-  await expect(g.locator('.lcsu')).toContainText('Manche 1');
-  await expect(g.locator('.pfp')).toHaveText(/^Essais libres 1 dans \d+ jours\. Bahrain International Circuit, Sakhir, Bahreïn\. Sur Canal\+\.$/);
+  await expect(g.locator('.f1nm')).toHaveText('Grand Prix de Bahreïn'); // sans le sponsor (« Gulf Air Bahrain Grand Prix »)
+  await expect(g.locator('.bxsub')).toContainText('Manche 1');
+  await expect(g.locator('.f1pl')).toContainText('Bahrain International Circuit · Sakhir, Bahreïn');
   await expect(g.locator('.f1sr b')).toHaveText(['Essais libres 1', 'Qualifications du sprint', 'Sprint', 'Qualifications', 'Course']);
-  await expect(g.locator('.lcpg .pfl0 b')).toHaveText(['Ven. 12', 'Sam. 13', 'Dim. 14']); // les séances à leur jour
+  await expect(g.locator('.f1tv')).toContainText('Canal+');
+  await expect(g.locator('.f1cd')).toContainText(/Dans \d+ jours/);
   const l = box(page, 'f1l');
-  await expect(l.locator('.lcsu')).toContainText('Grand Prix d’Abou Dhabi');
-  await expect(l.locator('.f1pd .nm')).toHaveText(['Max Verstappen', 'Oscar Piastri', 'Kimi Antonelli']); // dans l'ordre d'arrivée, le nom entier
-  await expect(l.locator('.f1pd .ps')).toHaveText(['1er', '2e', '3e']);
-  await expect(l.locator('.f1pd').first()).toContainText('Red Bull'); // écurie déduite des points
-  await expect(l.locator('.lcpl')).toContainText('Isack Hadjar');
+  await expect(l.locator('.bxsub')).toContainText('Grand Prix d’Abou Dhabi');
+  await expect(l.locator('.f1pd b')).toHaveText(['Piastri', 'Verstappen', 'Antonelli']); // le vainqueur au centre
+  await expect(l.locator('.f1pd.p1 small')).toHaveText('Red Bull'); // écurie déduite des points
+  await expect(l.locator('.f1pole')).toContainText('Isack Hadjar');
   const d = box(page, 'f1d');
   await expect(d.locator('.bxsub')).toHaveText('Saison 2026, classement final');
   await expect(d.locator('.lhr:not(.hd)')).toHaveCount(6);
   await expect(d.locator('.lhr:not(.hd)').first()).toContainText('Kimi Antonelli');
   await expect(d.locator('.lhr.me')).toContainText('Max Verstappen');
-  // une seule boîte à deux boutons (30 décembre 2026)
-  await expect(d.locator('h2')).toHaveText('Classement'); await expect(d.locator('.lhseg button')).toHaveText(['Pilotes', 'Constructeurs']);
-  await d.locator('.lhseg button', { hasText: 'Constructeurs' }).click(); await expect(d.locator('.lhseg .on')).toHaveText('Constructeurs');
-  await expect(d.locator('.f1ct')).toHaveCount(11); await expect(d.locator('.lhr')).toHaveCount(0);
-  await expect(d.locator('.f1ct.me')).toContainText('McLaren'); await expect(d.locator('.bxsub')).toHaveText('Saison 2026, classement final');
-  await expect(box(page, 'f1n').locator('.lcdt')).toHaveCount(3);
+  await expect(box(page, 'f1c').locator('.f1ct')).toHaveCount(11);
+  await expect(box(page, 'f1c').locator('.f1ct.me')).toContainText('McLaren');
+  await expect(box(page, 'f1n').locator('.f1sr')).toHaveCount(3);
   // aucune course dans les journées de l'accueil
   expect(await page.evaluate(() => dayLeagues().includes('f1'))).toBe(false);
 });

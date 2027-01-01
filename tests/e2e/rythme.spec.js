@@ -1,13 +1,12 @@
-import { test, expect, boot, homeReady, FAVS, clubTab, method } from '../support/fixtures.js';
+import { test, expect, boot, homeReady, FAVS } from '../support/fixtures.js';
 
 // Demande n° 73, partie 2 (prototype validé le 26 décembre 2026, « Oui ») : le rythme de la saison (fonctions `ry…`).
-// En tête de l'onglet Saisons du club, la courbe des points (football, NHL) ou du bilan (autres ligues) match après match en championnat,
+// Dans l'Aperçu du club, la courbe des points (football, NHL) ou du bilan (autres ligues) match après match en championnat,
 // comparée à la saison dernière au même nombre de matchs, au premier du classement, ou au club du comparateur.
 // L'horloge des tests est au jeudi 17 décembre 2026. Réponses ESPN enregistrées le 26 décembre 2026 : les matchs d'après le 17 ne comptent pas.
 const box = page => page.locator('#page section[aria-labelledby="ryb"]');
 const club = async (page, lk, id) => {
   await page.evaluate(([lk, id]) => openTeam(lk, id), [lk, id]);
-  await clubTab(page, 'sea');
   await expect(box(page).locator('.ryln, .lhempty')).toBeVisible({ timeout: 20000 });
 };
 const pill = (page, t) => box(page).locator('.ryseg .pf', { hasText: t });
@@ -17,16 +16,19 @@ test('Liverpool : les points après 15 matchs, la saison dernière, puis le prem
   await boot(page); await homeReady(page); await club(page, 'pl', '364');
   await expect(box(page).locator('.bxsub')).toHaveText('Premier League 2026-27');
   await expect(box(page).locator('.ryln')).toHaveText('Après 15 matchs : 26 points (7 victoires, 5 nuls, 3 défaites), 3 points de plus qu’il y a un an au même moment.', { timeout: 20000 });
-  // la première boîte de l'onglet Saisons, avant la liste des saisons ; l'onglet étant déjà ouvert, plus de lien « Face à toutes ses saisons »
+  // après Sa semaine et Le calendrier qui l'attend, puis La course (demande n° 73, partie 4), puis Forme
+  await expect(page.locator('#page section[aria-labelledby="crb"]')).toBeVisible({ timeout: 15000 });
   const ts = await page.locator('#page .lbx h2').allTextContents();
-  expect(ts[0]).toBe('Le rythme de la saison'); expect(ts).toContain('Les saisons');
-  await expect(box(page)).not.toContainText('Face à toutes ses saisons');
+  expect(ts.indexOf('Le calendrier qui l’attend')).toBe(ts.indexOf('Sa semaine') + 1);
+  expect(ts.indexOf('Le rythme de la saison')).toBe(ts.indexOf('Le calendrier qui l’attend') + 1);
+  expect(ts.indexOf('La course')).toBe(ts.indexOf('Le rythme de la saison') + 1);
+  expect(ts.indexOf('Forme')).toBe(ts.indexOf('La course') + 1);
   // la courbe : la saison en cours en blanc, l'autre en pointillé, l'axe sur toute la saison dernière (38 matchs)
   await expect(box(page).locator('.rych path.me')).toHaveCount(1);
   await expect(box(page).locator('.rych path.cm')).toHaveCount(1);
   await expect(box(page).locator('.rych text.tx')).toHaveText(['1', '19', '38']);
   await expect(box(page).locator('.ryti')).toHaveText('15e match, 12 déc. · Nul 0–0 contre Leeds · 26 points · un an plus tôt : 23 points');
-  await method(box(page)); await expect(box(page).locator('.bxs')).toContainText('Calcul FanSight d’après les résultats d’ESPN');
+  await expect(box(page).locator('.bxs')).toContainText('Calcul FanSight d’après les résultats d’ESPN');
   await expect(box(page).locator('.bxs')).toContainText('Aucune projection.');
   // glisser le doigt : la lecture suit le match sous le doigt
   await box(page).locator('.rych').scrollIntoViewIfNeeded();
