@@ -59,12 +59,12 @@ test('centre de match : un onglet s\'ouvre sous les onglets, et le retour retrou
   expect(m.back).toBe(m.deep);
 });
 
-test('page club : la Forme ne fait pas bouger la page, un onglet s\'ouvre sous les onglets collés', async ({ page }) => {
+test('page club : déplier « Sa semaine » ne fait pas bouger la page, un onglet s\'ouvre sous les onglets collés', async ({ page }) => {
   await prep(page);
   await page.evaluate(() => openTeam('pl', '364'));
-  await expect(page.locator('#page [data-act="tf-seg"]').first()).toBeVisible();
+  await expect(page.locator('#page .cgwk button.cgl')).toBeVisible();
   await page.waitForTimeout(1500); // les calendriers et les coupes du club sont arrivés
-  const r = await tap(page, '#page', '#page [data-act="tf-seg"]:not(.on)');
+  const r = await tap(page, '#page', '#page .cgwk button.cgl'); await expect(page.locator('#page .cgwk button.cgl')).toHaveAttribute('aria-expanded', 'true');
   expect(Math.abs(r.dy)).toBeLessThan(2);
   const t = await page.evaluate(async () => {
     const pg = $('#page'); pg.scrollTop = 900; await new Promise(f => setTimeout(f, 200));

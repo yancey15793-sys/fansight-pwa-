@@ -34,7 +34,7 @@ async function jokic(page, { absent = ABSENT, perdus = PERDUS, last = 24, store 
 test('l’Aperçu dit le présent, trois conclusions au plus ; Carrière garde les boîtes entières', async ({ page }) => {
   const errs = []; page.on('pageerror', e => errs.push(e.message)); await jokic(page);
   await expect(page.locator('#page nav.tabs [data-act="pg-tab"]')).toHaveText(['Aperçu', 'Matchs', 'Carrière', 'Actus']);
-  expect((await heads(page)).filter(t => t !== 'Dernières actus')).toEqual(['Prochain match', 'Saison', 'À savoir', 'Derniers matchs', 'Pour aller plus loin']);
+  expect((await heads(page)).filter(t => t !== 'Dernières actus')).toEqual(['Saison', 'Prochain match', 'Ses derniers matchs', 'À savoir', 'Pour aller plus loin']);
   await expect.poll(() => texte(page)).toEqual(['93 % | de victoires avec lui | 33 % sans lui, sur 3 matchs', '35 | points, record de la saison | Contre Boston, 9 nov.', '100 | points avant les 17 000 | 16 900 en carrière']);
   await clubTab(page, 'car'); expect(await heads(page)).toEqual(['Ses records', 'Ses prochains caps', 'Avec ou sans lui', 'Statistiques', 'Distinctions']);
   // la conclusion de l'Aperçu est celle de la boîte, et la méthode n'est qu'à un toucher
@@ -93,14 +93,14 @@ test('mode sans spoiler : aucune conclusion ne donne un résultat, « Révéler 
 test('« Je le regarde plus tard » : ni l’Aperçu ni Carrière ne donnent le résultat', async ({ page }) => {
   const at = Date.UTC(2026, 11, 17, 1), eq = T => ({ i: T.id, n: T.shortDisplayName, f: T.displayName, b: T.abbreviation, l: '' });
   await jokic(page, { ouvre: false, store: { later: { 9900: { d: at, at: at - 36e5, lk: 'nba', h: eq(DEN), a: eq(BOS) } } } }); await page.evaluate(id => openAth('nba', id), JOK); await expect(box(page, 'plb')).toBeVisible({ timeout: 15000 });
-  const garde = await heads(page); expect(garde).toContain('Chiffres masqués'); for (const t of ['Saison', 'À savoir', 'Derniers matchs']) expect(garde).not.toContain(t);
+  const garde = await heads(page); expect(garde).toContain('Chiffres masqués'); for (const t of ['Saison', 'À savoir', 'Ses derniers matchs']) expect(garde).not.toContain(t);
   await clubTab(page, 'car'); expect(await heads(page)).toEqual(['Chiffres masqués']); await expect(box(page, 'rgg')).toContainText('Celtics');
 });
 
 for (const suite of [true, false]) test(`iPad : deux colonnes qui partent et finissent ensemble, ${suite ? 'avec' : 'sans'} prochain match`, async ({ page }) => {
   await page.setViewportSize({ width: 1180, height: 820 }); await jokic(page); if (!suite) await page.evaluate(id => { delete PA[paK('nba', id)].ov.nextGame; renderPage(); }, JOK);
   const col = () => page.evaluate(() => { const c = [...document.querySelectorAll('#page .pgcols > div')].map(d => [...d.querySelectorAll('.lbx')]); return { t: c.map(l => l.map(s => s.querySelector('h2').textContent)), haut: Math.round(Math.abs(c[0][0].getBoundingClientRect().top - c[1][0].getBoundingClientRect().top)), bas: Math.round(Math.abs(c[0].at(-1).getBoundingClientRect().bottom - c[1].at(-1).getBoundingClientRect().bottom)) }; });
-  const c = await col(); expect(c.t[0]).toEqual(suite ? ['Prochain match', 'Saison', 'Derniers matchs'] : ['Saison', 'Derniers matchs', 'Pour aller plus loin']); expect(c.t[1][0]).toBe('À savoir'); expect(c.haut).toBeLessThan(2); expect(c.bas).toBeLessThan(260);
+  const c = await col(); expect(c.t).toEqual([suite ? ['Saison', 'Prochain match', 'Ses derniers matchs'] : ['Saison', 'Ses derniers matchs'], ['Dernières actus', 'À savoir']]); await expect(box(page, 'plb')).toBeVisible(); expect(c.haut).toBeLessThan(2); expect(c.bas).toBeLessThan(260);
   await clubTab(page, 'car'); const k = await col(); expect(k.t).toEqual([['Ses records', 'Avec ou sans lui'], ['Ses prochains caps', 'Distinctions']]); expect(k.haut).toBeLessThan(2); await expect(box(page, 'pasp')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

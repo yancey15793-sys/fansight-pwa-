@@ -171,26 +171,25 @@ test('classement : le format dépend des noms de toute la ligue, pas des suivis 
 });
 
 for (const w of [320, 390]) {
-  test(`page club à ${w} px : prochain match sur une ligne, forme en cinq colonnes, passés et à venir`, async ({ page }) => {
+  test(`page club à ${w} px : prochain match en grand avec sa journée, forme en cinq résultats, la suite du calendrier`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: 800 });
     await boot(page, { store: store() }); await homeReady(page);
     await page.evaluate(() => openTeam('pl', '364'));
-    const nx = page.locator('#page .lbx.tnx');
-    await expect(nx.locator('.mln')).toBeVisible({ timeout: 15000 });
+    const nx = page.locator('#page section[aria-labelledby="tnx"]');
+    await expect(nx.locator('.pfr.big .pfh')).toHaveText(/^\d\d:\d\d$/, { timeout: 15000 });
     await expect(nx.locator('h2')).toHaveText(/Prochain match|En direct/);
-    await expect(nx.locator('.bxsub')).toHaveText(/Premier League · \d+e journée/);
-    const fc = page.locator('#page .lbx.tfm .fc');
+    await expect(nx.locator('.pfp')).toContainText(/\d+e journée\./);
+    await expect(nx.locator('.pfg.sm')).toHaveCount(2); // les deux matchs suivants, puis tout le calendrier
+    const fc = page.locator('#page .cgfs .cgf');
     await expect(fc).toHaveCount(5);
-    for (const c of await fc.locator('.rs').evaluateAll(l => l.map(e => e.className))) expect(c).toMatch(/\b(V|N|D|H)\b/); // jamais de vert ni de rouge : blanc, gris, contour
-    await expect(fc.first().locator('.lb')).toHaveText(/^J\d+$/);
-    await expect(fc.first().locator('.ab')).toHaveText(/^[A-Z]{2,4} \((D|E)\)$/);
-    await page.locator('#page [data-act="tf-seg"][data-k="u"]').click();
-    await expect(page.locator('#page [data-act="tf-seg"][data-k="u"]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('#page .lbx.tfm .fc .rs.U').first()).toBeVisible();
+    for (const c of await fc.evaluateAll(l => l.map(e => e.className))) expect(c).toMatch(/\b(V|N|D|H)\b/);
+    await expect(fc.first()).toHaveAttribute('aria-label', /, à (domicile|l’extérieur) contre .+, (victoire|défaite|match nul) \d+-\d+$/);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
-    const cut = await page.evaluate(() => [...document.querySelectorAll('#page .mln .nm, #page .fc .ab, #page .fc .rs')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent));
+    const cut = await page.evaluate(() => [...document.querySelectorAll('#page .pft .nm, #page .cgf b, #page .cgf span, #page .cgln b')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent));
     expect(cut).toEqual([]);
-    await page.locator('#page .lbx.tfm .fc').first().click();
+    await nx.getByRole('button', { name: 'Tout son calendrier' }).click(); await expect(page.locator('#page nav.tabs [data-k="matchs"]')).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('#page nav.tabs [data-k="res"]').click();
+    await fc.first().click();
     await expect(page.locator('#match')).toHaveAttribute('aria-hidden', 'false');
   });
 }

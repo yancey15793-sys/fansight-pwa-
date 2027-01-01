@@ -8,7 +8,7 @@ const VILLES = { Liverpool: ['England', 53.411, -2.978, 552267], Hull: ['England
 // le géocodage d'Open-Meteo : `villes` par nom ; un nom absent ne donne rien
 const geo = async (page, villes, cc = 'GB') => { const lus = []; await page.route('https://geocoding-api.open-meteo.com/**', r => { const n = new URL(r.request().url()).searchParams.get('name'); lus.push(n); const v = villes[n];
   return r.fulfill({ json: v ? { results: [{ name: n, admin1: v[0], country_code: cc, feature_code: 'PPLA', latitude: v[1], longitude: v[2], population: v[3] }] } : {} }); }); return lus; };
-const club = async (page, lk, id) => { await page.evaluate(([lk, id]) => openTeam(lk, id), [lk, id]); await expect(page.locator('#page section[aria-labelledby="wkb"] .wkln')).toBeVisible({ timeout: 15000 }); await clubTab(page, 'matchs'); };
+const club = async (page, lk, id) => { await page.evaluate(([lk, id]) => openTeam(lk, id), [lk, id]); await expect(page.locator('#page section[aria-labelledby="wkb"] button.cgl')).toBeVisible({ timeout: 15000 }); await clubTab(page, 'matchs'); };
 const T = (id, n) => ({ id: String(id), displayName: n, shortDisplayName: n, abbreviation: n.slice(0, 3).toUpperCase(), logos: [] });
 // un match du calendrier d'un club de Premier League
 const ev = (id, date, home, away, city, o = {}) => ({ id: String(id), date, name: 'x', league: { slug: o.slug || 'eng.1' }, season: { year: 2026 }, timeValid: true, competitions: [{ id: String(id), date, timeValid: o.tba ? false : true, neutralSite: false,

@@ -5,30 +5,29 @@ import { test, expect, boot, homeReady, FAVS, method } from '../support/fixtures
 // L'horloge des tests est au jeudi 17 décembre 2026 : la semaine racontée va du lundi 7 au dimanche 13 décembre.
 // Réponses ESPN enregistrées le 26 décembre 2026 (calendriers de toutes les compétitions, résumés des matchs de la semaine).
 const week = page => page.locator('#page section[aria-labelledby="wkb"]');
-const club = async (page, lk, id) => { await page.evaluate(([lk, id]) => openTeam(lk, id), [lk, id]); await expect(week(page).locator('.wkln')).toBeVisible({ timeout: 15000 }); };
-// la phrase et les résultats d'abord ; le classement, les joueurs, le prochain match et la méthode dans « La semaine en détail »
-const detail = async w => { const b = w.locator('.knf .srh'); await expect(b).toContainText('La semaine en détail'); await b.click(); await expect(b).toHaveAttribute('aria-expanded', 'true'); };
+const club = async (page, lk, id) => { await page.evaluate(([lk, id]) => openTeam(lk, id), [lk, id]); const b = week(page).locator('button.cgl'); await expect(b).toBeVisible({ timeout: 15000 }); await expect(week(page).locator('.wkh, .bxsub')).toHaveCount(0); await b.click(); await expect(b).toHaveAttribute('aria-expanded', 'true'); };
+// depuis le 31 décembre 2026 (« Le fil d'un club ») : une ligne sous la forme, le bilan de la semaine ; tout le détail se déplie d'un toucher (`club` l'ouvre)
 const MON30 = Date.parse('2026-11-30T04:00:00Z'), MON7 = Date.parse('2026-12-07T04:00:00Z'); // lundis à 0 h en Guadeloupe
 
-test('Liverpool : Sa semaine après Prochain match, la phrase FanSight, toutes les compétitions, le classement et le prochain match', async ({ page }) => {
+test('Liverpool : Sa semaine sous la forme, la phrase FanSight, toutes les compétitions, le classement et le prochain match', async ({ page }) => {
   await boot(page); await homeReady(page);
   await club(page, 'pl', '364');
   const w = week(page);
   await expect(w.locator('h2')).toHaveText('Sa semaine');
   await expect(w.locator('.bxsub')).toHaveText('Du 7 au 13 décembre');
-  // juste après Prochain match
+  // juste après la forme, le bilan sur la ligne
+  await expect(w.locator('button.cgl')).toHaveText('Sa semaine, 1 nul et 1 défaite');
   const titles = await page.locator('#page .lbx h2').allTextContents();
-  expect(titles[titles.indexOf('Sa semaine') - 1]).toBe('Prochain match');
+  expect(titles[titles.indexOf('Sa semaine') - 1]).toBe('Forme');
   await expect(w.locator('.wkln')).toHaveText('1 nul et 1 défaite, 1 point sur 3 en Premier League. Liverpool est 4e de Premier League.');
   // les résultats, Ligue des champions comprise ; le prochain match et son diffuseur
   const res = w.locator('.wkh', { hasText: 'Les résultats' }).locator('xpath=following-sibling::div[1]');
   await expect(res.locator('[data-act="match"]')).toHaveCount(2);
   await expect(res).toContainText('Ligue des champions');
   await expect(res).toContainText('Leeds');
-  await expect(w.locator('.wkh')).toHaveText(['Les résultats']); await expect(w.locator('.knf small')).toHaveText(/^Le classement.* et le prochain match$/);
-  await detail(w);
-  await expect(w.locator('.wkh')).toContainText(['Les résultats', 'Le classement', 'Prochain match']);
-  await expect(w.locator('.wktv')).toHaveText('Diffuseur habituel en France : Canal+');
+  // le prochain match et son diffuseur sont déjà en tête de page : la semaine ne les répète pas
+  await expect(w.locator('.wkh')).toContainText(['Les résultats', 'Le classement']); await expect(w).not.toContainText('Prochain match');
+  await expect(page.locator('#page section[aria-labelledby="tnx"]')).toContainText('Sur Canal+.');
   await expect(w.locator('.lhr.me, .strow.me, .me').first()).toContainText('Liverpool');
   await expect(w.locator('.wknr')).toHaveText('Pas de flèche cette fois : l’app n’a pas vu le classement avant la semaine.');
   await method(w); await expect(w.locator('.bxs')).toContainText('Calcul FanSight');
@@ -46,7 +45,6 @@ test('la flèche : le rang vu avant le premier match de championnat de la semain
   await club(page, 'pl', '364');
   const w = week(page);
   await expect(w.locator('.wkln')).toHaveText('1 nul et 1 défaite, 1 point sur 3 en Premier League. Liverpool passe de la 6e à la 4e place.');
-  await detail(w);
   await expect(w.locator('.wkmv.up')).toHaveText('Gagne 2 places');
   await expect(w.locator('.wknr')).toHaveCount(0);
   const st = await page.evaluate(() => JSON.parse(localStorage.getItem('sifflet.wkr')));
@@ -59,15 +57,14 @@ test('Knicks : la ville dans la phrase, le classement « aujourd’hui » après
   await club(page, 'nba', '18');
   const w = week(page);
   // les Knicks ont rejoué depuis : ni rang ni bilan de la saison dans la phrase, qui ne parlerait plus de cette semaine
-  await expect(w.locator('.wkln')).toHaveText('1 victoire et 1 défaite.');
-  await detail(w);
+  await expect(w.locator('button.cgl')).toHaveText('Sa semaine, 1 victoire et 1 défaite'); await expect(w.locator('.wkln')).toHaveCount(0); // la phrase n'en dirait pas plus que la ligne
   await expect(w.locator('.wkh.sp span')).toHaveText('Le classement aujourd’hui · Conférence Est');
   await expect(w.locator('.wkh')).toContainText(['Meilleur marqueur de chaque match']);
   await expect(w.locator('.wksr')).toHaveCount(2);
   await expect(w.locator('.wksr').first()).toContainText('K. Towns');
   await expect(w.locator('.wksr').first()).toContainText('33 pts, 10 reb, 6 pd');
   await expect(w.locator('.wksr small').first()).toHaveText('contre Charlotte Hornets (E)');
-  await expect(w.locator('.wktv')).toHaveText('Diffuseur habituel en France : beIN Sports et NBA League Pass');
+  await expect(page.locator('#page section[aria-labelledby="tnx"]')).toContainText('Sur beIN Sports et NBA League Pass.');
 });
 
 test('Real Madrid : les buteurs de la semaine, un joueur sur une seule ligne, ses penaltys dits', async ({ page }) => {
@@ -75,7 +72,6 @@ test('Real Madrid : les buteurs de la semaine, un joueur sur une seule ligne, se
   await club(page, 'll', '86');
   const w = week(page);
   await expect(w.locator('.wkln')).toContainText('2 victoires, 3 points sur 3 en Liga.');
-  await detail(w);
   await expect(w.locator('.wkh')).toContainText(['Les buteurs']);
   const mb = w.locator('.wksr', { hasText: 'Mbappé' });
   await expect(mb).toHaveCount(1);
@@ -114,13 +110,12 @@ test('mode sans spoiler : la semaine d’un club masqué reste cachée jusqu’�
   await club(page, 'nba', '18'); // un club non masqué : rien de caché
   await expect(week(page).locator('.lhempty')).toHaveCount(0);
   await page.evaluate(() => { while (PG.stack.length) pgBack(); });
-  await page.evaluate(() => openTeam('pl', '364'));
-  const w = week(page);
+  await club(page, 'pl', '364');
+  const w = week(page); await expect(w.locator('button.cgl')).toHaveText('Sa semaine');
   await expect(w.locator('.lhempty b')).toHaveText('Résultats masqués', { timeout: 15000 });
   await expect(w.locator('.wkln')).toHaveCount(0);
   await expect(w).not.toContainText('Leeds');
-  await detail(w);
-  await expect(w.locator('.wkh')).toHaveText(['Prochain match']);
+  await expect(w.locator('.wkh')).toHaveCount(0);
   await w.locator('[data-act="wk-rev"]').click();
   await expect(w.locator('.wkln')).toContainText('1 nul et 1 défaite');
 });

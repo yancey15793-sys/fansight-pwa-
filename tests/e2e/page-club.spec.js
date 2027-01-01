@@ -16,7 +16,7 @@ const LINES = [['avb', 'matchs'], ['srb', 'matchs'], ['ryb', 'sea'], ['crb', 'ta
 
 test('Knicks : l’Aperçu dans l’ordre, sept lignes au plus, chacune avec sa conclusion', async ({ page }) => {
   await boot(page); await homeReady(page); await club(page, 'nba', '18', 7);
-  expect((await heads(page)).filter(t => t !== 'Dernières actus' && t !== 'Joueurs clés de la saison')).toEqual(['Prochain match', 'Sa semaine', 'Classement', 'Forme', 'À savoir', 'Pour aller plus loin']);
+  expect((await heads(page)).filter(t => t !== 'Dernières actus' && t !== 'Joueurs clés')).toEqual(['Prochain match', 'Forme', 'Sa semaine', 'Classement', 'À savoir', 'Pour aller plus loin']);
   expect(await kn(page).locator('.srh').evaluateAll(l => l.map(b => ['.srn', '.srt b', '.srt small'].map(s => b.querySelector(s).textContent.replace(/[\u00a0\u202f]/g, ' ')).join(' | ')))).toEqual([
     '3 | matchs de suite à domicile | Ses 6 prochains matchs, dont 3 à l’extérieur',
     '3 | défaites de suite | Depuis le 27 novembre · à domicile',
@@ -26,9 +26,10 @@ test('Knicks : l’Aperçu dans l’ordre, sept lignes au plus, chacune avec sa 
     '44 % | de victoires quand c’est serré | 4 sur 9, contre 61 % le reste du temps',
     '3 | points avant un cap pour Karl-Anthony Towns | 17 000 points en carrière']);
   // le rang de l'en-tête est celui du tableau montré dessous
-  const rk = await page.locator('#page section[aria-labelledby="tcl"] .strow.me').evaluate(r => parseInt(r.textContent)); expect(await page.evaluate(() => clRank(pgTop())[0])).toBe(rk + 'e');
-  await expect(page.locator('#page section[aria-labelledby="tcl"] .strow')).toHaveCount(5);
-  await page.locator('#page section[aria-labelledby="tcl"]').getByRole('button', { name: 'Tout voir' }).click(); await expect(page.locator('#page nav.tabs [data-k="table"]')).toHaveAttribute('aria-pressed', 'true');
+  const rk = await page.locator('#page section[aria-labelledby="tcl"] .cgln.me').evaluate(r => parseInt(r.textContent)); expect(await page.evaluate(() => clRank(pgTop())[0])).toBe(rk + 'e');
+  await expect(page.locator('#page section[aria-labelledby="tcl"] .cgln')).toHaveCount(5);
+  await expect(page.locator('#page section[aria-labelledby="tcl"] .cgz')).toHaveText('Playoffs'); await expect(page.locator('#page section[aria-labelledby="tfm"] .cgfs > *')).toHaveCount(5); await expect(page.locator('#page .cgwk .cgl')).toHaveText('Sa semaine, 1 victoire et 1 défaite');
+  await page.locator('#page section[aria-labelledby="tcl"]').getByRole('button', { name: 'Tout le classement' }).click(); await expect(page.locator('#page nav.tabs [data-k="table"]')).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('« Son rythme » attend la saison dernière : la ligne ne change pas de conclusion sous les yeux', async ({ page }) => {
@@ -75,7 +76,7 @@ test('les replis : la semaine en détail, la fiche du club et la méthode, une b
   await boot(page); await homeReady(page); await club(page, 'pl', '364', 4);
   const fiche = page.locator('#page section[aria-labelledby="plb"] .srh', { hasText: 'Fiche du club' }); await expect(fiche).toHaveAttribute('aria-expanded', 'false'); await expect(page.locator('#page .frow2')).toHaveCount(0);
   await fiche.click(); await expect(fiche).toHaveAttribute('aria-expanded', 'true'); await expect(page.locator('#page .frow2')).toContainText(['Ville', 'Stade', 'Fondation', 'Ligue']); await fiche.click(); await expect(page.locator('#page .frow2')).toHaveCount(0);
-  const wk = page.locator('#page section[aria-labelledby="wkb"]'); await expect(wk.locator('.bxs')).toHaveCount(0); await wk.locator('.knf .srh').click(); await expect(wk.locator('.knf .srh')).toHaveAttribute('aria-expanded', 'true'); await method(wk); await expect(wk.locator('.bxs')).toContainText('Calcul FanSight');
+  const wk = page.locator('#page section[aria-labelledby="wkb"]'); await expect(wk.locator('.bxs, .mth, .wkln')).toHaveCount(0); await wk.locator('.cgl').click(); await expect(wk.locator('.cgl')).toHaveAttribute('aria-expanded', 'true'); await method(wk); await expect(wk.locator('.bxs')).toContainText('Calcul FanSight');
   // une boîte dit toujours « Calcul FanSight » ; sa méthode entière s'ouvre au toucher, et elle seule
   await clubTab(page, 'stats'); const b = id => page.locator(`#page section[aria-labelledby="${id}"]`); await expect(b('msb').locator('.mth')).toBeVisible({ timeout: 15000 });
   await expect(page.locator('#page .bxs')).toHaveCount(0); await method(b('msb')); await expect(page.locator('#page .bxs')).toHaveCount(1); await expect(b('msb').locator('.bxs')).toContainText('Calcul FanSight d’après');
@@ -86,7 +87,7 @@ test('les replis : la semaine en détail, la fiche du club et la méthode, une b
 
 test('mode sans spoiler : aucune ligne ne dit un résultat ; un club suivi mais non masqué garde les siennes', async ({ page }) => {
   await boot(page, { store: { onboarded: true, spo0: 1, fav: FAVS, spoiler: { liv: true } } }); await homeReady(page); await page.evaluate(() => openTeam('pl', '364'));
-  await expect(line(page, 'avb')).toBeVisible({ timeout: 20000 }); await expect(page.locator('#page section[aria-labelledby="wkb"] .lhempty')).toBeVisible({ timeout: 15000 });
+  await expect(line(page, 'avb')).toBeVisible({ timeout: 20000 }); const wk = page.locator('#page section[aria-labelledby="wkb"]'); await expect(wk.locator('button.cgl')).toHaveText('Sa semaine', { timeout: 15000 }); await expect(page.locator('#page section[aria-labelledby="tfm"]')).not.toContainText(/[VND]|\d-\d/); await wk.locator('button.cgl').click(); await expect(wk.locator('.lhempty')).toBeVisible();
   await expect(kn(page).locator('.skel')).toHaveCount(0, { timeout: 15000 });
   expect(await kn(page).locator('.srh').evaluateAll(l => l.map(b => b.dataset.v))).toEqual(['avb']); await expect(kn(page)).not.toContainText(/points|victoires|places/i);
   await page.evaluate(() => { pgBack(); }); await club(page, 'nba', '18', 7);
@@ -116,10 +117,10 @@ for (const [w, theme] of [[320, 'light'], [390, 'dark']]) test(`${w} px, thème 
   for (const k of ['matchs', 'table', 'squad', 'stats', 'sea']) { await clubTab(page, k); await page.waitForTimeout(400); expect([k, await bad()]).toEqual([k, { over: 0, cut: [], small: [] }]); }
 });
 
-test('grand écran : deux colonnes, le classement et « À savoir » à droite ; en rétrécissant, tout revient dans l’ordre du téléphone', async ({ page }) => {
+test('grand écran : deux colonnes, le match et le classement à gauche, les actus et « À savoir » à droite ; en rétrécissant, tout revient dans l’ordre du téléphone', async ({ page }) => {
   await page.setViewportSize({ width: 1180, height: 820 }); await boot(page); await homeReady(page); await club(page, 'nba', '18', 7);
   const col = s => page.locator(`#page ${s} h2`).allTextContents();
-  expect((await col('.pgc1')).slice(0, 3)).toEqual(['Prochain match', 'Sa semaine', 'Forme']); const r = await col('.pgc2'); expect(r.slice(0, 2)).toEqual(['Classement', 'À savoir']); expect(r.pop()).toBe('Pour aller plus loin');
+  expect((await col('.pgc1')).slice(0, 4)).toEqual(['Prochain match', 'Forme', 'Sa semaine', 'Classement']); const r = await col('.pgc2'); expect(r.slice(0, 2)).toEqual(['Dernières actus', 'À savoir']); expect(r.pop()).toBe('Pour aller plus loin');
   await line(page, 'cab').click(); await expect.poll(() => under(page, 'cab'), { timeout: 6000 }).toBe('sous la barre'); expect((await state(page)).tab).toBe('squad'); await page.goBack(); await expect(line(page, 'cab')).toBeFocused();
-  await page.setViewportSize({ width: 390, height: 844 }); await expect.poll(async () => (await heads(page)).slice(0, 4)).toEqual(['Prochain match', 'Sa semaine', 'Classement', 'Forme']);
+  await page.setViewportSize({ width: 390, height: 844 }); await expect.poll(async () => (await heads(page)).slice(0, 5)).toEqual(['Prochain match', 'Forme', 'Sa semaine', 'Dernières actus', 'Classement']);
 });

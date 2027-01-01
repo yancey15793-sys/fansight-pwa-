@@ -30,12 +30,11 @@ test('depuis l’effectif du club : la vignette s’ouvre (au doigt et au clavie
 
 test('un footballeur : saison du championnat, derniers matchs, statistiques par compétition en français, fiche convertie', async ({ page }) => {
   await boot(page); await homeReady(page); await openAthP(page, 'pl', '303748');
-  await expect(box(page, 'pasu').locator('.bxsub')).toHaveText('2026-27 · Premier League');
-  await expect(box(page, 'pasu').locator('.pasts small')).toHaveText(['titularisations (entrées)', 'buts', 'passes décisives', 'tirs']);
-  await expect(box(page, 'pasu').locator('.pasts b').first()).toHaveText(/^\d+ \(\d+\)$/);
-  await expect(box(page, 'pals').locator('tbody tr')).toHaveCount(5);
-  await expect(box(page, 'pals').locator('thead th')).toContainText(['Adv.', 'Rés.', 'RÔLE']);
-  await expect(box(page, 'pals').locator('tbody tr').first()).toContainText(/Titulaire|Entré/);
+  // la saison : un chiffre en grand, les trois autres dessous
+  await expect(box(page, 'pasu')).toContainText('2026-27'); await expect(box(page, 'pasu')).toContainText(/\d+\s*buts?\s*\d+ \(\d+\)\s*titularisations \(entrées\)\s*\d+\s*passes décisives\s*\d+\s*tirs/);
+  // les derniers matchs, une ligne chacun : le résultat, son rôle et ses chiffres, jamais coupés
+  const ms = box(page, 'pals').locator('.cgm'); await expect(ms).toHaveCount(5);
+  for (const t of await ms.allInnerTexts()) { expect(t).toMatch(/[VND]\s+\d+-\d+/); expect(t).toMatch(/Titulaire|Entré en jeu/); }
   const fi = await fiche(page);
   await expect(fi).toContainText('Né le'); await expect(fi).toContainText('3 mai 2003');
   await expect(fi).toContainText('175 cm'); await expect(fi).toContainText(/\d+ kg/);
@@ -54,10 +53,9 @@ test('un footballeur : saison du championnat, derniers matchs, statistiques par 
 test('un joueur NBA : rangs de la ligue, distinctions traduites, draft et taille en français, la saison match par match', async ({ page }) => {
   await boot(page); await homeReady(page); await openAthP(page, 'nba', '3112335');
   await expect(page$(page).locator('.pgid')).toContainText('Pivot · Serbie · Denver Nuggets');
-  await expect(box(page, 'pasu').locator('.pasts small')).toHaveText(['points par match', 'rebonds par match', 'passes déc. par match', 'adresse aux tirs (%)']);
-  await expect(box(page, 'pasu').locator('.pasts b').first()).toHaveText(/^\d+,\d$/);
-  await expect(box(page, 'pasu').locator('.pasts i').first()).toHaveText(/^(ex aequo, )?\d+e$/);
-  await expect(box(page, 'pasu')).toContainText('Rang dans la ligue, d’après ESPN.');
+  // son meilleur rang en grand, les trois autres statistiques et leur rang dessous
+  await expect(box(page, 'pasu')).toContainText(/8,9\s*passes déc\. par match\s*3e de la ligue, d’après ESPN/);
+  for (const t of [/\d+,\d\s*points par match\s*\d+e/, /\d+,\d\s*rebonds par match\s*\d+e/, /\d+,\d\s*adresse aux tirs \(%\)\s*\d+e/]) await expect(box(page, 'pasu')).toContainText(t);
   const fi = await fiche(page);
   await expect(fi).toContainText('2014, 2e tour, 41e choix (DEN)'); await expect(fi).toContainText('211 cm');
   await expect(fi).toContainText('Sombor, Serbie'); await expect(fi).toContainText('12e saison');
@@ -110,7 +108,8 @@ test('mode sans spoiler : les résultats de moins de 7 jours sont masqués jusqu
   await boot(page, { store: { onboarded: true, spo0: 1, fav: ['C:liv', 'L:pl'], spoiler: { pl: true } } }); await homeReady(page);
   await openAthP(page, 'pl', '303748');
   const last = box(page, 'pals');
-  await expect(last.locator('tbody tr')).toHaveCount(5);
+  await expect(last.locator('.cgm')).toHaveCount(5);
+  await expect(last.locator('.cgm', { hasText: 'Chiffres masqués' }).locator('.par, strong')).toHaveCount(0);
   const shown = await last.locator('.par').count(); expect(shown).toBeLessThan(5); // les plus anciens restent visibles, comme dans l'avant-match
   await expect(last.getByRole('button', { name: 'Révéler les résultats' })).toBeVisible();
   await last.getByRole('button', { name: 'Révéler les résultats' }).click();
@@ -131,7 +130,7 @@ test('les nombres et la fiche à la française, les distinctions traduites ou la
 
 test('feuille de match NBA : chaque nom ouvre la page du joueur', async ({ page }) => {
   await boot(page); await homeReady(page); await openAthP(page, 'nba', '3112335');
-  const tr = box(page, 'pals').locator('tr[data-act="match"]').first();
+  const tr = box(page, 'pals').locator('.cgm[data-act="match"]').first();
   await expect(tr).toBeVisible({ timeout: 10000 }); // le calendrier du club est chargé : le match s'ouvre
   await tr.click();
   await expect(page.locator('#match')).toHaveClass(/\bon\b/);
