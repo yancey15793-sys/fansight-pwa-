@@ -64,7 +64,7 @@ test('football : trois faits en tête de l’onglet Match, le vainqueur d’abor
   await expect(fx(page).locator('.fxr .srt b')).toHaveText(['Première victoire contre Ipswich depuis le 10 novembre 2024', '6e victoire de suite', '6e défaite de suite']);
   await expect(fx(page).locator('.fxr .srt small').first()).toHaveText('Brighton · 2 matchs sans victoire contre Ipswich entre-temps');
   await expect(fx(page).locator('.fxr .srt small').nth(1)).toHaveText('Brighton · depuis le 1er novembre · toutes compétitions');
-  await expect(fx(page).locator('.fxr .svtl')).toHaveCount(3);
+  await expect(fx(page).locator('.fxr .srn .lg')).toHaveCount(3);
   await expect(fx(page).locator('.bxs')).toContainText('Calcul FanSight d’après ESPN : les matchs de la saison (toutes compétitions), les saisons passées depuis 2005-06 pour une dernière fois');
   await expect(fx(page).locator('.bxs')).toContainText('Aucune projection.');
   await expect(fx(page).locator('.srr').first()).toHaveClass(/fxr/); // les faits en tête de la boîte

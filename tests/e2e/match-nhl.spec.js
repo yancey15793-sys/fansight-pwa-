@@ -59,7 +59,8 @@ test('NHL terminé : pression, lecture à règles fixes, chiffres, trois étoile
   await expect(k.locator('.stat').nth(3)).toContainText('1/2 · 50 %');
   // l'équipe qui se déplace à gauche, comme l'en-tête
   await expect(k.locator('.amch')).toContainText('TOR');
-  const s = box(page, 'Les trois étoiles');
+  await expect(box(page, 'Les trois étoiles').locator('.cgp>b')).toHaveText(['Kirby Dach', 'Auston Matthews', 'Andrew Copp']); await expect(box(page, 'Les trois étoiles').locator('.cgp>small:last-child')).toHaveText(['1re étoile', '2e étoile', '3e étoile']);
+  await box(page, 'Les trois étoiles').locator('.ptmr').click(); const s = box(page, 'Les trois étoiles');
   await expect(s.locator('.amkt b')).toHaveText(['Kirby Dach', 'Auston Matthews', 'Andrew Copp']);
   await expect(s.locator('.amkt em')).toHaveText(['1re étoile', '2e étoile', '3e étoile']);
   const gk = box(page, 'Les gardiens');

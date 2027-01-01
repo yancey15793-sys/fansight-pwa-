@@ -33,7 +33,7 @@ const boxes = page => page.locator('#match .amb .bxh h2').allTextContents();
 const box = (page, t) => page.locator('#match .amb', { has: page.locator('.bxh h2', { hasText: t }) });
 // « Avant ce match » : des lignes repliées, chacune avec sa conclusion
 const lines = page => box(page, 'Avant ce match').locator('.mdl .srt b').allTextContents();
-const cells = async b => (await b.locator('.fc .rs').allTextContents()).map(s => s.trim());
+const cells = async b => (await b.locator('.cgf>span:not(.lg)').allTextContents()).map(s => s.trim());
 
 test('football terminé : forme lue dans le résumé, face-à-face, stade avec l’affluence et sans météo', async ({ page }) => {
   const errs = []; page.on('pageerror', e => errs.push(e.message));
@@ -72,7 +72,7 @@ test('NBA terminé : forme lue dans le calendrier, avant ce match, série de la 
   // les cinq défaites du Jazz avant sa victoire à New York, score du Jazz d'abord
   expect(await cells(f)).toEqual(['123-137', '115-119', '96-131', '129-144', '115-119']);
   await expect(f.locator('.amfh em')).toHaveText('0 V · 5 D');
-  await expect(f.locator('button.fc')).toHaveCount(5); // une case rouvre ce match
+  await expect(f.locator('button.cgf')).toHaveCount(5); // une case rouvre ce match
   const c = await unfold(page, 'Dernière confrontation');
   await expect(c).toContainText('Première rencontre de la saison'); await expect(c.getByText('Encore une rencontre cette saison : 30 décembre')).toHaveCount(1); // lue sur la ligne, pas redite dessous
   await expect(c).not.toContainText('127');

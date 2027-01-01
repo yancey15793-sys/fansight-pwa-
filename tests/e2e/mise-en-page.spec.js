@@ -77,25 +77,24 @@ for (const width of [320, 390]) {
     // un match terminé de chaque sport à scores longs : NBA (3 chiffres) et NFL (valeurs longues des meilleurs joueurs)
     for (const [lk, off] of [['nba', -1], ['nfl', -4]]) {
       test(`centre de match ${lk.toUpperCase()} : en-tête et meilleurs joueurs à leur place`, async ({ page }) => {
-        // En-tête sur deux lignes depuis le 18 décembre 2026 : logos et score en haut, noms et bilans dessous ;
-        // le score réduit seulement quand il ne tient pas (avant, à 320 px, les scores passaient sur les logos).
+        // Une ligne par équipe depuis le 1er janvier 2027 (C103) : logo, nom et bilan, score à droite ; rien ne se touche, même à 320 px.
         await boot(page, { store: { onboarded: true, fav: FAVS, spoiler: {} } }); // scores visibles
         await homeReady(page);
         const id = await page.evaluate(async ([lk, off]) => { const d = await loadDay(ymd(dayOf(off))); const g = d.games.find(g => g.lk === lk && g.state === 'post'); return g && g.id; }, [lk, off]);
         expect(id, `un match ${lk} terminé dans les données figées`).toBeTruthy();
         await page.evaluate(id => openMatch(id), id);
-        await expect(page.locator('#match .ev.ld, #match .amkp').first()).toBeVisible({ timeout: 15000 });
+        await expect(page.locator('#match .mfc .cgp').first()).toBeVisible({ timeout: 15000 });
+        expect(await page.locator('#match .mfc .cgp').evaluateAll(l => l.filter(c => [...c.querySelectorAll('b,small')].some(e => e.scrollWidth > e.clientWidth + 1)).map(c => c.textContent))).toEqual([]); // aucun nom ni chiffre coupé
+        await page.locator('#match .mfc .ptmr').click(); await expect(page.locator('#match .amkp').first()).toBeVisible();
         await page.waitForTimeout(1000); // fin de l'animation d'ouverture
         expect(await page.evaluate(ldCheck), 'meilleurs joueurs : chevauchements').toEqual([]);
         const headCheck = () => {
-          const g = document.querySelector('#match .score .g'); const M = document.querySelector('#match'); const W = M.clientWidth; const bad = [];
-          const R = e => e.getBoundingClientRect();
-          const top = [...g.children].filter(c => !c.classList.contains('nms')).map(R); // logo, score, logo
-          for (let i = 0; i < top.length; i++) for (let j = i + 1; j < top.length; j++) if (Math.min(top[i].right, top[j].right) - Math.max(top[i].left, top[j].left) > -4) bad.push(`blocs ${i} et ${j} de la première ligne se touchent`);
-          g.querySelectorAll('.tl .lg').forEach(l => { const r = R(l); if (r.left < 16 || r.right > W - 16) bad.push('un logo touche le bord de l\'écran'); });
-          const nm = [...g.querySelectorAll('.nms .nm')]; if (nm.length !== 2) bad.push('noms absents de la seconde ligne');
-          else { const [a, b] = nm.map(R); if (a.right > b.left - 4) bad.push('les deux noms se touchent'); if (a.left < 16 || b.right > W - 16) bad.push('un nom touche le bord de l\'écran'); }
-          nm.forEach(n => { const sm = n.querySelector('small'); if (sm && R(sm).height > parseFloat(getComputedStyle(sm).lineHeight || 16) * 1.5) bad.push(`bilan « ${sm.textContent} » sur deux lignes`); });
+          const M = document.querySelector('#match'); const W = M.clientWidth; const bad = []; const R = e => e.getBoundingClientRect();
+          const rows = [...document.querySelectorAll('#match .mft')]; if (rows.length !== 2) bad.push('une ligne par équipe');
+          rows.forEach(r => { const lg = R(r.querySelector('.lg')), n = r.querySelector('.nm'), nm = R(n), b = R(r.querySelector(':scope>b')), sm = n.querySelector('small');
+            if (lg.left < 16) bad.push('un logo touche le bord de l\'écran'); if (b.right > W - 16) bad.push('un score touche le bord de l\'écran');
+            if (lg.right > nm.left - 4) bad.push('un logo touche un nom'); if (nm.right > b.left - 4 || n.scrollWidth > n.clientWidth + 1) bad.push(`« ${n.textContent} » touche son score`);
+            if (sm && R(sm).height > parseFloat(getComputedStyle(sm).lineHeight || 16) * 1.5) bad.push(`bilan « ${sm.textContent} » sur deux lignes`); });
           if (M.scrollWidth > W + 1) bad.push('le centre de match déborde en largeur');
           return bad;
         };

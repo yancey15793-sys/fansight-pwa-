@@ -50,8 +50,6 @@ test('match terminé : onglets, pression, lecture à règles fixes, chiffres et 
   const calls = await open(page, BHA);
   await expect(tabs(page)).toHaveText(['Match', 'Stats', 'Minute par minute', 'Compos', 'Classement']);
   expect(await boxes(page)).toEqual(['L’histoire du match', 'Buts et tournants', 'En chiffres', 'Pression', 'À savoir', 'Avant ce match']);
-  // les buteurs sous le score, chacun de son côté
-  await expect(page.locator('#match .score .mgl .a li')).toHaveText([/^Diego Gómez 36', 59'$/, /^Pascal Gross 68'$/, /^Yankuba Minteh 82'$/]); await expect(page.locator('#match .score .mgl .b li')).toHaveCount(0);
   await expect(await method(box(page, 'Pression'))).toContainText('Calcul FanSight');
   await expect(box(page, 'Pression').locator('svg .pzb')).not.toHaveCount(0);
   await expect(box(page, 'L’histoire du match').locator('.mxrd').first()).toHaveText('Brighton a pris le dessus entre la 5e et la 20e minute : 7 tirs contre 0.');
@@ -61,15 +59,15 @@ test('match terminé : onglets, pression, lecture à règles fixes, chiffres et 
   const tl = box(page, 'Buts et tournants');
   await expect(tl.locator('.mxtc.h')).toHaveText([/Diego Gómez/, /Diego Gómez/, /Pascal Gross/, /Yankuba Minteh/]);
   await expect(tl.locator('.ptmr')).toHaveText('Les 17 temps forts'); await allEvents(tl);
-  // temps forts : le club qui reçoit à gauche, celui qui se déplace à droite, repères en français
-  await expect(tl.locator('.mxth')).toContainText('Brighton');
+  // temps forts : la minute dans la marge, le logo de l'équipe, le score à droite avec le chiffre qui vient de changer
+  await expect(tl.locator('.mxtl .mxtm em').first()).toHaveText('1');
   await expect(tl.locator('.mxtc.h', { hasText: 'Diego Gómez' })).toHaveCount(3); // deux buts, puis son remplacement
   await expect(tl.locator('.mxtc.a', { hasText: 'Jacob Greaves' })).toHaveCount(1);
   await expect(tl.locator('.mxtc.h', { hasText: 'Jacob Greaves' })).toHaveCount(0);
   await expect(tl.locator('.mxmk', { hasText: 'Mi-temps : Brighton 1, Ipswich 0' })).toHaveCount(1);
   await expect(tl).not.toContainText(/Delay|Half|Kickoff|Match ends/);
   const ip = await tl.locator('.mxtc.a').first().boundingBox(), hp = await tl.locator('.mxtc.h').first().boundingBox();
-  expect(hp.x).toBeLessThan(ip.x);
+  const mn = await tl.locator('.mxtm span').first().boundingBox(); expect(Math.abs(hp.x - ip.x)).toBeLessThan(1); expect(mn.x + mn.width).toBeLessThanOrEqual(hp.x);
   expect(calls.length, 'une seule demande à API-Football').toBe(1);
   await tab(page, 'stats'); await tab(page, 'res');
   expect(calls.length, 'pas redemandée à chaque rendu').toBe(1);
@@ -110,7 +108,7 @@ test('Minute par minute : réécrit en français, une faute comptée une fois, f
 
 test('en direct à la 67e : pression jusqu’à la minute en cours, lecture des 15 dernières minutes', async ({ page }) => {
   await open(page, LIVE);
-  await expect(page.locator('#match .stl')).toContainText('EN DIRECT');
+  await expect(page.locator('#match .stl')).toHaveText("Direct, 67'");
   await expect(box(page, 'Pression').locator('.pill.live')).toHaveText('En direct');
   await expect(box(page, 'Pression').locator('.mxnow')).toHaveCount(1);
   await expect(box(page, 'L’histoire du match').locator('.mxrd').first()).toHaveText('Brighton a tiré 3 fois ces 15 dernières minutes, Ipswich pas une fois.');

@@ -70,14 +70,14 @@ test('Quel match regarder ? : rangés par note, sans aucun score, et le match ou
   expect(await page.evaluate(() => masked(findGame('900001')))).toBe(false);
   expect(await page.locator('#page-in').innerText()).not.toMatch(/\d\s*[–-]\s*\d/);
   await page.locator('#page .nsr').first().click();
-  await expect(page.locator('#match .vsb')).toHaveText('– : –');
+  await expect(page.locator('#match .mft')).toHaveCount(2); await expect(page.locator('#match .mft>b')).toHaveCount(0);
   await expect(page.locator('#match .nsbx .nsn')).toBeVisible();
   await expect(page.locator('#match [data-act="m-share"]')).toHaveCount(0);
   await page.locator('#match [data-act="reveal"]').click();
-  await expect(page.locator('#match .score .big')).toHaveText('3-2');
+  await expect(page.locator('#match .mft>b')).toHaveText(['3', '2']);
   // un autre match, refermé sans être révélé : une fois la page fermée, il reprend son affichage normal
   await page.locator('#match [data-act="m-back"]').click(); await page.locator('#page .nsr').nth(1).click();
-  await expect(page.locator('#match .vsb')).toBeVisible(); const id = await page.evaluate(() => UI.match);
+  await expect(page.locator('#match .score .ptrv')).toBeVisible(); const id = await page.evaluate(() => UI.match);
   await page.locator('#match [data-act="m-back"]').click(); await page.locator('#page [data-act="pg-back"]').click();
   expect(await page.evaluate(id => masked(findGame(id)), id)).toBe(false);
 });
@@ -101,12 +101,12 @@ test('centre de match : la note sur l’écran « Score masqué », les quatre c
   await expect(await method(box)).toContainText('Calcul FanSight d’après le déroulé du score chez ESPN');
   await expect(box.locator('.bxs')).toContainText('les buts et les tirs cadrés');
   expect(await page.locator('#match-in').innerText()).not.toMatch(/\d\s*[–-]\s*\d/);
-  await page.locator('#match [data-act="reveal"]').click(); await expect(page.locator('#match .score .big')).toHaveText('3-2');
+  await page.locator('#match [data-act="reveal"]').click(); await expect(page.locator('#match .mft>b')).toHaveText(['3', '2']);
   // le score révélé : la note devient une ligne de « À savoir »
   await expect(page.locator('#match .nsbx')).toHaveCount(0); await expect(page.locator('#match .mdkn .nsx')).toHaveCount(1); await expect(page.locator('#match .mdkn .nsx .srt b')).toHaveText('À ne pas manquer');
   // sans note possible : pas de boîte
   await page.locator('#match [data-act="m-back"]').click(); await page.evaluate(() => openMatch('900005'));
-  await expect(page.locator('#match .score .big')).toHaveText('1-0'); await expect(page.locator('#match .nsbx, #match .nsx')).toHaveCount(0);
+  await expect(page.locator('#match .mft>b')).toHaveText(['1', '0']); await expect(page.locator('#match .nsbx, #match .nsx')).toHaveCount(0);
 });
 
 test('Pendant ta nuit : la note sous chaque résultat, à côté de « Révéler »', async ({ page }) => {

@@ -61,7 +61,7 @@ test('avant-match : la journée, le diffuseur ; une heure pas fixée le dit au l
   await ruBoot(page); await match(page, 't14', '25922', '604452'); const m = page.locator('#match');
   await expect(m).toContainText('14e journée'); await expect(m).toContainText('Canal+'); await expect(m).toContainText('16:00');
   const id = await page.evaluate(() => Object.values(D.extra).find(g => g.lk === 't14' && g.tba && [g.home.id, g.away.id].includes('25922')).id);
-  await page.evaluate(() => closeMatch()); await page.waitForTimeout(700); await match(page, 't14', '25922', id); await expect(m).toContainText('Clermont'); await expect(m).toContainText('· À FIXER'); await expect(m.locator('.amr', { hasText: 'Horaire' })).toContainText('Heure à fixer');
+  await page.evaluate(() => closeMatch()); await page.waitForTimeout(700); await match(page, 't14', '25922', id); await expect(m).toContainText('Clermont'); await expect(m.locator('.mfh0')).toHaveText('À fixer');
 });
 
 test('en direct (simulé) : le score, le multiplex et le fil ; en mode sans spoiler, rien ne s’affiche', async ({ page }) => {

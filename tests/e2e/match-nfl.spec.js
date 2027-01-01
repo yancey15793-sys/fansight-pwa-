@@ -68,7 +68,9 @@ test('NFL terminé : terrain des séries, probabilité d’ESPN, lecture à règ
   await expect(k.locator('.stat').first()).toContainText('336');
   // l'équipe qui se déplace à gauche, comme l'en-tête
   await expect(k.locator('.amch')).toContainText('NE');
-  const l = box(page, 'Meilleurs joueurs');
+  // huit cartes au plus, les deux équipes alternées ; la liste garde les plaquages
+  const cj = box(page, 'Meilleurs joueurs').locator('.cgp'); await expect(cj.first()).toContainText('Tommy DeVito'); await expect(cj.first().locator('.cgi span')).toHaveText('255yards'); await expect(cj.nth(1)).toContainText('Patrick Mahomes'); expect(await cj.count()).toBeLessThanOrEqual(8); expect((await cj.allTextContents()).join(' ')).not.toMatch(/undefined|NaN/);
+  await box(page, 'Meilleurs joueurs').locator('.ptmr').click(); const l = box(page, 'Meilleurs joueurs');
   await expect(l.locator('.amkt b')).toHaveText(['Tommy DeVito', 'Rhamondre Stevenson', 'Eli Raridon', 'Elijah Ponder', 'Christian Elliss']);
   await expect(l.locator('.amkp').first().locator('.amks .hi b')).toHaveText('255');
   await l.locator('[data-act="am-t"][data-k="1"]').click();

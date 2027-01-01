@@ -52,6 +52,9 @@ for (const width of [320, 390]) {
       await page.waitForFunction(id => D.summary[id] && D.summary[id].j, id, { timeout: 15000 });
       await page.waitForTimeout(300);
       // demande n° 59 : les meilleurs joueurs du match présentés comme les Joueurs clés (`.amkp`)
+      // depuis le 1er janvier 2027 (C103), d'abord en cartes, puis cette liste au toucher
+      const cd = page.locator('#match .mfc .cgp'); await expect(cd.first()).toBeVisible(); await expect(page.locator('#match .mfc .cgp .cgi > img')).toHaveCount(await cd.count()); expect(await splitWords(page, '#match .mfc .cgp>b')).toEqual([]);
+      await page.locator('#match .mfc .ptmr').click();
       const ld = page.locator('#match .amkp');
       await expect(ld.first()).toBeVisible();
       const n = await ld.count();

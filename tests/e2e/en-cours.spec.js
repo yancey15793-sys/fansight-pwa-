@@ -25,13 +25,13 @@ test('le bouton, le film en vingt secondes au plus, l’instant présent, puis l
   await toEnd(page); await expect(page.locator('#mnck')).toHaveText('En direct · 63e minute'); await expect(page.locator('#mnck')).toHaveClass(/lv/); await expect(last(page)).toHaveText('En direct · 63e minute1–1'); await expect(page.locator('#page .mngo')).toBeVisible();
   // la courbe s'arrête à la 63e minute : la suite reste vide
   expect(await page.evaluate(() => +document.querySelector('#mncu').getAttribute('x1') / MN_W)).toBeCloseTo(63 / 90, 2);
-  await expect.poll(() => page.evaluate(() => PG.stack.length), { timeout: 6000 }).toBe(0); await expect(page.locator('#match .score .big')).toHaveText('1-1');
+  await expect.poll(() => page.evaluate(() => PG.stack.length), { timeout: 6000 }).toBe(0); await expect(page.locator('#match .mft>b')).toHaveText(['1', '1']);
 });
 
 test('toucher la page annule le retour ; « Voir le direct » y ramène', async ({ page }) => {
   await start(page); await btn(page).click(); await toEnd(page); await expect(page.locator('#mnpl')).toHaveAttribute('aria-label', 'Revoir le film'); await page.locator('#mnls li').nth(1).click(); await page.waitForTimeout(3200);
   expect(await page.evaluate(() => PG.stack.length)).toBe(1); await expect(page.locator('#mnpl')).toHaveAttribute('aria-label', 'Revoir le film');
-  await page.locator('#page .mngo').click(); await expect.poll(() => page.evaluate(() => PG.stack.length)).toBe(0); await expect(page.locator('#match .score .big')).toHaveText('1-1');
+  await page.locator('#page .mngo').click(); await expect.poll(() => page.evaluate(() => PG.stack.length)).toBe(0); await expect(page.locator('#match .mft>b')).toHaveText(['1', '1']);
 });
 
 test('toucher la page dès que « Voir le direct » apparaît, juste avant la dernière image, annule aussi le retour ; revoir le film le rend', async ({ page }) => {
@@ -45,7 +45,7 @@ test('le film est figé à l’ouverture : un but marqué pendant qu’il passe 
   const S = await start(page); await btn(page).click(); await page.evaluate(() => { mnPlay(false); mnSeek(3); });
   S.j = sum({ m: "71'", k: 6, h: 2 }); await page.evaluate(({ j, g }) => { D.summary['920001'].j = j; const x = normGame(g, 'pl'); Object.assign(findGame(x.id), x); renderPage(); renderMatch(); }, { j: S.j, g: game({ m: "71'", h: 2 }) });
   await page.evaluate(() => mnSeek(999)); await expect(page.locator('#mnck')).toHaveText('En direct · 63e minute'); await expect(page.locator('#page .mnsc .n')).toHaveText('1–1'); await expect(page.locator('#mnls')).not.toContainText('Isak');
-  await page.locator('#page .mngo').click(); await expect(page.locator('#match .score .big')).toHaveText('2-1'); await expect(btn(page).locator('small')).toHaveText(/^4 moments clés/);
+  await page.locator('#page .mngo').click(); await expect(page.locator('#match .mft>b')).toHaveText(['2', '1']); await expect(btn(page).locator('small')).toHaveText(/^4 moments clés/);
 });
 
 test('le score d’ESPN en avance sur son déroulé : le film d’avant reste, sans inventer le but', async ({ page }) => {
@@ -61,7 +61,7 @@ test('mi-temps, temps additionnel, et rien à montrer', async ({ page }) => {
 test('sans spoiler : aucun chiffre avant le film, puis le score est révélé et le direct reprend', async ({ page }) => {
   await start(page, {}, { spoiler: { liv: true } }); await expect(btn(page).locator('small')).toHaveText('Le score se découvre au fil du film, puis le direct'); expect(await btn(page).innerText()).not.toMatch(/\d/);
   await btn(page).click(); await page.evaluate(() => { mnPlay(false); mnSeek(0); }); expect(await page.locator('#page-in').innerText()).not.toMatch(/Welbeck|Salah|1–1|63/); expect(await page.evaluate(() => masked(findGame('920001')))).toBe(true);
-  await toEnd(page); await expect.poll(() => page.evaluate(() => PG.stack.length), { timeout: 6000 }).toBe(0); await expect(page.locator('#match .score .big')).toHaveText('1-1');
+  await toEnd(page); await expect.poll(() => page.evaluate(() => PG.stack.length), { timeout: 6000 }).toBe(0); await expect(page.locator('#match .mft>b')).toHaveText(['1', '1']);
 });
 
 test('animations réduites : pas de retour automatique', async ({ page }) => {
