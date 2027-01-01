@@ -78,7 +78,7 @@ for (const [w, h] of [[820, 1180], [1180, 820]]) test(`iPad ${w} px : deux colon
 test('iPad : une grande photo sans réponse ne revient pas au dessin suivant, même quand les matchs arrivent après ; les colonnes finissent ensemble', async ({ page }) => {
   await page.setViewportSize({ width: 1180, height: 820 }); await page.route(/summary/, async r => { await new Promise(k => setTimeout(k, 2500)); await r.fallback(); });
   await open(page, 'nba'); await expect.poll(async () => (await heads(page)).length, { timeout: 30000 }).toBe(NBA.length); await page.waitForTimeout(4000);
-  expect(await page.evaluate(() => /<img[^>]*data-nid/.test(lhNews('nba').split('</button>')[0]))).toBe(false); // le dessin lui-même, pas ce qu'une erreur retire ensuite
+  expect(await page.evaluate(() => lhNews('nba').includes('<img class="im"'))).toBe(false); // le dessin lui-même, pas ce qu'une erreur retire ensuite
   await expect.poll(() => page.evaluate(() => { const f = s => { const l = [...document.querySelectorAll(`#v-home ${s} > .lbx`)]; return l[l.length - 1].getBoundingClientRect().bottom; }; return Math.abs(f('.lhmain') - f('.lhside')); })).toBeLessThan(240);
 });
 
