@@ -86,9 +86,9 @@ test('dans l\'en-tête du centre de match, le nom d\'une équipe ouvre la page d
   await homeReady(page);
   await page.locator('#v-home .pfb [data-id]').first().click(); // la bande : un match du tableau des scores
   await expect(page.locator('#match')).toHaveClass(/\bon\b/);
-  const nm = page.locator('#match .score .nms .nm.b');
+  const nm = page.locator('#match .mft').nth(1).locator('.nm');
   const name = (await nm.evaluate(e => e.firstChild.textContent)).trim();
-  await expect(page.locator('#match .score .tl[data-act="page-team"]')).toHaveCount(2); // les logos aussi
+  await expect(page.locator('#match .mft>.mfn[data-act="page-team"]')).toHaveCount(2); await expect(page.locator('#match .mfn .lg')).toHaveCount(2); // les logos aussi
   await nm.click();
   await expect(page.locator('#page')).toHaveClass(/\bon\b/);
   await expect(page.locator('#page')).toContainText(name);

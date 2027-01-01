@@ -175,10 +175,9 @@ test('Supercoupe d’Italie : la finale à venir, l’avant-match sans pastille 
   await expect(page.locator('section[aria-labelledby="lha2"] .it')).toHaveCount(2, { timeout: 15000 });
   await page.locator('#v-home .lcf > .pfg .pfm').click();
   await expect(page.locator('#match')).toHaveClass(/\bon\b/);
-  const row = page.locator('#match .amr').filter({ hasText: 'Compétition' });
-  await expect(row).toContainText('Supercoupe d’Italie', { timeout: 15000 });
-  await expect(row.locator('.amlg')).toHaveCount(0);
-  await expect(row.locator('small')).toHaveText('Finale'); // le tour sous la compétition
+  const top = page.locator('#match .mhead .ct');
+  await expect(top).toContainText('Supercoupe d’Italie', { timeout: 15000 });
+  await expect(top.locator('small')).toHaveText('Finale', { timeout: 15000 }); // le tour sous la compétition
 });
 
 for (const w of [320, 390]) {

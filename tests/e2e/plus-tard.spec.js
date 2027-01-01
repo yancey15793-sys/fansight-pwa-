@@ -23,11 +23,11 @@ test('avant le match : le bouton, ce qui va se passer, annuler, et ce que reçoi
 
 test('pendant le match : le score se cache partout, sans bouton « Révéler » dans les listes', async ({ page }) => {
   await start(page); await page.evaluate(async id => { await loadDay(ymd(dayOf(1))); const g = findGame(id); Object.assign(g, { state: 'in', stName: 'STATUS_IN_PROGRESS', period: 3, clock: '4:12' }); g.home.score = '61'; g.away.score = '77'; openMatch(id); }, NEXT);
-  const m = page.locator('#match'); await expect(m.locator('.score .big')).toHaveText('77-61'); await m.locator('[data-act="rg-on"]').click();
-  await expect(m.locator('.score .big')).toHaveCount(0); await expect(m.locator('.score')).toContainText('Révéler le score'); await expect(m.locator('.rgc span')).toHaveText(/^Son score est masqué dans toute l’app/); await expect(m.locator('.rgc .btn')).toHaveCount(0);
+  const m = page.locator('#match'); await expect(m.locator('.mft>b')).toHaveText(['77', '61']); await m.locator('[data-act="rg-on"]').click();
+  await expect(m.locator('.mft>b')).toHaveCount(0); await expect(m.locator('.score')).toContainText('Révéler le score'); await expect(m.locator('.rgc span')).toHaveText(/^Son score est masqué dans toute l’app/); await expect(m.locator('.rgc .btn')).toHaveCount(0);
   const rows = await page.evaluate(id => { const g = findGame(id), h = [mrow(g), crow(g), mline(g), mdRow(g), mpTile(g)].join('|'); return [/>\s*(61|77)\s*</.test(h), h.includes('data-act="reveal"'), h.includes('À REGARDER PLUS TARD'), masked(g), shOk(g)]; }, NEXT);
   expect(rows).toEqual([false, false, false, true, false]); // en direct : « EN DIRECT », sans le score
-  await m.locator('.score [data-act="reveal"]').click(); await expect(m.locator('.score .big')).toHaveText('77-61'); expect(await kept(page)).toEqual([]); await expect(m.locator('[data-act="rg-on"]')).toBeVisible();
+  await m.locator('.score [data-act="reveal"]').click(); await expect(m.locator('.mft>b')).toHaveText(['77', '61']); expect(await kept(page)).toEqual([]); await expect(m.locator('[data-act="rg-on"]')).toBeVisible();
 });
 
 test('un match fini : « À voir, plus tard » dans Pour toi, et rien ailleurs ne donne le score', async ({ page }) => {
@@ -51,10 +51,10 @@ test('les pages : club, ligue et match suivant attendent aussi, puis tout revien
   await page.evaluate(() => openLeague('nba', 'table')); await expect(p.locator('.lhempty b')).toHaveText('Classement masqué'); await expect(p.locator('.svr, .lhr')).toHaveCount(0);
   // le match suivant des Knicks : la forme et les bilans diraient le résultat
   await page.evaluate(async id => { await loadDay(ymd(dayOf(1))); openMatch(id); }, NEXT); const m = page.locator('#match'); await expect(m.locator('h2', { hasText: 'Chiffres masqués' })).toBeVisible({ timeout: 15000 });
-  await expect(m.locator('.score .nms small')).toHaveCount(1); await expect(m.locator('.score .nms')).toContainText('9-18'); // le bilan des Wizards seulement
+  await expect(m.locator('.mft small')).toHaveCount(1); await expect(m.locator('.mfg')).toContainText('9-18'); // le bilan des Wizards seulement
   await m.locator('[data-act="match"]').click(); await expect(m.locator('.score')).toContainText('Pelicans'); await expect(m.locator('.rgc')).toBeVisible();
   await page.evaluate(() => { UI.mtab = 'table'; renderMatch(); }); await expect(m.locator('.lhempty b')).toHaveText('Classement masqué'); await page.evaluate(() => { UI.mtab = 'res'; renderMatch(); });
-  await m.locator('.score [data-act="reveal"]').click(); await expect(m.locator('.score .big')).toHaveText('114-113'); await expect(m.locator('.rgc, .rgb')).toHaveCount(0); expect(await kept(page)).toEqual([]);
+  await m.locator('.score [data-act="reveal"]').click(); await expect(m.locator('.mft>b')).toHaveText(['114', '113']); await expect(m.locator('.rgc, .rgb')).toHaveCount(0); expect(await kept(page)).toEqual([]);
   await page.evaluate(() => { UI.mtab = 'table'; renderMatch(); }); await expect(m).not.toContainText('Classement masqué'); await expect(p.locator('.lhempty')).toHaveCount(0);
   // c'est gardé : après un rechargement, le score reste visible
   await page.reload(); await homeReady(page); expect(await kept(page)).toEqual([]); await expect(box(page)).toHaveCount(0);
@@ -121,7 +121,7 @@ test('sans spoiler : classement, bilans et chiffres attendent, le résultat gard
   await page.evaluate(() => { pgTop().tab = 'stats'; renderPage(); }); await expect(p.locator('h2', { hasText: 'Chiffres masqués' })).toBeVisible(); await expect(p.locator('section[aria-labelledby="six"]')).toHaveCount(0); await expect(p.locator('section[aria-labelledby="msb"] .lhempty b')).toHaveText('Résultats masqués', { timeout: 15000 });
   await page.evaluate(() => { pgTop().tab = 'sea'; renderPage(); }); const y = p.locator('section[aria-labelledby="ssl"] .ssr'); await expect(y.first()).toContainText('En cours'); await expect(y.first().locator('b')).toHaveText('Classement masqué'); await expect(y.first().locator('small')).toHaveText(''); await expect(y.nth(1).locator('b')).toHaveText(/^\d+(er|e)/, { timeout: 15000 });
   // la page du match : ni score ni bilan ; « Révéler » ramène tout
-  await page.evaluate(id => openMatch(id), FIN); await expect(m.locator('.score .nms small')).toHaveCount(0); await m.locator('.score [data-act="reveal"]').click(); await expect(m.locator('.score .big')).toHaveText('114-113'); await expect(m.locator('.score .nms small')).toHaveCount(2);
+  await page.evaluate(id => openMatch(id), FIN); await expect(m.locator('.mft small')).toHaveCount(0); await m.locator('.score [data-act="reveal"]').click(); await expect(m.locator('.mft>b')).toHaveText(['114', '113']); await expect(m.locator('.mft small')).toHaveCount(2);
   expect(await page.evaluate(() => [rgOpen().length, !!rgL('nba'), !!rgK('nyk')])).toEqual([0, false, false]);
 });
 

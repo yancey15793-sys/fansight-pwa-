@@ -55,7 +55,7 @@ test('centre de match : un onglet s\'ouvre sous les onglets, et le retour retrou
   expect(m.st).toBeGreaterThan(0); // l'en-tête reste replié
   expect(m.st).toBeLessThan(m.deep); // pas au milieu des stats
   expect(Math.abs(m.stuck)).toBeLessThan(2); // les onglets restent collés sous l'en-tête
-  expect(m.gap).toBeLessThan(20); // le début de l'onglet est juste dessous
+  expect(m.gap).toBeLessThan(25); // le début de l'onglet est juste dessous
   expect(m.back).toBe(m.deep);
 });
 

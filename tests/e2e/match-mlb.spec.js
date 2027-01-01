@@ -60,6 +60,7 @@ test('MLB terminé : probabilité de victoire, lecture à règles fixes, chiffre
   await expect(k).toContainText('Coups sûrs');
   await expect(k).toContainText('Coureurs laissés sur les buts');
   await expect(box(page, 'Les lanceurs du match').locator('.cgp>b')).toHaveText(['Jacob Misiorowski', 'Drew Rasmussen']); await expect(box(page, 'Les lanceurs du match').locator('.cgi span').first()).toHaveText('5,2manches');
+  await expect(box(page, 'Les lanceurs du match').locator('.crla').first()).toBeHidden(); // deux cartes, toutes visibles : pas de flèches
   await box(page, 'Les lanceurs du match').locator('.ptmr').click();
   const l = box(page, 'Les lanceurs du match');
   await expect(l.locator('.amkt b')).toHaveText(['Jacob Misiorowski', 'Drew Rasmussen']);

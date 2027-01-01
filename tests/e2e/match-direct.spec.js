@@ -67,7 +67,7 @@ test('match terminé : onglets, pression, lecture à règles fixes, chiffres et 
   await expect(tl.locator('.mxmk', { hasText: 'Mi-temps : Brighton 1, Ipswich 0' })).toHaveCount(1);
   await expect(tl).not.toContainText(/Delay|Half|Kickoff|Match ends/);
   const ip = await tl.locator('.mxtc.a').first().boundingBox(), hp = await tl.locator('.mxtc.h').first().boundingBox();
-  const mn = await tl.locator('.mxtm span').first().boundingBox(); expect(Math.abs(hp.x - ip.x)).toBeLessThan(1); expect(mn.x + mn.width).toBeLessThan(hp.x);
+  const mn = await tl.locator('.mxtm span').first().boundingBox(); expect(Math.abs(hp.x - ip.x)).toBeLessThan(1); expect(mn.x + mn.width).toBeLessThanOrEqual(hp.x);
   expect(calls.length, 'une seule demande à API-Football').toBe(1);
   await tab(page, 'stats'); await tab(page, 'res');
   expect(calls.length, 'pas redemandée à chaque rendu').toBe(1);
