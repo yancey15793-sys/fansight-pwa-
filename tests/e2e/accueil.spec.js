@@ -51,11 +51,15 @@ for (const width of [320, 390]) {
       expect(pd).toHaveLength(1);
       // Aujourd'hui : cinq matchs des suivis au plus, le direct d'abord, puis à venir, puis terminés
       const box = page.locator('#v-home .ptday');
-      const rows = await box.locator('.mln').evaluateAll(a => a.map(b => { const g = findGame(b.dataset.id); return { f: isMine(g) || S.leagues.includes(g.lk), s: g.state }; }));
+      const rows = await box.locator('.mln').evaluateAll(a => a.filter(b => !b.matches('.pth3 ~ * .mln, .pth3 ~ .mln')).map(b => { const g = findGame(b.dataset.id); return { f: isMine(g) || S.leagues.includes(g.lk), s: g.state }; }));
       expect(rows.length).toBeGreaterThan(0); expect(rows.length).toBeLessThanOrEqual(5);
       rows.forEach(r => expect(r.f, 'match d\'un suivi').toBe(true));
       const rk = { in: 0, pre: 1, post: 2 }; for (let i = 1; i < rows.length; i++) expect(rk[rows[i].s]).toBeGreaterThanOrEqual(rk[rows[i - 1].s]);
       await expect(box.locator('.bxsub')).toHaveText(/\d+ matchs? de tes suivis$/);
+      // dessous, « Tes clubs, ensuite » : le prochain match des clubs qui ne jouent pas aujourd'hui, trois au plus, à venir seulement
+      await expect(box.locator('.pth3')).toHaveText('Tes clubs, ensuite');
+      const soon = await box.locator('.pth3 ~ * .mln, .pth3 ~ .mln').evaluateAll(a => a.map(b => { const g = findGame(b.dataset.id); return isMine(g) && g.state; }));
+      expect(soon.length).toBeGreaterThan(0); expect(soon.length).toBeLessThanOrEqual(3); expect([...new Set(soon)]).toEqual(['pre']);
       // aucun nom coupé, rien qui déborde
       expect(await page.$$eval('#v-home .mln .nm', a => a.filter(n => n.scrollWidth > n.clientWidth + 1).map(n => n.textContent))).toEqual([]);
       expect(await page.evaluate(() => document.scrollingElement.scrollWidth)).toBeLessThanOrEqual(width);
@@ -135,27 +139,31 @@ for (const width of [320, 390]) {
   });
 }
 
-test('Pendant ta nuit : les résultats de tes clubs en lignes, absents d’Aujourd’hui ; en mode sans spoiler, « Révéler »', async ({ page }) => {
+test('Le moment : le résultat de ton club en tête, absent d’Aujourd’hui ; en mode sans spoiler, « Révéler » ; les autres dans Pendant ta nuit', async ({ page }) => {
   await onlyCache(page); await boot(page, { store: NIGHT, ls: NEWS });
   await ready(page);
-  const box = page.locator('#v-home .ptnight');
-  await expect(box.locator('.bxh h2')).toHaveText('Pendant ta nuit');
-  await expect(box.locator('.bxsub')).toHaveText('1 résultat de tes clubs');
-  const ln = box.locator('.mln'); await expect(ln).toHaveCount(1);
-  await expect(ln).toContainText('Pelicans'); await expect(ln).toContainText('Knicks');
-  const id = await ln.getAttribute('data-id');
+  const ld = page.locator('#v-home .ldx'), card = ld.locator('.ldm');
+  await expect(ld.locator('h2')).toHaveText('Le moment');
+  expect(await page.evaluate(() => document.querySelector('#v-home .lbx') === document.querySelector('#v-home .ldx'))).toBe(true);
+  await expect(card).toContainText('Pelicans'); await expect(card).toContainText('Knicks');
+  const id = await card.getAttribute('data-id');
   const g = await page.evaluate(id => { const g = findGame(id); return [g.away.score, g.home.score]; }, id);
-  await expect(ln.locator('.sc')).toHaveText(`${g[0]} – ${g[1]}`);
+  const sc = ld.locator('.big, .trs'); await expect(sc).toHaveText(`${g[0]}-${g[1]}`);
   await expect(page.locator(`#v-home .ptday [data-id="${id}"]`)).toHaveCount(0);
-  await expect(box.locator('[data-act="reveal"]')).toHaveCount(0);
-  // sans spoiler : score caché, « Révéler » le montre
+  await expect(page.locator('#v-home .ptnight')).toHaveCount(0); // le seul résultat n'est pas répété
+  await expect(ld.locator('[data-act="reveal"]')).toHaveCount(0);
+  // sans spoiler : ni score, ni courbe, ni titre, ni marqueurs, même pour un lecteur d'écran ; « Révéler » les montre
   await page.evaluate(() => { S.spoiler.nyk = true; renderHome(); });
-  await expect(page.locator('#v-home .ptnight .mln .sc')).not.toContainText(g[1]);
-  await page.locator('#v-home .ptnight [data-act="reveal"]').click();
-  await expect(page.locator('#v-home .ptnight .mln .sc')).toHaveText(`${g[0]} – ${g[1]}`);
-  await expect(page.locator('#v-home .ptnight [data-act="reveal"]')).toHaveCount(0);
-  // toucher la ligne ouvre le centre de match
-  await page.locator('#v-home .ptnight .mln').click();
+  await expect(ld.locator('.vsb')).toHaveText('– : –'); await expect(ld.locator('.big, .trs, .trc, .nwt, .fsc')).toHaveCount(0);
+  expect(await card.getAttribute('aria-label')).not.toContain(g[1]);
+  await ld.locator('[data-act="reveal"]').click();
+  await expect(sc).toHaveText(`${g[0]}-${g[1]}`); await expect(ld.locator('[data-act="reveal"]')).toHaveCount(0);
+  // un autre résultat de la nuit : sa boîte, en lignes
+  const o = await page.evaluate(id => { S.spoiler.nyk = false; const g = findGame(id), x = Object.assign({}, g, { id: '910078', date: g.date - 36e5 }); (D.nx.nyk = D.nx.nyk || { at: now(), gs: [] }).gs.push(x); nsStore(); renderHome(); return [x.id, x.away.score, x.home.score]; }, id);
+  const box = page.locator('#v-home .ptnight'); await expect(box.locator('.bxh h2')).toHaveText('Pendant ta nuit'); await expect(box.locator('.bxsub')).toHaveText('1 autre résultat de tes clubs');
+  await expect(box.locator('.mln')).toHaveAttribute('data-id', o[0]); await expect(box.locator('.mln .sc')).toHaveText(`${o[1]} – ${o[2]}`);
+  // toucher la carte ouvre le centre de match
+  await card.click();
   await expect(page.locator('#match')).toHaveClass(/\bon\b/);
 });
 
