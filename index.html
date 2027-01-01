@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Politique de sécurité : seuls les scripts de cette page (reconnus à leur empreinte) s'exécutent, et la page n'appelle que ces adresses.
      Après toute modification du JS : node tests/csp.mjs, qui recalcule les empreintes ; une empreinte fausse empêche l'app de démarrer. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ZfaBpRKXSahO7mmwnXpdSH0O3pQu+aHw6l3TPg09xsg=' 'sha256-xAB1uDA8Vv85Vqq92amTvgyeUj0B2zJcCRK5q2wx/0s=' 'sha256-tWnAvx9ald2mGrPrvJ+jibYvhRdiP6Ofr+UCxIAUeVo=' https://cdn.jsdelivr.net/npm/@mozilla/readability@0.5.0/Readability.js https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src https:; connect-src 'self' https://fansight-pwa.yancey15793.workers.dev https://site.api.espn.com https://a.espncdn.com https://api.open-meteo.com https://geocoding-api.open-meteo.com https://www.wikidata.org https://query.wikidata.org https://api.microlink.io https://api.dub.co https://corsproxy.io https://api.allorigins.win https://api.codetabs.com https://cors.eu.org https://lequipe.fr https://*.lequipe.fr https://bfmtv.com https://*.bfmtv.com https://bbci.co.uk https://*.bbci.co.uk https://bbc.co.uk https://*.bbc.co.uk https://bbc.com https://*.bbc.com https://theguardian.com https://*.theguardian.com https://basketusa.com https://*.basketusa.com https://basketsession.com https://*.basketsession.com https://footmercato.net https://*.footmercato.net https://nytimes.com https://*.nytimes.com https://espn.com https://*.espn.com https://onzemondial.com https://*.onzemondial.com https://foot01.com https://*.foot01.com https://sofoot.com https://*.sofoot.com https://feeds.feedburner.com https://*.feeds.feedburner.com https://feedproxy.google.com https://*.feedproxy.google.com https://topmercato.com https://*.topmercato.com https://youtube.com https://*.youtube.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ZfaBpRKXSahO7mmwnXpdSH0O3pQu+aHw6l3TPg09xsg=' 'sha256-xAB1uDA8Vv85Vqq92amTvgyeUj0B2zJcCRK5q2wx/0s=' 'sha256-OjCHJ2FBQakm/tG4r66Tk6At1ODgTTynJ0YMTvmBb8w=' https://cdn.jsdelivr.net/npm/@mozilla/readability@0.5.0/Readability.js https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src https:; connect-src 'self' https://fansight-pwa.yancey15793.workers.dev https://site.api.espn.com https://a.espncdn.com https://api.open-meteo.com https://geocoding-api.open-meteo.com https://www.wikidata.org https://query.wikidata.org https://api.microlink.io https://api.dub.co https://corsproxy.io https://api.allorigins.win https://api.codetabs.com https://cors.eu.org https://lequipe.fr https://*.lequipe.fr https://bfmtv.com https://*.bfmtv.com https://bbci.co.uk https://*.bbci.co.uk https://bbc.co.uk https://*.bbc.co.uk https://bbc.com https://*.bbc.com https://theguardian.com https://*.theguardian.com https://basketusa.com https://*.basketusa.com https://basketsession.com https://*.basketsession.com https://footmercato.net https://*.footmercato.net https://nytimes.com https://*.nytimes.com https://espn.com https://*.espn.com https://onzemondial.com https://*.onzemondial.com https://foot01.com https://*.foot01.com https://sofoot.com https://*.sofoot.com https://feeds.feedburner.com https://*.feeds.feedburner.com https://feedproxy.google.com https://*.feedproxy.google.com https://topmercato.com https://*.topmercato.com https://youtube.com https://*.youtube.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#121315">
 <script>/* thème avant le premier affichage : Automatique suit le réglage de l'iPhone, Sombre ou Clair le forcent (préférence S.theme) */
 (function () { var t = 'auto'; try { t = (JSON.parse(localStorage.getItem('sifflet.v1')) || {}).theme || 'auto'; } catch (e) { }
@@ -264,21 +264,6 @@ img{display:block}
 .score{padding:8px 20px 0;text-align:center;container-type:inline-size}
 .score .stl{display:flex;align-items:center;justify-content:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--red)}
 .score .stl.pre,.score .stl.post{color:var(--tx2)}
-.score .g{margin-top:16px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:12px;--lw:64px}
-.score .tl{justify-self:start;display:flex}
-.score .tl.b{justify-self:end}
-.score .g .lg.xl{width:var(--lw);height:var(--lw)}
-.score .tl:disabled,.score .nm:disabled{opacity:1;color:inherit;cursor:default}
-.score .nms{grid-column:1 / -1;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-top:10px}
-.score .nm{display:flex;flex-direction:column;gap:4px;max-width:calc(50% - 6px);font-size:13px;font-weight:600;line-height:1.3;text-align:left;align-items:flex-start;overflow-wrap:normal}
-.score .nm.b{text-align:right;align-items:flex-end}
-.score .nm small{font-size:11px;font-weight:500;color:var(--mu)}
-@container (width < 320px){.score .g{--lw:56px}}
-.score .big{font-family:var(--an);font-size:71px;font-size:min(71px,calc((100cqi - 2 * var(--lw) - 48px) / (var(--n) * .5 + .143)));line-height:1;display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums}
-.score .big i{font-style:normal;color:var(--s2);font-size:.48em}
-.score .big .lose{color:var(--mu)}
-.score .vsb{font-family:var(--an);font-size:34px;color:var(--mu)}
-.score .sub{margin-top:14px;font-size:11px;color:var(--mu);line-height:1.5}
 /* « Je le regarde plus tard » : le bouton, puis ce qui se passe */
 .rgb{margin-top:14px;display:flex;justify-content:center}
 .rgb .btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
@@ -2502,9 +2487,6 @@ button.hrow.hsr{grid-template-columns:minmax(max-content,84px) minmax(0,1fr) aut
 @media (max-width:359px){.ptsg{margin:0 -20px 10px;padding:6px 20px}.ptcar>.bxh{padding:0 20px}}
 @media (prefers-reduced-motion:reduce){.ptmr .chev{transition:none}}
 /* la page d'un match, rangée (audit du 29 décembre 2026) : les buteurs sous le score, l'histoire, les lignes qui se déplient, les joueurs face à face */
-.mgl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;margin-top:12px;font-size:12px;line-height:1.5;color:var(--tx2)}
-.mgl ul{list-style:none;margin:0;padding:0;text-align:left}.mgl .b{text-align:right}.mgl b{font-weight:600;color:var(--tx)}
-.mgl .cardr{display:inline-block;width:8px;height:11px;border-radius:2px;background:var(--red);margin-right:6px;vertical-align:-1px}
 .mdla{display:flex;align-items:center;gap:10px;width:100%;max-width:760px;min-height:56px;margin:16px auto 0;padding:10px 12px 10px 16px;border-radius:18px;background:var(--s1);color:var(--tx);text-align:left;font-size:13px;line-height:1.35}
 .mdla small{flex:none;min-width:30px;font-size:12px;font-weight:700;color:var(--red);font-variant-numeric:tabular-nums}.mdla span{flex:1;min-width:0}.mdla .chev{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;color:var(--mu)}
 #match .mtabs .chip{position:relative}#match .mtabs .chip::after{content:"";position:absolute;inset:-4px 0}
@@ -2786,7 +2768,7 @@ html.lgx-drag nav.main button[data-hv]{color:var(--tx);font-weight:600}html.lgx-
   .mdbody:has(>.mdday+.mdday){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;align-items:start}
   .mdbody:has(>.mdday+.mdday)>:not(.mdday){grid-column:1/-1}
   /* centre de match : le score reste groupé au centre ; meilleurs joueurs et stats sur deux colonnes, avant-match en boîtes côte à côte */
-  #match .score .g,#match .score .sub,#match .score .lnt,#match .score .mgl,#match .score .mdla{max-width:760px;margin-left:auto;margin-right:auto}
+  
   #match .mtabs+div:has(>.ev.ld){column-count:2;column-gap:48px}
   #match .mtabs+div:has(>.stat){column-count:2;column-gap:48px}
   #match .mtabs+div>.stat,#match .mtabs+div>.ev.ld{break-inside:avoid}
@@ -2809,11 +2791,11 @@ html.lgx-drag nav.main button[data-hv]{color:var(--tx);font-weight:600}html.lgx-
 .mfg{margin-top:8px}.mft{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;min-height:92px}.mfh.pre .mft{min-height:64px}.mft>b{font-family:var(--an);font-weight:400;font-size:88px;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.mft.lose>b,.mft.lose .nm{color:var(--mu)}
 .mfn{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:center;min-height:60px;text-align:left;color:inherit}.mfn:disabled{opacity:1}.mfn .lg{width:44px;height:44px;border-radius:0;background:transparent}.mfn .lg img{width:100%;height:100%;object-fit:contain}.mfn .nm{font-size:25px;line-height:1.1;font-weight:600;letter-spacing:-.03em;color:var(--tx);overflow-wrap:normal}.mfn small{display:block;margin-top:5px;font-size:13px;line-height:16px;font-weight:500;letter-spacing:0;color:var(--mu)}
 .mfp{margin:10px 0 0;font-size:17px;line-height:1.35;font-weight:600;letter-spacing:-.015em;text-wrap:pretty}.mfh .rgb{display:block;margin:6px 0 0;text-align:left}.mfh .rgb .btn{height:44px;padding:0;background:none;box-shadow:none;border:0;font-size:14px;color:var(--tx2)}.mfh .ptrv{margin:8px 0 0}
-.mfh .lnt{margin-top:10px;font-size:13px}.mfh .lnt td,.mfh .lnt th{padding:8px 4px}.mfh .lnt td{border-color:var(--line2)}.mfh .mgl{display:none}
+.mfh .lnt{margin-top:10px;font-size:13px}.mfh .lnt td,.mfh .lnt th{padding:8px 4px}.mfh .lnt td{border-color:var(--line2)}
 .mfh .mdla{display:grid;grid-template-columns:64px minmax(0,1fr) 16px;gap:0;max-width:none;min-height:60px;margin:12px 0 0;padding:10px 0;border-radius:0;background:none;border-top:1px solid var(--line2);font-size:15px}.mfh .mdla small{font-size:15px;font-weight:600}
 #match .mtabs{gap:4px;margin:14px 0 0;padding:0 8px;border-bottom:1px solid var(--line2)}#match .mtabs .chip{height:48px;padding:0 12px;border:0;border-radius:0;background:none;box-shadow:none;font-size:15px;font-weight:600;color:var(--mu)}#match .mtabs .chip.on{color:var(--tx);box-shadow:inset 0 -2px 0 0 var(--tx)}#match .mtabs .chip::after{inset:0}
 .mf .lhseg{gap:18px;padding:0;border-radius:0;background:none}.mf .lhseg button{height:44px;padding:0;border-radius:0;font-size:15px;color:var(--mu)}.mf .lhseg button.on{background:none;color:var(--tx);box-shadow:inset 0 -2px 0 0 var(--tx)}
-.mf .mdst .bxh{display:none}.mf .mxrd{font-size:20px;line-height:1.28;letter-spacing:-.02em;text-wrap:pretty}.mf .mxrd+.mxrd{margin-top:10px;padding-top:0;border-top:0;font-size:16px;line-height:1.35;color:var(--tx2)}
+.mf .mxrd{font-size:20px;line-height:1.28;letter-spacing:-.02em;text-wrap:pretty}.mf .mxrd+.mxrd{margin-top:10px;padding-top:0;border-top:0;font-size:16px;line-height:1.35;color:var(--tx2)}
 .mf .mnbt{grid-template-columns:44px minmax(0,1fr) 16px;gap:20px;width:100%;min-height:72px;margin:14px 0 0;padding:10px 0;border-radius:0;background:none;box-shadow:none;border-block:1px solid var(--line2)}.mf .mnbt .mpbi{width:44px;height:44px;border-radius:50%}.mf .mnbt small{font-size:13px;line-height:18px}.mf .mnbt b{font-size:16px}
 .mf .mxev .mxth{display:none}.mf .mxtl{grid-template-columns:64px minmax(0,1fr) auto;gap:0;min-height:68px;padding:12px 0;border-bottom:0;border-top:1px solid var(--line2);align-items:start}.mf .mxtl>div:empty{display:none}.mf .mxtm{display:contents}.mf .mxtm span{order:1;font-family:inherit;font-size:15px;font-weight:600;line-height:22px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}.mf .mxtm b{order:3;padding-left:12px;font-family:var(--an);font-weight:400;font-size:28px;line-height:1;color:var(--mu)}.mf .mxtm em{font-style:normal;color:var(--tx)}
 .mf .mxtl.mb .mxtm span{order:3;padding-left:12px;font-family:var(--an);font-weight:400;font-size:28px;line-height:1;color:var(--mu)}.mf .mxtl.mb .mxtm b{order:1;padding:0;font-family:inherit;font-size:15px;font-weight:600;line-height:22px;color:var(--tx)}
@@ -2826,7 +2808,7 @@ html.lgx-drag nav.main button[data-hv]{color:var(--tx);font-weight:600}html.lgx-
 .mf .mdfm .wkc{gap:9px}.mf .mdfm .wkc i{width:auto;height:auto;background:none;border-radius:0;font-family:var(--an);font-weight:400;font-size:20px;line-height:1.1}.mf .mdfm .V{color:var(--xrv)}.mf .mdfm .N{color:var(--xrn)}.mf .mdfm .D{color:var(--xrd)}
 .mf .amfh{margin-bottom:10px;font-size:15px}.mf .amfh em{font-size:13px}.mf .amfr+.amfr{border-color:var(--line2)}.mf .cgf small{margin-top:2px}.mf .cgf .lg+small{margin-top:6px}
 .mf .mfc .crlt{display:flex;gap:12px;margin:0 -20px;padding:0 20px 4px;scroll-padding:0 20px}.mf .mfc .cgp{flex:none;width:158px}.mf .mfc .crlb{margin-bottom:0}.mf .mfc .crlb .ptmr{margin:0 auto 0 0}.mf .mfc .bxs{margin-top:6px}
-.mf .amr,.mf .amin,.mf .amh{border-color:var(--line2)}.mf .mdif .bxh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.mf .amr,.mf .amin,.mf .amh{border-color:var(--line2)}:is(.mf .mdif,.mf .mdst) .bxh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .mfn{width:100%}.score .mfn .nm{display:block;max-width:none}.mf .mxtl{text-align:left}.mf .mxev .mxtl .cardr,.mf .mxev .mxtl .cardy{margin-top:1px}
 .mf .bxp{height:44px;padding:0;background:none;font-size:14px;color:var(--tx)}.mf .lhseg{margin-bottom:8px}.mf .bxh .lhseg{margin-bottom:0}
 .mf .mdd{position:relative;padding:16px 0;border-color:var(--line2)}.mf .mddl{position:absolute;left:50%;top:21px;transform:translateX(-50%);margin:0;font-size:12px;white-space:nowrap}.mf .mdp .v b{font-size:28px}.mf .mdp .nm{margin-top:5px;font-size:15px;letter-spacing:-.01em}.mf .mdp .x{font-size:12px;line-height:16px}.mf .mdp{align-items:flex-start}
@@ -2844,7 +2826,7 @@ html.lgx-drag nav.main button[data-hv]{color:var(--tx);font-weight:600}html.lgx-
 .mf .mxm{grid-template-columns:54px 20px minmax(0,1fr);gap:0 10px;border-bottom:0;border-top:1px solid var(--line2)}.mf .mxm .mn{font-family:inherit;font-size:14px;font-weight:600;line-height:20px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}.mf .mxm p{font-size:15px;line-height:20px}#match .mf .nfdb .mxmk{padding:12px 0 12px 84px}
 .mf .amks small{text-transform:none}
 #match .mf .mxmk{justify-content:flex-start}
-@media (min-width:1000px) and (min-height:500px){#match .score .lnt,#match .score .mdla{width:100%;max-width:none;margin-left:0;margin-right:0}.mf .mfc .cgp{width:calc((100% - 64px)/3)}.mf .mfc .crlt:not(:has(.cgp:nth-child(4)))+.crlb :is(.crln,.crla){display:none}}
+@media (min-width:1000px) and (min-height:500px){.mf .mfc .cgp{width:calc((100% - 64px)/3)}.mf .mfc .crlt:not(:has(.cgp:nth-child(4)))+.crlb :is(.crln,.crla){display:none}}
 @media (max-width:359px){.mf .stat .r{font-size:16px}.mf .mddl{position:static;display:block;transform:none;margin-bottom:6px;text-align:center}}
 @media (max-width:359px){.mft>b{font-size:72px}.mft>b.n3{font-size:60px}.mfn{grid-template-columns:36px minmax(0,1fr);gap:10px}.mfn .lg{width:36px;height:36px}.mfn .nm{font-size:21px}.mfh0{font-size:72px}}
 @media (min-width:1000px) and (min-height:500px){.mfh{padding:10px 32px 0}#match .mtabs{padding:0 20px}#match .mf{padding:0 32px!important}.mfg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}.mfh.pre{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px;align-items:end}.mfh.pre>.stl,.mfh.pre>.mfp,.mfh.pre>.rgb,.mfh.pre>.rgc{grid-column:1/-1}.mfh.pre .mfg{display:block;margin:0}.mft>b{font-size:120px}.mfh .lnt{max-width:none}#match .mdcols{column-gap:48px}#match .mf:has(>.lbx.amb){column-gap:48px}}
@@ -9384,8 +9366,6 @@ function standingsHTML(g, j) {
 }
 // en-tête du centre de match : logo ou nom qui ouvre la page du club (désactivé en démo)
 const tmBtn = (g, t, cls, inner) => `<button class="${cls}" ${g.demo ? 'disabled' : `data-act="page-team" data-lk="${g.lk}" data-id="${esc(t.id)}" data-n="${esc(t.name)}" data-abbr="${esc(t.abbr)}" data-logo="${esc(t.logo)}"`} aria-label="Page de ${esc(t.name)}">${inner}</button>`;
-// largeur d'un score en chiffres, pour la taille du score (--n) : un « 1 » en Anton fait les deux tiers d'un autre chiffre
-const scoreW = s => +[...String(s)].reduce((n, c) => n + (c === '1' ? .67 : /\d/.test(c) ? 1 : .5), 0).toFixed(2) || 1;
 /* =========================================================
    AVANT-MATCH (demande n° 30) : l'onglet « Avant-match » remplace le Résumé tant qu'un match n'a pas commencé.
    Un ordre commun à tous les sports (mdPre, page rangée le 30 décembre 2026). Rien d'inventé :
@@ -11251,7 +11231,7 @@ function mbLv(g, j) {
     note: `${mxPl(n, 'passage au bâton', 'passages au bâton')} d’après le lancer par lancer d’ESPN : la balle frappée à l’endroit où ESPN la place (jouée ou tombée), en arc pour une chandelle ou un ballon, en ligne droite au sol ; les coureurs sur les bases avant le jeu ; chaque lancer dans la zone de prises, indicative, déduite par FanSight des prises annoncées sans élan.` });
 }
 
-function nfMatch(g, j) { const ps = nfPlays(g, j); return [[nfNow(g, j), 1], [mdStory(g, j, bxIn(() => nfRead(g, j))), 1], [nfScoring(g, j), 1], [nfLead(g, j), 2], [nfKey(g, j), 2], [mdCurve(g, [['c', 'Terrain des séries', bxIn(() => nfChart(g, j))], ['p', 'Probabilité', bxIn(() => bkWp(g, j, ps)), 'Probabilité de victoire selon ESPN']], 'Le fil du match'), 1]]; }
+function nfMatch(g, j) { const ps = nfPlays(g, j); return [[nfNow(g, j), 1], [mdStory(g, j, bxIn(() => nfRead(g, j))), 1], [nfScoring(g, j), 1], [mfNf(g, j, nfLead(g, j)), 2], [nfKey(g, j), 2], [mdCurve(g, [['c', 'Terrain des séries', bxIn(() => nfChart(g, j))], ['p', 'Probabilité', bxIn(() => bkWp(g, j, ps)), 'Probabilité de victoire selon ESPN']], 'Le fil du match'), 1]]; }
 
 /* ---------- onglet Stats ---------- */
 function nfStats(g, j) {
@@ -11996,7 +11976,7 @@ function mbTimeline(g, j, ps) {
     `<p class="bxs">Chaque jeu qui a rapporté des points, dans l’ordre du match, avec la demi-manche (haut : l’équipe de l’extérieur au bâton, bas : celle qui reçoit) et le score dans l’ordre de l’en-tête. D’après ESPN.</p>`, 'amb mxev');
 }
 const MB_IC = { run: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 20 12 12 20 4 12Z"/></svg>' };
-function mbMatch(g, j) { const ps = mbPlays(g, j); return [[mbNow(g, j, ps), 1], [mdStory(g, j, bxIn(() => mbRead(g, j, ps))), 1], [mbTimeline(g, j, ps), 1], [mbPitchers(g, j), 2], [mbKey(g, j, ps), 2], [mbWp(g, j, ps), 1]]; }
+function mbMatch(g, j) { const ps = mbPlays(g, j); return [[mbNow(g, j, ps), 1], [mdStory(g, j, bxIn(() => mbRead(g, j, ps))), 1], [mbTimeline(g, j, ps), 1], [mfMb(g, j, mbPitchers(g, j)), 2], [mbKey(g, j, ps), 2], [mbWp(g, j, ps), 1]]; }
 
 /* ---------- onglet Stats ---------- */
 // terrain vu d'en haut, dans les coordonnées d'ESPN : le marbre en (125, 208), environ 2,35 pieds par unité
@@ -12701,9 +12681,6 @@ function renderMatch() {
   const g = findGame(UI.match); if (!g) return;
   const L = LEAGUES[g.lk]; const hide = masked(g); const s = gStatus(g); const sm = D.summary[g.id]; const j = sm && sm.j;
   const [a, b] = awayFirst(g) ? [g.away, g.home] : [g.home, g.away];
-  const stl = g.state === 'in' ? `<span class="dot"></span>EN DIRECT · ${esc(s.top)}${s.sub ? ' · ' + esc(s.sub.toUpperCase()) : ''}` : g.state === 'pre' ? esc(new Date(g.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase() + ' · ' + gT(g).toUpperCase()) : 'TERMINÉ';
-  const played = g.state !== 'pre' && a.score !== '';
-  const la = played && g.state === 'post' && +a.score < +b.score, lb = played && g.state === 'post' && +b.score < +a.score;
   shPrep(g); // la carte de partage prête avant le toucher (demande n° 72, partie 4)
   let h = `<div class="mhead${shTwo(g) ? ' two' : ''}"><button class="ib" data-act="m-back" aria-label="Retour">${svg('back')}</button><div class="ct">${g.demo ? esc(L.name) : `<button data-act="page-league" data-k="${g.lk}" style="font-weight:600">${esc(L.name)}</button>`}<small>${g.demo ? '<span class="pill" style="height:20px">Démo</span>' : esc(awayFirst(g) ? mPhase(g, j) || '\u00a0' : (g.state === 'pre' && j && amPhase(g, j)) || g.venue || '')}</small></div>${shRight(g)}</div>`;
   h += `<section class="score mfh ${g.state}">` + mfScore(g, j, hide);
@@ -12816,16 +12793,28 @@ function mfNh(g, j, old) {
     const fs = x.grp === 'goalies' ? [w(x.SV, 'arrêt', 'arrêts'), w(x.GA, 'but encaissé', 'buts encaissés')] : [w((+x.G || 0) + (+x.A || 0), 'point', 'points'), w(x.G, 'but', 'buts'), w(x.A, 'passe', 'passes'), w(x.S || x.SOG, 'tir', 'tirs')]; const l = fs.filter(Boolean); return l.length ? { a: x.a, t, f: l, tag } : null; }).filter(Boolean);
   return mfCards(g, 'nh-s', 'Les trois étoiles', ps, 'Les trois étoiles du match d’après ESPN, avec leurs chiffres du match', old);
 }
+// NFL : passeur, coureur, receveur et sacks de chaque équipe ; les plaquages restent dans la liste, huit cartes au plus
+const MF_NF = { 'C/ATT': ['passe', 'passes'], YDS: ['yard', 'yards'], TD: ['touchdown', 'touchdowns'], INT: ['interception', 'interceptions'], CAR: ['course', 'courses'], REC: ['réception', 'réceptions'], TOT: ['plaquage', 'plaquages'], SACKS: ['sack', 'sacks'], TFL: ['plaquage pour perte', 'plaquages pour perte'], 'QB HTS': ['impact sur le passeur', 'impacts sur le passeur'] };
+const mfFig = L => L.map(([v, w]) => [v == null ? '' : String(v).replace('.', ','), w]).filter((x, i) => x[0] && x[0] !== '–' && (!i || x[0] !== '0')).map(([v, w]) => [v, w[parseFloat(v.replace(',', '.')) < 2 && !v.includes('/') ? 0 : 1]]);
+function mfNf(g, j, old) {
+  const ld = (j && j.leaders) || [], by = amSides(g).map(t => { const T = amTm(ld, t), pl = ((j && j.boxscore || {}).players || []).find(x => x.team && String(x.team.id) === String(t.id)), m = new Map();
+    Object.keys(NF_LC).filter(k => k !== 'totalTackles').forEach(k => { const c = ((T && T.leaders) || []).find(x => x.name === k), l = c && c.leaders && c.leaders[0]; if (!l || !l.athlete) return; const [lab, cn, cols, hi] = NF_LC[k], i = String(l.athlete.id); if (m.has(i)) { m.get(i).tag += ' et ' + lab.charAt(0).toLowerCase() + lab.slice(1); return; }
+      const C = ((pl && pl.statistics) || []).find(x => x.name === cn), nm = ((C && C.labels) || []).map(x => String(x).toUpperCase()), b = ((C && C.athletes) || []).find(x => x.athlete && String(x.athlete.id) === i) || {};
+      const f = mfFig([hi].concat(cols.map(x => x[0]).filter(x => x !== hi && MF_NF[x])).map(x => [b.stats && nm.indexOf(x) >= 0 ? b.stats[nm.indexOf(x)] : '', MF_NF[x]])); if (f.length) m.set(i, { a: Object.assign({}, b.athlete || {}, l.athlete), t, f, tag: lab }); }); return [...m.values()]; });
+  const ps = []; for (let i = 0; i < 4; i++) by.forEach(l => l[i] && ps.push(l[i]));
+  return mfCards(g, 'nf-l', 'Meilleurs joueurs', ps, 'Chiffres du match d’après ESPN', old);
+}
+// MLB : le lanceur gagnant, le perdant et le sauvetage
+function mfMb(g, j, old) {
+  const B = j ? mbBox(j) : {}, cs = ((((j && j.header) || {}).competitions) || [])[0], fa = (cs && cs.status && cs.status.featuredAthletes) || [], W = { IP: ['manche', 'manches'], K: ['retrait sur prises', 'retraits sur prises'], H: ['coup sûr', 'coups sûrs'], ER: ['point mérité', 'points mérités'], PC: ['lancer', 'lancers'] };
+  const ps = [[/^winningPitcher$/, 'Lanceur gagnant'], [/^losingPitcher$/, 'Lanceur perdant'], [/save/i, 'Sauvetage']].map(([re, tag]) => { const f = fa.find(x => re.test(x.name || '')), x = f && B[String((f.athlete && f.athlete.id) || f.playerId || '')], t = x && x.pitching && nhTeamOf(g, x.tid); if (!t) return null;
+    const l = mfFig(Object.keys(W).map(k => [x.pitching[k], W[k]])), rec = f.athlete && f.athlete.record; return l.length ? { a: x.a, t, f: l, tag: tag + (rec ? `, bilan ${rec}` : '') } : null; }).filter(Boolean);
+  return mfCards(g, 'mb-l', 'Les lanceurs du match', ps, 'D’après ESPN : lanceurs crédités de la victoire, de la défaite et du sauvetage', old);
+}
 const mfL = t => `<span class="srn mfl">${t}</span>`;
 // une forme : la lettre, le score, l'adversaire, la date
 const mfCell = (tag, at, cls, sc, lg, dm, dom) => `<${tag} class="cgf ${cls}"${at}>${cls === 'U' ? '' : `<b>${cls === 'H' ? '–' : cls}</b>`}<span>${esc(sc)}</span>${lg}<small>${esc(dm)}</small><small>${dom ? 'dom.' : 'ext.'}</small></${tag}>`;
 /* ---------- le score ---------- */
-// football et rugby : les buteurs (ou les marqueurs d'essai) et les rouges sous le score, chacun sous son équipe
-function mdGoals(g, j) {
-  if ((g.sport !== 'soccer' && g.sport !== 'rugby') || g.state === 'pre' || masked(g)) return ''; const G = shGoals(g, j); if (!G || !(G.h.length + G.a.length)) return '';
-  const ul = (t, L, c) => `<ul class="${c}" aria-label="${esc(mdNm(t))}">${L.map(r => `<li>${r.kind === 'red' ? '<i class="cardr" role="img" aria-label="Carton rouge"></i>' : ''}<b>${esc(r.who)}</b> ${esc(r.m.join(', '))}</li>`).join('')}</ul>`;
-  return `<div class="mgl">${ul(g.home, G.h, 'a')}${ul(g.away, G.a, 'b')}</div>`;
-}
 // en direct : la dernière action, qui mène à la suite des actions (les autres sports l'ont dans « En ce moment »)
 function mdLast(g, j) {
   if (g.state !== 'in' || !j || masked(g)) return ''; let t = '', at = '', k = '';

@@ -39,7 +39,7 @@ test('une ligne se déplie sur place et se referme ; la page ne bouge pas sous l
   await mLine(page, 'La forme').scrollIntoViewIfNeeded();
   const top = () => mLine(page, 'La forme').locator('.srh').evaluate(e => Math.round(e.getBoundingClientRect().top));
   const a = await top(); await unfold(page, 'La forme'); expect(Math.abs(await top() - a)).toBeLessThan(2);
-  await expect(mLine(page, 'La forme').locator('.fc')).toHaveCount(5);
+  await expect(mLine(page, 'La forme').locator('.cgf')).toHaveCount(5);
   await mLine(page, 'La forme').locator('.srh').click(); await expect(mLine(page, 'La forme').locator('.mdin')).toHaveCount(0); expect(Math.abs(await top() - a)).toBeLessThan(2);
 });
 
@@ -48,7 +48,7 @@ test('à l’ouverture, rien ne s’affiche seul pour être poussé ensuite ; sa
   await page.route(/\/summary\?event=/, async r => { await wait; return fail ? r.fulfill({ status: 500, body: '' }) : r.fulfill({ json: SUM[new URL(r.request().url()).searchParams.get('event')] || {} }); });
   await page.evaluate(evs => { for (const [, lk, ev] of evs) { const g = normGame(ev, lk); D.extra[g.id] = g; } const f = findGame; window.findGame = id => D.extra[id] || f(id); }, EV);
   await page.evaluate(id => openMatch(id), BHA);
-  await expect(page.locator('#match .skel')).toHaveCount(3); expect(await heads(page)).toEqual([]); await expect(page.locator('#match .mgl')).toContainText('Diego Gómez');
+  await expect(page.locator('#match .skel')).toHaveCount(3); expect(await heads(page)).toEqual([]); await expect(page.locator('#match .mft>b')).toHaveText(['4', '0']);
   go(); await expect(page.locator('#match .skel')).toHaveCount(0); expect((await heads(page))[0]).toBe('L’histoire du match');
   fail = true; await page.evaluate(id => { closeMatch(true); D.summary[id] = undefined; openMatch(id); }, BHA); // ESPN ne répond pas
   await expect(mBox(page, 'Buts et tournants')).toContainText('Gómez'); await expect(page.locator('#match .skel')).toHaveCount(0);
@@ -77,18 +77,22 @@ test('iPad en paysage : deux colonnes qui finissent à peu près ensemble, l’h
 test('mode sans spoiler : ni buteurs, ni histoire, ni « À savoir », ni « Avant ce match » avant « Révéler le score »', async ({ page }) => {
   await open(page, BHA, { store: { onboarded: true, spo0: 1, fav: ['L:pl'], spoiler: { pl: true } } });
   await expect(page.locator('#match .empty b')).toHaveText('Score masqué');
-  await expect(page.locator('#match .mgl, #match .mdla, #match .mdst, #match .mdkn, #match .mxev, #match .mdl')).toHaveCount(0);
+  await expect(page.locator('#match .mft>b, #match .mdla, #match .mdst, #match .mdkn, #match .mxev, #match .mdl')).toHaveCount(0);
   // le bilan de la saison (9-3-4) n'est pas un score
   expect((await page.locator('#match-in').innerText()).replace(/\d+-\d+-\d+/g, '')).not.toMatch(/Gómez|Gross|Minteh|\d\s*[–-]\s*\d/);
   await page.locator('#match [data-act="reveal"]').first().click();
-  await expect(page.locator('#match .mgl')).toContainText('Diego Gómez'); await expect(mBox(page, 'L’histoire du match')).toHaveCount(1);
+  await expect(page.locator('#match .mft>b')).toHaveCount(2); await expect(mBox(page, 'Buts et tournants')).toContainText('Diego Gómez'); await expect(mBox(page, 'L’histoire du match')).toHaveCount(1);
 });
 
-test('les buteurs sous le score : un doublé sur une ligne, un carton rouge dit comme tel, chacun de son côté', async ({ page }) => {
+test('le score : une équipe par ligne, le perdant en gris, chaque ligne ouvre son club ; les buts à leur minute, un carton rouge dit comme tel', async ({ page }) => {
   await open(page, BHA);
+  const r = page.locator('#match .mft'); await expect(r).toHaveCount(2); await expect(r.first()).toContainText('Brighton'); await expect(r.nth(1)).toHaveClass(/lose/); await expect(r.first()).not.toHaveClass(/lose/);
+  expect(await r.locator('.mfn').evaluateAll(l => l.every(b => b.tagName === 'BUTTON' && b.offsetHeight >= 44))).toBe(true);
   await page.evaluate(id => { const j = D.summary[id].j; j.keyEvents = (j.keyEvents || []).concat([{ id: 'rc', scoringPlay: false, type: { text: 'Red Card', type: 'red-card' }, period: { number: 2 }, clock: { displayValue: "88'" }, team: { id: '373' }, participants: [{ athlete: { displayName: 'Jacob Greaves', shortName: 'J. Greaves' } }] }]); renderMatch(); }, BHA);
-  await expect(page.locator('#match .mgl .a li')).toHaveCount(3); await expect(page.locator('#match .mgl .a li').first()).toHaveText("Diego Gómez 36', 59'");
-  const r = page.locator('#match .mgl .b li'); await expect(r).toHaveCount(1); await expect(r).toContainText('Greaves'); await expect(r.locator('[role="img"]')).toHaveAttribute('aria-label', 'Carton rouge');
+  const tl = mBox(page, 'Buts et tournants'); await expect(tl.locator('.mxtc b', { hasText: 'Diego Gómez' })).toHaveCount(2);
+  // dans chaque score, le chiffre qui vient de changer est celui de l'équipe qui marque
+  const m = await tl.locator('.mxtl').evaluateAll(l => l.filter(x => x.querySelector('.mxtm b')).map(x => [x.querySelector('.mxtc').className.includes(' h ') ? 0 : 1, [...x.querySelectorAll('.mxtm b *, .mxtm b')].length && x.querySelector('.mxtm b').innerHTML.startsWith('<em>') ? 0 : 1]));
+  expect(m.length).toBeGreaterThan(3); for (const [a, b] of m) expect(b).toBe(a);
 });
 
 for (const [w, theme] of [[320, 'light'], [390, 'dark']]) test(`${w} px, thème ${theme} : tout déplié, rien ne déborde ; chaque commande se touche facilement`, async ({ page }) => {

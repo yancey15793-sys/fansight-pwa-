@@ -70,8 +70,10 @@ test('NBA terminé : Match avec écart, probabilité signée ESPN, lecture à r�
   const r = box(page, 'L’histoire du match');
   await expect(r.locator('.mxrd')).toHaveText(['Utah a signé la plus grosse série du match : 13-2 en 2 min, au 4e quart-temps (de 112-106 à 125-108).', 'Utah a creusé l’écart au 1er quart-temps (30-23).']);
   await expect(await method(r)).toContainText('Règles fixes de FanSight');
-  // meilleurs joueurs : une équipe à la fois, trois lignes (marqueur, rebondeur, passeur), chiffres du match
-  const l = box(page, 'Meilleurs joueurs');
+  // meilleurs joueurs : les deux équipes en cartes, tous leurs chiffres visibles ; « Voir la liste » rend une équipe à la fois
+  const c = box(page, 'Meilleurs joueurs').locator('.cgp'); await expect(c.first()).toContainText('Lauri Markkanen'); await expect(c.first().locator('.cgi span')).toHaveText('30points'); await expect(c.first()).toContainText('Meilleur marqueur'); await expect(c.nth(1).locator('.cgi span')).toHaveText('29points');
+  expect((await c.allTextContents()).join(' ')).not.toMatch(/undefined|NaN|PTS/);
+  await box(page, 'Meilleurs joueurs').locator('.ptmr').click(); const l = box(page, 'Meilleurs joueurs');
   await expect(l.locator('.lhseg button')).toHaveText(['Jazz', 'Knicks']);
   await expect(l.locator('.amkp')).toHaveCount(3);
   await expect(l.locator('.amkp .amkt em')).toHaveText(['Meilleur marqueur', 'Meilleur rebondeur', 'Meilleur passeur']);
@@ -79,6 +81,7 @@ test('NBA terminé : Match avec écart, probabilité signée ESPN, lecture à r�
   await expect(l.locator('.amkp').first().locator('.amks span.hi b')).toHaveText('30');
   await l.locator('.lhseg button', { hasText: 'Knicks' }).click();
   await expect(box(page, 'Meilleurs joueurs').locator('.amkp').first().locator('.amks span.hi b')).toHaveText('29');
+  await box(page, 'Meilleurs joueurs').locator('.ptmr').click(); await expect(c.first()).toBeVisible();
   expect(errs).toEqual([]);
 });
 

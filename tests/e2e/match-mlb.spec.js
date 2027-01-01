@@ -59,6 +59,8 @@ test('MLB terminé : probabilité de victoire, lecture à règles fixes, chiffre
   const k = box(page, 'En chiffres');
   await expect(k).toContainText('Coups sûrs');
   await expect(k).toContainText('Coureurs laissés sur les buts');
+  await expect(box(page, 'Les lanceurs du match').locator('.cgp>b')).toHaveText(['Jacob Misiorowski', 'Drew Rasmussen']); await expect(box(page, 'Les lanceurs du match').locator('.cgi span').first()).toHaveText('5,2manches');
+  await box(page, 'Les lanceurs du match').locator('.ptmr').click();
   const l = box(page, 'Les lanceurs du match');
   await expect(l.locator('.amkt b')).toHaveText(['Jacob Misiorowski', 'Drew Rasmussen']);
   await expect(l.locator('.amkt em')).toHaveText(['Lanceur gagnant', 'Lanceur perdant']);
@@ -134,6 +136,7 @@ test('MLB en 12 manches : douze colonnes, la lecture en manche supplémentaire e
   await expect(box(page, 'Probabilité de victoire').locator('.bktk span')).toHaveCount(12);
   await expect(box(page, 'Probabilité de victoire')).toContainText('Au plus bas, Tampa Bay n’avait que 16 % de chances de gagner selon ESPN, au haut de la 12e manche.');
   await expect(box(page, 'L’histoire du match').locator('.mxrd').last()).toContainText('Le point de la victoire est venu au bas de la 12e manche, en manche supplémentaire : Williamson frappe un simple au champ droit, Fortes marque');
+  await box(page, 'Les lanceurs du match').locator('.ptmr').click();
   const l = box(page, 'Les lanceurs du match');
   await expect(l.locator('.amkt b').first()).toHaveText('Ian Seymour');
   await expect(l.locator('.amkt small').first()).toContainText('Releveur');
