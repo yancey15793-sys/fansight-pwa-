@@ -20,9 +20,10 @@ new_sqlite_classes = ["Alerts"]
 [triggers]
 crons = ["*/30 * * * *"]
 
-# Bloc demandé par « wrangler preview », que Cloudflare lance pour chaque
-# branche autre que main (aperçus des demandes de fusion). Chaque aperçu a
-# son propre Durable Object, déclaré ici aussi.
+# Bloc demandé par « wrangler preview ». Depuis le 1er janvier 2027, Cloudflare
+# ne le lance plus pour les branches : chaque aperçu créait son propre Durable
+# Object, et la limite gratuite de 100 a été atteinte. Les branches sont
+# compilées sans publication (« wrangler deploy --dry-run »).
 [previews]
 
 [[previews.durable_objects.bindings]]
