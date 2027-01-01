@@ -47,7 +47,7 @@ test('NHL terminé : pression, lecture à règles fixes, chiffres, trois étoile
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   await open(page, FIN);
   await expect(tabs(page)).toHaveText(['Match', 'Stats', 'Joueurs', 'Action par action', 'Classement']);
-  expect((await boxes(page)).slice(0, 6)).toEqual(['Pression', 'Lecture FanSight', 'En chiffres', 'Les trois étoiles', 'Les gardiens', 'Temps forts']);
+  expect((await boxes(page)).slice(0, 6)).toEqual(['Lecture FanSight', 'Les trois étoiles', 'Les gardiens', 'Temps forts', 'En chiffres', 'Pression']);
   await expect(page.locator('#match .amb', { hasText: 'En ce moment' })).toHaveCount(0); // seulement pendant le match
   await expect(box(page, 'Pression').locator('svg .mxnow')).toHaveCount(0);
   await expect(box(page, 'Lecture FanSight').locator('.mxrd')).toHaveText(['Le but de la victoire est celui d’Andrew Copp, en 3e période à 11:00 : le 4e but de Detroit.']);
@@ -55,7 +55,7 @@ test('NHL terminé : pression, lecture à règles fixes, chiffres, trois étoile
   await expect(k.locator('.stat small')).toHaveText(['Tirs cadrés', 'Tentatives de tir', 'Engagements gagnés', 'Supériorité numérique', 'Mises en échec', 'Minutes de pénalité']);
   await expect(k.locator('.stat').nth(1)).toContainText('57');
   await expect(k.locator('.stat').nth(1)).toContainText('59');
-  await expect(k.locator('.stat').nth(3)).toContainText('1/2 · 50 %');
+  await expect(k.locator('.stat').nth(3)).toContainText('50 %1/2'); // le pourcentage en grand, le compte dessous
   // l'équipe qui se déplace à gauche, comme l'en-tête
   await expect(k.locator('.amch')).toContainText('TOR');
   const s = box(page, 'Les trois étoiles');

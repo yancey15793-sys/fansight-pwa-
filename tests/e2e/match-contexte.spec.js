@@ -35,7 +35,7 @@ const cells = async b => (await b.locator('.fc .rs').allTextContents()).map(s =>
 test('football terminé : forme lue dans le résumé, face-à-face, stade avec l’affluence et sans météo', async ({ page }) => {
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   const asked = await open(page, BHA);
-  expect((await boxes(page)).slice(-3)).toEqual(['Forme', 'Face-à-face', 'Le stade']);
+  expect((await boxes(page)).slice(-4)).toEqual(['Forme', 'Face-à-face', 'Le stade', 'À explorer']);
   // en football, la forme vient du résumé ; les calendriers demandés sont ceux des faits du match (demande n° 6 de la liste), chacun une fois
   expect(new Set(asked).size).toBe(asked.length);
   const f = box(page, 'Forme');
@@ -61,7 +61,7 @@ test('NBA terminé : forme lue dans le calendrier, avant ce match, série de la 
   expect([...new Set(asked.map(k => k.split('?')[0]))].sort()).toEqual(['basketball/nba:18', 'basketball/nba:26']);
   // les faits du match lisent aussi le calendrier de la saison (déjà lu par la forme) et les saisons passées, chacune une fois
   const past = asked.filter(k => /season=/.test(k)); expect(past.length).toBeGreaterThan(0); expect(new Set(past).size).toBe(past.length);
-  expect((await boxes(page)).slice(-3)).toEqual(['Forme', 'Dernière confrontation', 'L’aréna']);
+  expect((await boxes(page)).slice(-4)).toEqual(['Forme', 'Dernière confrontation', 'L’aréna', 'À explorer']);
   const f = box(page, 'Forme');
   await expect(f.locator('.lhseg button')).toHaveText(['Jazz', 'Knicks']);
   // les cinq défaites du Jazz avant sa victoire à New York, score du Jazz d'abord
@@ -79,7 +79,7 @@ test('NBA terminé : forme lue dans le calendrier, avant ce match, série de la 
 test('NHL terminé : l’onglet Match du hockey (demande n° 63), puis forme, dernière confrontation de la saison et patinoire', async ({ page }) => {
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   await open(page, NHL, { width: 320 });
-  expect((await boxes(page)).slice(-3)).toEqual(['Forme', 'Dernière confrontation', 'La patinoire']);
+  expect((await boxes(page)).slice(-4)).toEqual(['Forme', 'Dernière confrontation', 'La patinoire', 'À explorer']);
   // résumé réduit à l'en-tête (ni actions ni feuille) : les boîtes du hockey qui n'en ont pas besoin, plus l'ancien Résumé et ses meilleurs joueurs
   expect((await boxes(page))[0]).toBe('En chiffres');
   await expect(page.locator('#match .ev.ld')).toHaveCount(0);

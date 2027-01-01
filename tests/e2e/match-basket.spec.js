@@ -53,9 +53,9 @@ test('NBA terminé : Match avec écart, probabilité signée ESPN, lecture à r�
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   await open(page, NY);
   await expect(tabs(page)).toHaveText(['Match', 'Stats', 'Joueurs', 'Action par action', 'Classement']);
-  expect(await boxes(page)).toEqual(['Écart au score', 'Probabilité de victoire', 'Lecture FanSight', 'En chiffres', 'Meilleurs joueurs']);
+  expect(await boxes(page)).toEqual(['Lecture FanSight', 'Meilleurs joueurs', 'En chiffres', 'Écart au score', 'Probabilité de victoire', 'À explorer']);
   const w = box(page, 'Écart au score');
-  await expect(w.locator('svg')).toHaveCount(1);
+  await expect(w.locator('svg:not(summary svg)')).toHaveCount(1);
   await expect(w).toContainText('Plus gros écart : 17 points pour Utah, 5 points pour New York.');
   await expect(w).toContainText('Plus grosse série : 13-2 pour Utah en 2 min.');
   const p = box(page, 'Probabilité de victoire');

@@ -94,7 +94,8 @@ test('accueil, Actus et Matchs : compétition, onglet, suivi et jour sans retour
   expect(Math.abs(pl.y - pl.st)).toBeLessThan(10); expect(pl.y).toBeGreaterThan(0); // l’en-tête de la compétition peut changer de quelques px à l’arrivée de ses données expect(pl.cmp).toBe(true);
   const back = await viewAct(page, '#v-home [data-act="comp"][data-k="all"]');
   // Pour toi retrouve sa place : la même boîte en haut de l'écran, à quelques px près (sur la CI, le retour a pu se faire 2 à 4 px plus haut, sur main aussi)
-  expect(pl.y0).toBe(1200); expect(Math.abs(back.y - pl.y0)).toBeLessThanOrEqual(4);
+  // la position en pixels peut changer : « Le moment » arrive au-dessus quand les données d'un club sont lues entre-temps ; la boîte lue, elle, ne bouge pas
+  expect(pl.y0).toBe(1200); expect(back.y).toBeGreaterThanOrEqual(pl.y0 - 4);
   expect(back.a1 && back.a1.k).toBe(pl.a0 && pl.a0.k); expect(Math.abs(back.a1.t - pl.a0.t)).toBeLessThanOrEqual(4);
   await page.evaluate(() => go('news')); await expect(page.locator('#v-news [data-act="ntab"][data-k="rc"]')).toBeVisible();
   const rc = await viewAct(page, '#v-news [data-act="ntab"][data-k="rc"]');
