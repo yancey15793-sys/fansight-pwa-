@@ -28,10 +28,10 @@ for (const [k, club] of [['ere', 'Ajax'], ['lpt', 'Benfica']]) {
     await boot(page, { store: store() }); await homeReady(page);
     await pick(page, k);
     await expect(page.locator('#lhm')).toHaveText(/journée/, { timeout: 15000 });
-    await expect(table(page).locator('.lhr:not(.hd)').first()).toBeVisible({ timeout: 15000 });
-    await expect(table(page).locator('.lhr:not(.hd)').filter({ hasText: club })).toHaveCount(1);
-    expect(await table(page).locator('.lhr:not(.hd)').count()).toBeGreaterThanOrEqual(6);
-    await expect(table(page).locator('.lhleg')).toBeVisible();
+    await expect(table(page).locator('.lcrw:not(.hd)').first()).toBeVisible({ timeout: 15000 });
+    await expect(table(page).locator('.lcrw:not(.hd)').filter({ hasText: club })).toHaveCount(1);
+    expect(await table(page).locator('.lcrw:not(.hd)').count()).toBeGreaterThanOrEqual(6);
+    await expect(table(page).locator('.cgz').first()).toHaveText(/\S/);
   });
 }
 
@@ -86,21 +86,23 @@ test('WNBA : un club suivi avant la séparation (clé xba…) est repris sous sa
 test('Coupe du monde : édition 2026, la finale, un groupe à la fois avec des noms en français, page de la France', async ({ page }) => {
   await boot(page, { store: store() }); await homeReady(page);
   await pick(page, 'wc');
-  await expect(page.locator('#v-home .lhh')).toContainText('Édition 2026', { timeout: 15000 });
+  await expect(page.locator('#v-home .lhh')).toContainText('édition 2026', { timeout: 15000 });
   await expect(page.locator('#lhm')).toHaveText('Finale', { timeout: 15000 });
-  await expect(page.locator('#v-home .lbx.aff .mln')).toContainText('Espagne');
-  await expect(page.locator('#v-home .lbx.aff .mln')).toContainText('Argentine');
+  await expect(page.locator('#v-home .lcf > .pfg .pfm')).toContainText('Espagne');
+  await expect(page.locator('#v-home .lcf > .pfg .pfm')).toContainText('Argentine');
   const tb = table(page);
-  await expect(tb.locator('.lhseg button')).toHaveText(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L'], { timeout: 15000 });
+  await expect(tb.locator('.lcsg button')).toHaveText(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L'], { timeout: 15000 });
   // le groupe de la sélection suivie d'abord, puis un autre au choix
-  await expect(tb.locator('.lhseg + .bxsub')).toHaveText('Groupe I');
-  await expect(tb.locator('.lhr:not(.hd)')).toHaveCount(4);
-  await expect(tb.locator('.lhr.me')).toContainText('France');
-  await tb.locator('.lhseg button', { hasText: /^A$/ }).click();
-  await expect(tb.locator('.lhseg + .bxsub')).toHaveText('Groupe A');
-  await expect(tb.locator('.lhr:not(.hd)').filter({ hasText: 'Mexique' })).toHaveCount(1);
-  await expect(tb.locator('.lhr:not(.hd)').filter({ hasText: 'Afrique du Sud' })).toHaveCount(1);
-  await expect(page.locator('section[aria-labelledby="lhc"] h2')).toHaveText('Sélections');
+  await expect(tb.locator('.lcj + .lcsg + .bxsub')).toHaveText('Groupe I');
+  await expect(tb.locator('.lcrw:not(.hd)')).toHaveCount(4);
+  await expect(tb.locator('.lcrw.me')).toContainText('France');
+  await tb.locator('.lcsg button', { hasText: /^A$/ }).click();
+  await expect(tb.locator('.lcj + .lcsg + .bxsub')).toHaveText('Groupe A');
+  await expect(tb.locator('.lcrw:not(.hd)').filter({ hasText: 'Mexique' })).toHaveCount(1);
+  await expect(tb.locator('.lcrw:not(.hd)').filter({ hasText: 'Afrique du Sud' })).toHaveCount(1);
+  const sl = page.locator('section[aria-labelledby="lhc"]'); await expect(sl.locator('h2')).toHaveText('Sélections');
+  // un drapeau seul se reconnaît mal : chaque sélection garde son nom ; seize d'abord, toutes d'un geste
+  await expect(sl.locator('.it .nm')).toHaveCount(16); await sl.locator('[data-act="pt-o"]').click(); await expect(sl.locator('.it .nm')).toHaveCount(48); await expect(sl).toContainText('Uruguay');
   // page de la France : son groupe seulement dans Classement
   await page.evaluate(() => openTeam('wc', '478'));
   await page.locator('#page nav.tabs [data-act="pg-tab"]', { hasText: 'Classement' }).click();
@@ -112,11 +114,11 @@ test('Coupe du monde : édition 2026, la finale, un groupe à la fois avec des n
 test('EURO : édition 2024, six groupes', async ({ page }) => {
   await boot(page, { store: store() }); await homeReady(page);
   await pick(page, 'euro');
-  await expect(page.locator('#v-home .lhh')).toContainText('Édition 2024', { timeout: 15000 });
-  await expect(table(page).locator('.lhseg button')).toHaveText(['A', 'B', 'C', 'D', 'E', 'F'], { timeout: 15000 });
-  await expect(table(page).locator('.lhseg + .bxsub')).toHaveText('Groupe D'); // celui de la France
-  await table(page).locator('.lhseg button', { hasText: /^A$/ }).click();
-  await expect(table(page).locator('.lhr:not(.hd)').filter({ hasText: 'Allemagne' })).toHaveCount(1);
+  await expect(page.locator('#v-home .lhh')).toContainText('édition 2024', { timeout: 15000 });
+  await expect(table(page).locator('.lcsg button')).toHaveText(['A', 'B', 'C', 'D', 'E', 'F'], { timeout: 15000 });
+  await expect(table(page).locator('.lcsg + .bxsub')).toHaveText('Groupe D'); // celui de la France
+  await table(page).locator('.lcsg button', { hasText: /^A$/ }).click();
+  await expect(table(page).locator('.lcrw:not(.hd)').filter({ hasText: 'Allemagne' })).toHaveCount(1);
 });
 
 test('Coupe du monde et EURO : seulement les actus de la compétition', async ({ page }) => {
@@ -141,9 +143,9 @@ for (const w of [320, 390]) {
     await boot(page, { store: store() }); await homeReady(page);
     for (const k of ['ere', 'lpt', 'ncaa', 'wc', 'euro']) {
       await pick(page, k);
-      await expect(table(page).locator('.lhr:not(.hd)').first()).toBeVisible({ timeout: 20000 });
+      await expect(table(page).locator('.lhr:not(.hd), .lcrw:not(.hd)').first()).toBeVisible({ timeout: 20000 });
       await page.waitForTimeout(500);
-      expect(await notCut(page, '#v-home .mln .nm, #v-home .lhcl .nm, #v-home .bxh h2, #v-home .lhr .n > span:not(.lg)'), k).toEqual([]);
+      expect(await notCut(page, '#v-home .lhh h1, #v-home .lbx h2:not(.sr), #v-home .lc .nm, #v-home .lcnm, #v-home .lcrw b, #v-home .lhr .n > span:not(.lg)'), k).toEqual([]);
     }
   });
 }
