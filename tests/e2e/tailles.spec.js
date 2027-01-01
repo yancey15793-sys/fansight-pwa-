@@ -68,9 +68,9 @@ test.describe('iPad couché', () => {
     expect(v.width).toBeGreaterThan(1366 - 96 - 30); // toute la largeur à droite de la navigation
     expect(await cols(page, '#v-games .gbx .mrow')).toBe(2);
     await go(page, 'news');
-    await page.locator('[data-act="ntab"][data-k="rc"]').click();
-    await expect(page.locator('#v-news .tbucket').first()).toBeVisible();
-    expect(await cols(page, '#v-news .tbucket+div>.nrow')).toBe(2);
+    await page.locator('#v-news .tabs [data-k="rc"]').click();
+    await expect(page.locator('#v-news .nafs').first()).toBeVisible();
+    expect(await cols(page, '#v-news .nafs>div>.nfr')).toBe(2);
     await go(page, 'me');
     await expect(page.locator('#v-me')).toHaveCSS('column-count', '2');
     // les boîtes des réglages sur deux colonnes (demande n° 65) ; le style vaut déjà avant que la vue soit affichée : attendre la mise en page
