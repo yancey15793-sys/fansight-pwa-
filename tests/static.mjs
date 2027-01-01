@@ -105,6 +105,9 @@ const own = /const OWN_PROXY = '([^']*)'/.exec(html);
 ok(!!own && /^https:\/\/[^/]+$/.test(own[1]), 'OWN_PROXY est une adresse https sans « / » final', own ? own[1] : 'absent');
 ok(!/localStorage\.(?:get|set)Item\(\s*'fansight\./.test(html), 'les clés de stockage gardent le préfixe sifflet.');
 ok(!/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(html.replace(/<script[\s\S]*?<\/script>/g, m => m.replace(/\/\/.*|\/\*[\s\S]*?\*\//g, ''))), 'aucun emoji dans l\'app (icônes SVG uniquement)');
+// une accolade de trop annule la règle qui suit, sans aucun message
+const nivCss = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m => { let n = 0; for (const c of m[1].replace(/\/\*[\s\S]*?\*\//g, '').replace(/"[^"]*"|'[^']*'/g, '')) { if (c === '{') n++; else if (c === '}' && --n < 0) return n; } return n; });
+ok(nivCss.length > 0 && nivCss.every(n => n === 0), 'accolades des styles équilibrées', nivCss.join(', '));
 const wr = read('wrangler.toml');
 ok(/^name = "fansight-pwa"$/m.test(wr) && /^main = "worker.js"$/m.test(wr) && /^\[previews\]$/m.test(wr), 'wrangler.toml : nom, point d\'entrée et bloc [previews]');
 
