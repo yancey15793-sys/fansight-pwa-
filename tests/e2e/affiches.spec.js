@@ -28,7 +28,7 @@ test('Pour toi : cinq affiches des ligues suivies, rangées par date, après Auj
   await expect(box(page).locator('.bxs')).toContainText('Choix FanSight d’après le classement d’ESPN aujourd’hui');
   await expect(box(page).locator('.bxs')).toContainText('Pas de derbys : ESPN ne les donne pas. Aucun pronostic.');
   const ts = await titles(page);
-  expect(ts.indexOf('Les affiches de la semaine')).toBeGreaterThan(ts.indexOf('Aujourd’hui'));
+  expect(ts.indexOf('Les affiches de la semaine')).toBe(ts.indexOf('Aujourd’hui') + 1);
   // une affiche ouvre l'avant-match
   await box(page).locator('.mln').nth(1).click();
   await expect(page.locator('#match')).toBeVisible();

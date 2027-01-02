@@ -17,13 +17,14 @@ test('la période : du 26 décembre au 10 janvier, l’année qui finit ; rien h
   expect(ys).toEqual([0, 2026, 2026, 2026, 0]);
 });
 
-test('Pour toi : la boîte sous Aujourd’hui et avant Ta semaine, puis les cartes de Liverpool, des Knicks et du Real Madrid', async ({ page }) => {
+test('Pour toi : la boîte avant Ta semaine et Aujourd’hui, puis les cartes de Liverpool, des Knicks et du Real Madrid', async ({ page }) => {
   await boot(page); await homeReady(page); await force(page); await ready(page);
   const box = page.locator('#v-home .yrbx');
   await expect(box.locator('.yrbig')).toHaveText('2026');
   await expect(box.locator('.yrlgs .yrlg')).toHaveCount(3);
-  // sous Aujourd'hui, avant l'éditorial : les matchs passent d'abord
-  expect(await page.evaluate((sel => { const b = [...document.querySelectorAll('#v-home .lbx')], at = s => b.indexOf(document.querySelector(s)); return [at('#v-home .ptday') < at(sel), at(sel) < at('#v-home .lbx.news') || at('#v-home .lbx.news') < 0]; }), '#v-home .yrbx')).toEqual([true, true]);
+  // en tête de Pour toi
+  const first = await page.evaluate(() => document.querySelector('#v-home .lbx') === document.querySelector('#v-home .yrbx'));
+  expect(first).toBe(true);
   await box.locator('.yrgo').click();
   await expect(page.locator('#yr')).toBeVisible();
   await expect(page.locator('#yr .yrbars i')).toHaveCount(11);

@@ -87,14 +87,6 @@ for (const width of [320, 390]) {
         await page.waitForTimeout(1000); // fin de l'animation d'ouverture
         expect(await page.evaluate(ldCheck), 'meilleurs joueurs : chevauchements').toEqual([]);
         const headCheck = () => {
-          const h = document.querySelector('#match .trh');
-          if (h) { // match terminé : le score géant, puis les deux noms avec leur logo, puis la courbe
-            const bad = [], W = document.querySelector('#match').clientWidth, B = e => e.getBoundingClientRect(), sc = B(h.querySelector('.trs b:last-child')), s0 = B(h.querySelector('.trs b')), nm = [...h.querySelectorAll('.trn>*')].map(B);
-            if (s0.left < 0 || sc.right > W) bad.push('le score sort de l\'écran'); if (nm.length !== 2) bad.push('noms absents'); else { if (nm[0].right > nm[1].left - 4) bad.push('les deux noms se touchent'); if (nm[0].left < 16 || nm[1].right > W - 16) bad.push('un nom touche le bord de l\'écran'); }
-            if (sc.bottom > nm[0].top + 1) bad.push('le score passe sur les noms');
-            h.querySelectorAll('.trn>*>span:not(.lg)').forEach(e => { if (e.scrollWidth > e.clientWidth + 1) bad.push(`nom coupé : ${e.textContent}`); });
-            if (document.querySelector('#match').scrollWidth > W + 1) bad.push('le centre de match déborde en largeur'); return bad;
-          }
           const g = document.querySelector('#match .score .g'); const M = document.querySelector('#match'); const W = M.clientWidth; const bad = [];
           const R = e => e.getBoundingClientRect();
           const top = [...g.children].filter(c => !c.classList.contains('nms')).map(R); // logo, score, logo

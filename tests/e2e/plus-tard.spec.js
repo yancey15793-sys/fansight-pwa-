@@ -54,7 +54,7 @@ test('les pages : club, ligue et match suivant attendent aussi, puis tout revien
   await expect(m.locator('.score .nms small')).toHaveCount(1); await expect(m.locator('.score .nms')).toContainText('9-18'); // le bilan des Wizards seulement
   await m.locator('[data-act="match"]').click(); await expect(m.locator('.score')).toContainText('Pelicans'); await expect(m.locator('.rgc')).toBeVisible();
   await page.evaluate(() => { UI.mtab = 'table'; renderMatch(); }); await expect(m.locator('.lhempty b')).toHaveText('Classement masqué'); await page.evaluate(() => { UI.mtab = 'res'; renderMatch(); });
-  await m.locator('.score [data-act="reveal"]').click(); await expect(m.locator('.score .trs, .score .big')).toHaveText('114-113'); await expect(m.locator('.rgc, .rgb')).toHaveCount(0); expect(await kept(page)).toEqual([]);
+  await m.locator('.score [data-act="reveal"]').click(); await expect(m.locator('.score .big')).toHaveText('114-113'); await expect(m.locator('.rgc, .rgb')).toHaveCount(0); expect(await kept(page)).toEqual([]);
   await page.evaluate(() => { UI.mtab = 'table'; renderMatch(); }); await expect(m).not.toContainText('Classement masqué'); await expect(p.locator('.lhempty')).toHaveCount(0);
   // c'est gardé : après un rechargement, le score reste visible
   await page.reload(); await homeReady(page); expect(await kept(page)).toEqual([]); await expect(box(page)).toHaveCount(0);

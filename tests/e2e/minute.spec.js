@@ -17,9 +17,7 @@ const game = ([lk, id, h, a, hs, as, o = {}]) => { // au format d'une case du ca
 // le film d'un match, en clair : [score, étiquette, titre, détail, temps affiché]
 const film = (page, g, j) => page.evaluate(({ g, j }) => { const x = normGame(g.ev, g.lk), f = mnBuild(x, j); return f && { D: f.D, n: f.n, E: f.E.filter(e => e.m).map(e => [mnSc(x, e), e.m.tg || '', e.m.b, e.m.s || '', mnClk(f, mnAt(f, e.s + 1e-6))]) }; }, { g, j });
 
-// le film garde les matchs masqués et les directs ; un match terminé et visible a « Revivre le match » (revivre.spec.js)
-const HID = { onboarded: true, spo0: 1, fav: ['C:liv', 'L:pl'], spoiler: { liv: true } };
-async function start(page, store = HID) {
+async function start(page, store = { onboarded: true, spo0: 1, fav: ['C:liv', 'L:pl'] }) {
   await page.route(/summary\?event=9100\d\d/, r => r.fulfill({ json: SOC, headers: { 'access-control-allow-origin': '*' } }));
   await boot(page, { store }); await homeReady(page);
   await page.evaluate(g => { const x = normGame(g.ev, g.lk); D.extra[x.id] = x; openMatch(x.id); }, game(['pl', 910001, 364, 331, 3, 1]));
@@ -29,7 +27,7 @@ const at = (page, s) => page.evaluate(s => { mnPlay(false); mnSeek(s); }, s);
 const big = page => page.locator('#page .mnsc .n');
 
 test('football : le film se lance, le score monte, les moments arrivent un par un, le dernier en tête', async ({ page }) => {
-  await start(page); const b = page.locator('#match .mnbt'); await expect(b).toContainText('Le match en une minute');
+  await start(page); const b = page.locator('#match .mnbt'); await expect(b).toContainText('Le match en une minute'); await expect(b).toContainText('5 moments clés');
   await b.click(); await expect(page.locator('#page .mnct')).toBeVisible(); await expect(big(page)).toHaveText('0–0'); await expect(page.locator('#mnls li')).toHaveCount(0);
   // la lecture part seule : le curseur avance, la pause l'arrête
   await expect(page.locator('#mnpl')).toHaveAttribute('aria-label', 'Pause'); await expect.poll(() => page.evaluate(() => MN.s)).toBeGreaterThan(.5);
@@ -48,11 +46,11 @@ test('football : le film se lance, le score monte, les moments arrivent un par u
   // à la fin, le bouton relance depuis le début ; le curseur revient n'importe où
   await expect(page.locator('#mnpl')).toHaveAttribute('aria-label', 'Revoir le film'); await page.locator('#mnpl').click(); await expect.poll(() => page.evaluate(() => MN.s)).toBeLessThan(5);
   await page.locator('#mnpl').click(); await page.locator('#mnr').evaluate(e => { e.value = e.max; e.dispatchEvent(new Event('input', { bubbles: true })); }); await expect(big(page)).toHaveText('3–1');
-  await page.locator('#page [data-act="pg-back"]').click(); await expect(page.locator('#match .score .trs')).toHaveText('3-1');
+  await page.locator('#page [data-act="pg-back"]').click(); await expect(page.locator('#match .score .big')).toHaveText('3-1');
 });
 
 test('sans spoiler : le bouton ne dit rien, le film découvre le score, et le match n’est révélé qu’à la fin', async ({ page }) => {
-  await start(page);
+  await start(page, { onboarded: true, spo0: 1, fav: ['C:liv', 'L:pl'], spoiler: { liv: true } });
   await expect(page.locator('#match .mnbt')).toContainText('Le score se découvre au fil du film'); expect(await page.locator('#match .mnbt').innerText()).not.toMatch(/\d/);
   await page.locator('#match .mnbt').click(); await expect(page.locator('#page .mnct')).toBeVisible(); await at(page, 0);
   // rien de la suite n'est écrit : ni un score, ni un buteur, ni la fin
@@ -61,7 +59,7 @@ test('sans spoiler : le bouton ne dit rien, le film découvre le score, et le ma
   await page.locator('#page [data-act="pg-back"]').click(); await expect(page.locator('#match .vsb')).toBeVisible(); // sorti en cours de film : toujours masqué
   await page.locator('#match .mnbt').click(); await expect(page.locator('#page .mnct')).toBeVisible(); await page.evaluate(() => { mnPlay(false); const f = mnFilm(findGame('910001'), mnJ('910001')); mnSeek(f.D - .3); mnPlay(true); });
   await expect(page.locator('#mnck')).toHaveText('Terminé'); await expect.poll(() => page.evaluate(() => masked(findGame('910001')))).toBe(false);
-  await page.locator('#page [data-act="pg-back"]').click(); await expect(page.locator('#match .score .trs')).toHaveText('3-1');
+  await page.locator('#page [data-act="pg-back"]').click(); await expect(page.locator('#match .score .big')).toHaveText('3-1');
 });
 
 test('animations réduites : le film passe d’un moment au suivant', async ({ page }) => {
