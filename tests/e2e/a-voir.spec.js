@@ -107,13 +107,13 @@ test('centre de match : la note sur l’écran « Score masqué », les quatre c
   await expect(page.locator('#match .score .big')).toHaveText('1-0'); await expect(page.locator('#match .nsbx')).toHaveCount(0);
 });
 
-test('Pendant ta nuit : la note sous chaque résultat, à côté de « Révéler »', async ({ page }) => {
+test('Depuis ta dernière visite : la note sous chaque résultat, à côté de « Révéler »', async ({ page }) => {
   await start(page, { store: { onboarded: true, spo0: 1, fav: ['C:liv', 'L:pl'], spoiler: { liv: true }, lastVisit: Date.parse('2026-12-16T10:00:00Z') } });
   await page.evaluate(() => { D.nx.liv = { at: now(), games: [findGame('900001')] }; nightGames().forEach(g => nsStore()[g.id] = [84, 80, 90, 60, 70, nsDayN()]); renderHome(); });
   const n = await page.evaluate(() => nightGames().length); expect(n).toBeGreaterThan(0);
-  await expect(page.locator('#v-home .ptnight .nsp')).toHaveCount(n);
-  await expect(page.locator('#v-home .ptnight .nsp').first()).toHaveText('8,4À ne pas manquer');
-  await expect(page.locator('#v-home .ptnight .ptrn .ptrv').first()).toBeVisible();
+  await expect(page.locator('#v-home .ptday .nsp')).toHaveCount(n);
+  await expect(page.locator('#v-home .ptday .nsp').first()).toHaveText('8,4À ne pas manquer');
+  await expect(page.locator('#v-home .ptday .ptrn .ptrv').first()).toBeVisible();
 });
 
 test('à 320 px, rien ne déborde ; un seul match terminé ce jour-là : pas de bouton', async ({ page }) => {

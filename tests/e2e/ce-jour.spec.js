@@ -29,7 +29,8 @@ test('la première fois, les saisons sont lues ; ensuite la boîte est là dès 
   await expect(b.locator('.cjc')).toHaveText('Coupe de la Ligue anglaise · Quart de finale');
   await expect(b.locator('.cjp')).toHaveText(["Dan Gosling 57'", "Raheem Sterling 20', 51' · Lazar Markovic 27'"]); // « penalty area » n'est pas un penalty
   await expect(b.locator('.cjv')).toHaveText(/^Vitality Stadium, 11\s347 spectateurs$/);
-  await expect(b.locator('.bxs')).toHaveText('Choisi par FanSight parmi 12 matchs de tes clubs depuis 2005 : les finales d’abord, puis les victoires marquantes. Source : ESPN, qui donne aux stades leur nom actuel.');
+  await expect(b.locator('.bxs')).toHaveText('Source : ESPN (nom actuel du stade).'); // une mention sobre (2 janvier 2027) : ni méthode ni compte
+  expect(await page.evaluate(() => CJ.n)).toBe(12);
   await page.reload(); await skipSplash(page); await homeReady(page); await expect(b.locator('.cjs b')).toHaveText('1 – 3');
   await page.evaluate(() => cjFill()); await page.waitForFunction(() => !CJ.busy); expect(o.idx).toBe(70);
 });
@@ -43,11 +44,11 @@ test('« Un autre » : le meilleur souvenir de chaque club, puis les suivants ; 
   await b.locator('.cjgo').click(); await expect(page.locator('#match')).toContainText('Bournemouth'); expect(await page.evaluate(() => UI.match)).toBe('409222');
 });
 
-test('les clubs pas encore lus sont dits ; un club retiré s’en va, de l’accueil et du stockage', async ({ page }) => {
+test('les clubs pas encore lus ; un club retiré s’en va, de l’accueil et du stockage', async ({ page }) => {
   await net(page); await boot(page, { store: { onboarded: true, fav: ['C:liv', 'C:nyk', 'C:rma', 'L:pl'] } }); await homeReady(page); await fill(page);
-  await expect(box(page).locator('.bxs')).toContainText('depuis 2005 (2 de tes 3 clubs lus pour l’instant)');
+  await expect(box(page)).toBeVisible(); expect(await page.evaluate(() => CJ.rd)).toBe(2); await expect(box(page)).not.toContainText('pour l’instant'); // pas de note technique
   await page.evaluate(async () => { setFav(['C:nyk', 'L:pl']); renderHome(); await cjLoad(); });
-  await expect(box(page).locator('.cjy b')).toHaveText('2019'); await expect(box(page).locator('.bxs')).toContainText('parmi 8 matchs');
+  await expect(box(page).locator('.cjy b')).toHaveText('2019'); expect(await page.evaluate(() => CJ.n)).toBe(8);
   await page.evaluate(() => { CJ.left = 1; }); await fill(page);
   expect(await page.evaluate(() => new Promise(res => { const r = CJ.db.transaction('j').objectStore('j').getAllKeys(); r.onsuccess = () => res([...new Set(r.result.map(k => k.split('|')[0]))]); }))).toEqual(['nyk']);
 });

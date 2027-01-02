@@ -97,7 +97,8 @@ test('un joueur suivi reste suivi après un rechargement, et sa boîte de Pour t
   await expect(page.locator(`[data-act="filter"][data-k="${FW}"]`)).toBeVisible();
   const row = home(page, 'ptpa').locator(`[data-act="page-ath"][data-id="303748"]`);
   await expect(row).toContainText('Florian Wirtz', { timeout: 10000 });
-  await expect(row.locator('small').first()).toHaveText(/^\S+\. \d+ \S+ · (c\.|à) [A-Z]{2,4} · [VDN] \d+-\d+ · /);
+  // des phrases entières (2 janvier 2027) : les chiffres, puis le jour, le résultat et l'adversaire, à domicile ou à l'extérieur
+  await expect(row.locator('small').filter({ hasText: /(victoire|nul|défaite) \d+-\d+ face (à|aux) .+, (à domicile|à l’extérieur)$/ })).toHaveCount(1); await expect(row).toContainText('Prochain match : samedi 26 décembre à 13:30, face à Hull City, à l’extérieur'); // le match qui vient de finir n'est plus « prochain »
   await page.reload(); await homeReady(page);
   expect(await page.evaluate(k => S.fav.includes('C:' + k) && TEAMS[k].pa === 1 && TEAMS[k].ath === '303748', FW)).toBe(true);
   await row.click();

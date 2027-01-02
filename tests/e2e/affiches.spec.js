@@ -8,25 +8,22 @@ const titles = page => page.locator('#v-home .lbx .bxh h2').allTextContents();
 const comp = async (page, lk) => { await page.evaluate(lk => pickComp(lk), lk); await expect(box(page)).toBeVisible({ timeout: 20000 }); };
 const reasons = page => box(page).locator('.afw b').allTextContents();
 
-test('Pour toi : cinq affiches des ligues suivies, rangées par date, après Aujourd’hui', async ({ page }) => {
+test('Pour toi : les affiches des ligues suivies, groupées par enjeu, après Aujourd’hui', async ({ page }) => {
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   await boot(page); await homeReady(page);
   await expect(box(page)).toBeVisible({ timeout: 20000 });
-  await expect(box(page).locator('.afw')).toHaveCount(5, { timeout: 15000 });
-  await expect(box(page).locator('.bxsub')).toHaveText('Les 7 prochains jours dans tes ligues');
-  expect(await reasons(page)).toEqual([
-    'Le 1er de la NFC en déplacement',
-    'Le choc du haut : le 2e contre le 4e, 1 match d’écart',
-    'Duel pour la 6e place (Playoffs), 2 matchs d’écart',
-    'Duel pour la 8e place (Playoffs), 1 point d’écart',
-    'Duel pour la 8e place (Playoffs), 2 points d’écart']);
-  // la ligue dans le statut, le diffuseur sous la raison
-  await expect(box(page).locator('.mln .st').first()).toContainText('NFL');
-  await expect(box(page).locator('.afw span').nth(1)).toHaveText('beIN Sports et NBA League Pass');
-  await expect(box(page).locator('.afw span').nth(3)).toHaveText('NHL.tv');
-  // la méthode signée sous la boîte
-  await expect(box(page).locator('.bxs')).toContainText('Choix FanSight d’après le classement d’ESPN aujourd’hui');
-  await expect(box(page).locator('.bxs')).toContainText('Pas de derbys : ESPN ne les donne pas. Aucun pronostic.');
+  await expect(box(page).locator('.mln')).toHaveCount(5, { timeout: 15000 });
+  await expect(box(page).locator('.bxsub')).toHaveText('Dans tes ligues : Premier League, NBA, NFL, NHL et Liga');
+  // rangées par enjeu (2 janvier 2027) : la raison une fois en titre, pas répétée sous chaque match
+  await expect(box(page).locator('.hfh')).toHaveText(['Haut de tableau', 'En jeu : Playoffs', 'Le leader en déplacement']);
+  await expect(box(page).locator('.mln .st')).toHaveText(['Demain · NBA, Ouest · 1 match d’écart', 'Samedi 19 décembre · NBA, Est · 2 matchs d’écart',
+    'Dimanche 20 décembre · NHL, Est · 1 point d’écart', 'Mardi 22 décembre · NHL, Est · 2 points d’écart', 'Dimanche 20 décembre · NBA, Ouest']);
+  // seulement des ligues suivies, et jamais un match d'aujourd'hui (le Seahawks-Rams de ce soir est dans Aujourd'hui)
+  expect(await page.evaluate(() => { const b = UI.hf.blocks[1].data; return b.picks.every(p => b.scope.includes(p.lk) && ymd(new Date(p.g.date)) !== TODAY()); })).toBe(true);
+  await expect(box(page).locator('.bxs')).toHaveText('À la télé : NBA sur beIN Sports et NBA League Pass ; NHL sur NHL.tv.');
+  // la méthode signée, repliée
+  await expect(box(page).locator('.hfdet p')).toBeHidden(); await box(page).locator('.hfdet summary').click();
+  await expect(box(page).locator('.hfdet p')).toContainText('Choix FanSight d’après le classement d’ESPN aujourd’hui'); await expect(box(page).locator('.hfdet p')).toContainText('Aucun pronostic.');
   const ts = await titles(page);
   expect(ts.indexOf('Les affiches de la semaine')).toBe(ts.indexOf('Aujourd’hui') + 1);
   // une affiche ouvre l'avant-match

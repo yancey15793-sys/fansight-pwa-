@@ -8,10 +8,10 @@ async function cut(page, context) {
   return st;
 }
 
-test('sans réseau et sans rien de gardé : écran « Hors ligne », jamais la démo', async ({ page, context }) => {
+test('sans réseau et sans rien de gardé : « Scores indisponibles » dans Aujourd’hui, jamais la démo', async ({ page, context }) => {
   const st = await cut(page, context);
   await boot(page);
-  await expect(page.locator('#v-home .empty')).toContainText('Hors ligne', { timeout: 15000 });
+  const msg = page.locator('#v-home .ptday .hfmsg'); await expect(msg).toContainText('Scores indisponibles', { timeout: 15000 }); await expect(msg).toContainText('Pas de connexion'); await expect(msg.locator('[data-act="off-retry"]')).toBeVisible();
   await expect(page.locator('#v-home .brand .pill')).toHaveCount(0);
   await page.locator('#nav [data-v="news"]').click();
   await expect(page.locator('#v-news .empty')).toContainText('Hors ligne', { timeout: 15000 });
@@ -21,6 +21,6 @@ test('sans réseau et sans rien de gardé : écran « Hors ligne », jamais la d
   await page.evaluate(() => { window.__on = true; dispatchEvent(new Event('online')); });
   await page.locator('#nav [data-v="home"]').click();
   await homeReady(page);
-  await expect(page.locator('#v-home .empty')).toHaveCount(0);
+  await expect(page.locator('#v-home .hfmsg')).toHaveCount(0);
   expect(await page.locator('#v-home [data-act="match"]').count()).toBeGreaterThan(3);
 });
