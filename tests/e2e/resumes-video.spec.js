@@ -110,7 +110,7 @@ test('chaînes des clubs, titres de la Ligue 1, équipes de jeunes écartées, u
     D.extra[m.id] = m; vidGames = () => [m]; ytLoad = () => { };
     D.hvs = { t4: { v: [{ id: 'esp1', h: 'Liverpool vs. Tottenham Hotspur - Game Highlights', src: 'https://x/1.mp4', th: '', gid: 't4', t: m.date + 2 * 3600e3 },
       { id: 'esp2', h: 'Salah reacts to the win', src: 'https://x/2.mp4', th: '', gid: 't4', t: m.date + 4 * 3600e3 }] } };
-    ptVids(); out.pt = D.hv.map(x => x.yt || x.id);
+    hfVideos(); out.pt = D.hv.map(x => x.yt || x.id);
     return out;
   });
   expect(r.l1).toEqual(['eeeeeeeeee1']);

@@ -91,8 +91,8 @@ test('Pour toi : « Ta semaine » seulement le lundi et le mardi, un panneau par
   await expect(box.locator('.wkpn')).toHaveCount(3);
   await expect(box.locator('.wkpn h2')).toHaveText(['Liverpool', 'New York Knicks', 'Real Madrid'], { timeout: 15000 });
   await expect(box.locator('.wkpn[data-k="nyk"] .wkln')).toHaveText('1 victoire et 1 défaite.');
-  // la boîte vient en tête de Pour toi
-  expect(await page.evaluate(() => document.querySelector('#v-home .lbx') === document.querySelector('#v-home .wkcar'))).toBe(true);
+  // la boîte vient après les huit blocs, jamais devant Aujourd'hui (2 janvier 2027)
+  expect(await page.evaluate(() => { const L = [...document.querySelectorAll('#v-home .lbx')]; return [L[0].classList.contains('ptday'), L[L.length - 1].classList.contains('wkcar')]; })).toEqual([true, true]);
   await box.locator('.ptdots [data-k="rma"]').click();
   await expect.poll(() => page.evaluate(() => UI.wkCar)).toBe('rma');
   await expect(box.locator('.ptdots [data-k="rma"]')).toHaveClass(/on/);

@@ -32,7 +32,7 @@ test('pendant le match : le score se cache partout, sans bouton « Révéler » 
 
 test('un match fini : « À regarder » dans Pour toi, et rien ailleurs ne donne le score', async ({ page }) => {
   await start(page, { later: KEPT }); await expect(box(page)).toBeVisible(); await expect(box(page).locator('.mln')).toHaveCount(1); await expect(box(page)).toContainText('Score masqué'); await expect(box(page).locator('[data-act="reveal"]')).toHaveCount(0);
-  await expect(page.locator('#v-home .ptnight h2')).toHaveText(['À regarder']); // plus dans « Pendant ta nuit »
+  await expect(page.locator('#v-home .ptnight h2')).toHaveText(['À regarder']); // plus dans « Aujourd'hui »
   await expect(page.locator('#v-home')).not.toContainText(SCORE);
   await page.evaluate(() => { UI.comp = 'nba'; renderHome(); }); const t = page.locator('#v-home .lbx', { has: page.locator('h2', { hasText: /^Classement$/ }) });
   await expect(t.locator('.lhempty b')).toHaveText('Classement masqué'); await expect(t.locator('.lhr')).toHaveCount(0);
