@@ -73,7 +73,7 @@ test('Quel match regarder ? : rangés par note, sans aucun score, et le match ou
   await expect(page.locator('#match .nsbx .nsn')).toBeVisible();
   await expect(page.locator('#match [data-act="m-share"]')).toHaveCount(0);
   await page.locator('#match [data-act="reveal"]').click();
-  await expect(page.locator('#match .score .trs')).toHaveText('3-2');
+  await expect(page.locator('#match .score .big')).toHaveText('3-2');
   // un autre match, refermé sans être révélé : une fois la page fermée, il reprend son affichage normal
   await page.locator('#match [data-act="m-back"]').click(); await page.locator('#page .nsr').nth(1).click();
   await expect(page.locator('#match .vsb')).toBeVisible(); const id = await page.evaluate(() => UI.match);
@@ -100,7 +100,7 @@ test('centre de match : la note sur l’écran « Score masqué », les quatre c
   await expect(box.locator('.bxs')).toContainText('Calcul FanSight d’après le déroulé du score chez ESPN');
   await expect(box.locator('.bxs')).toContainText('les buts et les tirs cadrés');
   expect(await page.locator('#match-in').innerText()).not.toMatch(/\d\s*[–-]\s*\d/);
-  await page.locator('#match [data-act="reveal"]').click(); await expect(page.locator('#match .score .trs')).toHaveText('3-2');
+  await page.locator('#match [data-act="reveal"]').click(); await expect(page.locator('#match .score .big')).toHaveText('3-2');
   await expect(page.locator('#match .nsbx')).toHaveCount(1);
   // sans note possible : pas de boîte
   await page.locator('#match [data-act="m-back"]').click(); await page.evaluate(() => openMatch('900005'));
@@ -110,12 +110,8 @@ test('centre de match : la note sur l’écran « Score masqué », les quatre c
 test('Pendant ta nuit : la note sous chaque résultat, à côté de « Révéler »', async ({ page }) => {
   await start(page, { store: { onboarded: true, spo0: 1, fav: ['C:liv', 'L:pl'], spoiler: { liv: true }, lastVisit: Date.parse('2026-12-16T10:00:00Z') } });
   await page.evaluate(() => { D.nx.liv = { at: now(), games: [findGame('900001')] }; nightGames().forEach(g => nsStore()[g.id] = [84, 80, 90, 60, 70, nsDayN()]); renderHome(); });
-  // un seul résultat : il est en tête, dans « Le moment », avec sa note et « Révéler »
-  const ld = page.locator('#v-home .ldx'); await expect(ld.locator('.nsp')).toHaveText(/^8,\dÀ ne pas manquer$/); await expect(ld.locator('.ptrv')).toBeVisible(); await expect(page.locator('#v-home .ptnight')).toHaveCount(0);
-  // avec d'autres résultats, ils gardent leur boîte
-  await page.evaluate(() => { const g = Object.assign({}, findGame('900001'), { id: '910077', date: findGame('900001').date - 36e5 }); D.nx.liv.gs = [g]; nsStore()[g.id] = [84, 80, 90, 60, 70, nsDayN()]; renderHome(); });
-  const n = await page.evaluate(() => nightGames().length); expect(n).toBeGreaterThan(1);
-  await expect(page.locator('#v-home .ptnight .nsp')).toHaveCount(n - 1);
+  const n = await page.evaluate(() => nightGames().length); expect(n).toBeGreaterThan(0);
+  await expect(page.locator('#v-home .ptnight .nsp')).toHaveCount(n);
   await expect(page.locator('#v-home .ptnight .nsp').first()).toHaveText('8,4À ne pas manquer');
   await expect(page.locator('#v-home .ptnight .ptrn .ptrv').first()).toBeVisible();
 });
