@@ -7528,6 +7528,9 @@ function tline(t, g, hide) {
   const lose = played && !hide && g.state === 'post' && (other.winner || (+other.score > +t.score));
   return `<div class="tline ${lose ? 'lose' : ''}">${logo(t.logo, t.abbr)}<span class="nm">${t.rk ? `<i class="rk">${t.rk}</i>` : ''}${esc(t.short || t.name)}</span>${hide ? '' : played ? `<span class="sc">${esc(t.score)}</span>` : `<span class="rc">${esc(rgRec(t, g.lk))}</span>`}</div>`;
 }
+// l'ordre des matchs d'une journée (2 janvier 2027) : en direct, à venir, terminés, puis reportés ou annulés ; dans chaque groupe, l'heure du coup d'envoi
+const gRang = g => isRep(g) ? 3 : g.state === 'in' ? 0 : g.state === 'pre' ? 1 : 2;
+const gOrdre = (a, b) => gRang(a) - gRang(b) || a.date - b.date;
 function mrow(g, o = {}) {
   const hide = masked(g); const s = gStatus(g); const L = LEAGUES[g.lk]; const e = enjeu(g);
   const lgn = o.meta != null ? o.meta : L.name;
@@ -7791,9 +7794,9 @@ function hfFeed(mine, night, xs) {
   const B = {}, prob = []; const add = (id, state, data) => { B[id] = { id, state, data }; };
   const day = D.days[TODAY()];
   // 1. Aujourd'hui : tes clubs d'abord, puis tes ligues ; le direct, l'à venir, le terminé
-  const e = hfEtat(mine), rk = g => ({ in: 0, pre: 1, post: 2 })[g.state], byT = (a, b) => rk(a) - rk(b) || (a.state === 'post' ? b.date - a.date : a.date - b.date);
-  const clubs = mine.filter(isMine).sort(byT), ids = new Set(mine.map(g => g.id));
-  const lgs = mine.filter(g => !isMine(g)).sort(byT), room = Math.max(3, 7 - clubs.length), shown = lgs.slice(0, room);
+  const e = hfEtat(mine), frais = (a, b) => gRang(a) - gRang(b) || (gRang(a) === 2 ? b.date - a.date : a.date - b.date); // quand la place manque, les derniers résultats restent
+  const clubs = mine.filter(isMine).sort(gOrdre), ids = new Set(mine.map(g => g.id));
+  const lgs = mine.filter(g => !isMine(g)).sort(frais), room = Math.max(3, 7 - clubs.length), shown = lgs.slice(0, room).sort(gOrdre);
   const groups = []; shown.forEach(g => { let x = groups.find(y => y.lk === g.lk); if (!x) groups.push(x = { lk: g.lk, games: [] }); x.games.push(g); });
   const since = night.filter(g => !ids.has(g.id)), next = mine.length ? [] : hfNext();
   add('today', !day || day.off || day.demo ? 'error' : e.live.length ? 'live' : e.pre.length ? 'upcoming' : e.post.length || since.length || xs.length ? 'recent' : 'empty', { etat: e, clubs, groups, more: lgs.length - shown.length, since, xs, next });
@@ -8013,9 +8016,8 @@ function hfEdges(root) {
 function renderGames() {
   const key = ymd(dayOf(UI.day)); const day = D.days[key]; const games = day ? day.games : [];
   const lab = UI.day === 0 ? 'Aujourd’hui' : dayOf(UI.day).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
-  const byT = (x, y) => (y.state === 'in') - (x.state === 'in') || x.date - y.date;
   const favAt = id => { const i = S.fav.indexOf(id); return i < 0 ? 1e3 : i; };
-  const fav = games.filter(isMine).sort((x, y) => Math.min(...gameClubs(x).map(k => favAt('C:' + k))) - Math.min(...gameClubs(y).map(k => favAt('C:' + k))) || byT(x, y));
+  const clubAt = g => Math.min(...gameClubs(g).map(k => favAt('C:' + k))); const fav = games.filter(isMine).sort((x, y) => gOrdre(x, y) || clubAt(x) - clubAt(y)); // l'ordre des clubs ne départage que deux matchs à la même heure
   const byLg = {}; games.forEach(g => { (byLg[g.lk] = byLg[g.lk] || []).push(g); });
   const mineL = S.leagues.filter(k => byLg[k]);
   const rest = LEAGUE_ORDER.filter(k => byLg[k] && !mineL.includes(k)).sort((x, y) => SPORT_ORDER.indexOf(LEAGUES[x].sport) - SPORT_ORDER.indexOf(LEAGUES[y].sport));
@@ -8025,7 +8027,7 @@ function renderGames() {
   if (mmFollowed()) mmLoad();
   const sb = [[f1b, f1Followed()]].concat(['atp', 'wta'].map(lk => { if (tnFollowed(lk)) tnLoad(lk); return [tnGamesBox(lk, key), tnFollowed(lk)]; }), [[mmGamesBox(key), mmFollowed()]]).filter(x => x[0]);
   const sbM = sb.filter(x => x[1]).map(x => x[0]).join(''), sbR = sb.filter(x => !x[1]).map(x => x[0]).join('');
-  const box = k => { const L = LEAGUES[k]; const gs = byLg[k].slice().sort(byT); const lv = gs.filter(g => g.state === 'in').length;
+  const box = k => { const L = LEAGUES[k]; const gs = byLg[k].slice().sort(gOrdre); const lv = gs.filter(g => g.state === 'in').length;
     return `<section class="gbx" aria-labelledby="gl-${k}"><button class="gbh" data-act="g-league" data-k="${k}">${logo(L.logo, L.abbr, 'cpl')}<span><b id="gl-${k}">${esc(L.name)}</b><small>${lv ? `<span class="dot"></span>${lv} en direct · ` : ''}${gs.length} match${gs.length > 1 ? 's' : ''}</small></span><svg class="chev" viewBox="0 0 24 24">${I.chev}</svg></button><div class="gbl">${gs.map(g => mrow(g, { meta: '' })).join('')}</div></section>`; };
   let h = `<div class="vfix"><div class="vin"><header class="top"><div class="brand"><h1>Matchs</h1>${day && day.demo ? '<span class="pill">Démo</span>' : ''}</div></header></div></div><div class="vspace"></div><div class="gmain">` + daysStrip() + mpBtn() + grBtn(UI.day) + nsBtn();
   if (day && !day.demo && !day.off && day.ko && day.ko.length) h += staleLine(day);
@@ -12116,7 +12118,7 @@ function cxHTML(g, j) {
    lui-même un changement de hauteur au-dessus de ce qu'on lit.
    ========================================================= */
 let FS_TAP = null; // la commande touchée ; false : un changement d'onglet, qui place lui-même la page
-const FS_STICKY = '.mhead, .mtabs, .pgbar, nav.tabs, .mdnav, .vfix';
+const FS_STICKY = '.mhead, .mtabs, .pgbar, nav.tabs, .mdnav, .vfix, #v-games .days';
 const FS_WIN = () => document.scrollingElement || document.documentElement;
 const fsTop0 = sc => sc === FS_WIN() ? 0 : sc.getBoundingClientRect().top; // haut de l'écran visible du conteneur
 function fsMorph(a, b, d) {
@@ -12135,12 +12137,14 @@ function fsKids(a, b, d) {
 const fsTitle = e => { const t = e.querySelector('.bxh h2, h2'); return t ? t.textContent : null; };
 function fsKey(host, e) {
   const ds = e.dataset || {};
+  const bx = e.matches('#v-games .mrow') && e.closest('section[aria-labelledby]'); if (bx) return { bx: bx.getAttribute('aria-labelledby'), n: [...bx.querySelectorAll('.mrow')].indexOf(e) }; // onglet Matchs : la place dans la boîte, pas le match, qui peut en changer
   if (ds.act) { const sel = `[data-act="${CSS.escape(ds.act)}"]` + (ds.k != null ? `[data-k="${CSS.escape(ds.k)}"]` : '') + (ds.id ? `[data-id="${CSS.escape(ds.id)}"]` : ''); return { sel, i: [...host.querySelectorAll(sel)].indexOf(e) }; }
   const tx = fsTitle(e); return tx ? { sel: '.lbx', tx, i: [...host.querySelectorAll('.lbx')].filter(b => fsTitle(b) === tx).indexOf(e) } : null;
 }
 const fsPath = (host, e) => { const p = []; while (e && e !== host) { p.unshift([...e.parentNode.children].indexOf(e)); e = e.parentNode; } return p; };
 function fsFind(host, k) {
   if (!k) return null;
+  if (k.bx) { const l = host.querySelectorAll(`section[aria-labelledby="${CSS.escape(k.bx)}"] .mrow`); return l[Math.min(k.n, l.length - 1)] || null; }
   if (k.path) { let e = host; for (const i of k.path) { const c = e.children[i]; if (!c) break; e = c; } return e === host ? null : e; }
   let l = [...host.querySelectorAll(k.sel)];
   if (k.tx != null) l = l.filter(b => fsTitle(b) === k.tx);
@@ -12174,7 +12178,7 @@ function fsPatch(host, sc, html, id) {
   let an = null;
   if (FS_TAP !== false) {
     if (FS_TAP && host.contains(FS_TAP)) an = FS_TAP;
-    else if (sc.scrollTop > 0) { const s = fsStuck(sc); an = [...host.querySelectorAll('.lbx')].find(b => { if (b.closest(FS_STICKY)) return false; const r = b.getBoundingClientRect(); return r.height && r.bottom > s + 1; }) || null; }
+    else if (sc.scrollTop > 0) { const s = fsStuck(sc); an = [...host.querySelectorAll('.lbx, #v-games .mrow, #v-games .gbh')].find(b => { if (b.closest(FS_STICKY)) return false; const r = b.getBoundingClientRect(); return r.height && r.bottom > s + 1; }) || null; }
   }
   if (!an && FS_TAP !== false && sc.scrollTop > 0) { const s = fsStuck(sc), r = host.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, s + 6); if (e && e !== host && host.contains(e) && !e.closest(FS_STICKY)) an = e; }
   const key = an && (fsKey(host, an) || { path: fsPath(host, an) }), y0 = an ? an.getBoundingClientRect().top : 0;
